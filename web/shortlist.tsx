@@ -67,24 +67,32 @@ async function liveGrade(rows: any[]) {
     const o = Number(x.odds) || -110, risk = Number(s.risk_cents) || 20000; const net = r === 'W' ? Math.round(o > 0 ? risk * o / 100 : risk * 100 / -o) : r === 'L' ? -risk : 0;
     return { ...x, result: r, net_cents: net, live: true } }) });
 }
-// Boss 11/28 (v2, keep it simple): one circle per sport. Inside each circle, one dot per Dog Pound play:
-// gold = we bet the dog and the dog won, black = we bet the dog and the favorite won. Pending plays don't show.
-// The sport that made the most money gets the biggest circle.
-export function DogRing({ plays }: { plays: { date: string; x: any }[] }) {
-  const by: Record<string, { w: number; l: number; net: number }> = {};
-  for (const { x } of plays) { const res = x.result === 'W' ? 'w' : x.result === 'L' ? 'l' : ''; if (!res) continue; const t = by[x.sport] ||= { w: 0, l: 0, net: 0 }; t[res]++; t.net += Number(x.net_cents) || 0 }
-  const sp = Object.entries(by).sort((a, b) => b[1].net - a[1].net);
-  if (!sp.length) return <p className="ndl-note">The circles show up once the first Dog Pound games go final.</p>;
-  const hi = sp[0][1].net, lo = sp[sp.length - 1][1].net;
+// Boss 11/28 (v3, like the circle chart he sent): one dot per finished Dog Pound game on a ring.
+// Gold side (right) = we bet the dog and the dog won, labeled with the dog. Black side (left) = the favorite won, labeled with the favorite.
+// Lines run across the middle from each gold dot to the black dots in the same sport. Dot size = money on that game,
+// so the side that made the most money has the bigger dots.
+export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }[]; size?: number }) {
+  const done = plays.filter(p => p.x.result === 'W' || p.x.result === 'L');
+  if (!done.length) return <p className="ndl-note">The ring fills in once the first Dog Pound games go final.</p>;
+  const SO = ['CBB', 'CFB', 'NBA', 'NFL'], so = (x: any) => (SO.indexOf(x.sport) + 5) % 5;
+  const name = (x: any) => { const dog = teamOf(String(x.pick || '')); if (x.result === 'W') return dog; const t = String(x.matchup || '').split(/\s+at\s+/); return t.length === 2 ? (sameTeam(dog, t[0]) ? t[1] : t[0]) : 'Fav vs ' + dog };
+  const gold = done.filter(p => p.x.result === 'W').sort((a, b) => so(a.x) - so(b.x)), black = done.filter(p => p.x.result === 'L').sort((a, b) => so(a.x) - so(b.x));
+  const C = size / 2, R0 = size * 0.32, P = 90, span = Math.PI * 0.86;
+  const place = (arr: any[], mid: number) => arr.map((p, i) => { const a = mid + (arr.length > 1 ? -span / 2 + span * i / (arr.length - 1) : 0); return { ...p, a, cx: C + R0 * Math.cos(a), cy: C + R0 * Math.sin(a) } });
+  const G = place(gold, 0), B = place(black, Math.PI);
+  const amt = (x: any) => Math.abs(Number(x.net_cents) || 20000), big = Math.max(...done.map(p => amt(p.x)));
+  const n = done.length, rmax = n > 40 ? 14 : n > 20 ? 20 : 26;
+  const rad = (x: any) => Math.max(5, rmax * Math.sqrt(amt(x) / big));
+  const wonC = gold.reduce((t, p) => t + amt(p.x), 0), lostC = black.reduce((t, p) => t + amt(p.x), 0);
   return <div className="dp-ring">
-    {sp.map(([name, t]) => {
-      const R = 58 + (hi === lo ? 40 : 52 * (t.net - lo) / (hi - lo)), n = t.w + t.l, c = (R - 10) / Math.sqrt(n + 0.5), dr = Math.min(9, c * 0.48), S = 2 * R + 4;
-      const dots = Array.from({ length: n }, (_, k) => { const a = k * 2.39996, d = c * Math.sqrt(k + 0.5); return <circle key={k} cx={S / 2 + d * Math.cos(a)} cy={S / 2 + d * Math.sin(a)} r={dr} fill={k < t.w ? '#d4ac55' : '#050506'} stroke={k < t.w ? 'none' : '#6b7078'} strokeWidth="1" /> });
-      return <div className="dp-sport" key={name}>
-        <svg viewBox={`0 0 ${S} ${S}`} width={S} height={S} role="img" aria-label={`${name}: dogs won ${t.w}, favorites won ${t.l}`}><circle cx={S / 2} cy={S / 2} r={R} fill="#1d2027" stroke="#3a3e46" />{dots}</svg>
-        <b>{name}</b><span>{t.w}–{t.l}</span><small className={tone(t.net)}>{money(t.net)}</small>
-      </div>; })}
-    <div className="dp-key"><span><i className="w" />Dog won</span><span><i className="l" />Favorite won</span><span>Biggest circle = most money</span></div>
+    <svg viewBox={`${-P} ${-P} ${size + 2 * P} ${size + 2 * P}`} width="100%" role="img" aria-label={`Dog Pound: dogs won ${gold.length}, favorites won ${black.length}`}>
+      {G.flatMap((g, i) => B.filter(b => b.x.sport === g.x.sport).map((b, j) => <path key={i + '-' + j} d={`M${g.cx},${g.cy} Q${C},${C} ${b.cx},${b.cy}`} fill="none" stroke="#8a8f98" strokeOpacity="0.4" strokeWidth="1" />))}
+      {[...G, ...B].map((p, i) => { const won = p.x.result === 'W', rr = rad(p.x), lx = C + (R0 + rr + 8) * Math.cos(p.a), ly = C + (R0 + rr + 8) * Math.sin(p.a), deg = p.a * 180 / Math.PI, flip = Math.cos(p.a) < 0;
+        return <g key={i}><title>{`${p.date} · ${p.x.sport} ${p.x.pick} ${p.x.odds > 0 ? '+' + p.x.odds : p.x.odds} · ${won ? 'DOG WON ' : 'FAV WON '}${money(Number(p.x.net_cents) || 0)}`}</title>
+          <circle cx={p.cx} cy={p.cy} r={rr} fill={won ? '#d4ac55' : '#050506'} stroke={won ? '#0f1114' : '#6b7078'} strokeWidth="1.2" />
+          <text x={lx} y={ly} className={'dp-lbl ' + (won ? 'w' : 'l')} textAnchor={flip ? 'end' : 'start'} dominantBaseline="middle" transform={`rotate(${flip ? deg + 180 : deg} ${lx} ${ly})`}>{p.x.sport} {String(name(p.x)).slice(0, 16)}</text></g> })}
+    </svg>
+    <div className="dp-key"><span><i className="l" />Favorite won · {black.length} · {money(-lostC)}</span><span><i className="w" />Dog won · {gold.length} · {money(wonC)}</span><span>Bigger dot = more money</span></div>
   </div>;
 }
 // Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
