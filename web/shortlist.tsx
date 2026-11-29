@@ -89,9 +89,10 @@ export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }
       {G.flatMap((g, i) => B.filter(b => b.x.sport === g.x.sport).map((b, j) => <path key={i + '-' + j} d={`M${g.cx},${g.cy} Q${C},${C} ${b.cx},${b.cy}`} fill="none" stroke="#8a8f98" strokeOpacity="0.4" strokeWidth="1" />))}
       {[...G, ...B].map((p, i) => { const won = p.x.result === 'W', rr = rad(p.x), lx = C + (R0 + rr + 8) * Math.cos(p.a), ly = C + (R0 + rr + 8) * Math.sin(p.a), deg = p.a * 180 / Math.PI, flip = Math.cos(p.a) < 0;
         return <g key={i}><title>{`${p.date} · ${p.x.sport} ${p.x.pick} ${p.x.odds > 0 ? '+' + p.x.odds : p.x.odds} · ${won ? 'DOG WON ' : 'FAV WON '}${money(Number(p.x.net_cents) || 0)}`}</title>
-          <circle cx={p.cx} cy={p.cy} r={rr} fill={won ? '#d4ac55' : '#050506'} stroke={won ? '#0f1114' : '#6b7078'} strokeWidth="1.2" />
+          <circle cx={p.cx} cy={p.cy} r={rr} fill={won ? '#d4ac55' : '#7d828b'} stroke="#0f1114" strokeWidth="1.2" />
           <text x={lx} y={ly} className={'dp-lbl ' + (won ? 'w' : 'l')} textAnchor={flip ? 'end' : 'start'} dominantBaseline="middle" transform={`rotate(${flip ? deg + 180 : deg} ${lx} ${ly})`}>{p.x.sport} {String(name(p.x)).slice(0, 16)}</text></g> })}
     </svg>
+    <div className="dp-recs">{SO.filter(sp => done.some(p => p.x.sport === sp)).map(sp => { const w = gold.filter(p => p.x.sport === sp), l = black.filter(p => p.x.sport === sp), net = w.reduce((t, p) => t + amt(p.x), 0) - l.reduce((t, p) => t + amt(p.x), 0); return <div key={sp} className="dp-rec"><b>{sp}</b><span>{w.length}–{l.length}</span><small className={tone(net)}>{money(net)}</small></div> })}</div>
     <div className="dp-key"><span><i className="l" />Favorite won · {black.length} · {money(-lostC)}</span><span><i className="w" />Dog won · {gold.length} · {money(wonC)}</span><span>Bigger dot = more money</span></div>
   </div>;
 }

@@ -557,4 +557,8 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .dp-lbl{font-size:12px;font-weight:600;letter-spacing:.02em}.dp-lbl.w{fill:#d4ac55}.dp-lbl.l{fill:#9aa0a8}
 .dp-key{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:12px;color:#9aa0a8}
 .dp-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.dp-key i.w{background:#d4ac55}.dp-key i.l{background:#050506;border:1px solid #6b7078}
+.dp-key i.w{background:#d4ac55}.dp-key i.l{background:#7d828b}
+
+.dp-recs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px 0 12px}
+.dp-rec{display:flex;flex-direction:column;align-items:center;min-width:78px;padding:8px 12px;border:1px solid #2a2d33;border-radius:10px;background:#16191e}
+.dp-rec b{font-size:14px;letter-spacing:.1em;color:#f1ece0}.dp-rec span{font-size:20px;font-weight:800;color:#e6e8ec}.dp-rec small{font-weight:700}
