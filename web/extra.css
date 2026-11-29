@@ -573,3 +573,6 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .dp-rec em{font-style:normal;font-size:10px;color:#9aa0a8;margin-top:2px;white-space:nowrap}
 
 .dp-row-lbl{text-align:center;font-size:10px;letter-spacing:.14em;color:#9aa0a8;margin:6px 0 6px}
+
+/* Boss 11/29: crew picture under the Numbers Don't Lie title (temporary square until Nino draws a landscape one) */
+.ndl-crew{display:block;width:100%;max-width:520px;max-height:260px;object-fit:cover;object-position:50% 35%;margin:4px auto 14px;border-radius:10px;border:1px solid #5a503b}
