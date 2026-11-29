@@ -579,6 +579,3 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 
 /* Boss 11/29: no blurry cloud behind the status bar; Dog Pound cover shows the whole picture (taller banner) */
 .shell.shell-dp{--bh:calc(var(--st) + var(--bw)*.5628)}
-/* Boss 11/29: on the Dog Pound, move the menu button + page name to the top-left fence so G's shark isn't covered */
-.shell.shell-dp .workspace>header .mobile-toggle,.shell.shell-dp .mobile-toggle{left:calc(var(--bw)*.07);top:calc(var(--bw)*.5628*.06)}
-.shell.shell-dp .workspace>header .breadcrumbs,.shell.shell-dp .breadcrumbs{left:0;width:calc(var(--bw)*.14);top:calc(var(--bw)*.5628*.17)}
