@@ -563,7 +563,7 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .dp-rec{display:flex;flex-direction:column;align-items:center;min-width:78px;padding:8px 12px;border:1px solid #2a2d33;border-radius:10px;background:#16191e}
 .dp-rec b{font-size:14px;letter-spacing:.1em;color:#f1ece0}.dp-rec span{font-size:20px;font-weight:800;color:#e6e8ec}.dp-rec small{font-weight:700}
 
-.dp-title{text-align:center;margin:6px 0 0;font-size:20px;font-weight:800;color:#d4ac55;letter-spacing:.02em}
+.dp-title{text-align:center;margin:0 0 12px;font-size:20px;font-weight:800;color:#d4ac55;letter-spacing:.02em}
 
 /* Boss 11/28: Dog Pound heading centered, subtitle centered under it */
 .section-title:has(.dp-sec){justify-content:center}.section-title:has(.dp-sec) h2{width:100%;text-align:center}
