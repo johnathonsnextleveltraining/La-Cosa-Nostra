@@ -189,3 +189,5 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - **Grading:** `lcn.grade_dog_flags(date)` runs inside `lcn.auto_grade()` every ~15 min for today and yesterday.
 - **Monday report** scheduled for 11/30 4:45 AM CT (send_later trig_01Y8n62QFeJDCUmP3F9S2hcu): weekend crew results, real edges vs leans, dog-flag hit rates vs the study baseline.
 - **Pick counts (Boss 11/28):** 50-pick minimum on a 50-game board; Hova matches Nino's count; G capped at 50 (he picks the cuts). Cut/passed picks = result 'Void', status 'Pass (pregame)'.
+- **Dog Pound page (Boss 11/28):** menu order Get Money → Lions Den → Dog Pound → … . Dog Pound page = "Who's in the Dog Pound" (`dogpound:<date>`, op `dogpounds`) + The Shortlist (moved off Numbers Don't Lie). A Dog Pound game never goes on the Shortlist; a Lions Den game can be on one list, never both. Art: `art/dogpound-trio.webp` (title), `art/menu-dogpound.webp` (menu icon).
+- **Hova-only rules:** `rules:hova_dogpound_20261128`. Boss: keep them to Hova. Never post them in the Sit-Down or tell Nino/G.

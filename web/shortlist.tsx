@@ -67,15 +67,16 @@ async function liveGrade(rows: any[]) {
     const o = Number(x.odds) || -110, risk = Number(s.risk_cents) || 20000; const net = r === 'W' ? Math.round(o > 0 ? risk * o / 100 : risk * 100 / -o) : r === 'L' ? -risk : 0;
     return { ...x, result: r, net_cents: net, live: true } }) });
 }
-export default function Shortlist({ revision, sports }: { revision: any; sports: string[] }) {
+// Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
+export default function Shortlist({ revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs the Sharps or Hova + Nino on it.', empty = 'No shortlist plays' }: { revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
   const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null);
   useEffect(() => { let live = true; fetch('/api/sl-marks').then(r => r.json()).then(v => live && v && !v.error && setMarks(v)).catch(() => { }); return () => { live = false } }, [revision]);
   const tick = useTick();
   // Boss 11/24: grade shortlist plays live from ESPN finals; the nightly grader makes them official.
-  useEffect(() => { let live = true; api('shortlists').then(async v => { if (!live) return; if (!Array.isArray(v)) { setErr(v?.error || 'Could not load the shortlist'); return } setRows(v); const out = await liveGrade(v); if (live) setRows(out) }).catch(e => live && setErr(String(e))); return () => { live = false } }, [revision, tick]);
-  const head = <div className="section-title"><h2>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></h2></div>;
+  useEffect(() => { let live = true; api(op).then(async v => { if (!live) return; if (!Array.isArray(v)) { setErr(v?.error || 'Could not load this list'); return } setRows(v); const out = await liveGrade(v); if (live) setRows(out) }).catch(e => live && setErr(String(e))); return () => { live = false } }, [revision, tick, op]);
+  const head = <div className="section-title"><h2>{title}</h2></div>;
   if (err) return <>{head}<p className="ndl-note">{err}</p></>;
-  if (!rows) return <>{head}<p className="ndl-note">Pulling the shortlist…</p></>;
+  if (!rows) return <>{head}<p className="ndl-note">Pulling the list…</p></>;
   const keep = (x: any) => !sports.length || sports.includes(x.sport);
   const days = rows.map(s => ({ date: s.date as string, plays: ((s.plays || []) as any[]).filter(keep) })).filter(s => s.plays.length);
   const all = blank(), bySport: Record<string, Rec> = {};
@@ -84,9 +85,9 @@ export default function Shortlist({ revision, sports }: { revision: any; sports:
   const roi = all.risk ? Math.round(1000 * all.net / all.risk) / 10 : null;
   return <>{head}
     <div className="panel sl-panel">
-      {!days.length ? <p className="ndl-note">No shortlist plays{sports.length ? ' for ' + sports.join(' + ') : ''} yet.</p> : <>
+      {!days.length ? <p className="ndl-note">{empty}{sports.length ? ' for ' + sports.join(' + ') : ''} yet.</p> : <>
         <div className="sl-top">
-          <Donut r={all} size={170} label="Shortlist record" sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} />
+          <Donut r={all} size={170} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} />
           <div className="sl-sports">{Object.entries(bySport).sort(([a], [b]) => a.localeCompare(b)).map(([sp, r]) => <Donut key={sp} r={r} size={96} label={sp} sub={money(r.net)} />)}</div>
         </div>
         <div className="sl-days">{days.map(s => { const r = blank(); s.plays.forEach(x => add(r, x)); return <button key={s.date} className={'sl-day' + (shown === s.date ? ' on' : '')} onClick={() => setOpen(s.date)}>
@@ -98,7 +99,7 @@ export default function Shortlist({ revision, sports }: { revision: any; sports:
             <strong className={tone(Number(x.net_cents) || 0)}>{x.result ? money(Number(x.net_cents) || 0) : 'Pending'}</strong>
           </div> })}
         </div>)}
-        <p className="ndl-note">$200 a play at the shortlist price. Every play needs the Sharps or Hova + Nino on it.</p>
+        <p className="ndl-note">{note}</p>
       </>}
     </div></>;
 }

@@ -548,3 +548,7 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .pif-menu button{display:flex;align-items:center;gap:8px;background:#151a21;border:1px solid #2a2f36;border-radius:8px;padding:6px;color:#e6e8eb;cursor:pointer}
 .pif-menu button.on{border-color:var(--gold)}
 .pif-menu img{width:40px;height:40px;border-radius:6px;object-fit:cover}
+
+/* Boss 11/28: Dog Pound title art (three dogs) next to the page title */
+.dp-trio{height:96px;width:auto;margin-left:14px;object-fit:contain;flex-shrink:0}
+@media (max-width:800px){.dp-trio{height:64px;margin-left:8px}}

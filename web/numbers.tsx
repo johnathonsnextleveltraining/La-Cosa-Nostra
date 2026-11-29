@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { art } from '../src/lib/engine';
 import { R } from './ranks.tsx';
 import { useTick } from './live.tsx';
-import Shortlist from './shortlist.tsx';
 
 const SHORT: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Sharp Syndicate': 'Sharps', 'Paulie Publix': 'Paulie', Rithmm: 'Rithmm', 'Johnny Biz': 'Johnny Biz' };
 const pic = (n: string) => 'art/jail-' + art[n] + (n === 'Nino Brown' ? '-diesel' : '') + '.webp';
@@ -124,7 +123,6 @@ export default function Numbers({ revision, footer }: { sport?: string; revision
 
     <Kitchen kind="hot" sports={sports} revision={revision} />
     <Kitchen kind="cold" sports={sports} revision={revision} />
-    <Shortlist revision={revision} sports={sports} />
 
     <div className="ndl2-sec"><h2>In the Weeds</h2><span>{sel.length ? 'by bet type' : 'by who agreed + bet type'} · {d.min}+ decisions</span></div>
     {d.weeds.groups.map((G: any) => { const wmax = Math.max(0.01, ...G.best.map((r: any) => r.roi)), lmax = Math.max(0.01, ...G.worst.map((r: any) => -r.roi)); return <div key={G.title}>
