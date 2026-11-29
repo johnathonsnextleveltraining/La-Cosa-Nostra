@@ -181,3 +181,11 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - **Boss's locks:** his 4 biggest straight bets each day (tie = most crew agreement), built automatically by `lcn.build_johnny_locks` inside `lcn.auto_grade`.
 - **Don't turn the water off, fix the water heater:** never answer a losing lane with a ban. Find why it breaks and fix how it's picked.
 - 12/7 review scheduled in the original session (NFL + CFB + head-to-head vs crew).
+
+## Boss 11/28: Live Dog / Fade Dog flags + ESPN limit fix
+- **ESPN limit:** use `limit=300` on scoreboards. `limit=1000` silently truncates CFB to 25 games. `lcn.espn_finals` patched 11/28.
+- **Study:** `lcn.settings` key `study:ml_dogs_150_250_20261128` = traits of winners/losers for ML dogs +150..+250 (10/28-11/27, 171 games, per sport, with rest + last-game margin + ATS). Biggest cross-sport trend: dog lost last game by 1-4 = 11-4 ML/ATS; dog won last game by 20+ = 5-16.
+- **Daily:** after the morning slate snapshot `hova:espn:<date>` is saved, run `select lcn.build_dog_flags('<date>')` → writes `dogflags:<date>` (every +150..+250 ML dog, its rest, last-game margin, record, BET/FADE flags, verdict LIVE DOG / FADE DOG / MIXED). Show LIVE DOGs in the morning report.
+- **Grading:** `lcn.grade_dog_flags(date)` runs inside `lcn.auto_grade()` every ~15 min for today and yesterday.
+- **Monday report** scheduled for 11/30 4:45 AM CT (send_later trig_01Y8n62QFeJDCUmP3F9S2hcu): weekend crew results, real edges vs leans, dog-flag hit rates vs the study baseline.
+- **Pick counts (Boss 11/28):** 50-pick minimum on a 50-game board; Hova matches Nino's count; G capped at 50 (he picks the cuts). Cut/passed picks = result 'Void', status 'Pass (pregame)'.
