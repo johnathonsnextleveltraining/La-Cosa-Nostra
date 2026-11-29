@@ -67,6 +67,37 @@ async function liveGrade(rows: any[]) {
     const o = Number(x.odds) || -110, risk = Number(s.risk_cents) || 20000; const net = r === 'W' ? Math.round(o > 0 ? risk * o / 100 : risk * 100 / -o) : r === 'L' ? -risk : 0;
     return { ...x, result: r, net_cents: net, live: true } }) });
 }
+// Boss 11/28: "the Dog Pound ring", modeled on a circular network chart. Every Dog Pound play is a dog on the ring.
+// Winners are gold and bunch together on one side, losers are gray on the other, and pending plays are hollow.
+// Dot size grows with the payout (bigger dog = bigger price). Lines tie together dogs let off the leash on the same day,
+// with gold lines when both dogs ate.
+export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }[]; size?: number }) {
+  if (!plays.length) return null;
+  const st = (x: any) => x.result === 'W' ? 0 : /^push$/i.test(x.result || '') ? 1 : x.result === 'L' ? 2 : 3;
+  const list = [...plays].sort((a, b) => st(a.x) - st(b.x) || a.date.localeCompare(b.date));
+  const n = list.length, C = size / 2, R0 = size * 0.3, P = 70;
+  const odds = (x: any) => Math.max(100, Math.abs(Number(x.odds) || 110));
+  const rad = (x: any) => Math.max(4, Math.min(n > 40 ? 11 : 17, (n > 40 ? 3 : 5) + (odds(x) - 100) / (n > 40 ? 30 : 18)));
+  const pos = list.map((p, i) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / n; return { ...p, a, cx: C + R0 * Math.cos(a), cy: C + R0 * Math.sin(a) } });
+  const links: any[] = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (pos[i].date === pos[j].date) links.push([pos[i], pos[j]]);
+  const r = { w: 0, l: 0, p: 0 }; list.forEach(p => { const k = st(p.x); if (k === 0) r.w++; else if (k === 2) r.l++; else if (k === 1) r.p++ });
+  const pct = r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) : null;
+  const tag = (x: any) => { const t = teamOf(String(x.pick || '')) || String(x.pick || ''); return t.length > 16 ? t.slice(0, 15) + '…' : t };
+  return <div className="dp-ring">
+    <svg viewBox={`${-P} ${-P} ${size + 2 * P} ${size + 2 * P}`} width="100%" role="img" aria-label={`Dog Pound ring: ${r.w} wins, ${r.l} losses`}>
+      {links.map(([a, b], i) => { const both = st(a.x) === 0 && st(b.x) === 0; return <path key={i} d={`M${a.cx},${a.cy} Q${C},${C} ${b.cx},${b.cy}`} fill="none" stroke={both ? '#c9a24a' : '#5b6069'} strokeOpacity={both ? 0.75 : 0.35} strokeWidth={both ? 2 : 1} /> })}
+      {pos.map((p, i) => { const k = st(p.x), rr = rad(p.x), lx = C + (R0 + rr + 8) * Math.cos(p.a), ly = C + (R0 + rr + 8) * Math.sin(p.a), deg = p.a * 180 / Math.PI, flip = Math.cos(p.a) < 0;
+        return <g key={i}><title>{`${p.date} · ${p.x.sport} ${p.x.pick} ${p.x.odds > 0 ? '+' + p.x.odds : p.x.odds} · ${k === 0 ? 'WON' : k === 2 ? 'LOST' : k === 1 ? 'PUSH' : 'PENDING'}`}</title>
+          <circle cx={p.cx} cy={p.cy} r={rr} fill={k === 0 ? '#d4ac55' : k === 2 ? '#7d828b' : k === 1 ? '#a08a66' : '#16191e'} stroke={k === 3 ? '#9aa0a8' : '#0f1114'} strokeWidth={k === 3 ? 1.5 : 1} />
+          <text x={lx} y={ly} className={'dp-lbl ' + (k === 0 ? 'w' : 'l')} textAnchor={flip ? 'end' : 'start'} dominantBaseline="middle" transform={`rotate(${flip ? deg + 180 : deg} ${lx} ${ly})`}>{p.x.sport} {tag(p.x)}</text></g> })}
+      <circle cx={C} cy={C} r={size * 0.12} fill="#14171c" fillOpacity="0.92" />
+      <text x={C} y={C + 6} textAnchor="middle" className="dp-mid">{r.w}–{r.l}{r.p ? '–' + r.p : ''}</text>
+      <text x={C} y={C + 28} textAnchor="middle" className="dp-mid-s">{pct == null ? 'NO RESULTS YET' : pct + '% THE DOGS ATE'}</text>
+    </svg>
+    <div className="dp-key"><span><i className="w" />Won</span><span><i className="l" />Lost</span><span><i className="o" />Pending</span><span>Bigger dot = bigger price · lines = same night</span></div>
+  </div>;
+}
 // Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
 export default function Shortlist({ revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs the Sharps or Hova + Nino on it.', empty = 'No shortlist plays' }: { revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
   const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null);
@@ -90,6 +121,7 @@ export default function Shortlist({ revision, sports, op = 'shortlists', title =
           <Donut r={all} size={170} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} />
           <div className="sl-sports">{Object.entries(bySport).sort(([a], [b]) => a.localeCompare(b)).map(([sp, r]) => <Donut key={sp} r={r} size={96} label={sp} sub={money(r.net)} />)}</div>
         </div>
+        {op === 'dogpounds' && <DogRing plays={days.flatMap(d => d.plays.map(x => ({ date: d.date, x })))} />}
         <div className="sl-days">{days.map(s => { const r = blank(); s.plays.forEach(x => add(r, x)); return <button key={s.date} className={'sl-day' + (shown === s.date ? ' on' : '')} onClick={() => setOpen(s.date)}>
           <span>{day(s.date)}</span><b>{r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : 'Live'}</b><small className={tone(r.net)}>{r.w + r.l ? money(r.net) : r.pend + ' pending'}</small></button> })}</div>
         {days.filter(s => s.date === shown).map(s => <div key={s.date} className="sl-plays">
