@@ -569,3 +569,7 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .section-title:has(.dp-sec){justify-content:center}.section-title:has(.dp-sec) h2{width:100%;text-align:center}
 .section-title h2>span.dp-sec{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;padding:0;margin:0;font:inherit;font-size:inherit;color:inherit}
 .dp-sec small{font-family:Arial,sans-serif;font-size:9px;letter-spacing:.12em;color:var(--gold);border:1px solid #4d4534;padding:4px 8px}
+
+.dp-rec em{font-style:normal;font-size:10px;color:#9aa0a8;margin-top:2px;white-space:nowrap}
+
+.dp-row-lbl{text-align:center;font-size:10px;letter-spacing:.14em;color:#9aa0a8;margin:6px 0 6px}

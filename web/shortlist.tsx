@@ -67,34 +67,40 @@ async function liveGrade(rows: any[]) {
     const o = Number(x.odds) || -110, risk = Number(s.risk_cents) || 20000; const net = r === 'W' ? Math.round(o > 0 ? risk * o / 100 : risk * 100 / -o) : r === 'L' ? -risk : 0;
     return { ...x, result: r, net_cents: net, live: true } }) });
 }
-// Boss 11/28 (v3, like the circle chart he sent): one dot per finished Dog Pound game on a ring.
-// Gold side (right) = we bet the dog and the dog won, labeled with the dog. Black side (left) = the favorite won, labeled with the favorite.
-// Lines run across the middle from each gold dot to the black dots in the same sport. Dot size = money on that game,
-// so the side that made the most money has the bigger dots.
+// Boss 11/28 (v5): always 16 circles, by sport, not by game.
+// Gold side (right), top to bottom: CBB/NBA/CFB/NFL Spread (we took the points) then CBB/NBA/CFB/NFL Dog (ML, took the dog outright).
+// The color runs gold (spread) into bright yellow (ML) down the arc.
+// Gray side (left) mirrors it: Spread = the favorite covered on our spread bets, Fav = the favorite won outright on our ML bets.
+// The color runs gray into dark charcoal.
+// Size: every win makes the circle bigger, every loss smaller (for gray, a win = the favorite covered or won).
+// Lines tie each gold circle to its matching gray circle (CBB Spread to CBB Spread, CBB Dog to CBB Fav).
+// Records: Spread on the top row, Moneyline on the bottom row.
+const mixHex = (a: string, b: string, t: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }[]; size?: number }) {
   const done = plays.filter(p => p.x.result === 'W' || p.x.result === 'L');
-  if (!done.length) return <div className="dp-ring"><h3 className="dp-title">When we bet on the dogs, this is how they eat</h3><p className="ndl-note">The ring fills in once the first Dog Pound games go final.</p></div>;
-  const SO = ['CBB', 'CFB', 'NBA', 'NFL'], so = (x: any) => (SO.indexOf(x.sport) + 5) % 5;
-  const name = (x: any) => { const dog = teamOf(String(x.pick || '')); if (x.result === 'W') return dog; const t = String(x.matchup || '').split(/\s+at\s+/); return t.length === 2 ? (sameTeam(dog, t[0]) ? t[1] : t[0]) : 'Fav vs ' + dog };
-  const gold = done.filter(p => p.x.result === 'W').sort((a, b) => so(a.x) - so(b.x)), black = done.filter(p => p.x.result === 'L').sort((a, b) => so(a.x) - so(b.x));
-  const C = size / 2, R0 = size * 0.32, P = 90, span = Math.PI * 0.86;
-  const place = (arr: any[], mid: number) => arr.map((p, i) => { const a = mid + (arr.length > 1 ? -span / 2 + span * i / (arr.length - 1) : 0); return { ...p, a, cx: C + R0 * Math.cos(a), cy: C + R0 * Math.sin(a) } });
-  const G = place(gold, 0), B = place(black, Math.PI);
-  const amt = (x: any) => Math.abs(Number(x.net_cents) || 20000), big = Math.max(...done.map(p => amt(p.x)));
-  const n = done.length, rmax = n > 40 ? 14 : n > 20 ? 20 : 26;
-  const rad = (x: any) => Math.max(5, rmax * Math.sqrt(amt(x) / big));
-  const wonC = gold.reduce((t, p) => t + amt(p.x), 0), lostC = black.reduce((t, p) => t + amt(p.x), 0);
+  const SP = ['CBB', 'NBA', 'CFB', 'NFL'], isML = (x: any) => mkt(String(x.pick || '')) === 'ML';
+  const tally = (sp: string, ml: boolean) => { const g = done.filter(p => p.x.sport === sp && isML(p.x) === ml); return { w: g.filter(p => p.x.result === 'W').length, l: g.filter(p => p.x.result === 'L').length, net: g.reduce((t, p) => t + (Number(p.x.net_cents) || 0), 0) } };
+  const slots = [...SP.map(sp => ({ sp, ml: false })), ...SP.map(sp => ({ sp, ml: true }))];
+  const C = size / 2, R0 = size * 0.32, P = 92, span = Math.PI * 0.8;
+  const pos = (i: number, mid: number, dir: number) => { const a = mid + dir * (-span / 2 + span * i / 7); return { a, cx: C + R0 * Math.cos(a), cy: C + R0 * Math.sin(a) } };
+  const rad = (w: number, l: number) => Math.max(6, Math.min(38, 16 + 4 * (w - l)));
+  const gold = slots.map((s, i) => { const t = tally(s.sp, s.ml); return { ...s, ...pos(i, 0, 1), w: t.w, l: t.l, side: 'dog', name: s.ml ? 'Dog' : 'Spread', color: mixHex('#c9a24a', '#ffe23a', i / 7) } });
+  const gray = slots.map((s, i) => { const t = tally(s.sp, s.ml); return { ...s, ...pos(i, Math.PI, -1), w: t.l, l: t.w, side: 'fav', name: s.ml ? 'Fav' : 'Spread', color: mixHex('#9aa0a8', '#2e3136', i / 7) } });
+  const rec = (sp: string, ml: boolean) => { const t = tally(sp, ml); return <div key={sp} className="dp-rec"><b>{sp}</b><span>{t.w}–{t.l}</span><small className={tone(t.net)}>{t.w + t.l ? money(t.net) : '—'}</small></div> };
   return <div className="dp-ring">
-    <svg viewBox={`${-P} ${-P} ${size + 2 * P} ${size + 2 * P}`} width="100%" role="img" aria-label={`Dog Pound: dogs won ${gold.length}, favorites won ${black.length}`}>
-      {G.flatMap((g, i) => B.filter(b => b.x.sport === g.x.sport).map((b, j) => <path key={i + '-' + j} d={`M${g.cx},${g.cy} Q${C},${C} ${b.cx},${b.cy}`} fill="none" stroke="#8a8f98" strokeOpacity="0.4" strokeWidth="1" />))}
-      {[...G, ...B].map((p, i) => { const won = p.x.result === 'W', rr = rad(p.x), lx = C + (R0 + rr + 8) * Math.cos(p.a), ly = C + (R0 + rr + 8) * Math.sin(p.a), deg = p.a * 180 / Math.PI, flip = Math.cos(p.a) < 0;
-        return <g key={i}><title>{`${p.date} · ${p.x.sport} ${p.x.pick} ${p.x.odds > 0 ? '+' + p.x.odds : p.x.odds} · ${won ? 'DOG WON ' : 'FAV WON '}${money(Number(p.x.net_cents) || 0)}`}</title>
-          <circle cx={p.cx} cy={p.cy} r={rr} fill={won ? '#d4ac55' : '#7d828b'} stroke="#0f1114" strokeWidth="1.2" />
-          <text x={lx} y={ly} className={'dp-lbl ' + (won ? 'w' : 'l')} textAnchor={flip ? 'end' : 'start'} dominantBaseline="middle" transform={`rotate(${flip ? deg + 180 : deg} ${lx} ${ly})`}>{p.x.sport} {String(name(p.x)).slice(0, 16)}</text></g> })}
+    <svg viewBox={`${-P} ${-P} ${size + 2 * P} ${size + 2 * P}`} width="100%" role="img" aria-label="Dog Pound ring by sport">
+      {gold.map((g, i) => { const f = gray[i], n = g.w + g.l; return <path key={i} d={`M${g.cx},${g.cy} Q${C},${C} ${f.cx},${f.cy}`} fill="none" stroke={g.w >= g.l && n ? g.color : '#8a8f98'} strokeOpacity={n ? 0.55 : 0.15} strokeWidth={n ? Math.min(6, 1 + n * 0.6) : 1} /> })}
+      {[...gold, ...gray].map((n, i) => { const rr = rad(n.w, n.l), lx = C + (R0 + rr + 8) * Math.cos(n.a), ly = C + (R0 + rr + 8) * Math.sin(n.a), deg = n.a * 180 / Math.PI, flip = Math.cos(n.a) < 0, dog = n.side === 'dog';
+        return <g key={i}><title>{`${n.sp} ${n.name}: ${n.w}–${n.l}`}</title>
+          <circle cx={n.cx} cy={n.cy} r={rr} fill={n.color} stroke={dog ? '#0f1114' : '#6b7078'} strokeWidth="1" />
+          <text x={lx} y={ly} className={'dp-lbl ' + (dog ? 'w' : 'l')} textAnchor={flip ? 'end' : 'start'} dominantBaseline="middle" transform={`rotate(${flip ? deg + 180 : deg} ${lx} ${ly})`}>{n.sp} {n.name} {n.w}–{n.l}</text></g> })}
     </svg>
     <h3 className="dp-title">When we bet on the dogs, this is how they eat</h3>
-    <div className="dp-recs">{SO.filter(sp => done.some(p => p.x.sport === sp)).map(sp => { const w = gold.filter(p => p.x.sport === sp), l = black.filter(p => p.x.sport === sp), net = w.reduce((t, p) => t + amt(p.x), 0) - l.reduce((t, p) => t + amt(p.x), 0); return <div key={sp} className="dp-rec"><b>{sp}</b><span>{w.length}–{l.length}</span><small className={tone(net)}>{money(net)}</small></div> })}</div>
-    <div className="dp-key"><span><i className="l" />Favorite won · {black.length} · {money(-lostC)}</span><span><i className="w" />Dog won · {gold.length} · {money(wonC)}</span><span>Bigger dot = more money</span></div>
+    <div className="dp-row-lbl">SPREAD · WE TOOK THE POINTS</div>
+    <div className="dp-recs">{SP.map(sp => rec(sp, false))}</div>
+    <div className="dp-row-lbl">MONEYLINE · WE TOOK THE DOG TO WIN</div>
+    <div className="dp-recs">{SP.map(sp => rec(sp, true))}</div>
+    <div className="dp-key"><span><i style={{ background: '#c9a24a' }} />Dog covered</span><span><i style={{ background: '#ffe23a' }} />Dog won outright</span><span><i style={{ background: '#9aa0a8' }} />Fav covered</span><span><i style={{ background: '#2e3136', border: '1px solid #6b7078' }} />Fav won outright</span><span>More wins = bigger circle</span></div>
   </div>;
 }
 // Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
