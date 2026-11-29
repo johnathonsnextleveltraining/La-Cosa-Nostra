@@ -73,7 +73,7 @@ async function liveGrade(rows: any[]) {
 // so the side that made the most money has the bigger dots.
 export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }[]; size?: number }) {
   const done = plays.filter(p => p.x.result === 'W' || p.x.result === 'L');
-  if (!done.length) return <p className="ndl-note">The ring fills in once the first Dog Pound games go final.</p>;
+  if (!done.length) return <div className="dp-ring"><h3 className="dp-title">When we bet on the dogs, this is how they eat</h3><p className="ndl-note">The ring fills in once the first Dog Pound games go final.</p></div>;
   const SO = ['CBB', 'CFB', 'NBA', 'NFL'], so = (x: any) => (SO.indexOf(x.sport) + 5) % 5;
   const name = (x: any) => { const dog = teamOf(String(x.pick || '')); if (x.result === 'W') return dog; const t = String(x.matchup || '').split(/\s+at\s+/); return t.length === 2 ? (sameTeam(dog, t[0]) ? t[1] : t[0]) : 'Fav vs ' + dog };
   const gold = done.filter(p => p.x.result === 'W').sort((a, b) => so(a.x) - so(b.x)), black = done.filter(p => p.x.result === 'L').sort((a, b) => so(a.x) - so(b.x));
@@ -85,6 +85,7 @@ export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }
   const rad = (x: any) => Math.max(5, rmax * Math.sqrt(amt(x) / big));
   const wonC = gold.reduce((t, p) => t + amt(p.x), 0), lostC = black.reduce((t, p) => t + amt(p.x), 0);
   return <div className="dp-ring">
+    <h3 className="dp-title">When we bet on the dogs, this is how they eat</h3>
     <svg viewBox={`${-P} ${-P} ${size + 2 * P} ${size + 2 * P}`} width="100%" role="img" aria-label={`Dog Pound: dogs won ${gold.length}, favorites won ${black.length}`}>
       {G.flatMap((g, i) => B.filter(b => b.x.sport === g.x.sport).map((b, j) => <path key={i + '-' + j} d={`M${g.cx},${g.cy} Q${C},${C} ${b.cx},${b.cy}`} fill="none" stroke="#8a8f98" strokeOpacity="0.4" strokeWidth="1" />))}
       {[...G, ...B].map((p, i) => { const won = p.x.result === 'W', rr = rad(p.x), lx = C + (R0 + rr + 8) * Math.cos(p.a), ly = C + (R0 + rr + 8) * Math.sin(p.a), deg = p.a * 180 / Math.PI, flip = Math.cos(p.a) < 0;
