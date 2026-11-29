@@ -83,7 +83,9 @@ export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }
   const slots = [...SP.map(sp => ({ sp, ml: false })), ...SP.map(sp => ({ sp, ml: true }))];
   const C = size / 2, R0 = size * 0.32, P = 92, span = Math.PI * 0.8;
   const pos = (i: number, mid: number, dir: number) => { const a = mid + dir * (-span / 2 + span * i / 7); return { a, cx: C + R0 * Math.cos(a), cy: C + R0 * Math.sin(a) } };
-  const rad = (w: number, l: number) => Math.max(6, Math.min(38, 16 + 4 * (w - l)));
+  // Size scales to the biggest edge on the ring so a full month of games doesn't max every circle out.
+  const top = Math.max(3, ...slots.map(sl => { const t = tally(sl.sp, sl.ml); return Math.abs(t.w - t.l) }));
+  const rad = (w: number, l: number) => Math.max(6, Math.min(38, 18 + 18 * (w - l) / top));
   const gold = slots.map((s, i) => { const t = tally(s.sp, s.ml); return { ...s, ...pos(i, 0, 1), w: t.w, l: t.l, side: 'dog', name: s.ml ? 'Dog' : 'Spread', color: mixHex('#c9a24a', '#ffe23a', i / 7) } });
   const gray = slots.map((s, i) => { const t = tally(s.sp, s.ml); return { ...s, ...pos(i, Math.PI, -1), w: t.l, l: t.w, side: 'fav', name: s.ml ? 'Fav' : 'Spread', color: mixHex('#9aa0a8', '#2e3136', i / 7) } });
   const rec = (sp: string, ml: boolean) => { const t = tally(sp, ml); return <div key={sp} className="dp-rec"><b>{sp}</b><span>{t.w}–{t.l}</span><small className={tone(t.net)}>{t.w + t.l ? money(t.net) : '—'}</small></div> };
