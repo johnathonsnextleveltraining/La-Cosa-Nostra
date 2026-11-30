@@ -480,7 +480,8 @@ function renderLog(){
     h += `<div class="card" data-id="${e.id}"><div class="ex-head"><div class="ex-name fit">${esc(e.exercise)}</div>
       ${s.done&&st[0]==="pr"?`<span class="status s-pr">${st[1]}</span>`:''}<span class="chip">${esc(e.muscle||"")}</span><button class="more" data-act="edit">⋯</button></div>
       <div class="last">${lastTxt}</div><div class="setwrap"><div class="sets"><div></div><div class="hd">LBS</div><div></div><div class="hd">REPS</div>`;
-    setsOf(e).forEach(([wt,r],i)=>{ const pw=ps?ps[i][0]:null, pr=ps?ps[i][1]:null;
+    const pl=Array.isArray(e.plan)?e.plan:null;
+    setsOf(e).forEach(([wt,r],i)=>{ const pw=pl&&pl[i]&&pl[i][0]!=null?pl[i][0]:(ps?ps[i][0]:null), pr=pl&&pl[i]&&pl[i][1]!=null?pl[i][1]:(ps?ps[i][1]:null);
       h += `<div class="n">${i+1}</div><input inputmode="decimal" data-f="w${i+1}" value="${wt??""}" placeholder="${pw!=null?fmt1(pw):'lbs'}">
         <div class="x">×</div><input inputmode="numeric" data-f="r${i+1}" value="${r??""}" placeholder="${pr!=null?pr:'reps'}">`; });
     const pv=prev?stat(prev).vol:0;
@@ -650,7 +651,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1795868207";
+const APP_V="1796049867";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
