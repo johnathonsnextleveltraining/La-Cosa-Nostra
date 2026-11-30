@@ -85,12 +85,7 @@ export function LastNight({ data, sport, den }: { data: any; sport: string; den?
   const day = new Date(yest + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   return <div className="gm gm-last">
     <div className="gm-bar"><div><span>LAST NIGHT</span> <b>{day}</b>{sport !== 'All' ? <> · <b>{sport}</b></> : null}</div></div>
-    <div className="gm-last-total">
-      <div><small>SHORTLIST</small><b className={sl ? wl(sl) : ''}>{sl ? rec(sl) : '—'}</b><em className={sl ? tone(sl.net) : ''}>{sl ? money(sl.net) : 'No list'}</em></div>
-      <div><small>LOCKS</small><b className={wl(lockTot)}>{rec(lockTot)}</b><em className={tone(lockTot.net)}>{money(lockTot.net)}</em></div>
-      <div><small>LIONS DEN</small><b className={den ? wl(den) : ''}>{den ? rec(den) : '—'}</b><em>{den && den.w + den.l ? Math.round(100 * den.w / (den.w + den.l)) + '%' : 'No Den'}</em></div>
-      <div><small>CREW</small><b className={wl(crewTot)}>{rec(crewTot)}</b><em className={tone(crewTot.net)}>{money(crewTot.net)}</em></div>
-    </div>
+    {/* Boss 11/29: last night's Shortlist/Locks/Den/Crew boxes removed — the Get Money tiles up top show last night now */}
     {rows.length ? <div className="gm-strip gm-strip-last">{rows.map(r => <div key={r.n} role="button" tabIndex={0} onClick={() => setSheet(r.n)} className={'gm-box gm-tap' + (r.n === 'Johnny Biz' ? ' boss' : '')}>
       <img src={morning(r.n)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? 'art/johnny-free-face.webp' : pic(r.n) }} alt="" />
       <span>{SHORT[r.n]}</span>
