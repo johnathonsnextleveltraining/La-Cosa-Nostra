@@ -93,7 +93,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         {SPORTS.map(sp => {
           const t = box(sp), n = t.w + t.l;
           return <div key={sp} className={'kj-box' + (sport === sp ? ' sel' : '')}>
-            <SportMark sport={sp} />
+            <SportMark sport={sp} size={44} />
             <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : '—'}</b>
             <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' pending' : 'no plays'}</em>
             {n > 0 && <span>{t.w}-{t.l}{t.p ? '-' + t.p : ''}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
@@ -112,8 +112,9 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         const m6 = money6(String(r.pp.last6 || ''), mode);
         const word = r.side === 'away' && !r.g.neutral ? 'at' : 'vs';
         return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (c === 'W' ? ' w' : c === 'L' ? ' l' : '')}>
+          <SportMark sport={r.g.sport} size={46} />
           <div className="kj-teams">
-            <small>{r.g.sport} · {tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}</small>
+            <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}</small>
             <b className="kj-team"><R t={r.team} s={r.g.sport} /></b>
             <span className="kj-at">{word}</span>
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} /></b>
