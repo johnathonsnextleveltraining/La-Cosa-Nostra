@@ -723,3 +723,7 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .kj-rc.green b{color:#4ade80}.kj-rc.red b{color:#f87171}
 .kj-rc em{font-style:normal;font-size:10px;font-weight:700;color:#9aa0a8}
 .kj-rc.none{color:#6b7280}
+
+.kj-box-rec{font-size:15px;font-weight:800;color:#f1ece0;line-height:1.1}
+.kj-box-rec.green{color:#4ade80}.kj-box-rec.red{color:#f87171}
+.kj-box b{font-size:20px}

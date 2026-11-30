@@ -92,14 +92,8 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
   const day = view === 'today' ? days[0] : days[1];
   const rows = rowsFor(day?.games || [], mode, sport);
   const all = rowsFor(day?.games || [], mode, 'All');
-  const box = (sp: string) => {
-    const t = { w: 0, l: 0, p: 0, pend: 0, net: 0 };
-    for (const r of all.filter(x => x.g.sport === sp)) {
-      const b = betResult(covered(r.g, r.side, finals), mode);
-      if (b === 'W') { t.w++; t.net += WIN } else if (b === 'L') { t.l++; t.net -= RISK } else if (b === 'P') t.p++; else t.pend++;
-    }
-    return t;
-  };
+  // Boss 11/30: the trophy boxes show Predator + Prey together for the night (same as Get Money): record, win %, money
+  const box = (sp: string) => recOf(day?.games || [], ['pred', 'prey'], sp, finals);
 
   return <div className={'kj ' + mode}>
     <div className="kj-switches">
@@ -120,9 +114,10 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
           const t = box(sp), n = t.w + t.l;
           return <div key={sp} className={'kj-box' + (sport === sp ? ' sel' : '')}>
             <SportMark sport={sp} size={44} />
-            <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : '—'}</b>
-            <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' pending' : 'no plays'}</em>
-            {n > 0 && <span>{t.w}-{t.l}{t.p ? '-' + t.p : ''}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
+            <strong className={'kj-box-rec ' + (n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : '')}>{n ? `${t.w}-${t.l}${t.p ? '-' + t.p : ''}` : '—'}</strong>
+            <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : t.pend ? t.pend + ' live' : 'no plays'}</b>
+            <em className={tone(t.net)}>{n ? usd(t.net) : ''}</em>
+            {n > 0 && t.pend > 0 && <span>{t.pend} still live</span>}
           </div>;
         })}
       </div>
