@@ -228,6 +228,8 @@ body.her::before{background:#00343A}
 .modal{position:fixed;inset:0;background:rgba(4,9,17,.72);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .modal .sheet{margin-top:auto;flex:none}
 html.lock,html.lock body{overflow:hidden}
+body.him .sheet{background:#0d1012}
+body.her .sheet{background:#00343A}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
 .sheet h3{margin:0 0 12px;font-family:"Saira Stencil One";font-weight:400;color:var(--me);font-size:20px}
 .sheet label{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--muted);margin:10px 0 5px}
@@ -734,7 +736,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796082609";
+const APP_V="1796082717";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
