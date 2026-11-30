@@ -695,3 +695,9 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .kj-m6{font-style:normal;font-size:14px;font-weight:800}
 .kj-right small{font-size:9px;letter-spacing:.08em;color:#9aa0a8;text-transform:uppercase}
 .kj-res{font-size:10px;font-weight:800;letter-spacing:.06em;margin-top:4px}
+.kj-row.w{border-color:#d4ac55}
+.kj-box svg{display:block}
+.br-title .kj-lion{border-radius:50%}
+.br-title:has(.kj-lion){flex-wrap:nowrap;justify-content:flex-start}
+.br-title .kj-lion{height:64px;margin:0;flex-shrink:0}
+@media(max-width:480px){.br-title:has(.kj-lion) h1{font-size:30px;line-height:1.05}.br-title .kj-lion{height:56px}}

@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
+import { SportMark } from './sporticons.tsx';
 
 const SPORTS = ['CBB', 'NBA', 'CFB', 'NFL'];
 const RISK = 20000, WIN = Math.round(20000 * 100 / 110); // $200 at -110 (we don't store the spread price on every game)
@@ -92,7 +93,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         {SPORTS.map(sp => {
           const t = box(sp), n = t.w + t.l;
           return <div key={sp} className={'kj-box' + (sport === sp ? ' sel' : '')}>
-            <small>{sp}</small>
+            <SportMark sport={sp} />
             <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : '—'}</b>
             <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' pending' : 'no plays'}</em>
             {n > 0 && <span>{t.w}-{t.l}{t.p ? '-' + t.p : ''}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
