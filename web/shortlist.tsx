@@ -119,7 +119,7 @@ export default function Shortlist({ revision, sports, op = 'shortlists', title =
   const days = rows.map(s => ({ date: s.date as string, plays: ((s.plays || []) as any[]).filter(keep) })).filter(s => s.plays.length);
   const all = blank(), bySport: Record<string, Rec> = {};
   for (const s of days) for (const x of s.plays) { add(all, x); add(bySport[x.sport] ||= blank(), x) }
-  const latest = days[0]; const shown = open || latest?.date;
+  const latest = days[0]; const shown = (open && days.some(d => d.date === open)) ? open : latest?.date; // Boss 11/29: a day picked under All Sports may have no plays in the sport filter; fall back to the latest day that does
   const roi = all.risk ? Math.round(1000 * all.net / all.risk) / 10 : null;
   return <>{head}
     <div className="panel sl-panel">
