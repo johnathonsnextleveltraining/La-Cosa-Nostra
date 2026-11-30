@@ -195,3 +195,11 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - **Big Board removed (Boss 11/29):** gone from the menu. Its jailhouse crew picture (art/jailhouse-crew.webp, .bb-crew) now sits top-right on Numbers Don't Lie; the NDL GrowthIcon under the title is gone. Page code still exists if he ever wants it back.
 - **Page cover photos (Boss 11/29):** Numbers Don't Lie banner = Nino's striped crew (art/banner-ndl*.webp), Dog Pound banner = orange-jumpsuit yard crew (art/banner-dogpound*.webp, from Drive 'Lion Joins the Prison Yard Workout'). Other pages keep the Est 2026 banner. Originals in art-source/.
 - **Hova research rules from 11/30 (`rules:hova_research_20261130`, Boss 11/29):** Den = CBB road side always, NBA only Best Away/Worst Home, CFB Best Away/Worst Home fade, NFL none; NBA dogs +200-285 = ML; NBA totals Under after a 4+ drop (needs injury-adjusted projection); NFL road favs laying 3 or less = lane; CBB 15+ no rule. Review 12/7 with Nino. READ BEFORE EVERY CARD.
+
+## Lions Den = Predator & Prey (Boss 11/30)
+- Rules: `lcn.settings rules:den_predator_prey_20261130`. Predator = 76%+ ATS (min games CBB/CFB/NFL 5, NBA 8) on the full slate; top 4 per sport in the Den (5 on a tie, tiebreak straight-up win %, then avg cover). Prey = 25% or worse ATS, fade; bottom 4 in the Den.
+- Kill switch: Predator off after 3 straight ATS losses, Prey off after 3 straight covers.
+- Road layer: Predator on the road / Prey at home = LOCK LOOK. Predator vs Prey = bet Predator. Predator vs Predator / Prey vs Prey = road team. Predator at home / Prey on the road = card only.
+- Data: `lcn.ats_games` (every game, closing home spread from the Den line cache or Hova's ESPN snapshot). `lcn.pp_teams(d)`, `lcn.build_predator_prey(d)` -> `pp:<date>`. Built daily by `lcn.auto_grade()` after 4 AM CT. App: `web/predprey.tsx`, API op `predprey`.
+- First 3-day backtest (11/27-11/29): road-side plays 20-10 in CBB, home-side plays 7-15. Watch it.
+- OLD Den (Best/Worst Home/Away + bet-the-road-team research) is in the retirement home: `rules:den_retired_20261130`. Still built every day by the app (`web/den.ts`) and graded; reviewed at the 12/7 meeting (keep as filter or pull the plug).

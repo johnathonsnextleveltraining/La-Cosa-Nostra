@@ -591,3 +591,61 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gm-tile-rec{font-size:20px;font-weight:800;color:#f1ece0}
 .gm-tile-net{font-size:12px;font-weight:700;color:#9aa0a8}.gm-tile-net small{font-weight:500;color:#9aa0a8}
 @media(max-width:420px){.gm-tile-rec{font-size:17px}.gm-tile-name{font-size:9px;letter-spacing:.06em}}
+/* Boss 11/30: Lions Den = Predator & Prey */
+.pp-recs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.pp-rec{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:1px solid #3a3427;border-radius:12px;background:#12151a;text-align:center}
+.pp-rec small{font-size:9px;letter-spacing:.08em;color:#9aa0a8}
+.pp-rec b{font-size:20px;font-weight:800;color:#f1ece0}
+.pp-rec em{font-style:normal;font-size:11px;color:#9aa0a8}
+.pp-sport{margin:18px 0}
+.pp-sport-h{font-size:14px;letter-spacing:.14em;color:#d4ac55;margin:0 0 8px}
+.pp-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pp-col{padding:12px}
+.pp-col-head{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #2a3035}
+.pp-col-head b{font-size:15px;letter-spacing:.1em}
+.pp-col-head small{font-size:9px;letter-spacing:.08em;color:#9aa0a8}
+.pp-col.pred .pp-col-head b{color:#d4ac55}
+.pp-col.prey .pp-col-head b{color:#f87171}
+.pp-team{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1d2227}
+.pp-team:last-child{border-bottom:0}
+.pp-rank{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:#1d2227;color:#c9ced4}
+.pp-team.pred .pp-rank{background:#d4ac55;color:#12151a}
+.pp-team.prey .pp-rank{background:#7f2a2a;color:#f6dada}
+.pp-team-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pp-team-main b{font-size:14px;color:#f1ece0}
+.pp-team-main small{font-size:11px;color:#9aa0a8}
+.pp-team-rec{display:flex;flex-direction:column;align-items:flex-end}
+.pp-team-rec strong{font-size:17px;font-weight:800}
+.pp-team.pred .pp-team-rec strong{color:#4ade80}
+.pp-team.prey .pp-team-rec strong{color:#f87171}
+.pp-team-rec em{font-style:normal;font-size:10px;color:#9aa0a8}
+.pp-dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:3px}
+.pp-dots i{width:7px;height:7px;border-radius:50%;background:#f87171}
+.pp-dots i.w{background:#4ade80}
+.pp-full-btn{margin-top:8px;width:100%;padding:8px;border:1px dashed #3a3427;border-radius:10px;background:transparent;color:#c9ced4;font-size:12px}
+.pp-full{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.pp-full small{display:block;font-size:9px;letter-spacing:.08em;color:#9aa0a8;margin-bottom:4px}
+.pp-chip{display:inline-block;margin:0 5px 5px 0;padding:3px 8px;border-radius:999px;font-size:11px;border:1px solid #2a3035;color:#e6e1d4}
+.pp-chip.pred{border-color:#6b5a2c}
+.pp-chip.prey{border-color:#6e3d3d}
+.pp-chip.off{color:#9aa0a8}
+.pp-games-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+.pp-games-head h3{font-size:16px}
+.pp-games-head h3 span{font-size:11px;color:#9aa0a8;margin-left:6px}
+.pp-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.pp-game{border:1px solid #2a3035;border-radius:12px;background:#12151a;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.pp-game.w{border-color:#2f5c43}
+.pp-game.l{border-color:#6e3d3d}
+.pp-game-top{display:flex;justify-content:space-between;align-items:center}
+.pp-game-top small{font-size:10px;color:#9aa0a8;letter-spacing:.06em}
+.pp-lock{font-size:9px;font-weight:800;letter-spacing:.1em;padding:2px 7px;border-radius:999px;background:#d4ac55;color:#12151a}
+.pp-match{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#e6e1d4}
+.pp-at{font-size:10px;color:#6b7178}
+.pp-tag{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.06em;padding:1px 6px;border-radius:999px;margin-left:4px;vertical-align:middle}
+.pp-tag.pred{background:#2d2614;color:#d4ac55}
+.pp-tag.prey{background:#2d1616;color:#f87171}
+.pp-play{display:flex;flex-direction:column;gap:2px;border-top:1px solid #1d2227;padding-top:6px}
+.pp-play b{font-size:14px;color:#f1ece0}
+.pp-play small{font-size:11px;color:#9aa0a8}
+.pp-play strong{font-size:12px}
+@media(max-width:800px){.pp-cols{grid-template-columns:1fr}.pp-recs{grid-template-columns:repeat(2,1fr)}}

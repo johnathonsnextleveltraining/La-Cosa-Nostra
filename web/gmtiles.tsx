@@ -2,6 +2,7 @@
 // They follow the TONIGHT / LAST NIGHT switch: tonight's record so far, or last night's final.
 import { useEffect, useState } from 'react';
 import { api } from './adapter.ts';
+import { usePredPreyRecord } from './predprey.tsx';
 
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 type Rec = { w: number; l: number; p: number; net: number | null; pending?: number };
@@ -34,7 +35,8 @@ export default function GmTiles({ data, sport, day, den, icons }: { data: any; s
     for (const l of ls) { if (l.result === 'W') out.w++; else if (l.result === 'L') out.l++; else if (l.result === 'Push') out.p++; else { out.pending!++; continue } out.net! += Number(l.net) || 0 }
     return out;
   })();
-  const denRec: Rec | null = den && (den.w + den.l + den.p) ? { w: den.w, l: den.l, p: den.p, net: null } : null;
+  // Boss 11/30: the Den tile is Predator & Prey now (ATS record, no money)
+  const denRec: Rec | null = usePredPreyRecord(day, sport, data?.revision);
   return <div className="gm-tiles">
     <Tile icon={icons.locks} name="Crew Locks" r={locks} />
     <Tile icon={icons.den} name="Lions Den" r={denRec} />
