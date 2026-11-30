@@ -225,7 +225,9 @@ body.her::before{background:#00343A}
 .bigwho button.him.on{border-color:#87CEEB;color:#87CEEB}
 .bigwho button.her.on{border-color:#A5ACAF;color:#A5ACAF}
 
-.modal{position:fixed;inset:0;background:rgba(4,9,17,.72);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(4,9,17,.72);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.modal .sheet{margin-top:auto;flex:none}
+html.lock,html.lock body{overflow:hidden}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
 .sheet h3{margin:0 0 12px;font-family:"Saira Stencil One";font-weight:400;color:var(--me);font-size:20px}
 .sheet label{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--muted);margin:10px 0 5px}
@@ -249,12 +251,21 @@ body.her::before{background:#00343A}
 .cal .dd.logged{background:var(--card2)}
 .cal .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:11px;color:var(--muted)}.cal .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 body.him .cal .dd,body.him .cal .wk,body.him .cal .mon button{border-radius:4px}
-.q{margin:12px 0 4px;font-weight:800;font-size:14px;color:var(--me);letter-spacing:.5px}
+.q{margin:16px 0 6px;font-weight:800;font-size:18px;color:var(--me);letter-spacing:.5px}
 .opts{display:flex;flex-direction:column;gap:6px}
-.opt{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:14px;font-weight:600}
-.opt .k{width:24px;height:24px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:1px solid var(--line)}
-.opt.on{border-color:var(--me);border-width:2px}.opt.on .k{background:var(--me);color:#0b0d0e;border-color:var(--me)}
-.sheet.tall{max-height:88vh;overflow:auto}
+.opt{--oc:var(--me);display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border:2px solid var(--oc);border-radius:10px;background:var(--oc);color:#0b0d0e;font-size:17px;font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.her .opt{--oc:#4CBB17}
+.opt.off{background:transparent;color:var(--oc);border-style:dashed}
+body.him .opt{border-radius:4px}
+.opt .k{width:28px;height:28px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:2px solid #0b0d0e}
+.opt.off .k{border-color:var(--oc)}
+.opt.on{background:#000;color:#fff;border-style:solid}.opt.on .k{background:var(--oc);color:#0b0d0e;border-color:var(--oc)}
+.alloff{width:100%;margin-top:6px;padding:13px;border-radius:10px;border:2px dashed var(--me);background:transparent;color:var(--me);font-size:16px;font-weight:800;letter-spacing:1px}
+body.her .alloff{border-color:#4CBB17;color:#4CBB17}
+#dcal{width:100%;font-size:20px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:center}
+.cal .dd .off{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.cal .dots i.o{background:transparent!important;border:1.5px solid var(--muted)}
+
 .wklist{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:0 -2px;padding:0 2px}
 .wkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
 .wkrow b{font-family:"Saira Stencil One";font-weight:400;font-size:19px;color:var(--me);letter-spacing:.5px}
@@ -596,9 +607,9 @@ function renderLogin(){
 function logout(){ S.code=""; store.set("code",""); render(); }
 
 // ---------- modal ----------
-function sheet(html){ const m=document.getElementById("modal"); m.innerHTML=`<div class="modal"><div class="sheet">${html}</div></div>`;
+function sheet(html){ document.documentElement.classList.add("lock"); const m=document.getElementById("modal"); m.innerHTML=`<div class="modal"><div class="sheet">${html}</div></div>`;
   m.firstChild.addEventListener("click", ev=>{ if(ev.target===m.firstChild) closeSheet(); }); }
-function closeSheet(){ document.getElementById("modal").innerHTML=""; }
+function closeSheet(){ document.getElementById("modal").innerHTML=""; document.documentElement.classList.remove("lock"); }
 
 
 // ---------- calendar ----------
@@ -624,22 +635,22 @@ function renderCal(){
     h+= tw ? `<div class="wk ${tw>L?'fut':''}">WEEK<b>${tw}</b></div>` : `<div class="wk none"></div>`;
     for(let i=0;i<7;i++){
       const d=iso(cur), lg=dayLog(p,d);
-      const dots = lg ? DQ.map(([k])=>lg[k]?`<i style="background:${DQC[lg[k]-1]}"></i>`:'').join("") : "";
-      h+=`<div class="dd ${cur.getMonth()!==m.getMonth()?'out':''} ${d===todayI?'today':''} ${lg?'logged':''}" data-act="day" data-d="${d}"><div class="n">${cur.getDate()}</div><div class="dots">${dots}</div>${lg&&lg.cals?`<div class="c">${fmt(lg.cals)} cal</div>`:''}</div>`;
+      const allOff = lg && DQ.every(([k])=>lg[k]===0);
+      const dots = lg && !allOff ? DQ.map(([k])=>lg[k]===0?`<i class="o"></i>`:(lg[k]?`<i style="background:${DQC[lg[k]-1]}"></i>`:'')).join("") : "";
+      h+=`<div class="dd ${cur.getMonth()!==m.getMonth()?'out':''} ${d===todayI?'today':''} ${lg?'logged':''}" data-act="day" data-d="${d}"><div class="n">${cur.getDate()}</div>${allOff?'<div class="off">OFF</div>':`<div class="dots">${dots}</div>`}${lg&&lg.cals?`<div class="c">${fmt(lg.cals)} cal</div>`:''}</div>`;
       cur.setDate(cur.getDate()+1);
     }
   }
-  h+=`</div><div class="legend">${DQC.map((c,i)=>`<span><i style="background:${c}"></i>${i+1}</span>`).join("")}<span>dots = sore · strong · cardio</span></div></div>`;
+  h+=`</div><div class="legend">${DQC.map((c,i)=>`<span><i style="background:${c}"></i>${i+1}</span>`).join("")}<span><i class="o" style="border:1.5px solid var(--muted)"></i>off</span><span>dots = sore · strong · cardio</span></div></div>`;
   return h;
 }
 function daySheet(d){
-  const p=S.who, lg=dayLog(p,d)||{}; S.dl={sore:lg.sore||null,strong:lg.strong||null,cardio:lg.cardio||null,d};
+  const p=S.who, lg=dayLog(p,d)||{}; S.dl={sore:lg.sore??null,strong:lg.strong??null,cardio:lg.cardio??null,d};
   const [y,mo,dd]=d.split("-").map(Number); const nice=new Date(y,mo-1,dd).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
   const tw=trainWeek(p,monOf(new Date(y,mo-1,dd)));
-  sheet(`<h3>${esc(nice.toUpperCase())}${tw?` · WEEK ${tw}`:''}</h3>`+DQ.map(([k,q,os])=>`<div class="q">${q}</div><div class="opts">`+os.map((o,i)=>`<button class="opt ${S.dl[k]===i+1?'on':''}" data-act="dq" data-k="${k}" data-v="${i+1}"><span class="k">${i+1}</span>${esc(o)}</button>`).join("")+`</div>`).join("")+
+  sheet(`<h3>${esc(nice.toUpperCase())}${tw?` · WEEK ${tw}`:''}</h3><button class="alloff" data-act="alloff">MARK WHOLE DAY OFF</button>`+DQ.map(([k,q,os])=>`<div class="q">${q}</div><div class="opts">`+os.map((o,i)=>`<button class="opt ${S.dl[k]===i+1?'on':''}" data-act="dq" data-k="${k}" data-v="${i+1}"><span class="k">${i+1}</span>${esc(o)}</button>`).join("")+`<button class="opt off ${S.dl[k]===0?'on':''}" data-act="dq" data-k="${k}" data-v="0"><span class="k">–</span>Off day</button></div>`).join("")+
    `<div class="q">How many calories did you burn?</div><input id="dcal" inputmode="numeric" value="${lg.cals??""}" placeholder="calories">
     <div class="btns"><button data-act="close">CANCEL</button><button class="go" data-act="daysave">SAVE</button></div>`);
-  document.querySelector("#modal .sheet").classList.add("tall");
 }
 
 // ---------- events ----------
@@ -670,6 +681,7 @@ document.addEventListener("click", async ev=>{
     return; }
   if(act==="calm"){ S.calM=new Date(S.calM.getFullYear(), S.calM.getMonth()+(+t.dataset.d), 1); render(); return; }
   if(act==="day"){ daySheet(t.dataset.d); return; }
+  if(act==="alloff"){ for(const [k] of DQ){ S.dl[k]=0; } document.querySelectorAll("#modal .opt").forEach(b=>b.classList.toggle("on", b.dataset.v==="0")); return; }
   if(act==="dq"){ S.dl[t.dataset.k]=+t.dataset.v; t.parentElement.querySelectorAll(".opt").forEach(b=>b.classList.toggle("on", b===t)); return; }
   if(act==="daysave"){ const c=document.getElementById("dcal").value.trim().replace(/,/g,""); const a={person:S.who, d:S.dl.d, sore:S.dl.sore, strong:S.dl.strong, cardio:S.dl.cardio, cals:c===""||isNaN(+c)?null:Math.round(+c)};
     try{ const r=await api("daylog",a); const D=S.data.days; const i=D.findIndex(x=>x.person===a.person&&String(x.d).slice(0,10)===a.d); if(i>=0) D[i]=r; else D.push(r); store.set("data",S.data); closeSheet(); showSave("Day saved ✓","ok"); render(); }catch(err){ showSave("Couldn't save — no signal","err"); } return; }
@@ -722,7 +734,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796082051";
+const APP_V="1796082609";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
