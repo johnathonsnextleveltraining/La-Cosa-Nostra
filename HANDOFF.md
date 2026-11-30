@@ -204,3 +204,11 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Data: `lcn.ats_games` (every game, closing home spread from the Den line cache or Hova's ESPN snapshot). `lcn.pp_teams(d)`, `lcn.build_predator_prey(d)` -> `pp:<date>`. Built daily by `lcn.auto_grade()` after 4 AM CT. App: `web/predprey.tsx`, API op `predprey`.
 - First 3-day backtest (11/27-11/29): road-side plays 20-10 in CBB, home-side plays 7-15. Watch it.
 - OLD Den (Best/Worst Home/Away + bet-the-road-team research) is in the retirement home: `rules:den_retired_20261130`. Still built every day by the app (`web/den.ts`) and graded; reviewed at the 12/7 meeting (keep as filter or pull the plug).
+
+## 11/30 session notes (read this first in a new thread)
+- Dog Pound sorting (rules:dog_verdict_20261130, TEST): LIVE DOG = can go in the Pound. MIXED = locked out. FADE DOG only when a fade flag has 5+ graded dogs that LOST money (lcn.dog_flag_money); otherwise PASS (no dog, no fav). Gate (lcn.hova_dog_gate) blocks MIXED + FADE DOG, plus Hova's private dog rules (rules:hova_dogpound_20261128 — SECRET, never share with Nino/G or the Sit-Down).
+- Weekend 11/27-29 report: Shortlist 10-5 +$986. CBB Unders 40-26 trust; Paulie Overs 38-51 kill. FADE DOG dogs made +$1,736 (label was wrong on price) -> fixed above.
+- Small-school ATS study: study:cbb_small_school_ats_20261130 (now covered by Predator & Prey).
+- Research rules live from 11/30: rules:hova_research_20261130 (Den road-team part retired into Predator & Prey road layer) + lock diversity: max 2 locks sharing one thesis.
+- 12/7 meeting (scheduled task, fires into the OLD thread): NFL/CFB rules review + old Den vs Predator & Prey. If Boss is in a new thread, run it there when he asks.
+- Art: Boss's league logos/trophies in docs/art/logo-*.webp (his images, private app).
