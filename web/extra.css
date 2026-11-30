@@ -649,3 +649,49 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .pp-play small{font-size:11px;color:#9aa0a8}
 .pp-play strong{font-size:12px}
 @media(max-width:800px){.pp-cols{grid-template-columns:1fr}.pp-recs{grid-template-columns:repeat(2,1fr)}}
+/* Boss 11/30: King of the Jungle (Predator & Prey) */
+.gm-tile-name{white-space:normal;line-height:1.15}
+.kj-switches{display:flex;flex-direction:column;gap:8px;margin:4px 0 14px}
+.kj-switch{display:grid;grid-template-columns:1fr 1fr;border:1px solid #2a3035;border-radius:12px;overflow:hidden;background:#12151a}
+.kj-switch button{padding:11px 6px;font-size:13px;font-weight:800;letter-spacing:.12em;color:#9aa0a8;background:transparent}
+.kj-switch button.on{background:#d4ac55;color:#12151a}
+.kj-switch button.pred.on{background:#4ade80;color:#0b1a10}
+.kj-switch button.prey.on{background:#f87171;color:#1f0b0b}
+.kj-hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.kj-pic{width:100%;height:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid #2a3035}
+.kj-boxes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.kj-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid #2a3035;border-radius:12px;background:#12151a;padding:6px 4px;text-align:center}
+.kj-box.sel{border-color:#d4ac55}
+.kj-box small{font-size:11px;font-weight:800;letter-spacing:.12em;color:#d4ac55}
+.kj-box b{font-size:24px;font-weight:800;color:#f1ece0;line-height:1.1}
+.kj-box em{font-style:normal;font-size:13px;font-weight:700;color:#9aa0a8}
+.kj-box span{font-size:10px;color:#9aa0a8}
+.kj-list-head{margin:20px 0 10px}
+.kj-list-head h3{font-size:16px}
+.kj-list-head h3 span{font-size:10px;letter-spacing:.1em;color:#9aa0a8;margin-left:6px}
+.kj-list-head small{font-size:11px;color:#9aa0a8}
+.kj-list{display:flex;flex-direction:column;gap:8px}
+.kj-row{display:flex;justify-content:space-between;gap:10px;border:1px solid #2a3035;border-radius:12px;background:#12151a;padding:10px 12px}
+.kj-row.w{border-color:#2f5c43}
+.kj-row.l{border-color:#6e3d3d}
+.kj-teams{display:flex;flex-direction:column;gap:1px;min-width:0}
+.kj-teams small{font-size:10px;letter-spacing:.06em;color:#9aa0a8;margin-bottom:3px}
+.kj-team,.kj-opp{font-size:15px;font-weight:800}
+.kj.pred .kj-team{color:#4ade80}
+.kj.pred .kj-opp{color:#facc15}
+.kj.prey .kj-team{color:#f87171}
+.kj.prey .kj-opp{color:#a78bfa}
+.kj-at{font-size:11px;font-weight:700;color:#ffffff;letter-spacing:.08em}
+.kj-dots{display:inline-flex;gap:5px;margin-top:7px}
+.kj-dots i{width:10px;height:10px;border-radius:50%;border:2px solid #4ade80;background:transparent;box-sizing:border-box}
+.kj-dots.pred i.on{background:#4ade80}
+.kj-dots.prey i{border-color:#f87171}
+.kj-dots.prey i.on{background:#f87171}
+.kj-dots i.none{border-color:#2a3035}
+.kj-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;flex:0 0 auto}
+.kj-ats{font-size:20px;font-weight:800}
+.kj.pred .kj-ats{color:#4ade80}
+.kj.prey .kj-ats{color:#f87171}
+.kj-m6{font-style:normal;font-size:14px;font-weight:800}
+.kj-right small{font-size:9px;letter-spacing:.08em;color:#9aa0a8;text-transform:uppercase}
+.kj-res{font-size:10px;font-weight:800;letter-spacing:.06em;margin-top:4px}

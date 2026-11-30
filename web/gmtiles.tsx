@@ -39,7 +39,7 @@ export default function GmTiles({ data, sport, day, den, icons }: { data: any; s
   const denRec: Rec | null = usePredPreyRecord(day, sport, data?.revision);
   return <div className="gm-tiles">
     <Tile icon={icons.locks} name="Crew Locks" r={locks} />
-    <Tile icon={icons.den} name="Lions Den" r={denRec} />
+    <Tile icon={icons.den} name="King of the Jungle" r={denRec} />
     <Tile icon={icons.dog} name="Dog Pound" r={fromList(lists.dog)} />
     <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} />
   </div>;
