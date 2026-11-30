@@ -16,6 +16,15 @@ const RISK = 20000, WIN = Math.round(20000 * 100 / 110); // $200 at -110 (we don
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
 const md = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+// Boss 11/30: show the spread with each game. Crew price from the morning ESPN/DraftKings snapshot, closing line as a fallback.
+const fmtLine = (v: any) => { const n = Number(v); if (v == null || v === '' || !isFinite(n)) return ''; return n === 0 ? 'PK' : (n > 0 ? '+' : '') + n };
+function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals: Record<string, any>) {
+  const l = lines[g.sport + ':' + g.eid];
+  if (l) return fmtLine(side === 'home' ? l.hsl : l.asl);
+  const f = finals[g.sport + ':' + g.eid];
+  if (f?.home_spread != null) return fmtLine(side === 'home' ? Number(f.home_spread) : -Number(f.home_spread));
+  return '';
+}
 const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 
 type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean };
@@ -111,13 +120,14 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         const c = betResult(covered(r.g, r.side, finals), mode);
         const m6 = money6(String(r.pp.last6 || ''), mode);
         const word = r.side === 'away' && !r.g.neutral ? 'at' : 'vs';
+        const tl = lineFor(r.g, r.side, res.lines || {}, finals), ol = lineFor(r.g, r.side === 'away' ? 'home' : 'away', res.lines || {}, finals);
         return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (c === 'W' ? ' w' : c === 'L' ? ' l' : '')}>
           <SportMark sport={r.g.sport} size={46} />
           <div className="kj-teams">
             <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}</small>
-            <b className="kj-team"><R t={r.team} s={r.g.sport} /></b>
+            <b className="kj-team"><R t={r.team} s={r.g.sport} />{tl && <span className="kj-line"> {tl}</span>}</b>
             <span className="kj-at">{word}</span>
-            <b className="kj-opp"><R t={r.opp} s={r.g.sport} /></b>
+            <b className="kj-opp"><R t={r.opp} s={r.g.sport} />{ol && <span className="kj-line"> {ol}</span>}</b>
             <Dots seq={r.pp.last6} mode={mode} />
           </div>
           <div className="kj-right">
