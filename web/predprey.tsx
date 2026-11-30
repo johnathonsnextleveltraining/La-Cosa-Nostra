@@ -16,7 +16,7 @@ const RISK = 20000, WIN = Math.round(20000 * 100 / 110); // $200 at -110 (we don
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
 const md = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-// Boss 11/30: show the spread with each game. Crew price from the morning ESPN/DraftKings snapshot, closing line as a fallback.
+// Boss 11/30: show the spread only on the team we bet (Predator = the team, Prey = the opponent). Crew price from the morning ESPN/DraftKings snapshot, closing line as a fallback.
 const fmtLine = (v: any) => { const n = Number(v); if (v == null || v === '' || !isFinite(n)) return ''; return n === 0 ? 'PK' : (n > 0 ? '+' : '') + n };
 function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals: Record<string, any>) {
   const l = lines[g.sport + ':' + g.eid];
@@ -125,9 +125,9 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
           <SportMark sport={r.g.sport} size={46} />
           <div className="kj-teams">
             <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}</small>
-            <b className="kj-team"><R t={r.team} s={r.g.sport} />{tl && <span className="kj-line"> {tl}</span>}</b>
+            <b className="kj-team"><R t={r.team} s={r.g.sport} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>
             <span className="kj-at">{word}</span>
-            <b className="kj-opp"><R t={r.opp} s={r.g.sport} />{ol && <span className="kj-line"> {ol}</span>}</b>
+            <b className="kj-opp"><R t={r.opp} s={r.g.sport} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
             <Dots seq={r.pp.last6} mode={mode} />
           </div>
           <div className="kj-right">
