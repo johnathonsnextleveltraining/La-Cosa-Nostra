@@ -711,3 +711,15 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 /* Boss 11/30: Locked & Loaded cover = cell block crew (art/banner-lnl.webp); the orange-suits yard pic is gone, The Yard is a plain button */
 .shell.shell-lnl{--bh:calc(var(--st) + var(--bw)*.5475)}
 .lk2-yard.noimg span{position:static;display:block;padding:12px 8px;background:#12151a}
+
+/* Boss 11/30: King of the Jungle records by sport */
+.kj-recs{width:100%;margin-top:12px;border-collapse:separate;border-spacing:0;border:1px solid #2a3035;border-radius:12px;background:#12151a;overflow:hidden;font-size:12px}
+.kj-recs th,.kj-recs td{padding:7px 4px;text-align:center;border-bottom:1px solid #1e2328}
+.kj-recs thead th{font-size:10px;font-weight:800;letter-spacing:.08em;color:#d4ac55}
+.kj-recs tbody th{font-weight:800;color:#f1ece0;text-align:left;padding-left:10px}
+.kj-recs tbody tr:last-child th,.kj-recs tbody tr:last-child td{border-bottom:0;border-top:1px solid #2a3035}
+.kj-recs tr.sel th{color:#d4ac55}
+.kj-rc b{display:block;font-size:14px;font-weight:800;color:#f1ece0}
+.kj-rc.green b{color:#4ade80}.kj-rc.red b{color:#f87171}
+.kj-rc em{font-style:normal;font-size:10px;font-weight:700;color:#9aa0a8}
+.kj-rc.none{color:#6b7280}
