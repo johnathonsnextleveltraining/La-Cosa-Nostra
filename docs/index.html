@@ -676,10 +676,19 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .section-title h2 span.lk2-daynet.green{color:#4ade80;border-color:#2e6b52}.section-title h2 span.lk2-daynet.red{color:#f87171;border-color:#6b2e2e}
 /* Boss 11/29: lock money as big as the title, no box */
 .section-title h2 span.lk2-daynet{font:inherit;font-size:1em;letter-spacing:inherit;border:0;padding:0;margin-left:10px;background:none;vertical-align:baseline}
+
+/* Boss 11/29: Get Money tiles (Locks, Lions Den, Dog Pound, Shortlist) above the sports menu */
+.gm-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.gm-tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:1px solid #3a3427;border-radius:12px;background:#12151a;text-align:center;min-width:0}
+.gm-tile-icon{height:36px;display:flex;align-items:center;justify-content:center;color:#d4ac55}
+.gm-tile-name{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9aa0a8;white-space:nowrap}
+.gm-tile-rec{font-size:20px;font-weight:800;color:#f1ece0}
+.gm-tile-net{font-size:12px;font-weight:700;color:#9aa0a8}.gm-tile-net small{font-weight:500;color:#9aa0a8}
+@media(max-width:420px){.gm-tile-rec{font-size:17px}.gm-tile-name{font-size:9px;letter-spacing:.06em}}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=5cfce6ba"></script>
+<script src="app.js?v=ce4136cc"></script>
 </body>
 </html>

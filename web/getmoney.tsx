@@ -31,8 +31,9 @@ const legsOf = (p: any): any[] => {
 const STATUS: Record<string, string> = { W: '✓', L: '✕', Push: '∞', up: '▲', down: '▼', even: '=' };
 
 // Boss 11/26: TONIGHT / LAST NIGHT switch. Last night = just the crew's records and money, no games.
-export default function GetMoney({ data, sport, den }: { data: any; sport: string; den?: { w: number; l: number; p: number } }) {
-  const [view, setView] = useState<'tonight' | 'last'>('tonight');
+export default function GetMoney({ data, sport, den, view: pv, setView: psv }: { data: any; sport: string; den?: { w: number; l: number; p: number }; view?: 'tonight' | 'last'; setView?: (v: 'tonight' | 'last') => void }) {
+  const [lv, setLv] = useState<'tonight' | 'last'>('tonight');
+  const view = pv ?? lv; const setView = psv ?? setLv;
   return <>
     <div className="bb-switch" role="tablist" aria-label="Tonight or last night">
       <button role="tab" aria-selected={view === 'tonight'} className={view === 'tonight' ? 'on' : ''} onClick={() => setView('tonight')}>TONIGHT</button>
