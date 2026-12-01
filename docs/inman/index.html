@@ -332,6 +332,8 @@ body.him .meal,body.him .fd .tgt,body.him .meal .mb button{border-radius:4px}
 .rmd button{margin-left:8px;padding:5px 10px;border-radius:6px;border:1px solid var(--mc);background:transparent;color:var(--mc);font-weight:800;font-size:12px}
 .rmdbtn{width:100%;padding:13px;margin:0 0 10px;border-radius:10px;border:2px solid var(--mc);background:var(--mc);color:#0b0d0e;font-weight:800;font-size:15px;letter-spacing:.5px}
 body.him .rmd,body.him .rmdbtn{border-radius:4px}
+.fd .left{margin-top:10px;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.3px}.fd .left b{color:var(--mc);font-size:15px}
+.catch{margin:6px 0 2px;padding:8px 10px;border-radius:8px;background:var(--mc);color:#0b0d0e;font-size:13px;font-weight:800;letter-spacing:.3px}
 .mdots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
 .mdots button{width:42px;height:42px;border-radius:50%;border:2px solid var(--mc,#87CEEB);background:transparent;color:var(--text);font-weight:800;font-size:16px}
 .fd .mdots button.cur{border-width:3px;transform:scale(1.12)}
@@ -787,11 +789,17 @@ const FIND=k=>{ for(const c in FOODS){ const f=FOODS[c].find(x=>x.k===k); if(f) 
 const MT={him:[{p:50,s:60,v:0,fr:27,sn:1},{p:55,s:70,v:150,fr:0,sn:1},{p:50,s:0,v:0,fr:25,sn:1},{p:55,s:0,v:250,fr:0,sn:1}],
           her:[{p:36,s:35,v:0,fr:14,sn:.5},{p:42,s:45,v:100,fr:0,sn:.5},{p:39,s:0,v:0,fr:18,sn:.5},{p:42,s:0,v:100,fr:0,sn:.5}]};
 const DEF={p:30,s:20,v:100,fr:15};
+// what you were supposed to eat at meals 1-3 but didn't
+function shortfall(p){ const o={p:0,s:0,v:0,fr:0}; for(let sl=1;sl<=3;sl++){ const T=MT[p][sl-1], it=mealItems(p,S.foodD,sl);
+  const gp=it.filter(x=>x.cat==="protein").reduce((a,x)=>a+itemMac(x).p,0), gs=it.filter(x=>x.cat==="carbs").reduce((a,x)=>a+itemMac(x).c,0), gv=it.filter(x=>x.cat==="veggies").reduce((a,x)=>a+(x.amt||0),0), gf=it.filter(x=>x.cat==="fruit").reduce((a,x)=>a+itemMac(x).c,0);
+  o.p+=Math.max(0,T.p-gp); o.s+=Math.max(0,T.s-gs); o.v+=Math.max(0,T.v-gv); o.fr+=Math.max(0,T.fr-gf); }
+  for(const k in o) o[k]=Math.round(o[k]); return o; }
+function mealT(p,slot){ const T=MT[p][slot-1]; if(slot<4) return T; const f=shortfall(p); return {p:T.p+f.p, s:T.s+f.s, v:T.v+f.v, fr:T.fr+f.fr, sn:T.sn, extra:f}; }
 const rnd=(x,st)=>Math.max(st, Math.round(x/st)*st);
 function itemMac(it){ const f=FIND(it.k); if(!f||!(it.amt>0)) return {p:0,c:0,f:0}; return {p:f.p*it.amt, c:f.c*it.amt, f:f.f*it.amt}; }
 function sumMac(items){ return (items||[]).reduce((a,it)=>{ const m=itemMac(it); a.p+=m.p; a.c+=m.c; a.f+=m.f; return a; },{p:0,c:0,f:0}); }
 function suggest(p, slot, cat, f, items, skip){
-  const T=MT[p][slot-1], others=(items||[]).filter((x,i)=>i!==skip && x.cat===cat && x.k);
+  const T=mealT(p,slot), others=(items||[]).filter((x,i)=>i!==skip && x.cat===cat && x.k);
   if(cat==="protein"){ const have=others.reduce((a,x)=>a+itemMac(x).p,0); let rem=T.p-have; if(rem<8) rem=DEF.p; return rnd(rem/f.p, f.st); }
   if(cat==="carbs"){ const have=others.reduce((a,x)=>a+itemMac(x).c,0); let rem=T.s-have; if(rem<8) rem=DEF.s; return rnd(rem/f.c, f.st); }
   if(cat==="veggies"){ const have=others.reduce((a,x)=>a+(x.amt||0),0); let rem=(T.v||0)-have; if(rem<50) rem=DEF.v; return rnd(rem, f.st); }
@@ -809,18 +817,19 @@ function renderFood(){
   let h=`<div class="fd">${remindBar()}<div class="datebar"><button data-act="fdd" data-d="-1">‹</button><b class="stencil">${nice}</b><button data-act="fdd" data-d="1">›</button></div>
    <div class="tgt"><div class="l">TODAY SO FAR</div><div class="big">${fmt(ek)} <span style="font-size:15px;color:var(--muted)">/ ${fmt(P.kcal)} cal</span></div>
    <div class="bar"><i style="width:${pct}%"></i></div>
-   <div class="mac"><div><b>${Math.round(e.p)} / ${P.p}g</b><span>PROTEIN</span></div><div><b>${Math.round(e.c)} / ${P.c}g</b><span>CARBS</span></div><div><b>${Math.round(e.f)} / ${P.f}g</b><span>FAT</span></div></div></div>
+   <div class="mac"><div><b>${Math.round(e.p)} / ${P.p}g</b><span>PROTEIN</span></div><div><b>${Math.round(e.c)} / ${P.c}g</b><span>CARBS</span></div><div><b>${Math.round(e.f)} / ${P.f}g</b><span>FAT</span></div></div><div class="left">${leftTxt(P,e)}</div></div>
    <div class="mdots">${[1,2,3,4].map(sl=>{ const l=mealLog(p,S.foodD,sl)||{}; return `<button data-act="mgo" data-i="${sl-1}" class="${l.status===1?'done':''} ${l.status===3?'sk':''} ${sl-1===S.fStep?'cur':''}">${sl}</button>`; }).join("")}</div>
    <div class="mwiz" data-x="1"><div class="mtrack" style="transform:translateX(-${S.fStep*25}%)">`;
   P.meals.forEach((m,i)=>{ h+=`<div class="mstep">${mealCard(p,i+1,m)}</div>`; });
   h+=`</div></div><div class="tips">Protein in <b>oz</b>, carbs / fruit / veggies in <b>grams</b> on the scale, cooked. Pick a food and it fills in how much to eat — change the number if you need to and the rest of the meal adjusts.</div></div>`;
   return h;
 }
+function leftTxt(P,e){ const c=Math.max(0,P.kcal-kc(e)), pr=Math.max(0,Math.round(P.p-e.p)), cb=Math.max(0,Math.round(P.c-e.c)); return c? `LEFT FOR TODAY: <b>${fmt(c)} cal</b> · ${pr}g protein · ${cb}g carbs` : `<b>✓ Day target hit</b>`; }
 function mealCard(p,slot,m){
-  const items=mealItems(p,S.foodD,slot), l=mealLog(p,S.foodD,slot)||{}, T=MT[p][slot-1], tot=sumMac(items);
+  const items=mealItems(p,S.foodD,slot), l=mealLog(p,S.foodD,slot)||{}, T=mealT(p,slot), tot=sumMac(items);
   const tp=T.p+Math.round(T.v*0.02), tc=T.s+T.fr+Math.round(T.v*0.06);
   let h=`<div class="meal ${l.status===1?'st1':''} ${l.status===3?'st3':''}" data-slot="${slot}"><div class="mh"><b>${m.n}</b><span>${m.t||""}</span></div>
-   <div class="mprog"><span><b>${Math.round(tot.p)}</b>/${tp}g protein</span><span><b>${Math.round(tot.c)}</b>/${tc}g carbs</span><span><b>${kc(tot)}</b> cal</span></div>
+   ${T.extra && (T.extra.p||T.extra.s||T.extra.fr||T.extra.v) ? `<div class="catch">CATCH-UP from earlier: ${[T.extra.p?`+${T.extra.p}g protein`:"",T.extra.s?`+${T.extra.s}g carbs`:"",T.extra.fr?`+${T.extra.fr}g fruit carbs`:"",T.extra.v?`+${T.extra.v}g veggies`:""].filter(Boolean).join(" · ")}</div>`:""}<div class="mprog"><span><b>${Math.round(tot.p)}</b>/${tp}g protein</span><span><b>${Math.round(tot.c)}</b>/${tc}g carbs</span><span><b>${kc(tot)}</b> cal</span></div>
    <div class="rows">`;
   items.forEach((it,i)=>{ const f=FIND(it.k), mm=itemMac(it);
     h+=`<div class="frow"><span class="tg">${CATN[it.cat]}</span>
@@ -841,7 +850,8 @@ async function saveMeal(slot, status, items, quiet){ setTimeout(updBadge,50);
   store.set("data",S.data);
   clearTimeout(mealTimers[slot]); mealTimers[slot]=setTimeout(async()=>{ try{ await api("meal",a); if(!quiet) showSave("Saved ✓","ok"); }catch(err){ showSave("Couldn't save — no signal","err"); } }, quiet?600:0);
 }
-function rerenderMeal(slot){ const el=document.querySelector(`.mstep:nth-child(${slot}) `); if(el){ el.innerHTML=mealCard(S.who,slot,PLAN[S.who].meals[slot-1]); } const fd=document.querySelector(".fd .tgt"); if(fd){ const P=PLAN[S.who], e=sumMac([1,2,3,4].flatMap(sl=>mealItems(S.who,S.foodD,sl))), ek=kc(e); fd.querySelector(".big").innerHTML=`${fmt(ek)} <span style="font-size:15px;color:var(--muted)">/ ${fmt(P.kcal)} cal</span>`; fd.querySelector(".bar i").style.width=Math.min(100,Math.round(ek/P.kcal*100))+"%"; const b=fd.querySelectorAll(".mac b"); b[0].textContent=`${Math.round(e.p)} / ${P.p}g`; b[1].textContent=`${Math.round(e.c)} / ${P.c}g`; b[2].textContent=`${Math.round(e.f)} / ${P.f}g`; } }
+function rerenderMeal(slot){ const el=document.querySelector(`.mstep:nth-child(${slot}) `); if(el){ el.innerHTML=mealCard(S.who,slot,PLAN[S.who].meals[slot-1]); } const fd=document.querySelector(".fd .tgt"); if(fd){ const P=PLAN[S.who], e=sumMac([1,2,3,4].flatMap(sl=>mealItems(S.who,S.foodD,sl))), ek=kc(e); fd.querySelector(".big").innerHTML=`${fmt(ek)} <span style="font-size:15px;color:var(--muted)">/ ${fmt(P.kcal)} cal</span>`; fd.querySelector(".bar i").style.width=Math.min(100,Math.round(ek/P.kcal*100))+"%"; const b=fd.querySelectorAll(".mac b"); b[0].textContent=`${Math.round(e.p)} / ${P.p}g`; b[1].textContent=`${Math.round(e.c)} / ${P.c}g`; b[2].textContent=`${Math.round(e.f)} / ${P.f}g`; const lf=fd.querySelector('.left'); if(lf) lf.innerHTML=leftTxt(P,e); }
+  if(slot<4){ const m4=document.querySelector('.mstep:nth-child(4)'); if(m4) m4.innerHTML=mealCard(S.who,4,PLAN[S.who].meals[3]); } }
 function syncDots(){ document.querySelectorAll(".mdots button").forEach((b,i)=>{ const l=mealLog(S.who,S.foodD,i+1)||{}; b.classList.toggle("done",l.status===1); b.classList.toggle("sk",l.status===3); b.classList.toggle("cur",i===S.fStep); }); }
 function fGo(n){ S.fStep=Math.max(0,Math.min(3,n)); syncDots(); const t=document.querySelector(".mtrack"); if(t) t.style.transform=`translateX(-${S.fStep*25}%)`; window.scrollTo({top:0,behavior:"smooth"}); }
 
@@ -962,7 +972,7 @@ document.addEventListener("input", ev=>{ if(ev.target.id==="dcal"){ burnHit(); r
 });
 document.addEventListener("change", ev=>{ const tg=ev.target;
   if(tg.dataset.fsel){ const slot=+tg.dataset.fsel, i=+tg.dataset.i, items=mealItems(S.who,S.foodD,slot), it=items[i], k=tg.value;
-    if(k==="eggturkey"){ const T=MT[S.who][slot-1], eggs=S.who==="her"?2:3; items.splice(i,1,{cat:"protein",k:"eggs",amt:eggs}); const restP=Math.max(T.p-eggs*6.3- items.filter((x,j)=>j!==i&&x.cat==="protein"&&x.k).reduce((a,x)=>a+itemMac(x).p,0), 7.5); items.splice(i+1,0,{cat:"protein",k:"turkey",amt:rnd(restP/7.5,0.5)}); }
+    if(k==="eggturkey"){ const T=mealT(S.who,slot), eggs=S.who==="her"?2:3; items.splice(i,1,{cat:"protein",k:"eggs",amt:eggs}); const restP=Math.max(T.p-eggs*6.3- items.filter((x,j)=>j!==i&&x.cat==="protein"&&x.k).reduce((a,x)=>a+itemMac(x).p,0), 7.5); items.splice(i+1,0,{cat:"protein",k:"turkey",amt:rnd(restP/7.5,0.5)}); }
     else if(k){ const f=FIND(k); it.k=k; it.amt=suggest(S.who,slot,it.cat,f,items,i); } else { it.k=""; it.amt=null; }
     saveMeal(slot,undefined,items,true); rerenderMeal(slot); return; }
   if(tg.dataset.famt){ const slot=+tg.dataset.famt, i=+tg.dataset.i, items=mealItems(S.who,S.foodD,slot), v=parseFloat(tg.value); items[i].amt=isNaN(v)?null:v; saveMeal(slot,undefined,items,true); rerenderMeal(slot); return; } if(ev.target.dataset.act==="lift"){ S.lift[S.who]=ev.target.value; store.set("lift",S.lift); render(); } });
@@ -975,7 +985,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796144532";
+const APP_V="1796144621";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
