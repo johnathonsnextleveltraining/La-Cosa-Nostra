@@ -327,6 +327,11 @@ body.him{--mc:#87CEEB}body.her{--mc:#4CBB17}
 .meal input.mn{width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:14px}
 .fd .tips{font-size:13px;color:var(--muted);line-height:1.45;margin:6px 2px 10px}
 body.him .meal,body.him .fd .tgt,body.him .meal .mb button{border-radius:4px}
+.rmd{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;line-height:1.4}
+.rmd.on{color:var(--mc);border-color:var(--mc);border-style:solid;font-weight:700}
+.rmd button{margin-left:8px;padding:5px 10px;border-radius:6px;border:1px solid var(--mc);background:transparent;color:var(--mc);font-weight:800;font-size:12px}
+.rmdbtn{width:100%;padding:13px;margin:0 0 10px;border-radius:10px;border:2px solid var(--mc);background:var(--mc);color:#0b0d0e;font-weight:800;font-size:15px;letter-spacing:.5px}
+body.him .rmd,body.him .rmdbtn{border-radius:4px}
 .mdots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
 .mdots button{width:42px;height:42px;border-radius:50%;border:2px solid var(--mc,#87CEEB);background:transparent;color:var(--text);font-weight:800;font-size:16px}
 .fd .mdots button.cur{border-width:3px;transform:scale(1.12)}
@@ -391,7 +396,7 @@ const store = {
 const S = {
   code: store.get("code", ""),
   who: store.get("who", "him"),
-  tab: store.get("tab", "log"),
+  tab: (new URLSearchParams(location.search).get("tab")) || store.get("tab", "log"),
   week: {}, day: {}, lift: store.get("lift", {}),
   data: store.get("data", null),
   pending: store.get("pending", {}),
@@ -538,7 +543,7 @@ async function load(){
   const d = await api("load");
   // keep any unsent edits on top of what the server sent
   for(const id in S.pending){ const e=d.entries.find(x=>x.id==id); if(e) Object.assign(e, S.pending[id]); }
-  d.days=d.days||[]; d.meals=d.meals||[]; S.data=d; store.set("data", d);
+  d.days=d.days||[]; d.meals=d.meals||[]; setTimeout(updBadge,100); S.data=d; store.set("data", d);
 }
 
 // ---------- render ----------
@@ -801,7 +806,7 @@ function renderFood(){
   const nice=S.foodD===iso(new Date())?"TODAY":dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}).toUpperCase();
   const all=[1,2,3,4].flatMap(sl=>mealItems(p,S.foodD,sl)); const e=sumMac(all); const ek=kc(e), pct=Math.min(100,Math.round(ek/P.kcal*100));
   if(S.fStepD!==S.foodD+p){ S.fStepD=S.foodD+p; const firstOpen=[1,2,3,4].find(sl=>{ const l=mealLog(p,S.foodD,sl); return !l || !(l.status===1||l.status===3); }); S.fStep=(firstOpen||4)-1; }
-  let h=`<div class="fd"><div class="datebar"><button data-act="fdd" data-d="-1">‹</button><b class="stencil">${nice}</b><button data-act="fdd" data-d="1">›</button></div>
+  let h=`<div class="fd">${remindBar()}<div class="datebar"><button data-act="fdd" data-d="-1">‹</button><b class="stencil">${nice}</b><button data-act="fdd" data-d="1">›</button></div>
    <div class="tgt"><div class="l">TODAY SO FAR</div><div class="big">${fmt(ek)} <span style="font-size:15px;color:var(--muted)">/ ${fmt(P.kcal)} cal</span></div>
    <div class="bar"><i style="width:${pct}%"></i></div>
    <div class="mac"><div><b>${Math.round(e.p)} / ${P.p}g</b><span>PROTEIN</span></div><div><b>${Math.round(e.c)} / ${P.c}g</b><span>CARBS</span></div><div><b>${Math.round(e.f)} / ${P.f}g</b><span>FAT</span></div></div></div>
@@ -827,7 +832,7 @@ function mealCard(p,slot,m){
   return h;
 }
 const mealTimers={};
-async function saveMeal(slot, status, items, quiet){
+async function saveMeal(slot, status, items, quiet){ setTimeout(updBadge,50);
   const l=mealLog(S.who,S.foodD,slot)||{};
   const a={person:S.who, d:S.foodD, slot, status: status===undefined? (l.status??null) : status, note:l.note||null, items: items===undefined? (l.items||[]) : items};
   // optimistic local update
@@ -839,6 +844,41 @@ async function saveMeal(slot, status, items, quiet){
 function rerenderMeal(slot){ const el=document.querySelector(`.mstep:nth-child(${slot}) `); if(el){ el.innerHTML=mealCard(S.who,slot,PLAN[S.who].meals[slot-1]); } const fd=document.querySelector(".fd .tgt"); if(fd){ const P=PLAN[S.who], e=sumMac([1,2,3,4].flatMap(sl=>mealItems(S.who,S.foodD,sl))), ek=kc(e); fd.querySelector(".big").innerHTML=`${fmt(ek)} <span style="font-size:15px;color:var(--muted)">/ ${fmt(P.kcal)} cal</span>`; fd.querySelector(".bar i").style.width=Math.min(100,Math.round(ek/P.kcal*100))+"%"; const b=fd.querySelectorAll(".mac b"); b[0].textContent=`${Math.round(e.p)} / ${P.p}g`; b[1].textContent=`${Math.round(e.c)} / ${P.c}g`; b[2].textContent=`${Math.round(e.f)} / ${P.f}g`; } }
 function syncDots(){ document.querySelectorAll(".mdots button").forEach((b,i)=>{ const l=mealLog(S.who,S.foodD,i+1)||{}; b.classList.toggle("done",l.status===1); b.classList.toggle("sk",l.status===3); b.classList.toggle("cur",i===S.fStep); }); }
 function fGo(n){ S.fStep=Math.max(0,Math.min(3,n)); syncDots(); const t=document.querySelector(".mtrack"); if(t) t.style.transform=`translateX(-${S.fStep*25}%)`; window.scrollTo({top:0,behavior:"smooth"}); }
+
+
+// ---------- meal reminders (web push) ----------
+const PUSH_FN="https://nnwnaskgkugxfunxmllc.supabase.co/functions/v1/gym-push";
+const MEAL_MINS=[330,600,840,1080];
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent), standalone=window.navigator.standalone===true || matchMedia("(display-mode: standalone)").matches;
+const pushOK=("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
+let swReg=null; if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").then(r=>swReg=r).catch(()=>{}); navigator.serviceWorker.addEventListener("message",ev=>{ if(ev.data&&ev.data.go==="food"){ S.tab="food"; store.set("tab","food"); render(); } }); }
+const pushWho=()=>store.get("pushWho",null);
+function b64u(s){ const p="=".repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...b].map(c=>c.charCodeAt(0))); }
+function remindBar(){
+  const who=pushWho(), N=S.who==="her"?"HER":"HIM";
+  if(isIOS && !standalone) return `<div class="rmd">🔔 To get meal reminders, open Me vs Me from your <b>home-screen icon</b>, then come back here.</div>`;
+  if(!pushOK) return `<div class="rmd">🔔 Meal reminders aren't supported on this browser.</div>`;
+  if(who && Notification.permission==="granted"){
+    if(who===S.who) return `<div class="rmd on">🔔 Reminders ON for ${N} on this phone <button data-act="ptest">TEST</button><button data-act="poff">OFF</button></div>`;
+    return `<div class="rmd">🔔 This phone gets <b>${who==="her"?"HER":"HIS"}</b> reminders. <button data-act="pon">SWITCH TO ${N}</button></div>`;
+  }
+  if(Notification.permission==="denied") return `<div class="rmd">🔔 Notifications are blocked. Turn them on in iPhone Settings → Notifications → Me vs Me.</div>`;
+  return `<button class="rmdbtn" data-act="pon">🔔 TURN ON MEAL REMINDERS FOR ${N}</button>`;
+}
+async function pushOn(){
+  const perm=await Notification.requestPermission(); if(perm!=="granted"){ showSave("Reminders not allowed","err"); render(); return; }
+  try{ const reg=swReg||await navigator.serviceWorker.ready; const k=await api("pushkey"); let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(k.pub)});
+    const j=sub.toJSON(); await api("pushsub",{endpoint:j.endpoint, person:S.who, p256dh:j.keys.p256dh, auth:j.keys.auth});
+    store.set("pushWho",S.who); showSave("Reminders on ✓","ok"); updBadge(); render(); }
+  catch(err){ showSave("Couldn't turn on reminders","err"); }
+}
+async function pushOff(){ try{ const reg=swReg||await navigator.serviceWorker.ready; const sub=await reg.pushManager.getSubscription(); if(sub){ await api("pushunsub",{endpoint:sub.endpoint}); await sub.unsubscribe(); } }catch(e){} store.set("pushWho",null); if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{}); render(); }
+async function pushTest(){ try{ const r=await fetch(PUSH_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({test:true,pass:S.code,person:S.who})}); const j=await r.json(); showSave(j.sent?"Test sent — check your notifications":"No phone signed up yet", j.sent?"ok":"err"); }catch(e){ showSave("Test failed","err"); } }
+function updBadge(){ const who=pushWho(); if(!who||!navigator.setAppBadge||!S.data) return; const now=new Date(), d=iso(now), mins=now.getHours()*60+now.getMinutes();
+  const n=MEAL_MINS.filter((m,i)=>{ if(m>mins) return false; const l=mealLog(who,d,i+1); return !(l&&(l.status===1||l.status===3)); }).length;
+  (n? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(()=>{}); }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) updBadge(); });
 
 // ---------- events ----------
 document.addEventListener("click", async ev=>{
@@ -874,6 +914,9 @@ document.addEventListener("click", async ev=>{
   if(act==="daysave"){ const c=document.getElementById("dcal").value.trim().replace(/,/g,""); const a={person:S.who, d:S.dl.d, sore:S.dl.sore, strong:S.dl.strong, cardio:S.dl.cardio, cals:c===""||isNaN(+c)?null:Math.round(+c)};
     try{ const r=await api("daylog",a); const D=S.data.days; const i=D.findIndex(x=>x.person===a.person&&String(x.d).slice(0,10)===a.d); if(i>=0) D[i]=r; else D.push(r); store.set("data",S.data); closeSheet(); showSave("Day saved ✓","ok"); render(); }catch(err){ showSave("Couldn't save — no signal","err"); } return; }
   if(act==="fdd"){ const [y,mo,dd]=S.foodD.split("-").map(Number); const x=new Date(y,mo-1,dd+(+t.dataset.d)); S.foodD=iso(x); render(); return; }
+  if(act==="pon"){ pushOn(); return; }
+  if(act==="poff"){ pushOff(); return; }
+  if(act==="ptest"){ pushTest(); return; }
   if(act==="mgo"){ fGo(+t.dataset.i); return; }
   if(act==="fadd"){ const slot=+t.dataset.slot, items=mealItems(S.who,S.foodD,slot); items.push({cat:t.dataset.cat,k:"",amt:null}); saveMeal(slot,undefined,items,true); rerenderMeal(slot); const sel=document.querySelectorAll(`.mstep:nth-child(${slot}) select`); if(sel.length) sel[sel.length-1].focus(); return; }
   if(act==="frm"){ const slot=+t.dataset.slot, items=mealItems(S.who,S.foodD,slot); items.splice(+t.dataset.i,1); saveMeal(slot,undefined,items,true); rerenderMeal(slot); return; }
@@ -932,7 +975,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796130318";
+const APP_V="1796130910";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
