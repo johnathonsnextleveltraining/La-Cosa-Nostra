@@ -228,3 +228,9 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Finals: trigger `lcn.bet_final_alert` on lcn.picks fires when a Johnny Biz / is_actual_wager pick gets graded. Boss NEVER logs bets himself: he sends them, Hova logs them.
 - Board ready: after the 10 AM re-pull + Nino's flagged readjusts, Hova inserts kind='card_ready' (by 11:30 AM latest).
 - Service worker `docs/sw.js` (registered as `sw.js?v=3`). If pushes ever show a generic "from LCN" text, the phone is on an old SW: bump the ?v= and have Boss reopen the app.
+
+## 12/2–12/15 THE COMPETITION (rules:tiers_20261202) — read before every morning run
+- Every analyst: 35 picks MAX a day. 15 Coin Flips ($100, raw.tier='coin'), 15 High Confidence ($200, 'high'), 5 Locks ($300, 'lock', also in lcn.locks with risk 30000).
+- Hova/Nino/G pick their own tiers. Tommy Sharp by gap, Uncle Paulie by ticket %, Vinny Rithmm by edge %: top 5 locks, next 15 high, next 15 coin.
+- Replaces: Hova spread-on-every-game, Uncle Paulie 8 locks, 3–6 locks. Targets: pass 50/55/57, A+ 50/58/62.
+- App tab "The Competition" (web/competition.tsx, api op 'competition').
