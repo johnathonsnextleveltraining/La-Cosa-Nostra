@@ -221,3 +221,10 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - **G in the Sit-Down (`rules:gmoney_sitdown_20261130`):** every G card run, ask G for 4-6 trash-talk lines with the real records as receipts, and post them VERBATIM as sender `G' Money`. Relay Nino's new Sit-Down posts to G word for word for comebacks. Same Gemini chat every time.
 - **Gate shadow book:** any dog Hova wanted that `lcn.hova_dog_gate` blocked goes in `gateblock:<date>` with `took_pick_id`; `lcn.grade_gate_blocks` grades it inside auto_grade. Scoreboard: `lcn.gate_scoreboard`. Report at 12/7.
 - **Watch list (not rules):** Rithmm fading the Sharps loses big (Sharps 492-375 in head-to-heads); Celtics after a blowout loss on a back-to-back went 5-0.
+
+## 12/1 badges (phone push) — LIVE on Boss's iPhone
+- `lcn.alerts` rows = badges. Bell in the app header (`web/alerts.tsx`) shows them with a red count.
+- Insert into `lcn.alerts` → trigger `lcn.alert_push` → pg_net → edge function `lcn-push` → Web Push to every row in `lcn.push_subs` (Boss's iPhone home-screen app). VAPID keys + hook token in `lcn.push_config` (no anon access).
+- Finals: trigger `lcn.bet_final_alert` on lcn.picks fires when a Johnny Biz / is_actual_wager pick gets graded. Boss NEVER logs bets himself: he sends them, Hova logs them.
+- Board ready: after the 10 AM re-pull + Nino's flagged readjusts, Hova inserts kind='card_ready' (by 11:30 AM latest).
+- Service worker `docs/sw.js` (registered as `sw.js?v=3`). If pushes ever show a generic "from LCN" text, the phone is on an old SW: bump the ?v= and have Boss reopen the app.
