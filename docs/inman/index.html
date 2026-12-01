@@ -332,7 +332,12 @@ body.him .meal,body.him .fd .tgt,body.him .meal .mb button{border-radius:4px}
 .rmd button{margin-left:8px;padding:5px 10px;border-radius:6px;border:1px solid var(--mc);background:transparent;color:var(--mc);font-weight:800;font-size:12px}
 .rmdbtn{width:100%;padding:13px;margin:0 0 10px;border-radius:10px;border:2px solid var(--mc);background:var(--mc);color:#0b0d0e;font-weight:800;font-size:15px;letter-spacing:.5px}
 body.him .rmd,body.him .rmdbtn{border-radius:4px}
-.fd .left{margin-top:10px;padding:7px 10px;border:1.5px solid #F5C518;border-radius:8px;color:#F5D76E;font-family:Kanit,sans-serif;font-style:italic;font-weight:700;font-size:14.5px;letter-spacing:.3px}.fd .left b{color:#F5C518;font-size:16px}
+.fd .left{margin-top:10px;color:#F5D76E;font-family:Kanit,sans-serif;font-style:italic;font-weight:700;letter-spacing:.3px}.fd .left>b{color:#F5C518;font-size:16px}
+.fd .left .lt{font-size:12px;letter-spacing:1.5px;margin-bottom:5px}
+.fd .left .lg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.fd .left .lg div{border:1.5px solid #F5C518;border-radius:8px;padding:6px 2px}
+.fd .left .lg b{display:block;font-size:17px;color:#F5C518}.fd .left .lg span{font-size:10px;letter-spacing:1px}
+body.him .fd .left .lg div{border-radius:4px}
 body.him .fd .left{border-radius:4px}
 .catch{margin:6px 0 2px;padding:8px 10px;border-radius:8px;background:var(--mc);color:#0b0d0e;font-size:13px;font-weight:800;letter-spacing:.3px}
 .mdots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
@@ -825,7 +830,7 @@ function renderFood(){
   h+=`</div></div><div class="tips">Protein in <b>oz</b>, carbs / fruit / veggies in <b>grams</b> on the scale, cooked. Pick a food and it fills in how much to eat — change the number if you need to and the rest of the meal adjusts.</div></div>`;
   return h;
 }
-function leftTxt(P,e){ const c=Math.max(0,P.kcal-kc(e)), pr=Math.max(0,Math.round(P.p-e.p)), cb=Math.max(0,Math.round(P.c-e.c)); return c? `LEFT FOR TODAY: <b>${fmt(c)} cal</b> · ${pr}g protein · ${cb}g carbs` : `<b>✓ Day target hit</b>`; }
+function leftTxt(P,e){ const c=Math.max(0,P.kcal-kc(e)), pr=Math.max(0,Math.round(P.p-e.p)), cb=Math.max(0,Math.round(P.c-e.c)); return c? `<div class="lt">LEFT FOR TODAY</div><div class="lg"><div><b>${fmt(c)}</b><span>CAL</span></div><div><b>${pr}g</b><span>PROTEIN</span></div><div><b>${cb}g</b><span>CARBS</span></div></div>` : `<b>✓ Day target hit</b>`; }
 function mealCard(p,slot,m){
   const items=mealItems(p,S.foodD,slot), l=mealLog(p,S.foodD,slot)||{}, T=mealT(p,slot), tot=sumMac(items);
   const tp=T.p+Math.round(T.v*0.02), tc=T.s+T.fr+Math.round(T.v*0.06);
@@ -986,7 +991,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796144881";
+const APP_V="1796144974";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
