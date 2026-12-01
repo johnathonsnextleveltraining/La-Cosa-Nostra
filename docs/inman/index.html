@@ -261,6 +261,16 @@ body.her .cal .wk:not(.none){background:#4CBB17;border-color:#4CBB17}.cal .wk.no
 .cal .dd.logged{background:var(--card2)}
 .cal .dd.hit{background:#87CEEB;border-color:#87CEEB;color:#0b0d0e}body.her .cal .dd.hit{background:#4CBB17;border-color:#4CBB17}
 .cal .dd.hit .c{color:#0b0d0e}.cal .dd.hit .dots i{box-shadow:0 0 0 1.5px #0b0d0e}
+.sbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.sbar div{text-align:center;border-radius:8px;padding:8px;background:#87CEEB;color:#0b0d0e;font-size:11px;font-weight:800;letter-spacing:1px}body.her .sbar div{background:#4CBB17}
+.sbar b{display:block;font-size:24px;letter-spacing:0}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.sbox{border:1px solid var(--line);border-radius:8px;background:var(--card2);padding:10px}
+.sbox .st{font-size:12px;font-weight:800;letter-spacing:1.5px;color:var(--me)}
+.sbox .avg{font-size:28px;font-weight:800;line-height:1.1}.sbox .avg span{font-size:11px;color:var(--muted);margin-left:4px;font-weight:700}
+.sbox .cn{display:flex;justify-content:space-between;margin-top:6px;font-size:14px;font-weight:800}.sbox .cn i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}
+.sbox .offn{font-size:11px;color:var(--muted);margin-top:4px}
+body.him .sbox,body.him .sbar div{border-radius:4px}
 .btgt{font-size:15px;color:var(--muted);margin:-2px 0 10px}.btgt b{color:var(--text)}
 .bhit{margin-top:8px;font-size:15px;font-weight:800;color:#FF8A3D;min-height:20px}.bhit.ok{color:#87CEEB}body.her .bhit.ok{color:#4CBB17}
 .cal .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:11px;color:var(--muted)}.cal .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
@@ -670,7 +680,10 @@ const DQ=[
  ["cardio","How much cardio did you do?",["Bullshit warm up / cool down","Baby warm up with a good cool down","Locked in with 30 min of cardio","Intense cardio, not fucking around"]]];
 const BURN={him:[650,750],her:[400,500]};
 const isTrain=d=>{ const [y,m,dd]=d.split("-").map(Number); const w=new Date(y,m-1,dd).getDay(); return w!==1 && w!==5; };
-const DQC=["#5f7480","#F5C518","#87CEEB","#4CBB17"];
+const DQC=["#FF3B3B","#2F7BFF","#A855F7","#22C55E"];
+function burnLvl(p,d,lg){ if(!lg||lg.cals==null) return null; if(!isTrain(d)) return 0; const t=BURN[p], v=lg.cals; return v<t[0]*0.5?1:v<t[0]?2:v<=t[1]?3:4; }
+const DK=["sore","strong","cardio","burn"], DKN=["SORE","STRONG","CARDIO","BURN"];
+function lvlOf(p,d,lg,k){ return k==="burn"? burnLvl(p,d,lg) : (lg? lg[k] : null); }
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const monOf=d=>{ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
 function weekAnchor(p){ const ws=(S.data.weeks||[]).filter(w=>w.started && (w.person===p)).sort((a,b)=>b.week-a.week); const w=ws[0]||(S.data.weeks||[]).filter(w=>w.started).sort((a,b)=>b.week-a.week)[0]; if(!w) return null; const [y,m,dd]=String(w.started).slice(0,10).split("-").map(Number); return {mon:monOf(new Date(y,m-1,dd)), week:w.week}; }
@@ -689,13 +702,19 @@ function renderCal(){
     for(let i=0;i<7;i++){
       const d=iso(cur), lg=dayLog(p,d);
       const allOff = lg && DQ.every(([k])=>lg[k]===0);
-      const dots = lg && !allOff ? DQ.map(([k])=>lg[k]===0?`<i class="o"></i>`:(lg[k]?`<i style="background:${DQC[lg[k]-1]}"></i>`:'')).join("") : "";
+      const dots = lg && !allOff ? DK.map(k=>{ const v=lvlOf(p,d,lg,k); return v===0?`<i class="o"></i>`:(v?`<i style="background:${DQC[v-1]}"></i>`:''); }).join("") : "";
       const hit = lg && lg.cals!=null && isTrain(d) && lg.cals>=BURN[p][0];
       h+=`<div class="dd ${cur.getMonth()!==m.getMonth()?'out':''} ${d===todayI?'today':''} ${lg?'logged':''} ${hit?'hit':''}" data-act="day" data-d="${d}"><div class="n">${cur.getDate()}</div>${allOff?'<div class="off">OFF</div>':`<div class="dots">${dots}</div>`}${lg&&lg.cals?`<div class="c">${fmt(lg.cals)} cal</div>`:''}</div>`;
       cur.setDate(cur.getDate()+1);
     }
   }
-  h+=`</div><div class="legend">${DQC.map((c,i)=>`<span><i style="background:${c}"></i>${i+1}</span>`).join("")}<span><i class="o" style="border:1.5px solid var(--muted)"></i>off</span><span><i style="background:${p==="her"?"#4CBB17":"#87CEEB"};border-radius:2px"></i>filled day = burn target hit (${BURN[p][0]}+ cal)</span><span>dots = sore · strong · cardio</span></div></div>`;
+  // scoreboard for the month shown
+  const days=(S.data.days||[]).filter(x=>x.person===p && String(x.d).slice(0,7)===iso(m).slice(0,7));
+  const box=k=>{ const c=[0,0,0,0,0]; days.forEach(lg=>{ const v=lvlOf(p,String(lg.d).slice(0,10),lg,k); if(v!=null) c[v]++; }); const n=c[1]+c[2]+c[3]+c[4]; const avg=n?((c[1]+2*c[2]+3*c[3]+4*c[4])/n).toFixed(1):"–";
+    return `<div class="sbox"><div class="st">${DKN[DK.indexOf(k)]}</div><div class="avg">${avg}<span>avg</span></div><div class="cn">${[1,2,3,4].map(i=>`<span><i style="background:${DQC[i-1]}"></i>${c[i]}</span>`).join("")}</div>${c[0]?`<div class="offn">${c[0]} off</div>`:''}</div>`; };
+  const hits=days.filter(lg=>{ const d=String(lg.d).slice(0,10); return isTrain(d)&&lg.cals!=null&&lg.cals>=BURN[p][0]; }).length;
+  h+=`</div><div class="sbar"><div><b>${days.length}</b>check-ins</div><div><b>${hits}</b>burn targets hit</div></div><div class="sgrid">${DK.map(box).join("")}</div>`;
+  h+=`<div class="legend">${DQC.map((c,i)=>`<span><i style="background:${c}"></i>${i+1}</span>`).join("")}<span><i class="o" style="border:1.5px solid var(--muted)"></i>off</span><span>dots = sore · strong · cardio · burn</span><span><i style="background:${p==="her"?"#4CBB17":"#87CEEB"};border-radius:2px"></i>filled day = burn target hit (${BURN[p][0]}+ cal)</span></div></div>`;
   return h;
 }
 function daySheet(d){
@@ -845,7 +864,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796085861";
+const APP_V="1796125047";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
