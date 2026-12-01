@@ -712,18 +712,18 @@ function wizGo(n){ S.dl.step=Math.max(0,Math.min(3,n)); const tr=document.queryS
 
 // ---------- food ----------
 const PLAN={
- him:{kcal:2250,p:205,c:230,f:57,water:"1 gallon",goal:"Goal: 198 → ~174 lbs at 10% body fat (15 lbs down is the first checkpoint). About 1 lb a week.",
+ him:{kcal:2240,p:210,c:248,f:46,water:"1 gallon",goal:"Goal: 198 → ~174 lbs at 10% body fat (15 lbs down is the first checkpoint). About 1 lb a week.",
   meals:[
-   {n:"MEAL 1 · BREAKFAST",items:[["PROTEIN","3 whole eggs + 8 oz liquid egg whites"],["CARBS","150 g roasted potatoes"],["FRUIT","150 g berries"],["FREE","Salsa / hot sauce"]],p:47,c:53,f:15,sw:"Protein oats: 40 g dry oats + 1 scoop whey + 150 g berries, with 8 oz egg whites on the side"},
-   {n:"MEAL 2 · LUNCH",items:[["PROTEIN","6 oz grilled chicken breast"],["CARBS","280 g cooked jasmine rice"],["VEGGIES","100 g broccoli or green beans"],["FAT","½ tbsp olive oil"]],p:59,c:79,f:13,sw:"Chicken → 6 oz shrimp, turkey or 93/7 beef · Rice → 390 g potatoes or 3 corn tortillas"},
-   {n:"MEAL 3 · SNACK (PRE/POST LIFT)",items:[["PROTEIN","8 oz nonfat Greek yogurt + 1 scoop whey"],["FRUIT","120 g banana (1 medium)"],["FAT","16 g peanut butter (1 tbsp)"]],p:52,c:42,f:9,sw:"Shake (1 scoop whey) + 2 rice cakes w/ 16 g PB + 120 g banana · or 8 oz low-fat cottage cheese + 150 g fruit"},
-   {n:"MEAL 4 · DINNER",items:[["PROTEIN","7 oz 93/7 ground beef or sirloin"],["CARBS","250 g sweet potato"],["VEGGIES","150 g salad greens + veggies"],["FAT","2 tbsp light dressing"]],p:48,c:55,f:20,sw:"Beef → 7 oz salmon (skip the dressing), pork tenderloin or chicken thighs · Sweet potato → 180 g cooked rice"}]},
- her:{kcal:1500,p:155,c:130,f:39,water:"¾ gallon",goal:"Goal: drop body fat while keeping muscle. About ¾–1 lb a week.",
+   {n:"MEAL 1 · POST-LIFT BREAKFAST",t:"~5:30 AM",items:[["PROTEIN","6 oz ground turkey (93/7)"],["CARBS","300 g red potatoes"],["FRUIT","120 g banana (1 medium)"]],p:49,c:78,f:12,sw:"Turkey → 6 oz chicken or steak · Potatoes → 180 g rice, 250 g sweet potato or 7 rice cakes · Banana → 180 g apple or 150 g grapes"},
+   {n:"MEAL 2 · LUNCH",t:"~10 AM",items:[["PROTEIN","6 oz grilled chicken breast"],["CARBS","220 g cooked rice"],["VEGGIES","150 g broccoli"],["FAT","1 tsp olive oil"]],p:61,c:72,f:11,sw:"Chicken → 6 oz turkey or steak · Rice → 360 g red potatoes or 310 g sweet potato · Broccoli → green beans"},
+   {n:"MEAL 3 · AFTERNOON",t:"~2 PM",items:[["PROTEIN","5 oz chicken breast"],["CARBS","3 rice cakes"],["FRUIT","180 g apple (1 medium)"]],p:46,c:46,f:5,sw:"Chicken → 5 oz turkey · Rice cakes → 75 g rice · Apple → 120 g banana or 150 g grapes"},
+   {n:"MEAL 4 · DINNER",t:"~6 PM",items:[["PROTEIN","6 oz steak (sirloin)"],["CARBS","200 g sweet potato"],["VEGGIES","150 g salad + 100 g green beans"],["FAT","1 tbsp light dressing"]],p:54,c:52,f:18,sw:"Steak → 6 oz chicken or turkey · Sweet potato → 140 g rice or 235 g red potatoes"}]},
+ her:{kcal:1570,p:157,c:155,f:36,water:"¾ gallon",goal:"Goal: drop body fat while keeping muscle. About ¾–1 lb a week.",
   meals:[
-   {n:"MEAL 1 · BREAKFAST",items:[["PROTEIN","2 whole eggs + 6 oz liquid egg whites"],["CARBS","100 g roasted potatoes"],["FRUIT","75 g berries"],["FREE","Salsa / hot sauce"]],p:34,c:33,f:10,sw:"Protein oats: 27 g dry oats + 1 scoop whey + 75 g berries"},
-   {n:"MEAL 2 · LUNCH",items:[["PROTEIN","4.5 oz grilled chicken breast"],["CARBS","140 g cooked jasmine rice"],["VEGGIES","100 g broccoli or green beans"],["FAT","1 tsp olive oil"]],p:43,c:44,f:9,sw:"Chicken → 4.5 oz shrimp, turkey or 93/7 beef · Rice → 200 g potatoes or 2 corn tortillas"},
-   {n:"MEAL 3 · SNACK (PRE/POST LIFT)",items:[["PROTEIN","6 oz nonfat Greek yogurt + 1 scoop whey"],["FRUIT","60 g banana (½)"],["FAT","10 g peanut butter (2 tsp)"]],p:44,c:25,f:5,sw:"Shake (1 scoop whey) + 1 rice cake w/ 10 g PB · or 6 oz low-fat cottage cheese + 75 g fruit"},
-   {n:"MEAL 4 · DINNER",items:[["PROTEIN","5 oz 93/7 ground beef or sirloin"],["CARBS","150 g sweet potato"],["VEGGIES","150 g salad greens + veggies"],["FAT","1 tbsp light dressing"]],p:34,c:28,f:15,sw:"Beef → 5 oz salmon (skip the dressing), pork tenderloin or chicken thighs · Sweet potato → 110 g cooked rice"}]}};
+   {n:"MEAL 1 · POST-LIFT BREAKFAST",t:"~5:30 AM",items:[["PROTEIN","4.5 oz ground turkey (93/7)"],["CARBS","150 g red potatoes"],["FRUIT","60 g banana (½)"]],p:35,c:39,f:9,sw:"Turkey → 4.5 oz chicken or steak · Potatoes → 90 g rice, 130 g sweet potato or 4 rice cakes · Banana → 90 g apple or 75 g grapes"},
+   {n:"MEAL 2 · LUNCH",t:"~10 AM",items:[["PROTEIN","4.5 oz grilled chicken breast"],["CARBS","130 g cooked rice"],["VEGGIES","150 g broccoli"],["FAT","1 tsp olive oil"]],p:46,c:46,f:9,sw:"Chicken → 4.5 oz turkey or steak · Rice → 210 g red potatoes or 180 g sweet potato · Broccoli → green beans"},
+   {n:"MEAL 3 · AFTERNOON",t:"~2 PM",items:[["PROTEIN","4 oz chicken breast"],["CARBS","2 rice cakes"],["FRUIT","100 g grapes"]],p:36,c:32,f:4,sw:"Chicken → 4 oz turkey · Rice cakes → 50 g rice · Grapes → 120 g apple or 80 g banana"},
+   {n:"MEAL 4 · DINNER",t:"~6 PM",items:[["PROTEIN","4.5 oz steak (sirloin)"],["CARBS","130 g sweet potato"],["VEGGIES","150 g salad + 100 g green beans"],["FAT","1 tbsp light dressing"]],p:40,c:38,f:14,sw:"Steak → 4.5 oz chicken or turkey · Sweet potato → 90 g rice or 150 g red potatoes"}]}};
 const kc=m=>Math.round(m.p*4+m.c*4+m.f*9);
 function mealLog(p,d,slot){ return (S.data.meals||[]).find(x=>x.person===p && String(x.d).slice(0,10)===d && +x.slot===slot); }
 function renderFood(){
@@ -738,12 +738,12 @@ function renderFood(){
    <div class="mac"><div><b>${e.p} / ${P.p}g</b><span>PROTEIN</span></div><div><b>${e.c} / ${P.c}g</b><span>CARBS</span></div><div><b>${e.f} / ${P.f}g</b><span>FAT</span></div></div>
    <div class="goal">${esc(P.goal)} Water: ${P.water} a day.</div></div>`;
   P.meals.forEach((m,i)=>{ const slot=i+1, l=mealLog(p,S.foodD,slot)||{}, st=l.status||0;
-    h+=`<div class="meal st${st}" data-slot="${slot}"><div class="mh"><b>${m.n}</b><span>${kc(m)} cal · ${m.p}P ${m.c}C ${m.f}F</span></div>
+    h+=`<div class="meal st${st}" data-slot="${slot}"><div class="mh"><b>${m.n}</b><span>${m.t||""}</span></div><div class="mm">${kc(m)} cal · ${m.p}P ${m.c}C ${m.f}F</div>
      <div class="its">${m.items.map(([k,x])=>`<div class="it"><span class="tg">${k}</span>${esc(x)}</div>`).join("")}</div>
      <div class="sw"><b>Swap:</b> ${esc(m.sw)}</div>
      <div class="mb"><button class="${st===1?'on':''}" data-act="meal" data-slot="${slot}" data-st="1">✓ ATE IT</button><button class="${st===2?'on':''}" data-act="meal" data-slot="${slot}" data-st="2">⇄ SWAPPED</button><button class="sk ${st===3?'on':''}" data-act="meal" data-slot="${slot}" data-st="3">✕ SKIPPED</button></div>
      <input class="mn" data-slot="${slot}" placeholder="What did you eat instead? (optional)" value="${esc(l.note||"")}"></div>`; });
-  h+=`<div class="tips">Protein in <b>oz</b>, carbs / fruit / veggies in <b>grams</b> — all weighed <b>cooked</b> on the scale (oats dry). Extra veggies, salsa, hot sauce, mustard & black coffee are free. Swaps count the same as the plan.</div></div>`;
+  h+=`<div class="tips"><b>Lifting at 3:30 AM on an empty stomach?</b> If you need fuel, eat 1 rice cake or half the banana from Meal 1 before you go — it comes out of Meal 1, not extra.<br>Protein in <b>oz</b>, carbs / fruit / veggies in <b>grams</b> — all weighed <b>cooked</b> on the scale (oats dry). Extra veggies, salsa, hot sauce, mustard & black coffee are free. Swaps count the same as the plan.</div></div>`;
   return h;
 }
 async function saveMeal(slot, status, note){
