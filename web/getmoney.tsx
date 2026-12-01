@@ -110,7 +110,7 @@ function Tonight({ data, sport }: { data: any; sport: string }) {
   const { games, stamp, reload } = useLiveData(data.date, 300000);
   const [sheet, setSheet] = useState('');
   const names = [...crew, 'Johnny Biz'];
-  const picks = useMemo(() => (data.current || []).flatMap((p: any) => MK.includes(p.market) ? [p] : legsOf(p)).filter((p: any) => names.includes(p.analyst) && MK.includes(p.market) && (sport === 'All' || p.sport === sport)), [data.current, sport]);
+  const picks = useMemo(() => (data.current || []).flatMap((p: any) => MK.includes(p.market) || /^[12]H /.test(p.market) ? [p] : legsOf(p)).filter((p: any) => names.includes(p.analyst) && (MK.includes(p.market) || (p.analyst === 'Johnny Biz' && /^[12]H /.test(p.market) && !!p.result)) && (sport === 'All' || p.sport === sport)), [data.current, sport]);
 
   const rows = picks.map((p: any) => { const g = findGame(games, p.sport, p.matchup); return { p, g, s: p.result || evalPick(p.pick, p.market, g) } });
 
