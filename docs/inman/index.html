@@ -761,13 +761,13 @@ function wizGo(n){ S.dl.step=Math.max(0,Math.min(3,n)); const tr=document.queryS
 
 // ---------- food ----------
 const PLAN={
- him:{kcal:2320,p:213,c:240,f:57,water:"1 gallon",goal:"Goal: 198 → ~174 lbs at 10% body fat (15 lbs down is the first checkpoint). About 1 lb a week.",
+ him:{kcal:2210,p:223,c:203,f:57,water:"1 gallon",goal:"Goal: 198 → ~174 lbs at 10% body fat (15 lbs down is the first checkpoint). About 1 lb a week.",
   meals:[
    {n:"MEAL 1 · POST-LIFT BREAKFAST",t:"6:00 AM",items:[["PROTEIN","3 whole eggs + 4 oz ground turkey (93/7)"],["CARBS","250 g red potatoes"],["FRUIT","120 g banana (1 medium)"]],p:52,c:70,f:23,sw:"Turkey → 3 oz turkey/chicken Italian sausage (pork Italian sausage: 2 oz max and drop to 2 eggs) · Potatoes → 150 g rice, 210 g sweet potato or 6 rice cakes · Banana → 180 g apple or 150 g grapes"},
    {n:"MEAL 2 · LUNCH",t:"10:30 AM",items:[["PROTEIN","6 oz grilled chicken breast"],["CARBS","220 g cooked rice"],["VEGGIES","150 g broccoli"],["FAT","1 tsp olive oil"]],p:61,c:72,f:11,sw:"Chicken → 6 oz turkey or steak · Rice → 360 g red potatoes or 310 g sweet potato · Broccoli → green beans"},
    {n:"MEAL 3 · AFTERNOON",t:"3:00 PM",items:[["PROTEIN","5 oz chicken breast"],["CARBS","3 rice cakes"],["FRUIT","180 g apple (1 medium)"]],p:46,c:46,f:5,sw:"Chicken → 5 oz turkey · Rice cakes → 75 g rice · Apple → 120 g banana or 150 g grapes"},
    {n:"MEAL 4 · DINNER",t:"6:30 PM",items:[["PROTEIN","6 oz steak (sirloin)"],["CARBS","200 g sweet potato"],["VEGGIES","150 g salad + 100 g green beans"],["FAT","1 tbsp light dressing"]],p:54,c:52,f:18,sw:"Steak → 6 oz chicken or turkey · Sweet potato → 140 g rice or 235 g red potatoes"}]},
- her:{kcal:1620,p:159,c:150,f:43,water:"¾ gallon",goal:"Goal: drop body fat while keeping muscle. About ¾–1 lb a week.",
+ her:{kcal:1590,p:169,c:133,f:43,water:"¾ gallon",goal:"Goal: drop body fat while keeping muscle. About ¾–1 lb a week.",
   meals:[
    {n:"MEAL 1 · POST-LIFT BREAKFAST",t:"6:00 AM",items:[["PROTEIN","2 whole eggs + 3 oz ground turkey (93/7)"],["CARBS","120 g red potatoes"],["FRUIT","60 g banana (½)"]],p:37,c:34,f:16,sw:"Turkey → 2 oz turkey/chicken Italian sausage (pork Italian sausage: 1.5 oz max and drop to 1 egg) · Potatoes → 70 g rice, 100 g sweet potato or 3 rice cakes · Banana → 90 g apple or 75 g grapes"},
    {n:"MEAL 2 · LUNCH",t:"10:30 AM",items:[["PROTEIN","4.5 oz grilled chicken breast"],["CARBS","130 g cooked rice"],["VEGGIES","150 g broccoli"],["FAT","1 tsp olive oil"]],p:46,c:46,f:9,sw:"Chicken → 4.5 oz turkey or steak · Rice → 210 g red potatoes or 180 g sweet potato · Broccoli → green beans"},
@@ -784,8 +784,8 @@ const FOODS={
 const CATN={protein:"PROTEIN",carbs:"CARBS",veggies:"VEGGIES",fruit:"FRUIT",snack:"SNACK"};
 const FIND=k=>{ for(const c in FOODS){ const f=FOODS[c].find(x=>x.k===k); if(f) return f; } return null; };
 // per-meal targets: p = protein g (protein foods), s = carbs g (carb foods), v = veggie grams, fr = fruit carbs g, sn = snack oz
-const MT={him:[{p:50,s:43,v:0,fr:27,sn:1},{p:55,s:62,v:150,fr:0,sn:1},{p:45,s:22,v:0,fr:25,sn:1},{p:50,s:40,v:250,fr:0,sn:1}],
-          her:[{p:36,s:20,v:0,fr:14,sn:.5},{p:42,s:36,v:100,fr:0,sn:.5},{p:34,s:14,v:0,fr:18,sn:.5},{p:37,s:27,v:100,fr:0,sn:.5}]};
+const MT={him:[{p:50,s:60,v:0,fr:27,sn:1},{p:55,s:70,v:150,fr:0,sn:1},{p:50,s:0,v:0,fr:25,sn:1},{p:55,s:0,v:250,fr:0,sn:1}],
+          her:[{p:36,s:35,v:0,fr:14,sn:.5},{p:42,s:45,v:100,fr:0,sn:.5},{p:39,s:0,v:0,fr:18,sn:.5},{p:42,s:0,v:100,fr:0,sn:.5}]};
 const DEF={p:30,s:20,v:100,fr:15};
 const rnd=(x,st)=>Math.max(st, Math.round(x/st)*st);
 function itemMac(it){ const f=FIND(it.k); if(!f||!(it.amt>0)) return {p:0,c:0,f:0}; return {p:f.p*it.amt, c:f.c*it.amt, f:f.f*it.amt}; }
@@ -975,7 +975,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796144296";
+const APP_V="1796144362";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
