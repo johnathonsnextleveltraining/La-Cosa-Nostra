@@ -98,10 +98,12 @@ export function LastNight({ data, sport, den }: { data: any; sport: string; den?
 }
 
 
-// Boss 12/1: his square in the middle, the crew around him in an even ring (2 on top, 1 each side, 2 on the bottom).
+// Boss 12/1: his square in the middle, the crew in fixed seats around him.
 function Ring<T extends { n: string }>({ items, box, extra = '' }: { items: T[]; box: (x: T | null, cls: string) => any; extra?: string }) {
-  const boss = items.find(x => x.n === 'Johnny Biz') || null, crewI = items.filter(x => x.n !== 'Johnny Biz').slice(0, 6);
-  return <div className={'gm-strip gm-ring ' + extra}>{crewI.map((x, i) => box(x, 'p' + i))}{box(boss, 'pb')}</div>;
+  // Boss 12/1: fixed seats. Tommy + Uncle Paulie above, Nino left, Hova right, G + Vinny below.
+  const SEAT: Record<string, string> = { 'Tommy Sharp': 'p0', 'Uncle Paulie': 'p1', 'Nino Brown': 'p2', 'Hova Da God': 'p3', "G' Money": 'p4', 'Vinny Rithmm': 'p5' };
+  const boss = items.find(x => x.n === 'Johnny Biz') || null, crewI = items.filter(x => SEAT[x.n]);
+  return <div className={'gm-strip gm-ring ' + extra}>{crewI.map(x => box(x, SEAT[x.n]))}{box(boss, 'pb')}</div>;
 }
 
 function Tonight({ data, sport }: { data: any; sport: string }) {
