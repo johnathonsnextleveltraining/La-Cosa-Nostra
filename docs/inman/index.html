@@ -307,7 +307,7 @@ table.bt td:first-child,table.bt th:first-child{text-align:left}
 <div class="wrap" id="app"></div>
 <div class="savebar" id="savebar" style="opacity:0"></div>
 <nav class="tabs" id="tabs" style="display:none"><div class="in">
-  <button data-t="log"><span class="ic"><img class="ic-prog" src="tab-program.png" alt=""></span>PROGRAM</button>
+  <button data-t="log"><span class="ic"><img class="ic-prog" src="tab-program.png?v=2" alt=""></span>PROGRAM</button>
   <button data-t="board"><span class="ic"><img class="ic-board" src="tab-board-him.png" alt=""></span>SCOREBOARD</button>
   <button data-t="body"><span class="ic">⚖️</span>BODY</button>
   <button data-t="cal"><span class="ic"><img class="ic-cal" src="tab-cal-him.png" alt=""></span>CALENDAR</button>
@@ -760,7 +760,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796083903";
+const APP_V="1796084233";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
