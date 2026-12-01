@@ -332,7 +332,7 @@ body.him .meal,body.him .fd .tgt,body.him .meal .mb button{border-radius:4px}
 .rmd button{margin-left:8px;padding:5px 10px;border-radius:6px;border:1px solid var(--mc);background:transparent;color:var(--mc);font-weight:800;font-size:12px}
 .rmdbtn{width:100%;padding:13px;margin:0 0 10px;border-radius:10px;border:2px solid var(--mc);background:var(--mc);color:#0b0d0e;font-weight:800;font-size:15px;letter-spacing:.5px}
 body.him .rmd,body.him .rmdbtn{border-radius:4px}
-.fd .left{margin-top:12px;padding:12px 14px;border-radius:10px;background:#F5C518;color:#0b0d0e;font-size:17px;font-weight:800;letter-spacing:.3px;line-height:1.35;text-align:center}.fd .left b{color:#0b0d0e;font-size:24px;display:block}
+.fd .left{margin-top:10px;padding:7px 10px;border:1.5px solid #F5C518;border-radius:8px;color:#F5D76E;font-family:Kanit,sans-serif;font-style:italic;font-weight:700;font-size:14.5px;letter-spacing:.3px}.fd .left b{color:#F5C518;font-size:16px}
 body.him .fd .left{border-radius:4px}
 .catch{margin:6px 0 2px;padding:8px 10px;border-radius:8px;background:var(--mc);color:#0b0d0e;font-size:13px;font-weight:800;letter-spacing:.3px}
 .mdots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
@@ -986,7 +986,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796144803";
+const APP_V="1796144881";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
