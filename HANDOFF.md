@@ -212,3 +212,12 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Research rules live from 11/30: rules:hova_research_20261130 (Den road-team part retired into Predator & Prey road layer) + lock diversity: max 2 locks sharing one thesis.
 - 12/7 meeting (scheduled task, fires into the OLD thread): NFL/CFB rules review + old Den vs Predator & Prey. If Boss is in a new thread, run it there when he asks.
 - Art: Boss's league logos/trophies in docs/art/logo-*.webp (his images, private app).
+
+## 12/1 morning-run changes (Boss, read before "get the crews picks")
+- **-300 house cap from 12/1:** trigger `lcn.chalk_cap_gate` drops any pick worse than -300 (Boss's real tickets exempt); bounced picks are logged in `lcn.blocked_chalk`.
+- **Sharps/Paulie re-pull at 10:00 AM CT** (moved from 11, Boss is busy at 11): on every "get the crews picks" run, `send_later` a 10:00 AM CT message in the SAME chat (it needs Boss's Chrome). Re-pull SBD, keep the morning copy as `sbd:<date>:am`, void (don't delete) the old sp picks/locks, then `lcn.build_sp_picks_refresh`. Paulie gets 8 locks (`rules:paulie_locks_20261130`); Sharps get 6 by gap, with no cap on plus-money dogs.
+- **Lane flags + readjust (`rules:lanes_readjust_20261201`):** after each splits pull (morning ~8:30 and 10 AM), run `select lcn.flag_lanes('<date>')` → writes `lanes:<date>` and tags `raw.lanes` on crew picks. Then re-check Hova's card against the flags and readjust where the flags AND his own research agree (write raw.why), then re-rank the Shortlist. Lanes come from `study:paulie_sharps_lanes_20261201`.
+- **Rithmm (12/1 card on):** Top plays only; Caution only as filler for a game with no Top play. CBB spreads = Touch Rating, CBB totals/ML = Get Buckets, CFB totals = Longhorn Surge, CFB spread/ML = Hail Mary 123, NBA = He's ON Fire, NFL = Run it up (`rules:rithmm_models`).
+- **G in the Sit-Down (`rules:gmoney_sitdown_20261130`):** every G card run, ask G for 4-6 trash-talk lines with the real records as receipts, and post them VERBATIM as sender `G' Money`. Relay Nino's new Sit-Down posts to G word for word for comebacks. Same Gemini chat every time.
+- **Gate shadow book:** any dog Hova wanted that `lcn.hova_dog_gate` blocked goes in `gateblock:<date>` with `took_pick_id`; `lcn.grade_gate_blocks` grades it inside auto_grade. Scoreboard: `lcn.gate_scoreboard`. Report at 12/7.
+- **Watch list (not rules):** Rithmm fading the Sharps loses big (Sharps 492-375 in head-to-heads); Celtics after a blowout loss on a back-to-back went 5-0.
