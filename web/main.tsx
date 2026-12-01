@@ -35,3 +35,6 @@ root.render(getPass() ? <Home /> : <Gate />);
     check(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check() });
   } catch { }
 })();
+
+// Boss 12/1: service worker so badge pop-ups work on phones (no offline caching).
+try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }) } catch { }

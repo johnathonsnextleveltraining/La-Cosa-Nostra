@@ -20,6 +20,7 @@ const P: Record<string, string[]> = {
   Plus: ['M12 5v14', 'M5 12h14'],
   Activity: ['M22 12h-4l-3 9L9 3l-3 9H2'],
   MessageSquare: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
+  Bell: ['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0'],
 };
 function make(name: string) {
   const C = ({ size = 24, className, ...rest }: any) => (
@@ -34,4 +35,4 @@ function make(name: string) {
 export const LayoutDashboard = make('LayoutDashboard'), LockKeyhole = make('LockKeyhole'), Banknote = make('Banknote'), Users = make('Users'),
   BookOpen = make('BookOpen'), Upload = make('Upload'), ShieldCheck = make('ShieldCheck'), RefreshCw = make('RefreshCw'), ChevronRight = make('ChevronRight'),
   ArrowUpRight = make('ArrowUpRight'), Menu = make('Menu'), X = make('X'), Search = make('Search'), Download = make('Download'), Trophy = make('Trophy'),
-  Settings2 = make('Settings2'), Check = make('Check'), Plus = make('Plus'), Activity = make('Activity'), MessageSquare = make('MessageSquare');
+  Settings2 = make('Settings2'), Check = make('Check'), Plus = make('Plus'), Activity = make('Activity'), MessageSquare = make('MessageSquare'), Bell = make('Bell');
