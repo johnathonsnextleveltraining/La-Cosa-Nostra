@@ -27,7 +27,7 @@ function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals
 }
 const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 
-type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean };
+type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean; cov6?: number | null; rec6?: string | null };
 type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP };
 type Mode = 'pred' | 'prey';
 type Row = { g: G; side: 'away' | 'home'; team: string; opp: string; pp: PP };
@@ -157,10 +157,15 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
             <Dots seq={r.pp.last6} mode={mode} />
           </div>
+          {/* Boss 12/1: big number = how much they beat (Predator) / miss (Prey) the spread by, avg of the last 6 */}
+          {r.pp.cov6 != null && <div className={'kj-cov ' + (Number(r.pp.cov6) > 0 ? 'green' : Number(r.pp.cov6) < 0 ? 'red' : '')}>
+            <strong>{Number(r.pp.cov6) > 0 ? '+' : ''}{Number(r.pp.cov6).toFixed(1)}</strong>
+            <small>{mode === 'pred' ? 'COVERS BY' : 'LOSES ATS BY'}</small>
+          </div>}
           <div className="kj-right">
-            <strong className="kj-ats">{r.pp.ats}</strong>
             <em className={'kj-m6 ' + tone(m6)}>{usd(m6)}</em>
-            <small>last 6</small>
+            <strong className="kj-rec6">{r.pp.rec6 || ''}</strong>
+            <small>last 6{r.pp.ats ? ' · season ' + r.pp.ats : ''}</small>
             {c && <span className={'kj-res ' + (c === 'W' ? 'green' : c === 'L' ? 'red' : '')}>{c === 'W' ? '✓ CASHED' : c === 'L' ? '✕ LOST' : 'PUSH'}</span>}
           </div>
         </div>;
