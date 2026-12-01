@@ -37,4 +37,4 @@ root.render(getPass() ? <Home /> : <Gate />);
 })();
 
 // Boss 12/1: service worker so badge pop-ups work on phones (no offline caching).
-try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }) } catch { }
+try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=3', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }) } catch { }

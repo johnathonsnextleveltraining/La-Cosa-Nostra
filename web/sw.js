@@ -1,4 +1,4 @@
-// La Cosa Nostra service worker: phone badges (Web Push). No caching.
+// La Cosa Nostra service worker v3: phone badges (Web Push). No caching.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {

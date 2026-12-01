@@ -9,7 +9,7 @@ const b64 = (k: string) => { const p = '='.repeat((4 - k.length % 4) % 4), r = a
 // Real phone push (works with the app closed). iPhone: the app must be added to the Home Screen and opened from there.
 export async function subscribePush() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('This browser can\'t do push. On iPhone: Share → Add to Home Screen, then open LCN from the home screen icon.');
-  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  const reg = await navigator.serviceWorker.register('sw.js?v=3', { updateViaCache: 'none' }); try { await reg.update() } catch { } await navigator.serviceWorker.ready;
   const { key } = await api('push_key');
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
