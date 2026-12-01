@@ -5,7 +5,7 @@ import { art } from '../src/lib/engine';
 import { R } from './ranks.tsx';
 import { useTick } from './live.tsx';
 
-const SHORT: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Sharp Syndicate': 'Sharps', 'Paulie Publix': 'Paulie', Rithmm: 'Rithmm', 'Johnny Biz': 'Johnny Biz' };
+const SHORT: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Johnny Biz': 'Johnny Biz' };
 const pic = (n: string) => 'art/jail-' + art[n] + (n === 'Nino Brown' ? '-diesel' : '') + '.webp';
 const money = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 const dollars = (d: number) => (d > 0 ? '+' : d < 0 ? '−' : '') + '$' + Math.abs(d).toLocaleString('en-US');
@@ -51,8 +51,8 @@ function Bars({ rows }: { rows: { d: string; net: number }[] }) {
 const RANGES: [string, string][] = [['7', 'Last 7'], ['30', 'Last 30'], ['month', 'This Month'], ['all', 'All Time']];
 const LANES = ['Fav spread', 'Dog spread', 'Over', 'Under', 'ML fav', 'ML dog', 'ML chalk -300+', 'ML longshot +400'];
 
-const KEY: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Sharp Syndicate': 'sharps', 'Paulie Publix': 'paulie', Rithmm: 'rithmm', 'Johnny Biz': 'johnny' };
-const CREW = ['Hova Da God', 'Nino Brown', "G' Money", 'Sharp Syndicate', 'Paulie Publix', 'Rithmm'];
+const KEY: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Vinny Rithmm': 'rithmm', 'Johnny Biz': 'johnny' };
+const CREW = ['Hova Da God', 'Nino Brown', "G' Money", 'Tommy Sharp', 'Uncle Paulie', 'Vinny Rithmm'];
 const SQ = (n: string) => 'art/ndl-' + KEY[n] + '-sq.webp', BIG = (n: string) => 'art/ndl-' + KEY[n] + '.webp';
 const R2: [string, string][] = [['7', 'Last 7'], ['30', 'Last 30'], ['90', 'Last 90'], ['all', 'All Time']];
 const SPORTS = ['NBA', 'NFL', 'CBB', 'CFB'];

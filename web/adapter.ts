@@ -11,6 +11,9 @@ const PASS_KEY = 'lcn-pass';
 export function getPass(): string { try { return localStorage.getItem(PASS_KEY) || '' } catch { return '' } }
 export function setPass(p: string) { try { if (p) localStorage.setItem(PASS_KEY, p); else localStorage.removeItem(PASS_KEY) } catch { } }
 
+// Boss 12/1: the crew's names. The book still stores the old ones; everything on screen uses these.
+export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', 'Paulie Publix': 'Uncle Paulie', 'Rithmm': 'Vinny Rithmm' };
+const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   let r: Response;
   try {
@@ -26,13 +29,13 @@ export async function api(op: string, args: any = {}, pass = getPass()): Promise
     if (v.error === 'Wrong passcode' && getPass() && pass === getPass()) { setPass(''); setTimeout(() => location.reload(), 1500) }
     throw Error(v.error);
   }
-  return v;
+  return ren(v);
 }
 
 let cache: { revision: number; picks: any[]; locks: any[]; settings: any } | null = null;
 function toPick(r: any[]) {
   const [id, date, analyst, matchup, pick, odds, risk, toWin, market, sport, net, result, status, grade, raw9] = r;
-  const p: any = { id, date, analyst, matchup: matchup || '', pick: pick || '', odds: odds == null ? null : Number(odds), risk: risk == null ? null : Number(risk), toWin: toWin == null ? null : Number(toWin), market: market || 'Other', sport: sport || '', net: net == null ? null : Number(net), result: result || '', status: status || '', grade: grade || '', source: '' };
+  const p: any = { id, date, analyst: REN[analyst] ?? analyst, matchup: matchup || '', pick: pick || '', odds: odds == null ? null : Number(odds), risk: risk == null ? null : Number(risk), toWin: toWin == null ? null : Number(toWin), market: market || 'Other', sport: sport || '', net: net == null ? null : Number(net), result: result || '', status: status || '', grade: grade || '', source: '' };
   if (raw9 != null) { const a: any[] = new Array(10).fill(''); a[9] = raw9; p.raw = a }
   return p;
 }
@@ -134,7 +137,7 @@ async function ledger(q: Record<string, string>) {
   return { count: rows.length, summary: sum, rows: rows.slice(page * 50, page * 50 + 50).map(p => ({ ...p, lock: lockIds.has(p.id), research: res.get(p.id) || null, form: form(p) })) };
 }
 // Boss 11/23 "Numbers Don't Lie": crew dashboard built from the cached book (live grades included).
-const NDL_CREW = ['Hova Da God', 'Nino Brown', "G' Money", 'Sharp Syndicate', 'Paulie Publix', 'Rithmm'];
+const NDL_CREW = ['Hova Da God', 'Nino Brown', "G' Money", 'Tommy Sharp', 'Uncle Paulie', 'Vinny Rithmm'];
 function ndlLane(p: any): string | null {
   const pk = String(p.pick || '');
   if (p.market === 'Total') return /^over/i.test(pk) ? 'Over' : /^under/i.test(pk) ? 'Under' : null;

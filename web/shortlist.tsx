@@ -14,8 +14,8 @@ const blank = (): Rec => ({ w: 0, l: 0, p: 0, pend: 0, net: 0, risk: 0 });
 const add = (r: Rec, x: any) => { const res = String(x.result || ''); if (res === 'W') r.w++; else if (res === 'L') r.l++; else if (/^push$/i.test(res)) r.p++; else { r.pend++; return } r.net += Number(x.net_cents) || 0; r.risk += 20000 };
 
 
-const SQK: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Sharp Syndicate': 'sharps', 'Paulie Publix': 'paulie', Rithmm: 'rithmm', 'Johnny Biz': 'johnny' };
-const SHORTN: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G', 'Sharp Syndicate': 'Sharps', 'Paulie Publix': 'Paulie', Rithmm: 'Rithmm', 'Johnny Biz': 'Boss' };
+const SQK: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Vinny Rithmm': 'rithmm', 'Johnny Biz': 'johnny' };
+const SHORTN: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Johnny Biz': 'Boss' };
 const teamOf = (pick: string) => /\b(over|under)\b/i.test(pick) ? '' : String(pick).replace(/\s+ML$/i, '').replace(/\s+[+-]?\d+(?:\.\d+)?\s*$/, '').replace(/\s+PK$/i, '').trim();
 const ouOf = (pick: string) => (String(pick).match(/\b(over|under)\b/i) || [])[1]?.toLowerCase() || '';
 function marksFor(x: any, date: string, m: any) {
@@ -106,7 +106,7 @@ export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }
   </div>;
 }
 // Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
-export default function Shortlist({ revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs the Sharps or Hova + Nino on it.', empty = 'No shortlist plays' }: { revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
+export default function Shortlist({ revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs Tommy Sharp or Hova + Nino on it.', empty = 'No shortlist plays' }: { revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
   const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null);
   useEffect(() => { let live = true; fetch('/api/sl-marks').then(r => r.json()).then(v => live && v && !v.error && setMarks(v)).catch(() => { }); return () => { live = false } }, [revision]);
   const tick = useTick();

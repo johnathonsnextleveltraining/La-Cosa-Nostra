@@ -4,8 +4,8 @@ import {pifViews} from './pif-engine.ts';
 import {paidViews} from './paid-engine.ts';
 export const engineVersion='2026-11-26-pif-crew-only-v8';
 export type Pick={id:string;date:string;analyst:string;matchup:string;pick:string;odds:number|null;risk:number|null;toWin:number|null;market:string;sport:string;net:number|null;result:string;status:string;grade:string;source:string;raw?:unknown;classification?:string};
-export const crew=['Hova Da God','Nino Brown',"G' Money",'Sharp Syndicate','Paulie Publix','Rithmm'];
-export const art:Record<string,string>={'Hova Da God':'hova','Nino Brown':'nino',"G' Money":'g','Sharp Syndicate':'sharps','Paulie Publix':'paulie',Rithmm:'rithmm','Johnny Biz':'johnny'};
+export const crew=['Hova Da God','Nino Brown',"G' Money",'Tommy Sharp','Uncle Paulie','Vinny Rithmm'];
+export const art:Record<string,string>={'Hova Da God':'hova','Nino Brown':'nino',"G' Money":'g','Tommy Sharp':'sharps','Uncle Paulie':'paulie','Vinny Rithmm':'rithmm','Johnny Biz':'johnny'};
 export function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 export function offset(date:string,n:number){return new Date(Date.parse(date+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)}
 export function norm(s:string){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/\bnorth dakota state\b/g,'ndsu').replace(/\bphiladelphia 76ers\b/g,'76ers').replace(/\bst[.]?\s/g,'saint ').replace(/[^a-z0-9]/g,'')}
