@@ -744,3 +744,9 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .kj-cov.green strong{color:#4ade80}.kj-cov.red strong{color:#f87171}
 .kj-cov small{font-size:8px;letter-spacing:.1em;color:#9aa0a8;margin-top:4px;white-space:nowrap}
 .kj-rec6{font-size:18px;font-weight:800;color:#f1ece0;line-height:1.1}
+/* Boss 12/1: Get Money crew ring, Boss in the middle */
+.gm-strip.gm-ring{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:560px;margin-left:auto;margin-right:auto}
+.gm-ring>.p0{grid-area:1/2/2/4}.gm-ring>.p1{grid-area:1/4/2/6}
+.gm-ring>.p2{grid-area:2/1/3/3}.gm-ring>.pb{grid-area:2/3/3/5}.gm-ring>.p3{grid-area:2/5/3/7}
+.gm-ring>.p4{grid-area:3/2/4/4}.gm-ring>.p5{grid-area:3/4/4/6}
+.gm-ring>.pb{border-width:2px}

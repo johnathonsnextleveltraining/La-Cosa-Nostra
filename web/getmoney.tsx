@@ -86,15 +86,22 @@ export function LastNight({ data, sport, den }: { data: any; sport: string; den?
   return <div className="gm gm-last">
     <div className="gm-bar"><div><span>LAST NIGHT</span> <b>{day}</b>{sport !== 'All' ? <> · <b>{sport}</b></> : null}</div></div>
     {/* Boss 11/29: last night's Shortlist/Locks/Den/Crew boxes removed — the Get Money tiles up top show last night now */}
-    {rows.length ? <div className="gm-strip gm-strip-last">{rows.map(r => <div key={r.n} role="button" tabIndex={0} onClick={() => setSheet(r.n)} className={'gm-box gm-tap' + (r.n === 'Johnny Biz' ? ' boss' : '')}>
+    {rows.length ? <Ring extra="gm-strip-last" items={rows} box={(r, cls) => r ? <div key={r.n} role="button" tabIndex={0} onClick={() => setSheet(r.n)} className={'gm-box gm-tap ' + cls + (r.n === 'Johnny Biz' ? ' boss' : '')}>
       <img src={morning(r.n)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? 'art/johnny-free-face.webp' : pic(r.n) }} alt="" />
       <span>{SHORT[r.n]}</span>
       <b>{rec(r.s)}</b>
       <strong className={tone(r.s.net)}>{money(r.s.net)}</strong>
       <small>{r.s.pending ? r.s.pending + ' pending' : 'done'}</small>
-    </div>)}</div> : <p className="muted">Nothing settled from last night{sport !== 'All' ? ' in ' + sport : ''}.</p>}
+    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src="art/johnny-free-face.webp" alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled from last night{sport !== 'All' ? ' in ' + sport : ''}.</p>}
     {sheet && <AnalystSheet data={data} name={sheet} date={yest} sport={sport} games={null} onClose={() => setSheet('')} />}
   </div>;
+}
+
+
+// Boss 12/1: his square in the middle, the crew around him in an even ring (2 on top, 1 each side, 2 on the bottom).
+function Ring<T extends { n: string }>({ items, box, extra = '' }: { items: T[]; box: (x: T | null, cls: string) => any; extra?: string }) {
+  const boss = items.find(x => x.n === 'Johnny Biz') || null, crewI = items.filter(x => x.n !== 'Johnny Biz').slice(0, 6);
+  return <div className={'gm-strip gm-ring ' + extra}>{crewI.map((x, i) => box(x, 'p' + i))}{box(boss, 'pb')}</div>;
 }
 
 function Tonight({ data, sport }: { data: any; sport: string }) {
@@ -130,13 +137,13 @@ function Tonight({ data, sport }: { data: any; sport: string }) {
       <div><span className={live ? 'live-dot' : ''}>{live ? 'LIVE' : 'TONIGHT'}</span> <b>{live} going</b> · <b>{pre} to go</b> · <b>{fin} final</b></div>
       <button onClick={reload}>{stamp ? 'Updated ' + new Date(stamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : 'Loading scores…'} ↻</button>
     </div>
-    <div className="gm-strip">{strip.map(x => <div key={x.n} role="button" tabIndex={0} onClick={() => setSheet(x.n)} className={'gm-box gm-tap' + (x.n === 'Johnny Biz' ? ' boss' : '')}>
+    <Ring items={strip} box={(x, cls) => x ? <div key={x.n} role="button" tabIndex={0} onClick={() => setSheet(x.n)} className={'gm-box gm-tap ' + cls + (x.n === 'Johnny Biz' ? ' boss' : '')}>
       <img src={x.n === 'Johnny Biz' ? 'art/johnny-free-face.webp' : pic(x.n)} alt="" />
       <span>{SHORT[x.n]}</span>
       <b>{x.w}–{x.l}{x.push ? '–' + x.push : ''}</b>
       <strong className={x.net > 0 ? 'green' : x.net < 0 ? 'red' : ''}>{money(x.net)}</strong>
       <small>{x.up || x.down ? <><em className="green">{x.up}▲</em> <em className="red">{x.down}▼</em> live</> : x.left ? x.left + ' to go' : 'done'}</small>
-    </div>)}</div>
+    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src="art/johnny-free-face.webp" alt="" /><span>Johnny Biz</span><b>—</b><small>no bets yet</small></div>} />
     {sheet && <AnalystSheet data={data} name={sheet} date={data.date} sport={sport} games={games} onClose={() => setSheet('')} />}
     <div className="gm-games">{list.map(x => <GameCard key={x.k} x={x} />)}</div>
     {!list.length && <p className="muted">No picks on tonight's card for this sport.</p>}
