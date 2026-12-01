@@ -332,7 +332,8 @@ body.him .meal,body.him .fd .tgt,body.him .meal .mb button{border-radius:4px}
 .rmd button{margin-left:8px;padding:5px 10px;border-radius:6px;border:1px solid var(--mc);background:transparent;color:var(--mc);font-weight:800;font-size:12px}
 .rmdbtn{width:100%;padding:13px;margin:0 0 10px;border-radius:10px;border:2px solid var(--mc);background:var(--mc);color:#0b0d0e;font-weight:800;font-size:15px;letter-spacing:.5px}
 body.him .rmd,body.him .rmdbtn{border-radius:4px}
-.fd .left{margin-top:10px;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.3px}.fd .left b{color:var(--mc);font-size:15px}
+.fd .left{margin-top:12px;padding:12px 14px;border-radius:10px;background:#F5C518;color:#0b0d0e;font-size:17px;font-weight:800;letter-spacing:.3px;line-height:1.35;text-align:center}.fd .left b{color:#0b0d0e;font-size:24px;display:block}
+body.him .fd .left{border-radius:4px}
 .catch{margin:6px 0 2px;padding:8px 10px;border-radius:8px;background:var(--mc);color:#0b0d0e;font-size:13px;font-weight:800;letter-spacing:.3px}
 .mdots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
 .mdots button{width:42px;height:42px;border-radius:50%;border:2px solid var(--mc,#87CEEB);background:transparent;color:var(--text);font-weight:800;font-size:16px}
@@ -985,7 +986,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796144621";
+const APP_V="1796144803";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
