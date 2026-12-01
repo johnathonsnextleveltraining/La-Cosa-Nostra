@@ -827,7 +827,7 @@ function mealCard(p,slot,m){
       <select data-fsel="${slot}" data-i="${i}"><option value="">Pick ${it.cat==="protein"?"a protein":it.cat==="snack"?"a snack":it.cat}…</option>${FOODS[it.cat].filter(x=>!(x.k==="turkey"&&it.k!=="turkey")).map(x=>`<option value="${x.k}" ${x.k===it.k?'selected':''}>${esc(x.n)}</option>`).join("")}</select>
       <button class="rm" data-act="frm" data-slot="${slot}" data-i="${i}">✕</button>
       ${f?`<div class="amt"><input inputmode="decimal" data-famt="${slot}" data-i="${i}" value="${it.amt??""}"><span>${f.u}</span><em>${Math.round(mm.p)}P ${Math.round(mm.c)}C ${Math.round(mm.f)}F · ${kc(mm)} cal</em></div>`:''}</div>`; });
-  h+=`</div><div class="adds">${Object.keys(FOODS).map(c=>`<button data-act="fadd" data-slot="${slot}" data-cat="${c}">+ ${CATN[c]}</button>`).join("")}</div>
+  h+=`</div><div class="adds">${Object.keys(FOODS).filter(c=>!(c==="carbs"&&!T.s)&&!(c==="fruit"&&!T.fr)).map(c=>`<button data-act="fadd" data-slot="${slot}" data-cat="${c}">+ ${CATN[c]}</button>`).join("")}</div>
    <div class="mnav"><button class="skip" data-act="fdone" data-slot="${slot}" data-st="3">SKIPPED</button><button class="go" data-act="fdone" data-slot="${slot}" data-st="1">${slot<4?"✓ DONE — NEXT MEAL ›":"✓ DONE — DAY COMPLETE"}</button></div></div>`;
   return h;
 }
@@ -975,7 +975,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796144362";
+const APP_V="1796144532";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
