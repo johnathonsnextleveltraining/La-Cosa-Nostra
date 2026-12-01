@@ -62,6 +62,8 @@ nav.tabs .ic img{width:28px;height:28px;border-radius:6px;display:block;margin:0
 nav.tabs button:not(.on) .ic img{opacity:.55}
 body.her nav.tabs .ic img.ic-prog{content:url(tab-program-her.png)}
 body.her nav.tabs .ic img.ic-board{content:url(tab-board-her.png)}
+body.her nav.tabs .ic img.ic-cal{content:url(tab-cal-her.png)}
+nav.tabs .ic img.ic-cal{border-radius:0}
 nav.tabs .ic img.ic-board{border-radius:0;object-fit:contain}
 body.her{--me:#A5ACAF;--bg:#0B0F10;--card:rgba(0,0,0,.2);--card2:rgba(0,0,0,.3);--line:rgba(165,172,175,.35);--muted:#B9C6C7;--text:#F4F6F6;--green:#4CBB17}
 body.her{background:linear-gradient(180deg,#004C54 0%,#00343A 46%,#0B0F10 100%) fixed;font-family:Poppins,system-ui,sans-serif}
@@ -299,7 +301,7 @@ table.bt td:first-child,table.bt th:first-child{text-align:left}
   <button data-t="log"><span class="ic"><img class="ic-prog" src="tab-program.png" alt=""></span>PROGRAM</button>
   <button data-t="board"><span class="ic"><img class="ic-board" src="tab-board-him.png" alt=""></span>SCOREBOARD</button>
   <button data-t="body"><span class="ic">⚖️</span>BODY</button>
-  <button data-t="cal"><span class="ic">📅</span>CALENDAR</button>
+  <button data-t="cal"><span class="ic"><img class="ic-cal" src="tab-cal-him.png" alt=""></span>CALENDAR</button>
 </div></nav>
 <div id="modal"></div>
 <script>
@@ -739,7 +741,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796083046";
+const APP_V="1796083632";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
