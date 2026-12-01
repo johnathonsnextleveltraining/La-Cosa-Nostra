@@ -720,15 +720,15 @@ function wizGo(n){ S.dl.step=Math.max(0,Math.min(3,n)); const tr=document.queryS
 
 // ---------- food ----------
 const PLAN={
- him:{kcal:2240,p:210,c:248,f:46,water:"1 gallon",goal:"Goal: 198 → ~174 lbs at 10% body fat (15 lbs down is the first checkpoint). About 1 lb a week.",
+ him:{kcal:2320,p:213,c:240,f:57,water:"1 gallon",goal:"Goal: 198 → ~174 lbs at 10% body fat (15 lbs down is the first checkpoint). About 1 lb a week.",
   meals:[
-   {n:"MEAL 1 · POST-LIFT BREAKFAST",t:"~5:30 AM",items:[["PROTEIN","6 oz ground turkey (93/7)"],["CARBS","300 g red potatoes"],["FRUIT","120 g banana (1 medium)"]],p:49,c:78,f:12,sw:"Turkey → 6 oz chicken or steak · Potatoes → 180 g rice, 250 g sweet potato or 7 rice cakes · Banana → 180 g apple or 150 g grapes"},
+   {n:"MEAL 1 · POST-LIFT BREAKFAST",t:"~5:30 AM",items:[["PROTEIN","3 whole eggs + 4 oz ground turkey (93/7)"],["CARBS","250 g red potatoes"],["FRUIT","120 g banana (1 medium)"]],p:52,c:70,f:23,sw:"Turkey → 3 oz turkey/chicken Italian sausage (pork Italian sausage: 2 oz max and drop to 2 eggs) · Potatoes → 150 g rice, 210 g sweet potato or 6 rice cakes · Banana → 180 g apple or 150 g grapes"},
    {n:"MEAL 2 · LUNCH",t:"~10 AM",items:[["PROTEIN","6 oz grilled chicken breast"],["CARBS","220 g cooked rice"],["VEGGIES","150 g broccoli"],["FAT","1 tsp olive oil"]],p:61,c:72,f:11,sw:"Chicken → 6 oz turkey or steak · Rice → 360 g red potatoes or 310 g sweet potato · Broccoli → green beans"},
    {n:"MEAL 3 · AFTERNOON",t:"~2 PM",items:[["PROTEIN","5 oz chicken breast"],["CARBS","3 rice cakes"],["FRUIT","180 g apple (1 medium)"]],p:46,c:46,f:5,sw:"Chicken → 5 oz turkey · Rice cakes → 75 g rice · Apple → 120 g banana or 150 g grapes"},
    {n:"MEAL 4 · DINNER",t:"~6 PM",items:[["PROTEIN","6 oz steak (sirloin)"],["CARBS","200 g sweet potato"],["VEGGIES","150 g salad + 100 g green beans"],["FAT","1 tbsp light dressing"]],p:54,c:52,f:18,sw:"Steak → 6 oz chicken or turkey · Sweet potato → 140 g rice or 235 g red potatoes"}]},
- her:{kcal:1570,p:157,c:155,f:36,water:"¾ gallon",goal:"Goal: drop body fat while keeping muscle. About ¾–1 lb a week.",
+ her:{kcal:1620,p:159,c:150,f:43,water:"¾ gallon",goal:"Goal: drop body fat while keeping muscle. About ¾–1 lb a week.",
   meals:[
-   {n:"MEAL 1 · POST-LIFT BREAKFAST",t:"~5:30 AM",items:[["PROTEIN","4.5 oz ground turkey (93/7)"],["CARBS","150 g red potatoes"],["FRUIT","60 g banana (½)"]],p:35,c:39,f:9,sw:"Turkey → 4.5 oz chicken or steak · Potatoes → 90 g rice, 130 g sweet potato or 4 rice cakes · Banana → 90 g apple or 75 g grapes"},
+   {n:"MEAL 1 · POST-LIFT BREAKFAST",t:"~5:30 AM",items:[["PROTEIN","2 whole eggs + 3 oz ground turkey (93/7)"],["CARBS","120 g red potatoes"],["FRUIT","60 g banana (½)"]],p:37,c:34,f:16,sw:"Turkey → 2 oz turkey/chicken Italian sausage (pork Italian sausage: 1.5 oz max and drop to 1 egg) · Potatoes → 70 g rice, 100 g sweet potato or 3 rice cakes · Banana → 90 g apple or 75 g grapes"},
    {n:"MEAL 2 · LUNCH",t:"~10 AM",items:[["PROTEIN","4.5 oz grilled chicken breast"],["CARBS","130 g cooked rice"],["VEGGIES","150 g broccoli"],["FAT","1 tsp olive oil"]],p:46,c:46,f:9,sw:"Chicken → 4.5 oz turkey or steak · Rice → 210 g red potatoes or 180 g sweet potato · Broccoli → green beans"},
    {n:"MEAL 3 · AFTERNOON",t:"~2 PM",items:[["PROTEIN","4 oz chicken breast"],["CARBS","2 rice cakes"],["FRUIT","100 g grapes"]],p:36,c:32,f:4,sw:"Chicken → 4 oz turkey · Rice cakes → 50 g rice · Grapes → 120 g apple or 80 g banana"},
    {n:"MEAL 4 · DINNER",t:"~6 PM",items:[["PROTEIN","4.5 oz steak (sirloin)"],["CARBS","130 g sweet potato"],["VEGGIES","150 g salad + 100 g green beans"],["FAT","1 tbsp light dressing"]],p:40,c:38,f:14,sw:"Steak → 4.5 oz chicken or turkey · Sweet potato → 90 g rice or 150 g red potatoes"}]}};
@@ -845,7 +845,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796085452";
+const APP_V="1796085861";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
