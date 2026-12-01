@@ -329,6 +329,7 @@ body.him{--mc:#87CEEB}body.her{--mc:#4CBB17}
 body.him .meal,body.him .fd .tgt,body.him .meal .mb button{border-radius:4px}
 .mdots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
 .mdots button{width:42px;height:42px;border-radius:50%;border:2px solid var(--mc,#87CEEB);background:transparent;color:var(--text);font-weight:800;font-size:16px}
+.fd .mdots button.cur{border-width:3px;transform:scale(1.12)}
 .fd .mdots button.done{background:var(--mc);color:#0b0d0e}.fd .mdots button.sk{border-color:#FF4D4D;color:#FF4D4D}
 .mwiz{overflow:hidden;margin:0 -14px}.mtrack{display:flex;width:400%;transition:transform .32s ease}.mstep{width:25%;padding:0 14px;box-sizing:border-box}
 .mprog{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:6px 0 10px;font-weight:700}.mprog b{color:var(--mc);font-size:15px}
@@ -804,8 +805,8 @@ function renderFood(){
    <div class="tgt"><div class="l">TODAY SO FAR</div><div class="big">${fmt(ek)} <span style="font-size:15px;color:var(--muted)">/ ${fmt(P.kcal)} cal</span></div>
    <div class="bar"><i style="width:${pct}%"></i></div>
    <div class="mac"><div><b>${Math.round(e.p)} / ${P.p}g</b><span>PROTEIN</span></div><div><b>${Math.round(e.c)} / ${P.c}g</b><span>CARBS</span></div><div><b>${Math.round(e.f)} / ${P.f}g</b><span>FAT</span></div></div></div>
-   <div class="mdots">${[1,2,3,4].map(sl=>{ const l=mealLog(p,S.foodD,sl)||{}; return `<button data-act="mgo" data-i="${sl-1}" class="${l.status===1?'done':''} ${l.status===3?'sk':''}">${sl}</button>`; }).join("")}</div>
-   <div class="mwiz"><div class="mtrack" style="transform:translateX(-${S.fStep*25}%)">`;
+   <div class="mdots">${[1,2,3,4].map(sl=>{ const l=mealLog(p,S.foodD,sl)||{}; return `<button data-act="mgo" data-i="${sl-1}" class="${l.status===1?'done':''} ${l.status===3?'sk':''} ${sl-1===S.fStep?'cur':''}">${sl}</button>`; }).join("")}</div>
+   <div class="mwiz" data-x="1"><div class="mtrack" style="transform:translateX(-${S.fStep*25}%)">`;
   P.meals.forEach((m,i)=>{ h+=`<div class="mstep">${mealCard(p,i+1,m)}</div>`; });
   h+=`</div></div><div class="tips">Protein in <b>oz</b>, carbs / fruit / veggies in <b>grams</b> on the scale, cooked. Pick a food and it fills in how much to eat — change the number if you need to and the rest of the meal adjusts.</div></div>`;
   return h;
@@ -836,7 +837,8 @@ async function saveMeal(slot, status, items, quiet){
   clearTimeout(mealTimers[slot]); mealTimers[slot]=setTimeout(async()=>{ try{ await api("meal",a); if(!quiet) showSave("Saved ✓","ok"); }catch(err){ showSave("Couldn't save — no signal","err"); } }, quiet?600:0);
 }
 function rerenderMeal(slot){ const el=document.querySelector(`.mstep:nth-child(${slot}) `); if(el){ el.innerHTML=mealCard(S.who,slot,PLAN[S.who].meals[slot-1]); } const fd=document.querySelector(".fd .tgt"); if(fd){ const P=PLAN[S.who], e=sumMac([1,2,3,4].flatMap(sl=>mealItems(S.who,S.foodD,sl))), ek=kc(e); fd.querySelector(".big").innerHTML=`${fmt(ek)} <span style="font-size:15px;color:var(--muted)">/ ${fmt(P.kcal)} cal</span>`; fd.querySelector(".bar i").style.width=Math.min(100,Math.round(ek/P.kcal*100))+"%"; const b=fd.querySelectorAll(".mac b"); b[0].textContent=`${Math.round(e.p)} / ${P.p}g`; b[1].textContent=`${Math.round(e.c)} / ${P.c}g`; b[2].textContent=`${Math.round(e.f)} / ${P.f}g`; } }
-function fGo(n){ S.fStep=Math.max(0,Math.min(3,n)); const t=document.querySelector(".mtrack"); if(t) t.style.transform=`translateX(-${S.fStep*25}%)`; window.scrollTo({top:0,behavior:"smooth"}); }
+function syncDots(){ document.querySelectorAll(".mdots button").forEach((b,i)=>{ const l=mealLog(S.who,S.foodD,i+1)||{}; b.classList.toggle("done",l.status===1); b.classList.toggle("sk",l.status===3); b.classList.toggle("cur",i===S.fStep); }); }
+function fGo(n){ S.fStep=Math.max(0,Math.min(3,n)); syncDots(); const t=document.querySelector(".mtrack"); if(t) t.style.transform=`translateX(-${S.fStep*25}%)`; window.scrollTo({top:0,behavior:"smooth"}); }
 
 // ---------- events ----------
 document.addEventListener("click", async ev=>{
@@ -875,7 +877,7 @@ document.addEventListener("click", async ev=>{
   if(act==="mgo"){ fGo(+t.dataset.i); return; }
   if(act==="fadd"){ const slot=+t.dataset.slot, items=mealItems(S.who,S.foodD,slot); items.push({cat:t.dataset.cat,k:"",amt:null}); saveMeal(slot,undefined,items,true); rerenderMeal(slot); const sel=document.querySelectorAll(`.mstep:nth-child(${slot}) select`); if(sel.length) sel[sel.length-1].focus(); return; }
   if(act==="frm"){ const slot=+t.dataset.slot, items=mealItems(S.who,S.foodD,slot); items.splice(+t.dataset.i,1); saveMeal(slot,undefined,items,true); rerenderMeal(slot); return; }
-  if(act==="fdone"){ const slot=+t.dataset.slot, st=+t.dataset.st; saveMeal(slot, st, undefined, false); if(slot<4){ rerenderMeal(slot); setTimeout(()=>fGo(slot),250); } else render(); return; }
+  if(act==="fdone"){ const slot=+t.dataset.slot, st=+t.dataset.st; saveMeal(slot, st, undefined, false); if(slot<4){ rerenderMeal(slot); syncDots(); setTimeout(()=>fGo(slot),250); } else render(); return; }
   if(act==="close"){ closeSheet(); return; }
   if(act==="saveedit"){ const x=S.data.entries.find(y=>y.id==t.dataset.eid); x.exercise=document.getElementById("en").value.trim()||x.exercise; x.muscle=document.getElementById("em").value; x.day=document.getElementById("ed").value; S.day[S.who+x.week]=x.day; queueSave(x); closeSheet(); render(); return; }
   if(act==="del"){ if(t.dataset.sure!=="1"){ t.dataset.sure="1"; t.textContent="TAP AGAIN"; return; }
@@ -930,7 +932,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796130176";
+const APP_V="1796130318";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
