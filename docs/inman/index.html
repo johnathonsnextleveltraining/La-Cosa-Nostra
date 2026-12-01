@@ -255,8 +255,8 @@ body.her .cal .wk:not(.none){background:#4CBB17;border-color:#4CBB17}.cal .wk.no
 .cal .dd{min-height:58px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-align:center}
 .cal .dd.out{opacity:.35}.cal .dd.today{border:2px solid var(--me)}
 .cal .dd .n{font-size:13px;font-weight:700;align-self:flex-start;padding-left:2px}
-.cal .dd .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
-.cal .dd .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.cal .dd .dots{display:grid;grid-template-columns:repeat(2,8px);gap:3px;justify-content:center;margin-top:2px}
+.cal .dd .dots i{width:8px;height:8px;border-radius:50%;display:block}
 .cal .dd .c{font-size:9px;color:var(--muted);font-weight:700}
 .cal .dd.logged{background:var(--card2)}
 .cal .dd.hit{background:#87CEEB;border-color:#87CEEB;color:#0b0d0e}body.her .cal .dd.hit{background:#4CBB17;border-color:#4CBB17}
@@ -864,7 +864,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796125047";
+const APP_V="1796125150";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
