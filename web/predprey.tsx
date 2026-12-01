@@ -52,7 +52,8 @@ function rowsFor(games: G[], mode: Mode, sport: string): Row[] {
     if (g.away_pp?.tag === want) out.push({ g, side: 'away', team: g.away, opp: g.home, pp: g.away_pp });
     if (g.home_pp?.tag === want) out.push({ g, side: 'home', team: g.home, opp: g.away, pp: g.home_pp });
   }
-  return out.sort((a, b) => Number(!!b.pp.den) - Number(!!a.pp.den) || (mode === 'pred' ? (b.pp.pct ?? 0) - (a.pp.pct ?? 0) : (a.pp.pct ?? 0) - (b.pp.pct ?? 0)) || String(a.g.start).localeCompare(String(b.g.start)));
+  // Boss 12/1: chronological. Earliest tip on top; same tip -> King of the Jungle first, then the strongest signal.
+  return out.sort((a, b) => String(a.g.start).localeCompare(String(b.g.start)) || Number(!!b.pp.den) - Number(!!a.pp.den) || (mode === 'pred' ? (b.pp.pct ?? 0) - (a.pp.pct ?? 0) : (a.pp.pct ?? 0) - (b.pp.pct ?? 0)));
 }
 
 // Boss 11/30: records per sport on the page (Get Money's tile = Predator + Prey together)
