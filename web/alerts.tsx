@@ -24,7 +24,7 @@ export default function Alerts() {
     let dead = false;
     const check = async () => {
       try {
-        const r: any[] = await api('alerts'); if (dead || !Array.isArray(r)) return; setRows(r);
+        const r: any[] = await api('alerts'); if (dead || !Array.isArray(r)) return; r = r.slice(0, 5); setRows(r); // Boss 12/1: bell keeps the last 5 only
         const top = Math.max(0, ...r.map(x => Number(x.id)));
         const newOnes = r.filter(x => Number(x.id) > last.current);
         if (false && newOnes.length) {
