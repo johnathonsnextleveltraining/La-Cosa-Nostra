@@ -69,7 +69,7 @@ export function LastNight({ data, sport, den }: { data: any; sport: string; den?
         for (const x of plays) {
           const mk = /^(over|under)\b/i.test(x.pick) || /\b(over|under)\s+\d/i.test(x.pick) ? 'Total' : /\sML$/i.test(x.pick) ? 'ML' : 'Spread';
           const pk = mk === 'Total' ? String(x.pick).replace(/^.*?\b(Over|Under)\b/i, '$1') : x.pick;
-          const res = x.result || evalPick(pk, mk, findGame(games, x.sport, x.matchup));
+          const res = x.result || (/^[12]H /.test(mk) ? '' : evalPick(pk, mk, findGame(games, x.sport, x.matchup)));
           const o = Number(x.odds) || -110;
           if (res === 'W') { t.w++; t.net += x.net_cents ?? Math.round(o < 0 ? 20000 * 100 / -o : 20000 * o / 100) }
           else if (res === 'L') { t.l++; t.net -= 20000 } else if (/^push$/i.test(res)) t.p++;
@@ -110,9 +110,10 @@ function Tonight({ data, sport }: { data: any; sport: string }) {
   const { games, stamp, reload } = useLiveData(data.date, 300000);
   const [sheet, setSheet] = useState('');
   const names = [...crew, 'Johnny Biz'];
-  const picks = useMemo(() => (data.current || []).flatMap((p: any) => MK.includes(p.market) || /^[12]H /.test(p.market) ? [p] : legsOf(p)).filter((p: any) => names.includes(p.analyst) && (MK.includes(p.market) || (p.analyst === 'Johnny Biz' && /^[12]H /.test(p.market) && !!p.result)) && (sport === 'All' || p.sport === sport)), [data.current, sport]);
+  const picks = useMemo(() => (data.current || []).flatMap((p: any) => MK.includes(p.market) || /^[12]H /.test(p.market) ? [p] : legsOf(p)).filter((p: any) => names.includes(p.analyst) && (MK.includes(p.market) || (p.analyst === 'Johnny Biz' && /^[12]H /.test(p.market))) && (sport === 'All' || p.sport === sport)), [data.current, sport]);
 
-  const rows = picks.map((p: any) => { const g = findGame(games, p.sport, p.matchup); return { p, g, s: p.result || evalPick(p.pick, p.market, g) } });
+  // Boss 12/2: his first-half tickets count as pending until graded (no live full-game read on a 1H bet)
+  const rows = picks.map((p: any) => { const g = findGame(games, p.sport, p.matchup); return { p, g, s: p.result || (/^[12]H /.test(p.market) ? '' : evalPick(p.pick, p.market, g)) } });
 
   // Top strip: each analyst's night so far (finals count, live shown as up/down)
   const strip = names.map(n => {
@@ -188,7 +189,7 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
   const [sp, setSp] = useState(sport);
   useEffect(() => { setRows(null); fetch('/api/sheet?date=' + date + '&who=' + encodeURIComponent(name), { cache: 'no-store' }).then(r => r.json()).then(v => setRows(Array.isArray(v) ? v : [])).catch(() => setRows([])) }, [date, name, data?.revision]);
   const sportsHere = ['NBA', 'NFL', 'CBB', 'CFB'].filter(x => (rows || []).some((r: any) => r.sport === x));
-  const mine = (rows || []).filter((r: any) => sp === 'All' || r.sport === sp).map((r: any) => ({ ...r, st: r.result || (games ? evalPick(r.pick, r.market, findGame(games, r.sport, r.matchup)) : '') }))
+  const mine = (rows || []).filter((r: any) => sp === 'All' || r.sport === sp).map((r: any) => ({ ...r, st: r.result || (games && !/^[12]H /.test(r.market) ? evalPick(r.pick, r.market, findGame(games, r.sport, r.matchup)) : '') }))
     .sort((a: any, b: any) => b.others.length - a.others.length || String(a.matchup).localeCompare(b.matchup));
   // Boss 11/26: silver crown = the best-earning group on this sheet; gold crown + BOSS = Boss is on that side
   const best = mine.filter((r: any) => !r.solo && r.w + r.l >= 5 && r.net > 0).sort((a: any, b: any) => b.net - a.net)[0]?.id;
