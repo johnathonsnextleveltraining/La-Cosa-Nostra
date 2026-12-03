@@ -773,3 +773,8 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .comp-cell.meh strong{color:#facc15}
 .comp-cell.fail{border-color:#6e3d3d}.comp-cell.fail strong{color:#f87171}
 .comp-note{margin-top:14px}
+
+/* Boss 12/3: gold lion on road Predators covering by 5+ (no glow) */
+.kj-row.hunt{border-color:#d4a64a}
+.kj-hunt{width:46px;height:46px;border-radius:50%;flex:0 0 46px;object-fit:cover}
+.kj-hunt-tag{color:#d4a64a;font-weight:800;letter-spacing:.04em}

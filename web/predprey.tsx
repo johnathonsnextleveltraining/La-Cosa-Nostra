@@ -25,6 +25,9 @@ function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals
   if (f?.home_spread != null) return fmtLine(side === 'home' ? Number(f.home_spread) : -Number(f.home_spread));
   return '';
 }
+// Boss 12/3: gold lion = a true Predator ON THE ROAD covering by 5+ a game over its last 6 (CBB road Predators: 13-6 at 5+, 4-4 under; study:road_predator_cov5_20261203).
+// CBB only: CFB road Predators covering 8+ went 6-16 and the NBA/NFL samples are too small.
+export const isHunt = (g: { sport: string; neutral?: boolean }, side: 'away' | 'home', pp?: PP) => g.sport === 'CBB' && side === 'away' && !g.neutral && pp?.tag === 'Predator' && pp?.cov6 != null && Number(pp.cov6) >= 5;
 const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 
 type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean; cov6?: number | null; rec6?: string | null };
@@ -148,10 +151,11 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         const m6 = money6(String(r.pp.last6 || ''), mode);
         const word = r.side === 'away' && !r.g.neutral ? 'at' : 'vs';
         const tl = lineFor(r.g, r.side, res.lines || {}, finals), ol = lineFor(r.g, r.side === 'away' ? 'home' : 'away', res.lines || {}, finals);
-        return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (c === 'W' ? ' w' : c === 'L' ? ' l' : '')}>
-          <SportMark sport={r.g.sport} size={46} />
+        const hunt = mode === 'pred' && isHunt(r.g, r.side, r.pp);
+        return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (c === 'W' ? ' w' : c === 'L' ? ' l' : '') + (hunt ? ' hunt' : '')}>
+          {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Bet it: road Predator covering by 5+" title="Road Predator covering by 5+: bet it" /> : <SportMark sport={r.g.sport} size={46} />}
           <div className="kj-teams">
-            <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}</small>
+            <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · BET IT</span> : ''}</small>
             <b className="kj-team"><R t={r.team} s={r.g.sport} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>
             <span className="kj-at">{word}</span>
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
