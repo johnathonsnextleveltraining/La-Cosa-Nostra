@@ -234,3 +234,7 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Hova/Nino/G pick their own tiers. Tommy Sharp by gap, Uncle Paulie by ticket %, Vinny Rithmm by edge %: top 5 locks, next 15 high, next 15 coin.
 - Replaces: Hova spread-on-every-game, Uncle Paulie 8 locks, 3–6 locks. Targets: pass 50/55/57, A+ 50/58/62.
 - App tab "The Competition" (web/competition.tsx, api op 'competition').
+
+## 12/3 Boss rules (voice)
+- **Gold lion in the jungle:** CBB only. True Predator on the road (not neutral) with cov6 >= 5 gets the gold lion + "BET IT" (web/predprey.tsx `isHunt`). CBB 13-6 at 5+, 4-4 under. CFB road Predators 8+ went 6-16, so Boss said NO lion outside CBB. `study:road_predator_cov5_20261203`.
+- **Dog Pound = spread dogs too (`rules:dogpound_nba_spread_20261203`):** every morning, any NBA spread dog at +11 to +14.5 that Hova's number backs (fav wins by less than the spread) goes in dogpound:<date>. NBA dogs +11 to +14.5 went 23-11 game by game; +9 to +10.5 is the weak spot (14-15). `study:nba_dog_spread_buckets_20261203`.
