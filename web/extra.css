@@ -784,3 +784,9 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .comp-day{margin-top:10px}.comp-day-head{display:flex;gap:10px;align-items:baseline;padding:6px 4px;border-bottom:1px solid var(--border)}
 .comp-day-head b{flex:1;font-size:14px}.comp-day-head span{color:#8b95a0;font-size:12px}.comp-day-head em{font-style:normal;font-weight:700}
 .comp-net{font-style:normal;font-weight:700;align-self:center}
+
+.comp-day{touch-action:pan-y}
+.comp-nav{background:none;border:1px solid var(--border);color:#e8e2d0;border-radius:8px;width:34px;height:30px;font-size:20px;line-height:1;cursor:pointer}
+.comp-nav:disabled{opacity:.25}
+.comp-dots{display:flex;justify-content:center;gap:6px;padding:8px 0 2px}
+.comp-dots i{width:7px;height:7px;border-radius:50%;background:#3a4048;cursor:pointer}.comp-dots i.on{background:#d4a64a}
