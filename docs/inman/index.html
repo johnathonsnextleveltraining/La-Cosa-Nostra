@@ -784,7 +784,7 @@ const PLAN={
 const kc=m=>Math.round(m.p*4+m.c*4+m.f*9);
 function mealLog(p,d,slot){ return (S.data.meals||[]).find(x=>x.person===p && String(x.d).slice(0,10)===d && +x.slot===slot); }
 const FOODS={
- protein:[{k:"chicken",n:"Chicken thighs (grilled/baked)",u:"oz",p:7,c:0,f:2.3,st:0.5},{k:"steak",n:"Steak (sirloin)",u:"oz",p:8.5,c:0,f:2.5,st:0.5},{k:"eggs",n:"Eggs (whole)",u:"eggs",p:6.3,c:0.4,f:5,st:1},{k:"eggturkey",n:"Eggs & Turkey",combo:1},{k:"turkey",n:"Ground turkey 93/7",u:"oz",p:7.5,c:0,f:2.5,st:0.5},{k:"r1shake",n:"Protein shake (Rule 1)",u:"scoops",p:25,c:0,f:0.5,st:1},{k:"tuna",n:"Tuna (in water)",u:"oz",p:7,c:0,f:0.3,st:0.5},{k:"whitefish",n:"White fish",u:"oz",p:6.5,c:0,f:0.5,st:0.5},{k:"yogurt",n:"Greek yogurt (nonfat)",u:"oz",p:2.9,c:1,f:0,st:1},{k:"breast",n:"Chicken breast",u:"oz",p:8.7,c:0,f:1,st:0.5}],
+ protein:[{k:"chicken",n:"Chicken thighs (grilled/baked)",u:"oz",p:7,c:0,f:2.3,st:0.5},{k:"steak",n:"Steak (sirloin)",u:"oz",p:8.5,c:0,f:2.5,st:0.5},{k:"eggs",n:"Eggs (whole)",u:"eggs",p:6.3,c:0.4,f:5,st:1},{k:"eggturkey",n:"Eggs & Turkey",combo:1},{k:"turkey",n:"Ground turkey 93/7",u:"oz",p:7.5,c:0,f:2.5,st:0.5},{k:"r1shake",n:"Protein shake (Rule 1)",u:"scoops",p:25,c:0,f:0.5,st:1},{k:"meatball_beef",n:"Meatballs (beef)",u:"oz",p:6.5,c:1.5,f:5,st:0.5},{k:"meatball_turkey",n:"Meatballs (turkey)",u:"oz",p:6.5,c:1.5,f:2.5,st:0.5},{k:"tuna",n:"Tuna (in water)",u:"oz",p:7,c:0,f:0.3,st:0.5},{k:"whitefish",n:"White fish",u:"oz",p:6.5,c:0,f:0.5,st:0.5},{k:"yogurt",n:"Greek yogurt (nonfat)",u:"oz",p:2.9,c:1,f:0,st:1},{k:"breast",n:"Chicken breast",u:"oz",p:8.7,c:0,f:1,st:0.5}],
  carbs:[{k:"rice",n:"Rice (cooked)",u:"g",p:.027,c:.28,f:.003,st:10},{k:"ricecake",n:"Rice cakes",u:"cakes",p:.7,c:7.3,f:.3,st:1},{k:"sweetpot",n:"Sweet potatoes",u:"g",p:.02,c:.207,f:0,st:10},{k:"redpot",n:"Red potatoes",u:"g",p:.02,c:.17,f:0,st:10},{k:"ezekiel",n:"Ezekiel bread",u:"slices",p:5,c:15,f:.5,st:1},{k:"tortilla",n:"Flour tortilla",u:"tortillas",p:4,c:24,f:3.5,st:1}],
  veggies:[{k:"greenbeans",n:"Green beans",u:"g",p:.018,c:.07,f:0,st:10},{k:"broccoli",n:"Broccoli",u:"g",p:.028,c:.07,f:.004,st:10},{k:"salad",n:"Salad",u:"g",p:.015,c:.035,f:0,st:10},{k:"cucumber",n:"Cucumbers",u:"g",p:.007,c:.036,f:0,st:10},{k:"pickles",n:"Pickles",u:"g",p:.005,c:.02,f:0,st:10}],
  fruit:[{k:"apple",n:"Honeycrisp apple",u:"g",p:.003,c:.14,f:0,st:10},{k:"grapes",n:"Green grapes",u:"g",p:.007,c:.18,f:0,st:10},{k:"raspberries",n:"Raspberries",u:"g",p:.012,c:.12,f:.006,st:10},{k:"blackberries",n:"Blackberries",u:"g",p:.014,c:.1,f:.005,st:10},{k:"banana",n:"Banana",u:"g",p:.011,c:.23,f:0,st:10},{k:"orange",n:"Orange",u:"g",p:.009,c:.12,f:0,st:10},{k:"plum",n:"Plum",u:"g",p:.007,c:.11,f:0,st:10}],
@@ -991,7 +991,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796179094";
+const APP_V="1796344610";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
