@@ -7,9 +7,9 @@ import { usePredPreyRecord } from './predprey.tsx';
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 type Rec = { w: number; l: number; p: number; net: number | null; pending?: number };
 
-function Tile({ icon, name, r }: { icon: any; name: string; r: Rec | null }) {
+function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; go?: () => void }) {
   const tone = r && r.net != null ? (r.net > 0 ? 'green' : r.net < 0 ? 'red' : '') : '';
-  return <div className="gm-tile">
+  return <div className={'gm-tile' + (go ? ' gm-tile-go' : '')} role={go ? 'button' : undefined} tabIndex={go ? 0 : undefined} onClick={go}>
     <div className="gm-tile-icon">{icon}</div>
     <div className="gm-tile-name">{name}</div>
     <div className="gm-tile-rec">{r ? `${r.w}–${r.l}${r.p ? '–' + r.p : ''}` : '—'}</div>
@@ -18,7 +18,7 @@ function Tile({ icon, name, r }: { icon: any; name: string; r: Rec | null }) {
 }
 
 const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10) };
-export default function GmTiles({ data, sport, days, den, icons }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any } }) {
+export default function GmTiles({ data, sport, days, den, icons, onOpen }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any }; onOpen?: (page: string, anchor?: string) => void }) {
   const inRange = (d: string) => days.includes(d);
   const [lists, setLists] = useState<{ dog: any[]; short: any[] }>({ dog: [], short: [] });
   useEffect(() => { let live = true; Promise.all([api('dogpounds'), api('shortlists')]).then(([d, s]) => { if (live) setLists({ dog: Array.isArray(d) ? d : [], short: Array.isArray(s) ? s : [] }) }).catch(() => {}); return () => { live = false } }, [data?.revision, days.join(',')]);
@@ -39,9 +39,9 @@ export default function GmTiles({ data, sport, days, den, icons }: { data: any; 
   // Boss 11/30: the Den tile is Predator & Prey now (ATS record, no money)
   const denRec: Rec | null = usePredPreyRecord(days, sport, data?.revision);
   return <><div className="gm-tiles-label">{days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
-    <Tile icon={icons.locks} name="Crew Locks" r={locks} />
-    <Tile icon={icons.den} name="King of the Jungle" r={denRec} />
-    <Tile icon={icons.dog} name="Dog Pound" r={fromList(lists.dog)} />
-    <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} />
+    <Tile icon={icons.locks} name="Crew Locks" r={locks} go={onOpen && (() => onOpen('Locked & Loaded'))} />
+    <Tile icon={icons.den} name="King of the Jungle" r={denRec} go={onOpen && (() => onOpen('King of the Jungle'))} />
+    <Tile icon={icons.dog} name="Dog Pound" r={fromList(lists.dog)} go={onOpen && (() => onOpen('Dog Pound'))} />
+    <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={onOpen && (() => onOpen('Dog Pound', 'the-shortlist'))} />
   </div></>;
 }

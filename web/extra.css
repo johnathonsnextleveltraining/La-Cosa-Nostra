@@ -801,3 +801,6 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gm-days b{font-family:'Saira Stencil One',sans-serif;font-size:16px;line-height:1.1;white-space:nowrap}
 .gm-days button.on{background:#d4a64a;border-color:#d4a64a;color:#111}.gm-days button.on small{color:#111}
 .gm-days-7 b{font-size:13px}
+
+/* Boss 12/4: Get Money tiles open their tab */
+.gm-tile-go{cursor:pointer}.gm-tile-go:active{transform:scale(.97)}
