@@ -793,3 +793,11 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 
 /* Boss 12/4: Get Money tiles = running 7 days */
 .gm-tiles-label{font-size:11px;letter-spacing:.14em;color:#d4a64a;font-weight:800;margin:0 0 6px 2px}
+
+/* Boss 12/4: Get Money date strip (6 days + last 7 days), no glow */
+.gm-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 12px}
+.gm-days button{background:#12161c;border:1px solid var(--border);border-radius:10px;padding:7px 2px;color:#cfc8b6;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0}
+.gm-days small{font-size:10px;letter-spacing:.08em;color:#8b95a0;font-weight:700}
+.gm-days b{font-family:'Saira Stencil One',sans-serif;font-size:16px;line-height:1.1;white-space:nowrap}
+.gm-days button.on{background:#d4a64a;border-color:#d4a64a;color:#111}.gm-days button.on small{color:#111}
+.gm-days-7 b{font-size:13px}

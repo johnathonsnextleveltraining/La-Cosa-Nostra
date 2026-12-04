@@ -1,5 +1,5 @@
 // Boss 11/29: Get Money tiles above the sports menu: Locks, Lions Den, Dog Pound, Shortlist.
-// Boss 12/4: the tiles show a RUNNING 7 DAYS (today + the 6 days before), not tonight/last night.
+// Boss 12/4: the tiles follow the Get Money date strip: one day, or the running 7 days.
 import { useEffect, useState } from 'react';
 import { api } from './adapter.ts';
 import { usePredPreyRecord } from './predprey.tsx';
@@ -18,8 +18,8 @@ function Tile({ icon, name, r }: { icon: any; name: string; r: Rec | null }) {
 }
 
 const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10) };
-export default function GmTiles({ data, sport, day, den, icons }: { data: any; sport: string; day: string; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any } }) {
-  const days = Array.from({ length: 7 }, (_, i) => shift(day, -i)), inRange = (d: string) => days.includes(d);
+export default function GmTiles({ data, sport, days, den, icons }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any } }) {
+  const inRange = (d: string) => days.includes(d);
   const [lists, setLists] = useState<{ dog: any[]; short: any[] }>({ dog: [], short: [] });
   useEffect(() => { let live = true; Promise.all([api('dogpounds'), api('shortlists')]).then(([d, s]) => { if (live) setLists({ dog: Array.isArray(d) ? d : [], short: Array.isArray(s) ? s : [] }) }).catch(() => {}); return () => { live = false } }, [data?.revision, day]);
   const keep = (x: any) => sport === 'All' || x.sport === sport;
@@ -38,7 +38,7 @@ export default function GmTiles({ data, sport, day, den, icons }: { data: any; s
   })();
   // Boss 11/30: the Den tile is Predator & Prey now (ATS record, no money)
   const denRec: Rec | null = usePredPreyRecord(days, sport, data?.revision);
-  return <><div className="gm-tiles-label">RUNNING 7 DAYS</div><div className="gm-tiles">
+  return <><div className="gm-tiles-label">{days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     <Tile icon={icons.locks} name="Crew Locks" r={locks} />
     <Tile icon={icons.den} name="King of the Jungle" r={denRec} />
     <Tile icon={icons.dog} name="Dog Pound" r={fromList(lists.dog)} />

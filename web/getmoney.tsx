@@ -30,25 +30,30 @@ const legsOf = (p: any): any[] => {
 };
 const STATUS: Record<string, string> = { W: '✓', L: '✕', Push: '∞', up: '▲', down: '▼', even: '=' };
 
-// Boss 11/26: TONIGHT / LAST NIGHT switch. Last night = just the crew's records and money, no games.
-export default function GetMoney({ data, sport, den, view: pv, setView: psv }: { data: any; sport: string; den?: { w: number; l: number; p: number }; view?: 'tonight' | 'last'; setView?: (v: 'tonight' | 'last') => void }) {
-  const [lv, setLv] = useState<'tonight' | 'last'>('tonight');
-  const view = pv ?? lv; const setView = psv ?? setLv;
+// Boss 12/4: date strip instead of TONIGHT / LAST NIGHT: six single-day boxes (today back 5 days) + a LAST 7 DAYS box.
+// Today = the live sweat board; any past day (or the 7-day box) = records and money for that span.
+export const gmDays = (today: string) => Array.from({ length: 6 }, (_, i) => offset(today, -i));
+export const gmSpan = (today: string, v: string) => v === '7d' ? Array.from({ length: 7 }, (_, i) => offset(today, -i)) : [v || today];
+export default function GetMoney({ data, sport, den, view: pv, setView: psv }: { data: any; sport: string; den?: { w: number; l: number; p: number }; view?: string; setView?: (v: string) => void }) {
+  const [lv, setLv] = useState<string>('');
+  const today = data.date, view = (pv ?? lv) || today, setView = psv ?? setLv;
+  const lab = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase();
+  const num = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', timeZone: 'UTC' });
   return <>
-    <div className="bb-switch" role="tablist" aria-label="Tonight or last night">
-      <button role="tab" aria-selected={view === 'tonight'} className={view === 'tonight' ? 'on' : ''} onClick={() => setView('tonight')}>TONIGHT</button>
-      <button role="tab" aria-selected={view === 'last'} className={view === 'last' ? 'on' : ''} onClick={() => setView('last')}>LAST NIGHT</button>
+    <div className="gm-days" role="tablist" aria-label="Pick a day">
+      {gmDays(today).map(d => <button key={d} role="tab" aria-selected={view === d} className={view === d ? 'on' : ''} onClick={() => setView(d)}><small>{d === today ? 'TODAY' : lab(d)}</small><b>{num(d)}</b></button>)}
+      <button role="tab" aria-selected={view === '7d'} className={'gm-days-7' + (view === '7d' ? ' on' : '')} onClick={() => setView('7d')}><small>LAST</small><b>7 DAYS</b></button>
     </div>
-    {view === 'tonight' ? <Tonight data={data} sport={sport} /> : <LastNight data={data} sport={sport} den={den} />}
+    {view === today ? <Tonight data={data} sport={sport} /> : <LastNight data={data} sport={sport} den={den} days={gmSpan(today, view)} />}
   </>;
 }
 
 // Boss 11/26: last night uses the same tall boxes as tonight, with Nino's "Morning After" portraits,
 // and four records up top: Shortlist, Locks, Lions Den, Crew.
 const morning = (n: string) => 'art/morning-' + art[n] + '.webp';
-export function LastNight({ data, sport, den }: { data: any; sport: string; den?: { w: number; l: number; p: number } }) {
-  const yest = offset(data.date, -1);
-  const fits = (r: any) => r.date === yest && (sport === 'All' || r.sport === sport);
+export function LastNight({ data, sport, den, days }: { data: any; sport: string; den?: { w: number; l: number; p: number }; days?: string[] }) {
+  const span = days && days.length ? days : [offset(data.date, -1)], yest = span[0], multi = span.length > 1;
+  const fits = (r: any) => span.includes(r.date) && (sport === 'All' || r.sport === sport);
   const perf = (data.performance || []).filter(fits);
   const lockRows = (data.locks || []).filter(fits);
   const names = [...crew, 'Johnny Biz'];
@@ -62,9 +67,9 @@ export function LastNight({ data, sport, den }: { data: any; sport: string; den?
     (async () => {
       try {
         const all: any[] = await api('shortlists');
-        const row = (all || []).find((x: any) => x.date === yest);
-        const plays = (row?.plays || []).filter((x: any) => sport === 'All' || x.sport === sport);
-        const games = plays.some((x: any) => !x.result) ? await fetchGames(yest) : {};
+        const rowsIn = (all || []).filter((x: any) => span.includes(x.date)); const row = rowsIn[0];
+        const plays = rowsIn.flatMap((r: any) => r.plays || []).filter((x: any) => sport === 'All' || x.sport === sport);
+        const games = !multi && plays.some((x: any) => !x.result) ? await fetchGames(yest) : {};
         const t = { w: 0, l: 0, p: 0, net: 0 };
         for (const x of plays) {
           const mk = /^(over|under)\b/i.test(x.pick) || /\b(over|under)\s+\d/i.test(x.pick) ? 'Total' : /\sML$/i.test(x.pick) ? 'ML' : 'Spread';
@@ -78,21 +83,21 @@ export function LastNight({ data, sport, den }: { data: any; sport: string; den?
       } catch { if (!dead) setSl(null) }
     })();
     return () => { dead = true };
-  }, [yest, sport]);
+  }, [span.join(','), sport]);
   const rec = (x: any) => x.w + '–' + x.l + ((x.push ?? x.p) ? '–' + (x.push ?? x.p) : '');
   const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
   const wl = (x: any) => x.w > x.l ? 'green' : x.l > x.w ? 'red' : '';
   const day = new Date(yest + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   return <div className="gm gm-last">
-    <div className="gm-bar"><div><span>LAST NIGHT</span> <b>{day}</b>{sport !== 'All' ? <> · <b>{sport}</b></> : null}</div></div>
+    <div className="gm-bar"><div><span>{multi ? 'LAST 7 DAYS' : yest === offset(data.date, -1) ? 'LAST NIGHT' : 'THAT NIGHT'}</span> <b>{multi ? new Date(span[span.length - 1] + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' – ' + day : day}</b>{sport !== 'All' ? <> · <b>{sport}</b></> : null}</div></div>
     {/* Boss 11/29: last night's Shortlist/Locks/Den/Crew boxes removed — the Get Money tiles up top show last night now */}
-    {rows.length ? <Ring extra="gm-strip-last" items={rows} box={(r, cls) => r ? <div key={r.n} role="button" tabIndex={0} onClick={() => setSheet(r.n)} className={'gm-box gm-tap ' + cls + (r.n === 'Johnny Biz' ? ' boss' : '')}>
+    {rows.length ? <Ring extra="gm-strip-last" items={rows} box={(r, cls) => r ? <div key={r.n} role="button" tabIndex={0} onClick={() => !multi && setSheet(r.n)} className={'gm-box ' + (multi ? '' : 'gm-tap ') + cls + (r.n === 'Johnny Biz' ? ' boss' : '')}>
       <img src={morning(r.n)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? 'art/johnny-free-face.webp' : pic(r.n) }} alt="" />
       <span>{SHORT[r.n]}</span>
       <b>{rec(r.s)}</b>
       <strong className={tone(r.s.net)}>{money(r.s.net)}</strong>
       <small>{r.s.pending ? r.s.pending + ' pending' : 'done'}</small>
-    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src="art/johnny-free-face.webp" alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled from last night{sport !== 'All' ? ' in ' + sport : ''}.</p>}
+    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src="art/johnny-free-face.webp" alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled {multi ? 'in the last 7 days' : 'that night'}{sport !== 'All' ? ' in ' + sport : ''}.</p>}
     {sheet && <AnalystSheet data={data} name={sheet} date={yest} sport={sport} games={null} onClose={() => setSheet('')} />}
   </div>;
 }
