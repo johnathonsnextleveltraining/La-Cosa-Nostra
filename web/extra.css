@@ -790,3 +790,6 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .comp-nav:disabled{opacity:.25}
 .comp-dots{display:flex;justify-content:center;gap:6px;padding:8px 0 2px}
 .comp-dots i{width:7px;height:7px;border-radius:50%;background:#3a4048;cursor:pointer}.comp-dots i.on{background:#d4a64a}
+
+/* Boss 12/4: Get Money tiles = running 7 days */
+.gm-tiles-label{font-size:11px;letter-spacing:.14em;color:#d4a64a;font-weight:800;margin:0 0 6px 2px}

@@ -179,18 +179,21 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
   </div>;
 }
 
-// Get Money tile: Predator & Prey plays for a day (bet Predators + fade Prey, ATS record, no money)
-export function usePredPreyRecord(day: string, sport: string, revision?: number) {
+// Get Money tile: Predator & Prey plays (bet Predators + fade Prey, ATS record, money at $200 a play).
+// Boss 12/4: the tile can cover several days (running 7 days): pass one date or a list.
+export function usePredPreyRecord(day: string | string[], sport: string, revision?: number) {
   const [res, setRes] = useState<any>(null);
-  useEffect(() => { let live = true; api('predprey').then(r => live && setRes(r)).catch(() => { }); return () => { live = false } }, [revision, day]);
+  const key = Array.isArray(day) ? day.join(',') : day;
+  useEffect(() => { let live = true; api('predprey').then(r => live && setRes(r)).catch(() => { }); return () => { live = false } }, [revision, key]);
   return useMemo(() => {
     if (!res) return null;
+    const want = new Set(Array.isArray(day) ? day : [day]);
     const finals: Record<string, any> = {}; for (const f of res.recent || []) finals[f.sport + ':' + f.eid] = f;
-    const d = (res.days || []).find((x: any) => x.date === day); if (!d) return null;
-    const rs = [...rowsFor(d.games || [], 'pred', sport).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport).map(r => ['prey', r] as const)];
+    const ds = (res.days || []).filter((x: any) => want.has(x.date)); if (!ds.length) return null;
+    const rs = ds.flatMap((d: any) => [...rowsFor(d.games || [], 'pred', sport).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport).map(r => ['prey', r] as const)]);
     if (!rs.length) return null;
-    const t = { w: 0, l: 0, p: 0, net: null as null, pending: 0 };
-    for (const [m, r] of rs) { const b = betResult(covered(r.g, r.side, finals), m); if (b === 'W') t.w++; else if (b === 'L') t.l++; else if (b === 'P') t.p++; else t.pending++ }
+    const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
+    for (const [m, r] of rs) { const b = betResult(covered(r.g, r.side, finals), m); if (b === 'W') { t.w++; t.net += WIN } else if (b === 'L') { t.l++; t.net -= RISK } else if (b === 'P') t.p++; else t.pending++ }
     return t;
-  }, [res, day, sport]);
+  }, [res, key, sport]);
 }
