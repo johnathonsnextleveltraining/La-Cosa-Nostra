@@ -778,3 +778,9 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .kj-row.hunt{border-color:#d4a64a}
 .kj-hunt{width:46px;height:46px;border-radius:50%;flex:0 0 46px;object-fit:cover}
 .kj-hunt-tag{color:#d4a64a;font-weight:800;letter-spacing:.04em}
+
+/* Boss 12/4: Competition boxes open the analyst's picks for that tier */
+.comp-cell.hm-click{cursor:pointer}
+.comp-day{margin-top:10px}.comp-day-head{display:flex;gap:10px;align-items:baseline;padding:6px 4px;border-bottom:1px solid var(--border)}
+.comp-day-head b{flex:1;font-size:14px}.comp-day-head span{color:#8b95a0;font-size:12px}.comp-day-head em{font-style:normal;font-weight:700}
+.comp-net{font-style:normal;font-weight:700;align-self:center}
