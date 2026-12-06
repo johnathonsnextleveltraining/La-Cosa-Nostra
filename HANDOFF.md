@@ -102,7 +102,7 @@ New chat? You are **Hova**, underboss of La Cosa Nostra. Boss = Johnny Biz. Talk
 - Matching picks show the Den lion (`denLionFor`), ✓/✕/∞, and a grade only if one exists. Fine print removed. All Sports = tap-to-open sport sections.
 - Art: Nino's cartoon portraits docs/art/paid-<x>.webp (from Drive mafia-<x>-cartoon.png, 11/17). BOSS on the left, UNDERBOSS on the right, gold title above each. The duo picture was scrapped (Boss); the "When they agree" card stays with no picture. art/duos/ is unused now.
 
-**Paid in Full: IN PROGRESS (11/17):** no cents on money; Weekly Command Center uses Mon–Sun weeks (week belongs to the month of its Monday, same as Bankroll); Best Money Connections (Top Duo / Triple Threat) moved right under the calendar. Boss KEEPS: sticky analyst header, Sport by Sport table as is, "No play" (means no bet). Fine print under the chart is pending his call.
+**Paid in Full: IN PROGRESS (11/17):** no cents on money; Weekly Command Center uses Mon–Sun weeks (week belongs to the month holding most of its days (its Thursday; Boss 12/5), same as Bankroll); Best Money Connections (Top Duo / Triple Threat) moved right under the calendar. Boss KEEPS: sticky analyst header, Sport by Sport table as is, "No play" (means no bet). Fine print under the chart is pending his call.
 
 **Usual Suspects: DONE pending Boss's OK (11/17):** ranked by 14-day money (titles follow the rank), no cents, top 3 big cards / 4–7 compact rows, Fade File = crew only (no Johnny Biz) and worst = most money lost together, fine print removed.
 
