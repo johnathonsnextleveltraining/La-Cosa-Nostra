@@ -242,3 +242,9 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - **Dog Pound NFL spread dogs (same rule key):** NFL ROAD dogs +5 to +7 that Hova's number backs go in the Dog Pound (12-7-2 market-wide). Never home dogs +1 to +3 (12-19). `study:nfl_dog_spread_buckets_20261203`.
 - **Longshot cap (`rules:longshot_cap_20261203`, Boss 12/3 5:35 PM):** starting 12/4, no ML at +300 or bigger on any crew card. Enforced in `lcn.chalk_cap_gate` next to the -300 chalk cap (logged in lcn.blocked_chalk). Boss's real tickets exempt. Vinny CBB ML +400 and up was 6-83, -$9,350 in 30 days.
 - **Freezer = off the lists (`rules:freezer_off_lists_20261203`, Boss 12/3 5:38 PM):** starting 12/4, before posting the Shortlist and Dog Pound (and after the 10 AM pull), run `select * from lcn.freezer('<date>')`. Any play in a cold combo with 15+ decisions that's losing money comes off; swap in the next-best play. `lcn.freezer` mirrors the app's Cold in the Freezer.
+
+## Signals + flames (Boss 12/5 evening)
+- Each Shortlist / Dog Pound play carries `signals: [names]`; the app draws one flame (`docs/art/signal-flame.webp`, from Boss's icon sheet, bottom row 2nd from left) per signal. No glow. List in `rules:shortlist_signal_flames_20261205`.
+- New signal rules (all `rules:*_20261205`): tommy_cbb_mldog_signal, tommy_nba_mldog_signal, gmoney_nba_dog_signal, fade_vinny_cbb_favs, nfl_road_fav_short, cbb_bounceback_road_dog, shortlist_power_dogs, shortlist_midmajor_sweetspot. Shortlist max is 7 (`rules:boss_shortlist`).
+- Freezer kicks a list play only via `lcn.freezer_kick(d)`: 15+ decisions AND ROI <= -10%.
+- Watch: `watch:paulie_nba_unders_20261205`.
