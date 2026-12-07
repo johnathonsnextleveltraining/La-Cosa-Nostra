@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
 const PATHS: Record<string, string> = { NBA: 'basketball/nba/scoreboard', CBB: 'basketball/mens-college-basketball/scoreboard?groups=50&limit=400', CFB: 'football/college-football/scoreboard?groups=80&limit=400', NFL: 'football/nfl/scoreboard' };
 const norm = (s: string) => s.toLowerCase().replace(/[’']/g, '').replace(/\bst[.]?\s/g, 'saint ').replace(/[^a-z0-9]/g, '');
-export type Game = { state: string; detail: string; away: string; home: string; awayAbbr: string; homeAbbr: string; as: number; hs: number; start: string };
+export type Game = { state: string; detail: string; away: string; home: string; awayAbbr: string; homeAbbr: string; as: number; hs: number; start: string; period?: number; h1?: [number, number] | null };
 
 export async function fetchGames(date: string): Promise<Record<string, Game>> {
   const out: Record<string, Game> = {}; const d = date.replace(/-/g, '');
@@ -14,7 +14,11 @@ export async function fetchGames(date: string): Promise<Record<string, Game>> {
           const j = await (await fetch(ESPN + path + (path.includes('?') ? '&' : '?') + 'dates=' + d, { cache: 'no-store' })).json();
           for (const e of j.events || []) {
             const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue;
-            const g = { state: e.status?.type?.state || 'pre', detail: e.status?.type?.shortDetail || '', away: a.team.displayName, home: h.team.displayName, awayAbbr: a.team.abbreviation, homeAbbr: h.team.abbreviation, as: Number(a.score || 0), hs: Number(h.score || 0), start: e.date || '' };
+            // Boss 12/7: first-half score once the half is over (CBB plays halves, NBA/NFL/CFB play quarters)
+            const nh = sport === 'CBB' ? 1 : 2, per = Number(e.status?.period || 0), st = e.status?.type?.state || 'pre';
+            const h1sum = (x: any) => (x.linescores || []).slice(0, nh).reduce((t: number, l: any) => t + Number(l.value ?? l.displayValue ?? 0), 0);
+            const h1done = (st === 'post' || e.status?.type?.name === 'STATUS_HALFTIME' || per > nh) && (a.linescores || []).length >= nh && (h.linescores || []).length >= nh;
+            const g = { state: st, detail: e.status?.type?.shortDetail || '', away: a.team.displayName, home: h.team.displayName, awayAbbr: a.team.abbreviation, homeAbbr: h.team.abbreviation, as: Number(a.score || 0), hs: Number(h.score || 0), start: e.date || '', period: per, h1: h1done ? [h1sum(a), h1sum(h)] as [number, number] : null };
             out[sport + '|' + norm(g.away) + '|' + norm(g.home)] = g;
           }
         } catch { }
@@ -69,6 +73,14 @@ export function evalPick(pick: string, market: string, g: Game | null): string {
   if (market === 'ML') return done(diff);
   const line = Number((pick.match(/([+-]?\d+(?:\.\d+)?)$/) || [])[1]); if (isNaN(line)) return '';
   return done(diff + line);
+}
+/** Boss 12/7: first-half bets ('1H Spread' / '1H Total' / '1H ML'). Live read while the first half is on, final read off the halftime score. */
+export function evalH1(pick: string, market: string, g: Game | null): string {
+  if (!g || g.state === 'pre') return '';
+  const p = String(pick).replace(/\s*\((1st half|1H|first half)\)\s*$/i, '').replace(/\s+(1H|1st half)$/i, '').trim();
+  const mk = String(market).replace(/^1H\s+/i, '');
+  if (g.h1) return evalPick(p, mk, { ...g, state: 'post', as: g.h1[0], hs: g.h1[1] });
+  return evalPick(p, mk, g);
 }
 const LABEL: Record<string, string> = { W: '✓ Won (unofficial)', L: '✕ Lost (unofficial)', Push: '∞ Push (unofficial)', up: 'Cashing right now', down: 'Losing right now', even: 'Dead even' };
 export function LiveTag({ lock, games }: { lock: any; games: Record<string, Game> }) {
