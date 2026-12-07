@@ -15,6 +15,13 @@ const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
 const md = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 type Mode = 'oven' | 'freezer';
+// Boss 12/7: crew faces in the striped jumpsuits (lineup portraits) under the team we're betting
+const JAIL: Record<string, string> = { 'Hova Da God': 'hova', "G' Money": 'g', 'Nino Brown': 'nino-diesel', 'Paulie Publix': 'paulie', 'Rithmm': 'rithmm', 'Sharp Syndicate': 'sharps' };
+const norm = (t: string) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function Crew({ names }: { names: string[] }) {
+  if (!names.length) return <small className="kt-crew-none">No crew on this side</small>;
+  return <span className="kt-crew">{names.map(n => JAIL[n] ? <img key={n} src={'art/jail-' + JAIL[n] + '.webp'} alt={n} title={n} /> : <em key={n}>{n}</em>)}</span>;
+}
 type T = { team: string; team_id: string; n: number; w: number; l: number; p: number; pct: number; cov: number; led: number; seq: string };
 type G = { sport: string; eid: string; start: string; away: string; home: string; away_tag?: string | null; home_tag?: string | null; side?: 'away' | 'home' | null; play?: string | null; why: string; neutral?: boolean };
 
@@ -46,6 +53,9 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const day = view === 'today' ? days[0] : days[1];
   const sps = SPORTS.filter(s => sport === 'All' || s === sport);
   const plays: G[] = (day?.games || []).filter((g: G) => sps.includes(g.sport));
+  // which analysts picked the team we're betting (spread or ML), by game
+  const onSide = (g: G, team: string) => [...new Set<string>((res.picks || []).filter((p: any) => p.date === day?.date && p.sport === g.sport && norm(p.matchup) === norm(g.away + ' at ' + g.home)
+    && norm(String(p.selection).replace(/\s+ML$/i, '').replace(/\s+[-+]?\d+(\.\d+)?$/, '').replace(/\s+PK$/i, '')) === norm(team)).map((p: any) => p.analyst))];
   const stat: Record<string, T> = {};
   for (const sp of SPORTS) for (const k of ['oven', 'freezer']) for (const t of (day?.sports?.[sp]?.[k] || [])) stat[sp + ':' + t.team] = t;
   // Boss 12/7: ranked by how much they cover (Oven, biggest first) / miss (Freezer, worst first) the 1H number by
@@ -101,8 +111,10 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           <div className="kj-teams">
             <small>{tip(g.start)} · {g.why}</small>
             <b className="kt-team"><R t={team} s={g.sport} /></b>
+            {g.side && g.play === team && <Crew names={onSide(g, team)} />}
             <span className="kj-at">{word}</span>
             <b className="kt-opp"><R t={opp} s={g.sport} /></b>
+            {g.side && g.play === opp && <Crew names={onSide(g, opp)} />}
           </div>
           <Cov t={stat[g.sport + ':' + team]} />
           <div className="kj-right">
