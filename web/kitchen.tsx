@@ -95,7 +95,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
         const team = hot === 'away' ? g.away : g.home, opp = hot === 'away' ? g.home : g.away;
         const word = hot === 'away' && !g.neutral ? 'at' : 'vs';
         // Boss 12/7: the seared steak marks the Oven team we're betting (like the gold lion in the Jungle)
-        const cooking = mode === 'oven' && !!g.side && g.play === team;
+        const cooking = mode === 'oven' && g.side === 'away' && !g.neutral && g.play === team;  // Boss 12/7: steak only on Oven teams on the ROAD
         return <div key={g.sport + g.eid} className={'kj-row' + (!g.side ? ' pass' : '') + (r === 'W' ? ' w' : r === 'L' ? ' l' : '') + (cooking ? ' cooking' : '')}>
           {cooking ? <img className="kt-steak-mark" src="art/icon-steak.webp" alt="Cooking: bet this team's first half" title="Cooking: bet this team's first half" /> : <SportMark sport={g.sport} size={40} />}
           <div className="kj-teams">
