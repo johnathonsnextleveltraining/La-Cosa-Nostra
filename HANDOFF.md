@@ -265,3 +265,10 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 ## Dog Pound entry gate (Boss 12/7)
 - Audit 11/29-12/6: 11-11, -$219. Fav-off-5-19-loss lane 5-3, LIVE DOG flag 4-2; road-dog zones w/o flag 2-3, borrowed crew lanes 0-2, ML 0-1.
 - From 12/8: every dogpound:<date> play must be a SPREAD with "lane": "live_dog" or "fav_off_loss" (hard gate `lcn.dogpound_gate` on lcn.settings). Rules: `rules:dogpound_entry_20261207`.
+
+## Kitchen TOTALS (Boss 12/7, live 12/8)
+- Switch at top of Cooking in the Kitchen: 1H SPREADS | TOTALS. Totals view = web/kitchen-totals.tsx, api op `kitchen_totals`.
+- DB: lcn.ou_teams(sp,d) (season O/U record, last-10 seq, tag oven >=67% over / freezer >=67% under, 6+ decided games; CBB = P5 confs 2,4,7,8,23 only),
+  lcn.build_kitchen_totals(d) -> settings kitchen_totals:<d>; auto_grade rebuilds once hova:espn:<d> is newer than the build (from 12/8).
+- CBB plays: Oven team -> Over, Freezer team -> Under, Under lanes P5vP5 spread 7-14.5 and P5 v non-P5 spread <7; conflicts = pass (⚠️).
+- NBA plays: lcn.nba_lean_flags (fade the lean). Closing totals in lcn.ats_games.total_line (attach_ats_lines fills from hova:espn tot).

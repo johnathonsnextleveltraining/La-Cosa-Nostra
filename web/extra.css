@@ -839,3 +839,5 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .kt-crew img{width:34px;height:34px;border-radius:4px;object-fit:cover}
 .kt-crew em{font-style:normal;font-size:10px;color:#c9ced4}
 .kt-crew-none{display:block;font-size:10px;color:#6b7178;margin:3px 0}
+
+.kt-ou-oven{color:#fb923c}.kt-ou-freezer{color:#93c5fd}

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
 import { SportMark } from './sporticons.tsx';
+import KitchenTotals from './kitchen-totals.tsx';
 
 const SPORTS = ['CBB', 'NBA'];
 const RISK = 20000, WIN = Math.round(20000 * 100 / 110);
@@ -43,6 +44,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const [err, setErr] = useState('');
   const [mode, setMode] = useState<Mode>('oven');
   const [view, setView] = useState<'today' | 'last'>('today');
+  const [bet, setBet] = useState<'h1' | 'tot'>('h1');  // Boss 12/7: 1H spreads or O/U totals
   useEffect(() => { let live = true; api('kitchen').then(r => { if (live) { setRes(r); setErr('') } }).catch(e => live && setErr(String(e?.message || e))); return () => { live = false } }, [revision]);
   const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.finals || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
   if (err) return <div className="alert error" role="alert">The Kitchen didn’t load: {err}</div>;
@@ -75,6 +77,10 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
 
   return <div className={'kt ' + mode}>
     <div className="kj-switches">
+      <div className="kj-switch" role="tablist" aria-label="First half or totals">
+        <button role="tab" aria-selected={bet === 'h1'} className={bet === 'h1' ? 'on' : ''} onClick={() => setBet('h1')}>1H SPREADS</button>
+        <button role="tab" aria-selected={bet === 'tot'} className={bet === 'tot' ? 'on' : ''} onClick={() => setBet('tot')}>TOTALS</button>
+      </div>
       <div className="kj-switch" role="tablist" aria-label="Oven or Freezer">
         <button role="tab" aria-selected={mode === 'oven'} className={'oven' + (mode === 'oven' ? ' on' : '')} onClick={() => setMode('oven')}>🔥 THE OVEN</button>
         <button role="tab" aria-selected={mode === 'freezer'} className={'freezer' + (mode === 'freezer' ? ' on' : '')} onClick={() => setMode('freezer')}>🧊 THE FREEZER</button>
@@ -85,6 +91,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
       </div>
     </div>
 
+    {bet === 'tot' ? <KitchenTotals sport={sport} revision={revision} mode={mode} view={view} /> : <>
     <div className="kt-boxes">
       {sps.map(sp => { const t = box(sp), n = t.w + t.l; return <div key={sp} className="kj-box">
         <SportMark sport={sp} size={40} />
@@ -148,5 +155,6 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
       </div>
     </section> })}
     <p className="kt-note">1H number = half the closing full-game spread. Oven teams drop out after 3 straight first-half losses; Freezer teams after 3 straight first-half covers.</p>
+    </>}
   </div>;
 }
