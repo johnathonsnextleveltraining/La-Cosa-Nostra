@@ -25,7 +25,7 @@ function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals
   if (f?.home_spread != null) return fmtLine(side === 'home' ? Number(f.home_spread) : -Number(f.home_spread));
   return '';
 }
-// Boss 12/7: the 12/3 gold-lion filter (CBB road Predators covering 5+) is KILLED: 5-0 before the rule, 3-6 live. Gold lion = Roaring Lion now.
+// Boss 12/7: the 12/3 gold-lion filter (CBB road Predators covering 5+) is KILLED: 5-0 before the rule, 3-6 live. Gold lion = Apex Predator now.
 // CBB only: CFB road Predators covering 8+ went 6-16 and the NBA/NFL samples are too small.
 const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 
@@ -33,7 +33,7 @@ type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den
 type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP };
 type Mode = 'pred' | 'prey';
 type Row = { g: G; side: 'away' | 'home'; team: string; opp: string; pp: PP; play: boolean };
-// Boss 12/7: road side only. Predator on the road or Prey at home = the play (ROARING LION, gold lion); Predator at home / Prey on the road = PASS.
+// Boss 12/7: road side only. Predator on the road or Prey at home = the play (APEX PREDATOR, gold lion); Predator at home / Prey on the road = PASS.
 const isPlay = (side: 'away' | 'home', g: G, mode: Mode) => !!g.neutral || (mode === 'pred' ? side === 'away' : side === 'home');
 
 // did the team on `side` cover? (null = not final / no line)
@@ -152,12 +152,12 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         const m6 = money6(String(r.pp.last6 || ''), mode);
         const word = r.side === 'away' && !r.g.neutral ? 'at' : 'vs';
         const tl = lineFor(r.g, r.side, res.lines || {}, finals), ol = lineFor(r.g, r.side === 'away' ? 'home' : 'away', res.lines || {}, finals);
-        // Boss 12/7: ROARING LION = every road-side play (Predator on the road / Prey at home). Gold lion marks it.
+        // Boss 12/7: APEX PREDATOR = every road-side play (Predator on the road / Prey at home). Gold lion marks it.
         const hunt = r.play && !r.g.neutral;
         return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (!r.play ? ' pass' : '') + (c === 'W' ? ' w' : c === 'L' ? ' l' : '') + (hunt ? ' hunt' : '')}>
-          {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Roaring Lion" title="Roaring Lion: the play" /> : <SportMark sport={r.g.sport} size={46} />}
+          {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Apex Predator" title="Apex Predator: the play" /> : <SportMark sport={r.g.sport} size={46} />}
           <div className="kj-teams">
-            <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · ROARING LION</span> : ''}{!r.play ? ' · PASS (home side)' : ''}</small>
+            <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · APEX PREDATOR</span> : ''}{!r.play ? ' · PASS (home side)' : ''}</small>
             <b className="kj-team"><R t={r.team} s={r.g.sport} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>
             <span className="kj-at">{word}</span>
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
