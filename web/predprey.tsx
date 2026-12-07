@@ -33,7 +33,9 @@ const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en
 type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean; cov6?: number | null; rec6?: string | null };
 type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP };
 type Mode = 'pred' | 'prey';
-type Row = { g: G; side: 'away' | 'home'; team: string; opp: string; pp: PP };
+type Row = { g: G; side: 'away' | 'home'; team: string; opp: string; pp: PP; play: boolean };
+// Boss 12/7: road side only. Predator on the road or Prey at home = the play (LOCK LOOK); Predator at home / Prey on the road = PASS.
+const isPlay = (side: 'away' | 'home', g: G, mode: Mode) => !!g.neutral || (mode === 'pred' ? side === 'away' : side === 'home');
 
 // did the team on `side` cover? (null = not final / no line)
 function covered(g: G, side: 'away' | 'home', finals: Record<string, any>) {
@@ -52,8 +54,8 @@ function rowsFor(games: G[], mode: Mode, sport: string): Row[] {
   const out: Row[] = [];
   for (const g of games) {
     if (sport !== 'All' && g.sport !== sport) continue;
-    if (g.away_pp?.tag === want) out.push({ g, side: 'away', team: g.away, opp: g.home, pp: g.away_pp });
-    if (g.home_pp?.tag === want) out.push({ g, side: 'home', team: g.home, opp: g.away, pp: g.home_pp });
+    if (g.away_pp?.tag === want) out.push({ g, side: 'away', team: g.away, opp: g.home, pp: g.away_pp, play: isPlay('away', g, mode) });
+    if (g.home_pp?.tag === want) out.push({ g, side: 'home', team: g.home, opp: g.away, pp: g.home_pp, play: isPlay('home', g, mode) });
   }
   // Boss 12/1: chronological. Earliest tip on top; same tip -> King of the Jungle first, then the strongest signal.
   return out.sort((a, b) => String(a.g.start).localeCompare(String(b.g.start)) || Number(!!b.pp.den) - Number(!!a.pp.den) || (mode === 'pred' ? (b.pp.pct ?? 0) - (a.pp.pct ?? 0) : (a.pp.pct ?? 0) - (b.pp.pct ?? 0)));
@@ -143,7 +145,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
 
     <div className="kj-list-head">
       <h3>{mode === 'pred' ? 'Predators on the hunt' : 'Prey on the menu'} <span>{view === 'today' ? 'TONIGHT' : 'LAST NIGHT'}{day?.date ? ' · ' + md(day.date).toUpperCase() : ''}</span></h3>
-      <small>{mode === 'pred' ? 'Bet them' : 'Bet against them'} · last 6 games · money at $200 a game</small>
+      <small>{mode === 'pred' ? 'Bet them on the road' : 'Bet against them at home'} · home-side games are a pass · last 6 games · money at $200 a game</small>
     </div>
     <div className="kj-list">
       {rows.map(r => {
@@ -152,7 +154,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         const word = r.side === 'away' && !r.g.neutral ? 'at' : 'vs';
         const tl = lineFor(r.g, r.side, res.lines || {}, finals), ol = lineFor(r.g, r.side === 'away' ? 'home' : 'away', res.lines || {}, finals);
         const hunt = mode === 'pred' && isHunt(r.g, r.side, r.pp);
-        return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (c === 'W' ? ' w' : c === 'L' ? ' l' : '') + (hunt ? ' hunt' : '')}>
+        return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (!r.play ? ' pass' : '') + (c === 'W' ? ' w' : c === 'L' ? ' l' : '') + (hunt ? ' hunt' : '')}>
           {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Bet it: road Predator covering by 5+" title="Road Predator covering by 5+: bet it" /> : <SportMark sport={r.g.sport} size={46} />}
           <div className="kj-teams">
             <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · BET IT</span> : ''}</small>
