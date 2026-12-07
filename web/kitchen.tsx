@@ -106,8 +106,8 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
         const word = hot === 'away' && !g.neutral ? 'at' : 'vs';
         // Boss 12/7: the seared steak marks the Oven team we're betting (like the gold lion in the Jungle)
         const cooking = mode === 'oven' && g.side === 'away' && !g.neutral && g.play === team;  // Boss 12/7: steak only on Oven teams on the ROAD
-        // Boss 12/7: ice pick = Freezer play where we take the ROAD team against a Freezer team at home (same spot as the steak)
-        const chilled = mode === 'freezer' && g.side === 'away' && !g.neutral && g.play === opp;
+        // Boss 12/7: ice pick = the Freezer team is ON THE ROAD (we take the home team's 1H). Fading road Freezer teams: 50-40; at home only 38-43.
+        const chilled = mode === 'freezer' && g.side === 'home' && !g.neutral && g.play === opp;
         return <div key={g.sport + g.eid} className={'kj-row' + (!g.side ? ' pass' : '') + (r === 'W' ? ' w' : r === 'L' ? ' l' : '') + (cooking ? ' cooking' : '')}>
           <SportMark sport={g.sport} size={40} />
           <div className="kj-teams">
@@ -121,7 +121,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           <Cov t={stat[g.sport + ':' + team]} />
           <div className="kj-right">
             {cooking && <img className="kt-steak-inline" src="art/icon-steak.webp" alt="Cooking: bet this team's first half" title="Cooking: bet this team's first half" />}
-            {chilled && <img className="kt-steak-inline" src="art/icon-icepick.webp" alt="Ice pick: bet the road team against the Freezer" title="Ice pick: bet the road team against the Freezer" />}
+            {chilled && <img className="kt-steak-inline" src="art/icon-icepick.webp" alt="Ice pick: Freezer team on the road, bet the home team" title="Ice pick: Freezer team on the road, bet the home team" />}
             <strong className="kt-play">{g.play ? '1H ' + g.play : 'PASS'}</strong>
             {r && <span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>}
           </div>
