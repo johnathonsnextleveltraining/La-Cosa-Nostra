@@ -261,3 +261,7 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - 1H line = half the closing full-game spread (estimate). Data: `lcn.ats_games` a_h1/h_h1 (`lcn.load_h1_day`), `lcn.kitchen_teams`, `lcn.build_kitchen(d)` -> `kitchen:<date>`, API op `kitchen`, page `web/kitchen.tsx`. Built daily in `lcn.auto_grade()`.
 - Study: `study:cbb_1h_small_conf_20261207` (good full-game ATS small schools bet in the 1H on the road: 49-34).
 - TURNED OFF 12/7 11:10 (Boss: no first halves on the Shortlist). Was: Oven vs Freezer = Shortlist flag (Boss 12/7): `lcn.kitchen_to_shortlist(d)` adds "1H <Oven team> <half the full spread>" with half="1H" (re-added each auto_grade run if the morning run rewrites the list); graded by `lcn.grade_kitchen_shortlist(d)` from first-half scores. The Shortlist page keeps 1H plays out of the full-game record and shows them on their own line.
+
+## Dog Pound entry gate (Boss 12/7)
+- Audit 11/29-12/6: 11-11, -$219. Fav-off-5-19-loss lane 5-3, LIVE DOG flag 4-2; road-dog zones w/o flag 2-3, borrowed crew lanes 0-2, ML 0-1.
+- From 12/8: every dogpound:<date> play must be a SPREAD with "lane": "live_dog" or "fav_off_loss" (hard gate `lcn.dogpound_gate` on lcn.settings). Rules: `rules:dogpound_entry_20261207`.
