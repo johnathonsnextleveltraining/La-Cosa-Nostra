@@ -807,3 +807,26 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 /* Boss 12/5: signal flames on Shortlist / Dog Pound plays, one per signal. No glow. */
 .sl-sig{display:inline-flex;align-items:center;gap:1px;font-size:10px;letter-spacing:.3px;color:#f2b35a;border:1px solid #4a3522;border-radius:20px;padding:2px 9px 2px 5px;background:#1c1712}.sl-sig img{width:13px;height:16px;object-fit:contain}.sl-sig small{font-size:10px;color:#e7c79a;margin-left:5px}
 .kj-row.pass{opacity:.45}
+/* Boss 12/7: Cooking in the Kitchen (1H) */
+.kj-switch button.oven.on{background:#f97316;color:#1a0c02}
+.kj-switch button.freezer.on{background:#60a5fa;color:#06101f}
+.kt-boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kt .kt-team{font-size:15px;font-weight:800}
+.kt.oven .kt-team{color:#fb923c}
+.kt.freezer .kt-team{color:#93c5fd}
+.kt .kt-opp{font-size:15px;font-weight:800;color:#e6e1d4}
+.kt-play{font-size:13px;font-weight:800;color:#f1ece0;text-align:right;max-width:150px}
+.kt-rec{font-size:20px;font-weight:800}
+.kt.oven .kt-rec{color:#fb923c}
+.kt.freezer .kt-rec{color:#93c5fd}
+.kt-rank.oven{background:#f97316;color:#1a0c02}
+.kt-rank.freezer{background:#3b82f6;color:#06101f}
+.kt-team-row{align-items:center}
+.kt-dots{display:inline-flex;gap:4px;margin-top:6px}
+.kt-dots i{width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:2px solid #fb923c}
+.kt-dots.oven i.on{background:#fb923c}
+.kt-dots.freezer i{border-color:#93c5fd}
+.kt-dots.freezer i.on{background:#93c5fd}
+.kt-dots i.none{border-color:#2a3035}
+.kt-sec{margin-top:18px}
+.kt-note{margin-top:16px;font-size:11px;color:#9aa0a8}

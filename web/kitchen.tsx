@@ -1,0 +1,121 @@
+// Boss 12/7: COOKING IN THE KITCHEN — first-half (1H) bets.
+// OVEN = teams with the best 1H cover record over their last 10 games (bet their 1H).
+// FREEZER = teams getting killed in the 1H over their last 10 (bet against them in the 1H).
+// CBB = small conferences only; NBA = everybody. Kill switch: Oven out after 3 straight 1H losses, Freezer out after 3 straight 1H covers.
+// 1H line = half the closing full-game spread (estimate; real 1H lines aren't stored). Built daily by lcn.build_kitchen -> kitchen:<date>.
+import { useEffect, useMemo, useState } from 'react';
+import { api } from './adapter.ts';
+import { R } from './ranks.tsx';
+import { SportMark } from './sporticons.tsx';
+
+const SPORTS = ['CBB', 'NBA'];
+const RISK = 20000, WIN = Math.round(20000 * 100 / 110);
+const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
+const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
+const md = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
+type Mode = 'oven' | 'freezer';
+type T = { team: string; team_id: string; n: number; w: number; l: number; p: number; pct: number; cov: number; led: number; seq: string };
+type G = { sport: string; eid: string; start: string; away: string; home: string; away_tag?: string | null; home_tag?: string | null; side?: 'away' | 'home' | null; play?: string | null; why: string; neutral?: boolean };
+
+// did the side we played cover the 1H number (half the full spread)?
+function graded(g: G, finals: Record<string, any>) {
+  const f = finals[g.sport + ':' + g.eid];
+  if (!g.side || !f || f.h_h1 == null || f.a_h1 == null || f.home_spread == null) return null;
+  const hm = (Number(f.h_h1) - Number(f.a_h1)) + Number(f.home_spread) * 0.5;
+  const m = g.side === 'home' ? hm : -hm;
+  return m > 0 ? 'W' : m < 0 ? 'L' : 'P';
+}
+function Dots({ seq, mode }: { seq?: string; mode: Mode }) {
+  const s = String(seq || '').padEnd(10, '-').slice(0, 10).split('');
+  return <span className={'kt-dots ' + mode}>{s.map((c, i) => <i key={i} className={c === 'W' ? 'on' : c === '-' ? 'none' : ''} title={c === 'W' ? 'covered the 1H' : c === 'L' ? 'lost the 1H' : c === 'P' ? 'push' : ''} />)}</span>;
+}
+
+export default function Kitchen({ sport, revision }: { sport: string; revision?: number }) {
+  const [res, setRes] = useState<any>(null);
+  const [err, setErr] = useState('');
+  const [mode, setMode] = useState<Mode>('oven');
+  const [view, setView] = useState<'today' | 'last'>('today');
+  useEffect(() => { let live = true; api('kitchen').then(r => { if (live) { setRes(r); setErr('') } }).catch(e => live && setErr(String(e?.message || e))); return () => { live = false } }, [revision]);
+  const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.finals || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
+  if (err) return <div className="alert error" role="alert">The Kitchen didn’t load: {err}</div>;
+  if (!res) return <div className="empty"><h2>Preheating…</h2></div>;
+
+  const days: any[] = res.days || [];
+  const latest = days[0];
+  const day = view === 'today' ? days[0] : days[1];
+  const sps = SPORTS.filter(s => sport === 'All' || s === sport);
+  const plays: G[] = (day?.games || []).filter((g: G) => sps.includes(g.sport));
+  const mine = plays.filter(g => mode === 'oven' ? (g.away_tag === 'oven' || g.home_tag === 'oven') : (g.away_tag === 'freezer' || g.home_tag === 'freezer'));
+  const box = (sp: string) => {
+    const t = { w: 0, l: 0, pend: 0, net: 0 };
+    for (const g of plays.filter(x => x.sport === sp && x.side)) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r !== 'P') t.pend++ }
+    return t;
+  };
+
+  return <div className={'kt ' + mode}>
+    <div className="kj-switches">
+      <div className="kj-switch" role="tablist" aria-label="Oven or Freezer">
+        <button role="tab" aria-selected={mode === 'oven'} className={'oven' + (mode === 'oven' ? ' on' : '')} onClick={() => setMode('oven')}>🔥 THE OVEN</button>
+        <button role="tab" aria-selected={mode === 'freezer'} className={'freezer' + (mode === 'freezer' ? ' on' : '')} onClick={() => setMode('freezer')}>🧊 THE FREEZER</button>
+      </div>
+      <div className="kj-switch" role="tablist" aria-label="Tonight or last night">
+        <button role="tab" aria-selected={view === 'today'} className={view === 'today' ? 'on' : ''} onClick={() => setView('today')}>TONIGHT</button>
+        <button role="tab" aria-selected={view === 'last'} className={view === 'last' ? 'on' : ''} onClick={() => setView('last')}>LAST NIGHT</button>
+      </div>
+    </div>
+
+    <div className="kt-boxes">
+      {sps.map(sp => { const t = box(sp), n = t.w + t.l; return <div key={sp} className="kj-box">
+        <SportMark sport={sp} size={40} />
+        <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : '—'}</b>
+        <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' pending' : 'no plays'}</em>
+        {n > 0 && <span>1H {t.w}-{t.l}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
+      </div> })}
+    </div>
+
+    <div className="kj-list-head">
+      <h3>{mode === 'oven' ? 'Cooking tonight' : 'Iced tonight'} <span>{view === 'today' ? 'TONIGHT' : 'LAST NIGHT'}{day?.date ? ' · ' + md(day.date).toUpperCase() : ''}</span></h3>
+      <small>First half only · {mode === 'oven' ? 'bet the Oven team' : 'bet against the Freezer team'} · $200 a game</small>
+    </div>
+    <div className="kj-list">
+      {mine.map(g => {
+        const r = graded(g, finals);
+        const hot = mode === 'oven' ? (g.away_tag === 'oven' ? 'away' : 'home') : (g.away_tag === 'freezer' ? 'away' : 'home');
+        const team = hot === 'away' ? g.away : g.home, opp = hot === 'away' ? g.home : g.away;
+        const word = hot === 'away' && !g.neutral ? 'at' : 'vs';
+        return <div key={g.sport + g.eid} className={'kj-row' + (!g.side ? ' pass' : '') + (r === 'W' ? ' w' : r === 'L' ? ' l' : '')}>
+          <SportMark sport={g.sport} size={40} />
+          <div className="kj-teams">
+            <small>{tip(g.start)} · {g.why}</small>
+            <b className="kt-team"><R t={team} s={g.sport} /></b>
+            <span className="kj-at">{word}</span>
+            <b className="kt-opp"><R t={opp} s={g.sport} /></b>
+          </div>
+          <div className="kj-right">
+            <strong className="kt-play">{g.play ? '1H ' + g.play : 'PASS'}</strong>
+            {r && <span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>}
+          </div>
+        </div>;
+      })}
+      {!mine.length && <p className="den-empty">No {mode === 'oven' ? 'Oven' : 'Freezer'} teams {view === 'today' ? 'on the slate tonight' : 'played last night'}.</p>}
+    </div>
+
+    {sps.map(sp => { const list: T[] = latest?.sports?.[sp]?.[mode] || []; return <section key={sp} className="kt-sec">
+      <div className="kj-list-head"><h3>{mode === 'oven' ? '🔥 The Oven' : '🧊 The Freezer'} · {sp}</h3><small>{mode === 'oven' ? 'Best' : 'Worst'} first-half cover record, last 10 games{sp === 'CBB' ? ' · small conferences' : ''}</small></div>
+      <div className="kj-list">
+        {list.map((t, i) => <div key={t.team_id} className="kj-row kt-team-row">
+          <span className={'pp-rank kt-rank ' + mode}>{i + 1}</span>
+          <div className="kj-teams">
+            <b className="kt-team"><R t={t.team} s={sp} /></b>
+            <small>Led at half {t.led} of {t.n} · {Number(t.cov) > 0 ? '+' : ''}{t.cov} vs the 1H number</small>
+            <Dots seq={t.seq} mode={mode} />
+          </div>
+          <div className="kj-right"><strong className="kt-rec">{t.w}-{t.l}{t.p ? '-' + t.p : ''}</strong><small>1H last {t.n}</small></div>
+        </div>)}
+        {!list.length && <p className="den-empty">Not enough games yet.</p>}
+      </div>
+    </section> })}
+    <p className="kt-note">1H number = half the closing full-game spread. Oven teams drop out after 3 straight first-half losses; Freezer teams after 3 straight first-half covers.</p>
+  </div>;
+}

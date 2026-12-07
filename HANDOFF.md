@@ -254,3 +254,9 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Pace model: `lcn.pace_teams(sport,d)` / `lcn.pace_proj` (possessions = FGA + 0.44*FTA from `lcn.ats_games` box columns, loaded by `lcn.load_box_day`). Backtest 11/27-12/6 in `lcn.study_totals_bt`; findings in `study:totals_pace_model_20261207` (book line beat both models; both-agree CBB 89-69; CBB Under on 15+ spread 51-36; NBA totals lose).
 - PAPER CARD: `lcn.paper_totals` - every posted total gets a Hova pick (side, both models, lanes), built by `lcn.build_paper_totals(d)` once research exists, graded + closing line by `lcn.grade_paper_totals(d)` inside `lcn.auto_grade()`. Lanes earn their way onto the real card from here.
 - Gates from the 12/8 card: CBB totals on the real card only when both models agree or a 15+ spread Under (`lcn.hova_totals_gate`); no NBA total locks (`lcn.hova_cfb_lock_gate`).
+
+## Cooking in the Kitchen (Boss 12/7) - first halves
+- Tab "Cooking in the Kitchen" (chef hat). THE OVEN = best 1H cover record over each team's last 10 games (bet their 1H); THE FREEZER = worst (bet against them in the 1H). CBB small conferences only; NBA all teams. Top/bottom 10 per sport, min 6 games.
+- Kill switch: Oven out after 3 straight 1H losses, Freezer out after 3 straight 1H covers. Oven vs Oven / Freezer vs Freezer = pass.
+- 1H line = half the closing full-game spread (estimate). Data: `lcn.ats_games` a_h1/h_h1 (`lcn.load_h1_day`), `lcn.kitchen_teams`, `lcn.build_kitchen(d)` -> `kitchen:<date>`, API op `kitchen`, page `web/kitchen.tsx`. Built daily in `lcn.auto_grade()`.
+- Study: `study:cbb_1h_small_conf_20261207` (good full-game ATS small schools bet in the 1H on the road: 49-34).
