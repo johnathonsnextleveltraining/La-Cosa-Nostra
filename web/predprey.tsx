@@ -65,7 +65,7 @@ function rowsFor(games: G[], mode: Mode, sport: string): Row[] {
 type Rc = { w: number; l: number; p: number; pend: number; net: number };
 function recOf(games: G[], modes: Mode[], sp: string, finals: Record<string, any>): Rc {
   const t: Rc = { w: 0, l: 0, p: 0, pend: 0, net: 0 };
-  for (const m of modes) for (const r of rowsFor(games, m, sp)) {
+  for (const m of modes) for (const r of rowsFor(games, m, sp).filter(x => x.play)) {
     const b = betResult(covered(r.g, r.side, finals), m);
     if (b === 'W') { t.w++; t.net += WIN } else if (b === 'L') { t.l++; t.net -= RISK } else if (b === 'P') t.p++; else t.pend++;
   }
@@ -192,7 +192,7 @@ export function usePredPreyRecord(day: string | string[], sport: string, revisio
     const want = new Set(Array.isArray(day) ? day : [day]);
     const finals: Record<string, any> = {}; for (const f of res.recent || []) finals[f.sport + ':' + f.eid] = f;
     const ds = (res.days || []).filter((x: any) => want.has(x.date)); if (!ds.length) return null;
-    const rs = ds.flatMap((d: any) => [...rowsFor(d.games || [], 'pred', sport).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport).map(r => ['prey', r] as const)]);
+    const rs = ds.flatMap((d: any) => [...rowsFor(d.games || [], 'pred', sport).filter(r => r.play).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport).filter(r => r.play).map(r => ['prey', r] as const)]);
     if (!rs.length) return null;
     const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
     for (const [m, r] of rs) { const b = betResult(covered(r.g, r.side, finals), m); if (b === 'W') { t.w++; t.net += WIN } else if (b === 'L') { t.l++; t.net -= RISK } else if (b === 'P') t.p++; else t.pending++ }
