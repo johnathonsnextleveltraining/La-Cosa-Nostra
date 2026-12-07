@@ -806,7 +806,7 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gm-tile-go{cursor:pointer}.gm-tile-go:active{transform:scale(.97)}
 /* Boss 12/5: signal flames on Shortlist / Dog Pound plays, one per signal. No glow. */
 .sl-sig{display:inline-flex;align-items:center;gap:1px;font-size:10px;letter-spacing:.3px;color:#f2b35a;border:1px solid #4a3522;border-radius:20px;padding:2px 9px 2px 5px;background:#1c1712}.sl-sig img{width:13px;height:16px;object-fit:contain}.sl-sig small{font-size:10px;color:#e7c79a;margin-left:5px}
-.kj-row.pass{opacity:.8}.kj-caution{color:#f5c518;font-size:13px}
+.kj-row.pass{opacity:.8}.kj-caution{display:block;font-size:20px;line-height:1;margin-bottom:2px}
 /* Boss 12/7: Cooking in the Kitchen (1H) */
 .kj-switch button.oven.on{background:#f97316;color:#1a0c02}
 .kj-switch button.freezer.on{background:#60a5fa;color:#06101f}
