@@ -850,3 +850,6 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .sl-big small{font-family:Arial,sans-serif;font-size:10px;letter-spacing:.12em;color:var(--gold);border:1px solid #4d4534;padding:4px 8px}
 .dp-trio-mid{display:block;width:100%;max-width:520px;height:auto;margin:34px auto 4px;object-fit:contain}
 @media (max-width:800px){.section-title h2>span.sl-big{font-size:36px}.dp-trio-mid{max-width:360px;margin-top:26px}}
+/* Boss 12/7 4:16 PM: the Dog Pound title sits below the Shortlist, with the dogs, right above the Dog Pound list */
+.page-heading.dp-top-hide{display:none}
+.dp-heading-mid{margin:40px 0 6px;border-top:1px solid #373225;padding-top:24px}
