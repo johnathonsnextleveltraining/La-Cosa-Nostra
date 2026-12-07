@@ -46,6 +46,11 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const day = view === 'today' ? days[0] : days[1];
   const sps = SPORTS.filter(s => sport === 'All' || s === sport);
   const plays: G[] = (day?.games || []).filter((g: G) => sps.includes(g.sport));
+  const stat: Record<string, T> = {};
+  for (const sp of SPORTS) for (const k of ['oven', 'freezer']) for (const t of (day?.sports?.[sp]?.[k] || [])) stat[sp + ':' + t.team] = t;
+  // Boss 12/7: big number like the Jungle = avg points they beat (Oven) / miss (Freezer) the 1H number by, last 10
+  const Cov = ({ t }: { t?: T }) => t && t.cov != null ? <div className={'kj-cov ' + (Number(t.cov) > 0 ? 'green' : Number(t.cov) < 0 ? 'red' : '')}>
+    <strong>{Number(t.cov) > 0 ? '+' : ''}{Number(t.cov).toFixed(1)}</strong><small>{Number(t.cov) >= 0 ? 'COVERS 1H BY' : 'LOSES 1H BY'}</small></div> : null;
   const mine = plays.filter(g => mode === 'oven' ? (g.away_tag === 'oven' || g.home_tag === 'oven') : (g.away_tag === 'freezer' || g.home_tag === 'freezer'));
   const box = (sp: string) => {
     const t = { w: 0, l: 0, pend: 0, net: 0 };
@@ -92,6 +97,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
             <span className="kj-at">{word}</span>
             <b className="kt-opp"><R t={opp} s={g.sport} /></b>
           </div>
+          <Cov t={stat[g.sport + ':' + team]} />
           <div className="kj-right">
             <strong className="kt-play">{g.play ? '1H ' + g.play : 'PASS'}</strong>
             {r && <span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>}
@@ -108,9 +114,10 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           <span className={'pp-rank kt-rank ' + mode}>{i + 1}</span>
           <div className="kj-teams">
             <b className="kt-team"><R t={t.team} s={sp} /></b>
-            <small>Led at half {t.led} of {t.n} · {Number(t.cov) > 0 ? '+' : ''}{t.cov} vs the 1H number</small>
+            <small>Led at half {t.led} of {t.n}</small>
             <Dots seq={t.seq} mode={mode} />
           </div>
+          <Cov t={t} />
           <div className="kj-right"><strong className="kt-rec">{t.w}-{t.l}{t.p ? '-' + t.p : ''}</strong><small>1H last {t.n}</small></div>
         </div>)}
         {!list.length && <p className="den-empty">Not enough games yet.</p>}
