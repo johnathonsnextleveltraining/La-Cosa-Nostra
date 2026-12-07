@@ -249,3 +249,8 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Freezer kicks a list play only via `lcn.freezer_kick(d)`: 15+ decisions AND ROI <= -10%.
 - Watch: `watch:paulie_nba_unders_20261205`.
 - Dog Pound rebuilt (Boss 12/6, from 12/7): spread dogs +0.5 to +4.5 only, BET rule or LIVE DOG required, max 4/day, no number-only plays (`rules:dogpound_short_dogs_20261206`). Gate: NFL normal-rest fade blocks ML only (`rules:nfl_normal_rest_ml_only_20261206`).
+
+## Totals: paper card + pace model (Boss 12/7)
+- Pace model: `lcn.pace_teams(sport,d)` / `lcn.pace_proj` (possessions = FGA + 0.44*FTA from `lcn.ats_games` box columns, loaded by `lcn.load_box_day`). Backtest 11/27-12/6 in `lcn.study_totals_bt`; findings in `study:totals_pace_model_20261207` (book line beat both models; both-agree CBB 89-69; CBB Under on 15+ spread 51-36; NBA totals lose).
+- PAPER CARD: `lcn.paper_totals` - every posted total gets a Hova pick (side, both models, lanes), built by `lcn.build_paper_totals(d)` once research exists, graded + closing line by `lcn.grade_paper_totals(d)` inside `lcn.auto_grade()`. Lanes earn their way onto the real card from here.
+- Gates from the 12/8 card: CBB totals on the real card only when both models agree or a 15+ spread Under (`lcn.hova_totals_gate`); no NBA total locks (`lcn.hova_cfb_lock_gate`).
