@@ -48,10 +48,15 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const plays: G[] = (day?.games || []).filter((g: G) => sps.includes(g.sport));
   const stat: Record<string, T> = {};
   for (const sp of SPORTS) for (const k of ['oven', 'freezer']) for (const t of (day?.sports?.[sp]?.[k] || [])) stat[sp + ':' + t.team] = t;
+  // Boss 12/7: ranked by how much they cover (Oven, biggest first) / miss (Freezer, worst first) the 1H number by
+  const hotTeam = (g: G) => mode === 'oven' ? (g.away_tag === 'oven' ? g.away : g.home) : (g.away_tag === 'freezer' ? g.away : g.home);
+  const covOf = (g: G) => Number(stat[g.sport + ':' + hotTeam(g)]?.cov ?? 0);
+  const mine = plays.filter(g => mode === 'oven' ? (g.away_tag === 'oven' || g.home_tag === 'oven') : (g.away_tag === 'freezer' || g.home_tag === 'freezer'))
+    .sort((a, b) => mode === 'oven' ? covOf(b) - covOf(a) : covOf(a) - covOf(b));
   // Boss 12/7: big number like the Jungle = avg points they beat (Oven) / miss (Freezer) the 1H number by, last 10
   const Cov = ({ t }: { t?: T }) => t && t.cov != null ? <div className={'kj-cov ' + (Number(t.cov) > 0 ? 'green' : Number(t.cov) < 0 ? 'red' : '')}>
     <strong>{Number(t.cov) > 0 ? '+' : ''}{Number(t.cov).toFixed(1)}</strong><small>{Number(t.cov) >= 0 ? 'COVERS 1H BY' : 'LOSES 1H BY'}</small></div> : null;
-  const mine = plays.filter(g => mode === 'oven' ? (g.away_tag === 'oven' || g.home_tag === 'oven') : (g.away_tag === 'freezer' || g.home_tag === 'freezer'));
+
   const box = (sp: string) => {
     const t = { w: 0, l: 0, pend: 0, net: 0 };
     for (const g of plays.filter(x => x.sport === sp && x.side)) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r !== 'P') t.pend++ }
@@ -107,7 +112,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
       {!mine.length && <p className="den-empty">No {mode === 'oven' ? 'Oven' : 'Freezer'} teams {view === 'today' ? 'on the slate tonight' : 'played last night'}.</p>}
     </div>
 
-    {sps.map(sp => { const list: T[] = latest?.sports?.[sp]?.[mode] || []; return <section key={sp} className="kt-sec">
+    {sps.map(sp => { const list: T[] = [...(latest?.sports?.[sp]?.[mode] || [])].sort((a: T, b: T) => mode === 'oven' ? Number(b.cov) - Number(a.cov) : Number(a.cov) - Number(b.cov)); return <section key={sp} className="kt-sec">
       <div className="kj-list-head"><h3>{mode === 'oven' ? '🔥 The Oven' : '🧊 The Freezer'} · {sp}</h3><small>{mode === 'oven' ? 'Best' : 'Worst'} first-half cover record, last 10 games{sp === 'CBB' ? ' · small conferences' : ''}</small></div>
       <div className="kj-list">
         {list.map((t, i) => <div key={t.team_id} className="kj-row kt-team-row">
