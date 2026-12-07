@@ -64,7 +64,7 @@ async function liveGrade(rows: any[]) {
   const recent = rows.filter(s => (s.plays || []).some((x: any) => !x.result));
   const games: Record<string, any> = {}; await Promise.all(recent.map(async s => { try { games[s.date] = await fetchGames(s.date) } catch { } }));
   return rows.map(s => !games[s.date] ? s : { ...s, plays: (s.plays || []).map((x: any) => {
-    if (x.result) return x; const pick = String(x.pick || ''), m = mkt(pick); const p2 = m === 'Total' ? (pick.match(/\b(over|under)\s+[\d.]+/i) || [pick])[0] : pick;
+    if (x.result || x.half) return x; const pick = String(x.pick || ''), m = mkt(pick); const p2 = m === 'Total' ? (pick.match(/\b(over|under)\s+[\d.]+/i) || [pick])[0] : pick;
     const r = evalPick(p2, m, findGame(games[s.date], x.sport, x.matchup) as any); if (!['W', 'L', 'Push'].includes(r)) return x;
     const o = Number(x.odds) || -110, risk = Number(s.risk_cents) || 20000; const net = r === 'W' ? Math.round(o > 0 ? risk * o / 100 : risk * 100 / -o) : r === 'L' ? -risk : 0;
     return { ...x, result: r, net_cents: net, live: true } }) });
@@ -120,7 +120,9 @@ export default function Shortlist({ revision, sports, op = 'shortlists', title =
   const keep = (x: any) => !sports.length || sports.includes(x.sport);
   const days = rows.map(s => ({ date: s.date as string, plays: ((s.plays || []) as any[]).filter(keep) })).filter(s => s.plays.length);
   const all = blank(), bySport: Record<string, Rec> = {};
-  for (const s of days) for (const x of s.plays) { add(all, x); add(bySport[x.sport] ||= blank(), x) }
+  // Boss 12/7: Kitchen 1H plays (Oven vs Freezer) keep their own record, out of the full-game Shortlist record
+  const h1 = blank();
+  for (const s of days) for (const x of s.plays) { if (x.half) { add(h1, x); continue } add(all, x); add(bySport[x.sport] ||= blank(), x) }
   const latest = days[0]; const shown = (open && days.some(d => d.date === open)) ? open : latest?.date; // Boss 11/29: a day picked under All Sports may have no plays in the sport filter; fall back to the latest day that does
   const roi = all.risk ? Math.round(1000 * all.net / all.risk) / 10 : null;
   return <>{head}
@@ -130,6 +132,7 @@ export default function Shortlist({ revision, sports, op = 'shortlists', title =
           <Donut r={all} size={170} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} />
           <div className="sl-sports">{Object.entries(bySport).sort(([a], [b]) => a.localeCompare(b)).map(([sp, r]) => <Donut key={sp} r={r} size={96} label={sp} sub={money(r.net)} />)}</div>
         </div>
+        {(h1.w + h1.l + h1.p + h1.pend) > 0 && <p className="sl-h1">🔥 Kitchen 1H plays (Oven vs Freezer, kept separate): <b className={h1.w > h1.l ? 'green' : h1.l > h1.w ? 'red' : ''}>{h1.w}-{h1.l}{h1.p ? '-' + h1.p : ''}</b> · {money(h1.net)}{h1.pend ? ' · ' + h1.pend + ' pending' : ''}</p>}
         {op === 'dogpounds' && <DogRing plays={days.flatMap(d => d.plays.map(x => ({ date: d.date, x })))} />}
         <div className="sl-days">{days.map(s => { const r = blank(); s.plays.forEach(x => add(r, x)); return <button key={s.date} className={'sl-day' + (shown === s.date ? ' on' : '')} onClick={() => setOpen(s.date)}>
           <span>{day(s.date)}</span><b>{r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : 'Live'}</b><small className={tone(r.net)}>{r.w + r.l ? money(r.net) : r.pend + ' pending'}</small></button> })}</div>
