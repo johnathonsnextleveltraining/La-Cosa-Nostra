@@ -63,10 +63,10 @@ export default function KitchenTotals({ sport, revision, mode, view }: { sport: 
         <SportMark sport={g.sport} size={40} />
         <div className="kj-teams">
           <small>{g.tip || ''} · {g.why}</small>
-          <b className={'kt-opp ' + cls(g.away_tag)}><R t={g.away} s={g.sport} />{g.a_rec ? <span className="kj-line"> {g.a_rec} O/U</span> : null}</b>
+          <b className={'kt-opp ' + cls(g.away_tag)}><R t={g.away} s={g.sport} d={g.date} />{g.a_rec ? <span className="kj-line"> {g.a_rec} O/U</span> : null}</b>
           {g.a_seq && <Dots seq={g.a_seq} mode={mode} />}
           <span className="kj-at">at</span>
-          <b className={'kt-opp ' + cls(g.home_tag)}><R t={g.home} s={g.sport} />{g.h_rec ? <span className="kj-line"> {g.h_rec} O/U</span> : null}</b>
+          <b className={'kt-opp ' + cls(g.home_tag)}><R t={g.home} s={g.sport} d={g.date} />{g.h_rec ? <span className="kj-line"> {g.h_rec} O/U</span> : null}</b>
           {g.h_seq && <Dots seq={g.h_seq} mode={mode} />}
         </div>
         <div className="kj-right">

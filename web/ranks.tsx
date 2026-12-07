@@ -1,6 +1,7 @@
 // Boss 11/19: Top 25 college teams show their rank in bright yellow next to the name, everywhere.
 // Ranks come from ESPN's AP poll (college hoops + college football), refreshed hourly, cached on the device.
 import { useEffect, useState, Fragment } from 'react';
+import { useBadgeMap, badgesFor, badgeNames } from './badges.ts';
 
 type Ranked = { name: string; rank: number; sport: 'CBB' | 'CFB' };
 const URLS: Record<string, string> = {
@@ -26,14 +27,24 @@ function ensure() { if (!loading) { loading = load(); setInterval(() => { load()
 export function useRanks() { const [, set] = useState(0); useEffect(() => { ensure(); const f = () => set(x => x + 1); subs.add(f); return () => { subs.delete(f) } }, []); return list }
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Text with "#7" in bright yellow in front of every Top 25 college team name it contains. */
-export function R({ t, s }: { t: any; s?: string }) {
-  const ranks = useRanks(); const text = String(t ?? '');
-  if (!text || !ranks.length || (s && s !== 'CBB' && s !== 'CFB')) return <>{text}</>;
-  const pool = ranks.filter(r => !s || r.sport === s);
-  const re = pool.length ? new RegExp('(' + pool.map(r => esc(r.name)).join('|') + ')(?![a-z])', 'gi') : null;
-  if (!re) return <>{text}</>;
+/** Text with "#7" in bright yellow in front of every Top 25 college team name it contains,
+ *  plus (Boss 12/7) that game's badges (gold lion, steak, ice pick) right after the team name when the date is known.
+ *  d = the pick/game date (YYYY-MM-DD). No date = no badges, so old picks never borrow tonight's badge.
+ *  no = badge kinds to leave off (the page that owns the badge already draws it). */
+export function R({ t, s, d, no }: { t: any; s?: string; d?: string; no?: string[] }) {
+  const ranks = useRanks(); useBadgeMap(); const text = String(t ?? '');
+  if (!text) return <>{text}</>;
+  const pool = ranks.length && (!s || s === 'CBB' || s === 'CFB') ? ranks.filter(r => !s || r.sport === s) : [];
+  const bnames = badgeNames(d, s).filter(n => badgesFor(d, s, n).some(b => !no?.includes(b.k)));
+  const all = [...new Set([...pool.map(r => r.name), ...bnames])].sort((a, b) => b.length - a.length);
+  if (!all.length) return <>{text}</>;
+  const re = new RegExp('(' + all.map(esc).join('|') + ')(?![a-z])', 'gi');
   const parts = text.split(re);
   if (parts.length === 1) return <>{text}</>;
-  return <>{parts.map((p, i) => { const hit = i % 2 === 1 ? pool.find(r => r.name.toLowerCase() === p.toLowerCase()) : null; return hit ? <Fragment key={i}><span className="rk">#{hit.rank}</span>{p}</Fragment> : <Fragment key={i}>{p}</Fragment> })}</>;
+  return <>{parts.map((p, i) => {
+    if (i % 2 === 0) return <Fragment key={i}>{p}</Fragment>;
+    const hit = pool.find(r => r.name.toLowerCase() === p.toLowerCase());
+    const bs = badgesFor(d, s, p).filter(b => !no?.includes(b.k));
+    return <Fragment key={i}>{hit && <span className="rk">#{hit.rank}</span>}{p}{bs.map(b => <img key={b.k} className={'gb gb-' + b.k} src={b.img} alt={b.title} title={b.title} />)}</Fragment>;
+  })}</>;
 }

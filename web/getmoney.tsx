@@ -174,13 +174,13 @@ function GameCard({ x }: { x: any }) {
       {g?.state === 'in' ? <span className="gm-state"><span className="live-dot">LIVE</span> {g.detail}</span> : g?.state === 'post' ? <span className="gm-state">FINAL</span> : <span className="gm-state">{g?.start ? timeText(g.start) : 'Time TBD'}</span>}
     </div>
     <div className="gm-score" role="button" tabIndex={0} onClick={() => setOpen(!open)}>
-      <div><span><R t={g?.away || away} s={x.sport}/></span><b>{g && g.state !== 'pre' ? g.as : ''}</b></div>
-      <div><span><R t={g?.home || home} s={x.sport}/></span><b>{g && g.state !== 'pre' ? g.hs : ''}</b></div>
+      <div><span><R t={g?.away || away} s={x.sport} d={x.rows[0]?.p?.date}/></span><b>{g && g.state !== 'pre' ? g.as : ''}</b></div>
+      <div><span><R t={g?.home || home} s={x.sport} d={x.rows[0]?.p?.date}/></span><b>{g && g.state !== 'pre' ? g.hs : ''}</b></div>
     </div>
     {!open && <button className="gm-more" onClick={() => setOpen(true)}>{sides.length} picks{boss ? ' · 👑 BOSS on it' : ''}{up || dn ? ' · ' + up + ' cashing · ' + dn + ' losing' : ''} ▾</button>}
     {open && <div className="gm-sides">{sides.map(sd => <div key={sd.market + sd.pick} className={'gm-side ' + (sd.s === 'W' || sd.s === 'up' ? 'win' : sd.s === 'L' || sd.s === 'down' ? 'lose' : '')}>
       <span className="gm-mark">{STATUS[sd.s] || '•'}</span>
-      <div className="gm-pick"><b><R t={sd.pick} s={x.sport}/></b> <small>{sd.leg ? sd.leg + '-leg ticket · ' : oddsText(sd.odds) + ' · '}{sd.market === 'ML' ? 'Moneyline' : sd.market}</small></div>
+      <div className="gm-pick"><b><R t={sd.pick} s={x.sport} d={x.rows[0]?.p?.date}/></b> <small>{sd.leg ? sd.leg + '-leg ticket · ' : oddsText(sd.odds) + ' · '}{sd.market === 'ML' ? 'Moneyline' : sd.market}</small></div>
       <div className="gm-who">{sd.who.map((n: string) => n === 'Johnny Biz' ? <span key={n} className="gm-boss"><DenCrown size={22}/><small>BOSS</small></span> : <img key={n} src={pic(n)} alt={SHORT[n]} title={SHORT[n]} />)}</div>
     </div>)}</div>}
   </section>;
@@ -205,7 +205,7 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
     {rows === null ? <p className="muted">Loading…</p> : !mine.length ? <p className="muted">No picks{sp !== 'All' ? ' in ' + sp : ''}.</p> :
     mine.map((r: any) => { const n = r.w + r.l, has = n >= 5; return <div key={r.id} className={'gm-sheet-row ' + (r.st === 'W' || r.st === 'up' ? 'win' : r.st === 'L' || r.st === 'down' ? 'lose' : '')}>
       <span className="gm-mark">{STATUS[r.st] || '•'}</span>
-      <div className="gm-sheet-pick"><b><R t={r.pick} s={r.sport} /></b> <small>{oddsText(r.odds)} · {r.sport}</small><small className="gm-sheet-game"><R t={r.matchup} s={r.sport} /></small>
+      <div className="gm-sheet-pick"><b><R t={r.pick} s={r.sport} d={r.date} /></b> <small>{oddsText(r.odds)} · {r.sport}</small><small className="gm-sheet-game"><R t={r.matchup} s={r.sport} d={r.date} /></small>
         <div className="gm-sheet-agree">{r.others.length ? r.others.map((x: string) => x === 'Johnny Biz' ? <span key={x} className="gm-boss gm-sheet-boss"><DenCrown size={20} /><small>BOSS</small></span> : <img key={x} src={pic(x)} alt={SHORT[x]} title={SHORT[x]} />) : null}<em>{(r.solo ? 'Riding solo · ' : '') + (has ? r.w + '–' + r.l + (r.solo ? '' : ' together') + ' · ' + laneTxt(r) + ' · 60 days' : 'under 5 games in ' + laneTxt(r))}</em></div>
       </div>
       {has ? <div className="gm-sheet-rate">{r.id === best && <span className="gm-silver" title="Best group on this card"><DenCrown size={22} /></span>}<strong className={r.w > r.l ? 'green' : r.l > r.w ? 'red' : ''}>{Math.round(100 * r.w / n)}%</strong><small className={r.net > 0 ? 'green' : r.net < 0 ? 'red' : ''}>{money(r.net)}</small></div> : <div />}
