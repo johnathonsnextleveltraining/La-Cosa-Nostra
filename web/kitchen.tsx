@@ -158,3 +158,40 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
     </>}
   </div>;
 }
+
+// Boss 12/7 4:24 PM: Get Money tile for the Kitchen (first-half plays), same grading as this page.
+export function useKitchenRecord(day: string | string[], sport: string, revision?: number) {
+  const [res, setRes] = useState<any>(null);
+  const key = Array.isArray(day) ? day.join(',') : day;
+  useEffect(() => { let live = true; api('kitchen').then(r => live && setRes(r)).catch(() => { }); return () => { live = false } }, [revision, key]);
+  return useMemo(() => {
+    if (!res) return null;
+    const want = new Set(Array.isArray(day) ? day : [day]);
+    const finals: Record<string, any> = {}; for (const f of res.finals || []) finals[f.sport + ':' + f.eid] = f;
+    const gs: G[] = (res.days || []).filter((x: any) => want.has(x.date)).flatMap((x: any) => x.games || []).filter((g: G) => g.side && (sport === 'All' || g.sport === sport));
+    if (!gs.length) return null;
+    const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
+    for (const g of gs) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++; else t.pending++ }
+    return t;
+  }, [res, key, sport]);
+}
+// Boss 12/7: kitchen icon - gold dishwasher, black stove + hood, silver fridge (drawn here, no glow)
+export function KitchenAppliances({ size = 36 }: { size?: number }) {
+  return <svg width={size * 1.4} height={size} viewBox="0 0 70 50" aria-hidden="true">
+    {/* dishwasher - gold */}
+    <rect x="2" y="24" width="18" height="24" rx="1.5" fill="#d4a64a" />
+    <rect x="2" y="24" width="18" height="5" fill="#a87f2e" />
+    <rect x="5" y="25.6" width="7" height="1.6" rx=".8" fill="#f3d98f" />
+    <rect x="15" y="25.2" width="3" height="2.4" fill="#f3d98f" />
+    {/* stove + hood - black with a steel edge so it shows on the dark page */}
+    <path d="M27 8 h8 v5 h8 l3 6 h-30 l3 -6 h8 z" fill="#0b0b0c" stroke="#9aa1a8" strokeWidth="1" strokeLinejoin="round" />
+    <rect x="22" y="24" width="22" height="24" rx="1.5" fill="#0b0b0c" stroke="#9aa1a8" strokeWidth="1" />
+    <line x1="22" y1="30" x2="44" y2="30" stroke="#9aa1a8" strokeWidth="1" />
+    <circle cx="26.5" cy="27" r="1.2" fill="#9aa1a8" /><circle cx="30.5" cy="27" r="1.2" fill="#9aa1a8" /><circle cx="35.5" cy="27" r="1.2" fill="#9aa1a8" /><circle cx="39.5" cy="27" r="1.2" fill="#9aa1a8" />
+    <rect x="25.5" y="33" width="15" height="11" rx="1" fill="none" stroke="#9aa1a8" strokeWidth="1" />
+    {/* fridge - silver */}
+    <rect x="47" y="6" width="21" height="42" rx="2" fill="#c3c8ce" />
+    <line x1="47" y1="21" x2="68" y2="21" stroke="#7d848c" strokeWidth="1.2" />
+    <rect x="50" y="10" width="1.6" height="7" rx=".8" fill="#7d848c" /><rect x="50" y="24" width="1.6" height="10" rx=".8" fill="#7d848c" />
+  </svg>;
+}

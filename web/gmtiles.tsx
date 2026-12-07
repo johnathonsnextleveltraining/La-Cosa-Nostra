@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './adapter.ts';
 import { usePredPreyRecord } from './predprey.tsx';
+import { useKitchenRecord, KitchenAppliances } from './kitchen.tsx';
 
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 type Rec = { w: number; l: number; p: number; net: number | null; pending?: number };
@@ -38,10 +39,13 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   })();
   // Boss 11/30: the Den tile is Predator & Prey now (ATS record, no money)
   const denRec: Rec | null = usePredPreyRecord(days, sport, data?.revision);
+  // Boss 12/7: Kitchen box next to the Shortlist (first-half plays)
+  const kitRec: Rec | null = useKitchenRecord(days, sport, data?.revision);
   return <><div className="gm-tiles-label">{days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     <Tile icon={icons.locks} name="Crew Locks" r={locks} go={onOpen && (() => onOpen('Locked & Loaded'))} />
     <Tile icon={icons.den} name="King of the Jungle" r={denRec} go={onOpen && (() => onOpen('King of the Jungle'))} />
     <Tile icon={icons.dog} name="Dog Pound" r={fromList(lists.dog)} go={onOpen && (() => onOpen('Dog Pound'))} />
     <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={onOpen && (() => onOpen('Dog Pound', 'the-shortlist'))} />
+    <Tile icon={<KitchenAppliances size={30} />} name="The Kitchen" r={kitRec} go={onOpen && (() => onOpen('Cooking in the Kitchen'))} />
   </div></>;
 }
