@@ -100,13 +100,13 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           <SportMark sport={g.sport} size={40} />
           <div className="kj-teams">
             <small>{tip(g.start)} · {g.why}</small>
-            {cooking && <img className="kt-steak-inline" src="art/icon-steak.webp" alt="Cooking: bet this team's first half" title="Cooking: bet this team's first half" />}
             <b className="kt-team"><R t={team} s={g.sport} /></b>
             <span className="kj-at">{word}</span>
             <b className="kt-opp"><R t={opp} s={g.sport} /></b>
           </div>
           <Cov t={stat[g.sport + ':' + team]} />
           <div className="kj-right">
+            {cooking && <img className="kt-steak-inline" src="art/icon-steak.webp" alt="Cooking: bet this team's first half" title="Cooking: bet this team's first half" />}
             <strong className="kt-play">{g.play ? '1H ' + g.play : 'PASS'}</strong>
             {r && <span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>}
           </div>

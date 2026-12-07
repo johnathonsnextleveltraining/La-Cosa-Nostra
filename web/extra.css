@@ -834,4 +834,4 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .sl-h1 b{font-weight:800}
 .br-title .kt-steak{border-radius:0}
 .kt-steak-mark{width:52px;height:52px;object-fit:contain;flex:0 0 auto;align-self:center}
-.kt-steak-inline{width:44px;height:30px;object-fit:contain;object-position:left center;margin:2px 0 1px}
+.kt-steak-inline{width:48px;height:32px;object-fit:contain;object-position:right center;margin:0 0 2px;align-self:flex-end}
