@@ -236,7 +236,7 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - App tab "The Competition" (web/competition.tsx, api op 'competition').
 
 ## 12/3 Boss rules (voice)
-- **Gold lion in the jungle:** CBB only. True Predator on the road (not neutral) with cov6 >= 5 gets the gold lion + "BET IT" (web/predprey.tsx `isHunt`). CBB 13-6 at 5+, 4-4 under. CFB road Predators 8+ went 6-16, so Boss said NO lion outside CBB. `study:road_predator_cov5_20261203`.
+- **Gold lion = ROARING LION (Boss 12/7):** every road-side King of the Jungle play (Predator on the road / Prey at home) gets the gold lion + "ROARING LION" tag; home-side rows are PASS (dimmed). The old 12/3 CBB-road-Predator-covering-5+ filter is KILLED (5-0 before the rule, 3-6 live).
 - **Dog Pound = spread dogs too (`rules:dogpound_nba_spread_20261203`):** every morning, any NBA spread dog at +11 to +14.5 that Hova's number backs (fav wins by less than the spread) goes in dogpound:<date>. NBA dogs +11 to +14.5 went 23-11 game by game; +9 to +10.5 is the weak spot (14-15). `study:nba_dog_spread_buckets_20261203`.
 - **Dog Pound CBB spread dogs (same rule key):** any CBB road/neutral spread dog at +0.5 to +10.5 that Hova's number backs by 2+ (or a BET rule / LIVE DOG) goes in the Dog Pound. Never road dogs +13-14.5 (24-31) or home dogs +3 to +8.5 (34-43). Road dogs +0.5 to +10.5 went 227-168 market-wide 11/2-12/2. `study:cbb_dog_spread_buckets_20261203`.
 - **Dog Pound NFL spread dogs (same rule key):** NFL ROAD dogs +5 to +7 that Hova's number backs go in the Dog Pound (12-7-2 market-wide). Never home dogs +1 to +3 (12-19). `study:nfl_dog_spread_buckets_20261203`.

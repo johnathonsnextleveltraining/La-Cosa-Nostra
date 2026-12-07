@@ -25,9 +25,8 @@ function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals
   if (f?.home_spread != null) return fmtLine(side === 'home' ? Number(f.home_spread) : -Number(f.home_spread));
   return '';
 }
-// Boss 12/3: gold lion = a true Predator ON THE ROAD covering by 5+ a game over its last 6 (CBB road Predators: 13-6 at 5+, 4-4 under; study:road_predator_cov5_20261203).
+// Boss 12/7: the 12/3 gold-lion filter (CBB road Predators covering 5+) is KILLED: 5-0 before the rule, 3-6 live. Gold lion = Roaring Lion now.
 // CBB only: CFB road Predators covering 8+ went 6-16 and the NBA/NFL samples are too small.
-export const isHunt = (g: { sport: string; neutral?: boolean }, side: 'away' | 'home', pp?: PP) => g.sport === 'CBB' && side === 'away' && !g.neutral && pp?.tag === 'Predator' && pp?.cov6 != null && Number(pp.cov6) >= 5;
 const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 
 type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean; cov6?: number | null; rec6?: string | null };
