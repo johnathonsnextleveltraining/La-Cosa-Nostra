@@ -20,6 +20,22 @@ const SHORTN: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'N
 const sigs = (x: any): string[] => Array.isArray(x?.signals) ? x.signals.filter(Boolean).map(String) : [];
 const teamOf = (pick: string) => /\b(over|under)\b/i.test(pick) ? '' : String(pick).replace(/\s+ML$/i, '').replace(/\s+[+-]?\d+(?:\.\d+)?\s*$/, '').replace(/\s+PK$/i, '').trim();
 const ouOf = (pick: string) => (String(pick).match(/\b(over|under)\b/i) || [])[1]?.toLowerCase() || '';
+// Boss 12/7: Shortlist plays wear every icon they qualify for: steak (road Oven 1H play), ice pick (Freezer team on the road, we're on the home side), gold lion (Apex Predator: road side in King of the Jungle).
+function iconsFor(x: any, date: string, kit: any, pp: any) {
+  const team = teamOf(x.pick), mu = String(x.matchup || ''); const out = { steak: false, ice: false, gold: false };
+  if (!team) return out;
+  const same = (g: any) => g.sport === x.sport && (g.away + ' at ' + g.home === mu || (sameTeam(team, g.away) || sameTeam(team, g.home)));
+  for (const g of (kit?.days || []).find((d: any) => d.date === date)?.games || []) {
+    if (!same(g) || g.neutral || !g.play || !sameTeam(team, g.play)) continue;
+    if (g.side === 'away' && g.away_tag === 'oven') out.steak = true;
+    if (g.side === 'home' && g.away_tag === 'freezer') out.ice = true;
+  }
+  for (const g of (pp?.days || []).find((d: any) => d.date === date)?.games || []) {
+    if (!same(g) || g.neutral) continue;
+    if ((g.away_pp?.tag === 'Predator' || g.home_pp?.tag === 'Prey') && sameTeam(team, g.away)) out.gold = true;
+  }
+  return out;
+}
 function marksFor(x: any, date: string, m: any) {
   if (!m) return { lion: false, lockers: [] as string[] };
   const team = teamOf(x.pick), ou = ouOf(x.pick), mu = String(x.matchup || '');
@@ -109,7 +125,8 @@ export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }
 }
 // Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
 export default function Shortlist({ revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs Tommy Sharp or Hova + Nino on it.', empty = 'No shortlist plays' }: { revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
-  const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null);
+  const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null), [kit, setKit] = useState<any>(null), [pp, setPp] = useState<any>(null);
+  useEffect(() => { let live = true; api('kitchen').then(v => live && setKit(v)).catch(() => { }); api('predprey').then(v => live && setPp(v)).catch(() => { }); return () => { live = false } }, [revision]);
   useEffect(() => { let live = true; fetch('/api/sl-marks').then(r => r.json()).then(v => live && v && !v.error && setMarks(v)).catch(() => { }); return () => { live = false } }, [revision]);
   const tick = useTick();
   // Boss 11/24: grade shortlist plays live from ESPN finals; the nightly grader makes them official.
@@ -137,9 +154,9 @@ export default function Shortlist({ revision, sports, op = 'shortlists', title =
         <div className="sl-days">{days.map(s => { const r = blank(); s.plays.forEach(x => add(r, x)); return <button key={s.date} className={'sl-day' + (shown === s.date ? ' on' : '')} onClick={() => setOpen(s.date)}>
           <span>{day(s.date)}</span><b>{r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : 'Live'}</b><small className={tone(r.net)}>{r.w + r.l ? money(r.net) : r.pend + ' pending'}</small></button> })}</div>
         {days.filter(s => s.date === shown).map(s => <div key={s.date} className="sl-plays">
-          {s.plays.map((x, i) => { const mk = marksFor(x, s.date, marks); return <div key={i} className={'sl-play ' + (x.result === 'W' ? 'win' : x.result === 'L' ? 'lose' : '')}>
+          {s.plays.map((x, i) => { const mk = marksFor(x, s.date, marks), ic = iconsFor(x, s.date, kit, pp); return <div key={i} className={'sl-play ' + (x.result === 'W' ? 'win' : x.result === 'L' ? 'lose' : '')}>
             <span className={'lg-mark ' + (x.result === 'W' ? 'w' : x.result === 'L' ? 'l' : 'p')}>{x.result === 'W' ? '✓' : x.result === 'L' ? '✕' : /^push$/i.test(x.result || '') ? '∞' : '•'}</span>
-            <div className="sl-main"><b><span className="sl-sport">{x.sport}</span> <R t={x.pick} s={x.sport} /> <em>{x.odds > 0 ? '+' + x.odds : x.odds}</em></b><small>{x.matchup ? <R t={x.matchup} s={x.sport} /> : null}{x.tip_ct ? ' · ' + x.tip_ct : ''}</small>{(mk.lockers.length > 0 || sigs(x).length > 0) && <div className="sl-marks">{sigs(x).length > 0 && <span className="sl-sig" title={sigs(x).join('\n')}>{sigs(x).map((g, k) => <img key={k} src="art/signal-flame.webp" alt="" title={g} />)}<small>{sigs(x).length} signal{sigs(x).length > 1 ? 's' : ''}: {sigs(x).join(' · ')}</small></span>}{mk.lockers.length > 0 && <span className="sl-lock">🔒 {mk.lockers.map(n => <img key={n} src={'art/ndl-' + SQK[n] + '-sq.webp'} alt={SHORTN[n]} title={SHORTN[n] + ' lock'} />)}<small>{mk.lockers.map(n => SHORTN[n]).join(', ')}</small></span>}</div>}{x.final && <small className="sl-final">Final: {x.final}</small>}<p>{x.why}</p></div>
+            <div className="sl-main"><b><span className="sl-sport">{x.sport}</span> <R t={x.pick} s={x.sport} /> <em>{x.odds > 0 ? '+' + x.odds : x.odds}</em></b><small>{x.matchup ? <R t={x.matchup} s={x.sport} /> : null}{x.tip_ct ? ' · ' + x.tip_ct : ''}</small>{(ic.steak || ic.ice || ic.gold || mk.lockers.length > 0 || sigs(x).length > 0) && <div className="sl-marks">{sigs(x).length > 0 && <span className="sl-sig" title={sigs(x).join('\n')}>{sigs(x).map((g, k) => <img key={k} src="art/signal-flame.webp" alt="" title={g} />)}<small>{sigs(x).length} signal{sigs(x).length > 1 ? 's' : ''}: {sigs(x).join(' · ')}</small></span>}{ic.gold && <span className="sl-den gold"><img src="art/den-lion-gold.webp" alt="" />APEX PREDATOR</span>}{ic.steak && <span className="sl-den steak"><img src="art/icon-steak.webp" alt="" />THE OVEN</span>}{ic.ice && <span className="sl-den ice"><img src="art/icon-icepick.webp" alt="" />THE FREEZER</span>}{mk.lockers.length > 0 && <span className="sl-lock">🔒 {mk.lockers.map(n => <img key={n} src={'art/ndl-' + SQK[n] + '-sq.webp'} alt={SHORTN[n]} title={SHORTN[n] + ' lock'} />)}<small>{mk.lockers.map(n => SHORTN[n]).join(', ')}</small></span>}</div>}{x.final && <small className="sl-final">Final: {x.final}</small>}<p>{x.why}</p></div>
             <strong className={tone(Number(x.net_cents) || 0)}>{x.result ? money(Number(x.net_cents) || 0) : 'Pending'}</strong>
           </div> })}
         </div>)}
