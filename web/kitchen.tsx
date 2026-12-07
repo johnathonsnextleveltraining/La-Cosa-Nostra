@@ -117,6 +117,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
             <span className="kj-at">{word}</span>
             <b className="kt-opp"><R t={opp} s={g.sport} /></b>
             {g.side && g.play === opp && <Crew names={onSide(g, opp)} />}
+            <Dots seq={stat[g.sport + ':' + team]?.seq} mode={mode} />
           </div>
           <Cov t={stat[g.sport + ':' + team]} />
           <div className="kj-right">
