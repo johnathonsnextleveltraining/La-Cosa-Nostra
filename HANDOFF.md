@@ -248,3 +248,4 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - New signal rules (all `rules:*_20261205`): tommy_cbb_mldog_signal, tommy_nba_mldog_signal, gmoney_nba_dog_signal, fade_vinny_cbb_favs, nfl_road_fav_short, cbb_bounceback_road_dog, shortlist_power_dogs, shortlist_midmajor_sweetspot. Shortlist max is 7 (`rules:boss_shortlist`).
 - Freezer kicks a list play only via `lcn.freezer_kick(d)`: 15+ decisions AND ROI <= -10%.
 - Watch: `watch:paulie_nba_unders_20261205`.
+- Dog Pound rebuilt (Boss 12/6, from 12/7): spread dogs +0.5 to +4.5 only, BET rule or LIVE DOG required, max 4/day, no number-only plays (`rules:dogpound_short_dogs_20261206`). Gate: NFL normal-rest fade blocks ML only (`rules:nfl_normal_rest_ml_only_20261206`).
