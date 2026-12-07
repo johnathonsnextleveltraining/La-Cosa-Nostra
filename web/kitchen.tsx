@@ -78,8 +78,8 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   return <div className={'kt ' + mode}>
     <div className="kj-switches">
       <div className="kj-switch" role="tablist" aria-label="First half or totals">
-        <button role="tab" aria-selected={bet === 'h1'} className={bet === 'h1' ? 'on' : ''} onClick={() => setBet('h1')}>1H SPREADS</button>
-        <button role="tab" aria-selected={bet === 'tot'} className={bet === 'tot' ? 'on' : ''} onClick={() => setBet('tot')}>TOTALS</button>
+        <button role="tab" aria-selected={bet === 'h1'} className={'bet-h1' + (bet === 'h1' ? ' on' : '')} onClick={() => setBet('h1')}>1H SPREADS</button>
+        <button role="tab" aria-selected={bet === 'tot'} className={'bet-tot' + (bet === 'tot' ? ' on' : '')} onClick={() => setBet('tot')}>TOTALS</button>
       </div>
       <div className="kj-switch" role="tablist" aria-label="Oven or Freezer">
         <button role="tab" aria-selected={mode === 'oven'} className={'oven' + (mode === 'oven' ? ' on' : '')} onClick={() => setMode('oven')}>🔥 THE OVEN</button>
