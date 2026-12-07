@@ -260,3 +260,4 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Kill switch: Oven out after 3 straight 1H losses, Freezer out after 3 straight 1H covers. Oven vs Oven / Freezer vs Freezer = pass.
 - 1H line = half the closing full-game spread (estimate). Data: `lcn.ats_games` a_h1/h_h1 (`lcn.load_h1_day`), `lcn.kitchen_teams`, `lcn.build_kitchen(d)` -> `kitchen:<date>`, API op `kitchen`, page `web/kitchen.tsx`. Built daily in `lcn.auto_grade()`.
 - Study: `study:cbb_1h_small_conf_20261207` (good full-game ATS small schools bet in the 1H on the road: 49-34).
+- Oven vs Freezer = Shortlist flag (Boss 12/7): `lcn.kitchen_to_shortlist(d)` adds "1H <Oven team> <half the full spread>" with half="1H" (re-added each auto_grade run if the morning run rewrites the list); graded by `lcn.grade_kitchen_shortlist(d)` from first-half scores. The Shortlist page keeps 1H plays out of the full-game record and shows them on their own line.
