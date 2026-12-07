@@ -157,7 +157,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (!r.play ? ' pass' : '') + (c === 'W' ? ' w' : c === 'L' ? ' l' : '') + (hunt ? ' hunt' : '')}>
           {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Apex Predator" title="Apex Predator: the play" /> : <SportMark sport={r.g.sport} size={46} />}
           <div className="kj-teams">
-            <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · APEX PREDATOR</span> : ''}{!r.play ? ' · PASS (home side)' : ''}</small>
+            <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · APEX PREDATOR</span> : ''}{!r.play ? <span className="kj-caution" title="Not a play tonight"> · ⚠️</span> : ''}</small>
             <b className="kj-team"><R t={r.team} s={r.g.sport} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>
             <span className="kj-at">{word}</span>
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
