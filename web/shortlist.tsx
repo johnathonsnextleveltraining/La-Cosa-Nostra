@@ -52,23 +52,25 @@ function marksFor(x: any, date: string, m: any) {
 }
 
 /** Boss 12/8: donut in the style of his reference slide. Light outer disc, gray track,
- * a colored arc for the win %, a solid colored center with the record in white, label under it in the same color. */
-const SL_COLORS: Record<string, string> = { ALL: '#1a93bb', CBB: '#3dbd9c', NBA: '#a8bf3f', CFB: '#d39152', NFL: '#e2583a' };
-const SL_EXTRA = ['#1a93bb', '#3dbd9c', '#a8bf3f', '#d39152', '#e2583a'];
+ * charcoal outer disc (Boss 12/8: no white), a colored arc for the win %, a solid colored center with the record in white, label under it in the same color. */
+// Boss 12/8: colors come from the Dr. Nino picture (Hova + Nino): brass lamp gold, Hova's navy hoodie, the plant green, the lion's amber mane, the mahogany desk.
+const SL_COLORS: Record<string, string> = { ALL: '#d4a24c', CBB: '#4e5f8a', NBA: '#7fa43a', CFB: '#9c4524', NFL: '#d98a2b' };
+const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2', '#9c4524': '#cf6c3e' };
+const SL_EXTRA = ['#d4a24c', '#4e5f8a', '#7fa43a', '#9c4524', '#d98a2b'];
 function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; size?: number; label: string; sub?: string; color?: string }) {
   const R0 = 35, C = 2 * Math.PI * R0, n = r.w + r.l;
   const pct = n ? Math.round(100 * r.w / n) : null;
   const len = pct == null ? 0 : C * pct / 100;
   return <div className="sl-donut" style={{ width: size }}>
     <svg viewBox="0 0 100 100" width={size} height={size}>
-      <circle cx="50" cy="50" r="48.5" fill="#f1f1f1" stroke="#b9b9b9" strokeWidth=".6" />
-      <circle cx="50" cy="50" r={R0} stroke="#d9d9d9" strokeWidth="8" fill="none" />
+      <circle cx="50" cy="50" r="48.5" fill="#2b2d31" stroke="#4a4d53" strokeWidth=".6" />
+      <circle cx="50" cy="50" r={R0} stroke="#3e4147" strokeWidth="8" fill="none" />
       {len > 0 && <circle cx="50" cy="50" r={R0} fill="none" stroke={color} strokeWidth="8" strokeDasharray={len + ' ' + C} transform="rotate(-90 50 50)" />}
       <circle cx="50" cy="50" r="25" fill={color} />
       <text x="50" y={r.p ? 50 : 51} textAnchor="middle" className="sl-dn-big">{r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—'}</text>
       <text x="50" y={r.p ? 61 : 62} textAnchor="middle" className="sl-dn-small">{pct == null ? 'no results' : pct + '%'}</text>
     </svg>
-    <b style={{ color }}>{label}</b>
+    <b style={{ color: SL_LABEL[color] || color }}>{label}</b>
     {sub && <small className={tone(r.net)}>{sub}</small>}
   </div>;
 }
