@@ -67,8 +67,9 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; s
       <circle cx="50" cy="50" r={R0} stroke="#3e4147" strokeWidth="8" fill="none" />
       {len > 0 && <circle cx="50" cy="50" r={R0} fill="none" stroke={color} strokeWidth="8" strokeDasharray={len + ' ' + C} transform="rotate(-90 50 50)" />}
       <circle cx="50" cy="50" r="25" fill={color} />
-      <text x="50" y={r.p ? 50 : 51} textAnchor="middle" className="sl-dn-big">{r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—'}</text>
-      <text x="50" y={r.p ? 61 : 62} textAnchor="middle" className="sl-dn-small">{pct == null ? 'no results' : pct + '%'}</text>
+      {(() => { const rec = r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—', fs = rec.length <= 4 ? 17 : rec.length <= 5 ? 15.5 : rec.length <= 7 ? 12.5 : 10.5;
+        return <><text x="50" y={50 + fs * 0.12} textAnchor="middle" className="sl-dn-big" style={{ fontSize: fs }}>{rec}</text>
+          <text x="50" y={50 + fs * 0.12 + 11.5} textAnchor="middle" className="sl-dn-small">{pct == null ? 'NO RESULTS' : pct + '%'}</text></> })()}
     </svg>
     <b style={{ color: SL_LABEL[color] || color }}>{label}</b>
     {sub && <small className={tone(r.net)}>{sub}</small>}
@@ -76,7 +77,7 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; s
 }
 /** Overall record in the middle, every sport placed around it in a circle. */
 function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub: string; bySport: [string, Rec][] }) {
-  const k = bySport.length, W = 600, H = 440, cx = W / 2, cy = H / 2 - 14, R = 215, big = 190, small = 120;
+  const k = bySport.length, W = 620, H = 500, cx = W / 2, cy = H / 2 - 16, R = 225, big = 260, small = 122;
   return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
     {bySport.map(([sp, rr], i) => { const a = (k === 4 ? -3 * Math.PI / 4 : -Math.PI / 2) + 2 * Math.PI * i / Math.max(k, 1), x = cx + R * Math.cos(a), y = cy + R * 0.74 * Math.sin(a);
