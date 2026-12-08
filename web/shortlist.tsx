@@ -54,10 +54,12 @@ function marksFor(x: any, date: string, m: any) {
 /** Boss 12/8: donut in the style of his reference slide. Light outer disc, gray track,
  * charcoal outer disc (Boss 12/8: no white), a colored arc for the win %, a solid colored center with the record in white, label under it in the same color. */
 // Boss 12/8: colors come from the Dr. Nino picture (Hova + Nino): brass lamp gold, Hova's navy hoodie, the plant green, the lion's amber mane, the mahogany desk.
-const SL_COLORS: Record<string, string> = { ALL: '#d4a24c', CBB: '#4e5f8a', NBA: '#7fa43a', CFB: '#9c4524', NFL: '#d98a2b' };
+const SL_COLORS: Record<string, string> = { ALL: '#d4a24c', CBB: '#4e5f8a', NBA: '#7fa43a', CFB: '#dea87b', NFL: '#ffffff' };
+// Boss 12/8: NFL ring is white with a red win %; CFB is the diploma parchment from the Dr. Nino picture (dark text so it reads).
+const SL_PCT: Record<string, string> = { '#ffffff': '#e31837', '#dea87b': '#3b2414' };
 // Boss 12/8: league logos sit on top of each sport ring.
-const SL_LOGO: Record<string, string> = { CBB: 'art/sl-logo-cbb.webp', CFB: 'art/sl-logo-cfb.webp', NBA: 'art/sl-logo-nba.webp', NFL: 'art/sl-logo-nfl.webp' };
-const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2', '#9c4524': '#cf6c3e' };
+const SL_LOGO: Record<string, string> = { CBB: 'art/sl-logo-cbb-v2.webp', CFB: 'art/sl-logo-cfb-v2.webp', NBA: 'art/sl-logo-nba-v2.webp', NFL: 'art/sl-logo-nfl-v2.webp' };
+const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2' };
 const SL_EXTRA = ['#d4a24c', '#4e5f8a', '#7fa43a', '#9c4524', '#d98a2b'];
 function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: Rec; size?: number; label: string; sub?: string; color?: string; logo?: string }) {
   const R0 = 39, C = 2 * Math.PI * R0, n = r.w + r.l;
@@ -73,7 +75,7 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: 
       <circle cx="50" cy="50" r="32" fill={color} />
       {logo ? <>
         <image href={logo} x="26" y="22" width="48" height="39" preserveAspectRatio="xMidYMid meet" />
-        <text x="50" y="73.5" textAnchor="middle" className="sl-dn-small" style={{ fontSize: 10.5 }}>{pct == null ? '—' : pct + '%'}</text>
+        <text x="50" y="73.5" textAnchor="middle" className="sl-dn-small" style={{ fontSize: 10.5, fill: SL_PCT[color] }}>{pct == null ? '—' : pct + '%'}</text>
       </> : (() => { const fs = recTxt.length <= 4 ? 19 : recTxt.length <= 5 ? 17 : recTxt.length <= 7 ? 14.5 : 12;
         return <><text x="50" y={50 + fs * 0.12} textAnchor="middle" className="sl-dn-big" style={{ fontSize: fs }}>{recTxt}</text>
           <text x="50" y={50 + fs * 0.12 + 12.5} textAnchor="middle" className="sl-dn-small">{pct == null ? 'NO RESULTS' : pct + '%'}</text></> })()}
@@ -85,7 +87,7 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: 
 /** Overall record in the middle, every sport placed around it in a circle. */
 function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub: string; bySport: [string, Rec][] }) {
   // Boss 12/8: sport rings sit out in the four corners; overall record big in the middle.
-  const k = bySport.length, W = 920, H = 800, cx = W / 2, cy = H / 2, big = 280, small = 165, X = 370, Y = 255;
+  const k = bySport.length, W = 960, H = 820, cx = W / 2, cy = H / 2, big = 308, small = 182, X = 385, Y = 262;
   const spot = (i: number) => k === 4 ? { x: cx + (i % 2 ? X : -X), y: cy + (i < 2 ? -Y : Y) } : (() => { const a = -Math.PI / 2 + 2 * Math.PI * i / Math.max(k, 1); return { x: cx + X * Math.cos(a), y: cy + Y * Math.sin(a) } })();
   return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
