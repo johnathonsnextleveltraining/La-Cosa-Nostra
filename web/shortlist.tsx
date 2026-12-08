@@ -55,6 +55,8 @@ function marksFor(x: any, date: string, m: any) {
  * charcoal outer disc (Boss 12/8: no white), a colored arc for the win %, a solid colored center with the record in white, label under it in the same color. */
 // Boss 12/8: colors come from the Dr. Nino picture (Hova + Nino): brass lamp gold, Hova's navy hoodie, the plant green, the lion's amber mane, the mahogany desk.
 const SL_COLORS: Record<string, string> = { ALL: '#d4a24c', CBB: '#4e5f8a', NBA: '#7fa43a', CFB: '#9c4524', NFL: '#d98a2b' };
+// Boss 12/8: league logos sit on top of each sport ring.
+const SL_LOGO: Record<string, string> = { CBB: 'art/sl-logo-cbb.webp', CFB: 'art/sl-logo-cfb.webp', NBA: 'art/sl-logo-nba.webp', NFL: 'art/sl-logo-nfl.webp' };
 const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2', '#9c4524': '#cf6c3e' };
 const SL_EXTRA = ['#d4a24c', '#4e5f8a', '#7fa43a', '#9c4524', '#d98a2b'];
 function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; size?: number; label: string; sub?: string; color?: string }) {
@@ -77,11 +79,11 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; s
 }
 /** Overall record in the middle, every sport placed around it in a circle. */
 function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub: string; bySport: [string, Rec][] }) {
-  const k = bySport.length, W = 700, H = 580, cx = W / 2, cy = H / 2 - 10, R = 270, big = 270, small = 155;
+  const k = bySport.length, W = 820, H = 800, cx = W / 2, cy = H / 2 - 10, R = 330, big = 270, small = 155;
   return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
-    {bySport.map(([sp, rr], i) => { const a = (k === 4 ? -3 * Math.PI / 4 : -Math.PI / 2) + 2 * Math.PI * i / Math.max(k, 1), x = cx + R * Math.cos(a), y = cy + R * 0.64 * Math.sin(a);
-      return <div key={sp} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}><Donut r={rr} size={small} label={sp} sub={money(rr.net)} color={SL_COLORS[sp] || SL_EXTRA[(i + 1) % SL_EXTRA.length]} /></div> })}
+    {bySport.map(([sp, rr], i) => { const a = (k === 4 ? -3 * Math.PI / 4 : -Math.PI / 2) + 2 * Math.PI * i / Math.max(k, 1), x = cx + R * Math.cos(a), y = cy + R * 0.72 * Math.sin(a), logo = SL_LOGO[sp];
+      return <div key={sp} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}>{logo && <div className="sl-logo-box"><img className="sl-logo" src={logo} alt={sp} /></div>}<Donut r={rr} size={small} label={sp} sub={money(rr.net)} color={SL_COLORS[sp] || SL_EXTRA[(i + 1) % SL_EXTRA.length]} /></div> })}
   </div>;
 }
 
