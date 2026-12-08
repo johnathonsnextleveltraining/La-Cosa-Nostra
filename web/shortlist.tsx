@@ -58,18 +58,18 @@ const SL_COLORS: Record<string, string> = { ALL: '#d4a24c', CBB: '#4e5f8a', NBA:
 const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2', '#9c4524': '#cf6c3e' };
 const SL_EXTRA = ['#d4a24c', '#4e5f8a', '#7fa43a', '#9c4524', '#d98a2b'];
 function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; size?: number; label: string; sub?: string; color?: string }) {
-  const R0 = 35, C = 2 * Math.PI * R0, n = r.w + r.l;
+  const R0 = 39, C = 2 * Math.PI * R0, n = r.w + r.l;
   const pct = n ? Math.round(100 * r.w / n) : null;
   const len = pct == null ? 0 : C * pct / 100;
   return <div className="sl-donut" style={{ width: size }}>
     <svg viewBox="0 0 100 100" width={size} height={size}>
       <circle cx="50" cy="50" r="48.5" fill="#2b2d31" stroke="#4a4d53" strokeWidth=".6" />
-      <circle cx="50" cy="50" r={R0} stroke="#3e4147" strokeWidth="8" fill="none" />
-      {len > 0 && <circle cx="50" cy="50" r={R0} fill="none" stroke={color} strokeWidth="8" strokeDasharray={len + ' ' + C} transform="rotate(-90 50 50)" />}
-      <circle cx="50" cy="50" r="25" fill={color} />
-      {(() => { const rec = r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—', fs = rec.length <= 4 ? 17 : rec.length <= 5 ? 15.5 : rec.length <= 7 ? 12.5 : 10.5;
+      <circle cx="50" cy="50" r={R0} stroke="#3e4147" strokeWidth="7" fill="none" />
+      {len > 0 && <circle cx="50" cy="50" r={R0} fill="none" stroke={color} strokeWidth="7" strokeDasharray={len + ' ' + C} transform="rotate(-90 50 50)" />}
+      <circle cx="50" cy="50" r="32" fill={color} />
+      {(() => { const rec = r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—', fs = rec.length <= 4 ? 19 : rec.length <= 5 ? 17 : rec.length <= 7 ? 14.5 : 12;
         return <><text x="50" y={50 + fs * 0.12} textAnchor="middle" className="sl-dn-big" style={{ fontSize: fs }}>{rec}</text>
-          <text x="50" y={50 + fs * 0.12 + 11.5} textAnchor="middle" className="sl-dn-small">{pct == null ? 'NO RESULTS' : pct + '%'}</text></> })()}
+          <text x="50" y={50 + fs * 0.12 + 12.5} textAnchor="middle" className="sl-dn-small">{pct == null ? 'NO RESULTS' : pct + '%'}</text></> })()}
     </svg>
     <b style={{ color: SL_LABEL[color] || color }}>{label}</b>
     {sub && <small className={tone(r.net)}>{sub}</small>}
@@ -77,10 +77,10 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; s
 }
 /** Overall record in the middle, every sport placed around it in a circle. */
 function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub: string; bySport: [string, Rec][] }) {
-  const k = bySport.length, W = 620, H = 500, cx = W / 2, cy = H / 2 - 16, R = 225, big = 260, small = 122;
+  const k = bySport.length, W = 700, H = 580, cx = W / 2, cy = H / 2 - 10, R = 270, big = 270, small = 155;
   return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
-    {bySport.map(([sp, rr], i) => { const a = (k === 4 ? -3 * Math.PI / 4 : -Math.PI / 2) + 2 * Math.PI * i / Math.max(k, 1), x = cx + R * Math.cos(a), y = cy + R * 0.74 * Math.sin(a);
+    {bySport.map(([sp, rr], i) => { const a = (k === 4 ? -3 * Math.PI / 4 : -Math.PI / 2) + 2 * Math.PI * i / Math.max(k, 1), x = cx + R * Math.cos(a), y = cy + R * 0.64 * Math.sin(a);
       return <div key={sp} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}><Donut r={rr} size={small} label={sp} sub={money(rr.net)} color={SL_COLORS[sp] || SL_EXTRA[(i + 1) % SL_EXTRA.length]} /></div> })}
   </div>;
 }
