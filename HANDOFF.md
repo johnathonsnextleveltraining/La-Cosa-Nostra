@@ -272,3 +272,9 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
   lcn.build_kitchen_totals(d) -> settings kitchen_totals:<d>; auto_grade rebuilds once hova:espn:<d> is newer than the build (from 12/8).
 - CBB plays: Oven team -> Over, Freezer team -> Under, Under lanes P5vP5 spread 7-14.5 and P5 v non-P5 spread <7; conflicts = pass (⚠️).
 - NBA plays: lcn.nba_lean_flags (fade the lean). Closing totals in lcn.ats_games.total_line (attach_ats_lines fills from hova:espn tot).
+
+## Paid in Full rebuilt (Boss 12/8)
+- Banner = Nino's craps-on-the-stoop pic (art/banner-pif*.webp). Portraits = Nino's stoop pics, face crops art/pif-<key>.webp (originals art-source/pif-*).
+- Sticky heading holds the title + selected analyst (right) + `PifBar` (all 7 analysts, frozen) + menu WEEKLY / CALENDAR / SPORT / BETS (`pifTab` in page.tsx).
+- Weekly = `Cash` command center: Boss gets stash/bookie/bankroll; crew gets this week / last night / month / pending. Weeks + month/annual switch follow the selected analyst.
+- Calendar = unchanged calendar + Best money connections. Sport = sport-by-sport with Week/Month/Quarter/Year. Bets = Every way to get paid (sport + Week/Month/Quarter/Year) + Cumulative profit on the same filters.
