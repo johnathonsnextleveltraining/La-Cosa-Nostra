@@ -59,18 +59,23 @@ const SL_COLORS: Record<string, string> = { ALL: '#d4a24c', CBB: '#4e5f8a', NBA:
 const SL_LOGO: Record<string, string> = { CBB: 'art/sl-logo-cbb.webp', CFB: 'art/sl-logo-cfb.webp', NBA: 'art/sl-logo-nba.webp', NFL: 'art/sl-logo-nfl.webp' };
 const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2', '#9c4524': '#cf6c3e' };
 const SL_EXTRA = ['#d4a24c', '#4e5f8a', '#7fa43a', '#9c4524', '#d98a2b'];
-function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; size?: number; label: string; sub?: string; color?: string }) {
+function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: Rec; size?: number; label: string; sub?: string; color?: string; logo?: string }) {
   const R0 = 39, C = 2 * Math.PI * R0, n = r.w + r.l;
   const pct = n ? Math.round(100 * r.w / n) : null;
   const len = pct == null ? 0 : C * pct / 100;
+  const recTxt = r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—';
   return <div className="sl-donut" style={{ width: size }}>
+    {logo && <div className="sl-rec-top">{recTxt}</div>}
     <svg viewBox="0 0 100 100" width={size} height={size}>
       <circle cx="50" cy="50" r="48.5" fill="#2b2d31" stroke="#4a4d53" strokeWidth=".6" />
       <circle cx="50" cy="50" r={R0} stroke="#3e4147" strokeWidth="7" fill="none" />
       {len > 0 && <circle cx="50" cy="50" r={R0} fill="none" stroke={color} strokeWidth="7" strokeDasharray={len + ' ' + C} transform="rotate(-90 50 50)" />}
       <circle cx="50" cy="50" r="32" fill={color} />
-      {(() => { const rec = r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—', fs = rec.length <= 4 ? 19 : rec.length <= 5 ? 17 : rec.length <= 7 ? 14.5 : 12;
-        return <><text x="50" y={50 + fs * 0.12} textAnchor="middle" className="sl-dn-big" style={{ fontSize: fs }}>{rec}</text>
+      {logo ? <>
+        <image href={logo} x="26" y="22" width="48" height="39" preserveAspectRatio="xMidYMid meet" />
+        <text x="50" y="73.5" textAnchor="middle" className="sl-dn-small" style={{ fontSize: 10.5 }}>{pct == null ? '—' : pct + '%'}</text>
+      </> : (() => { const fs = recTxt.length <= 4 ? 19 : recTxt.length <= 5 ? 17 : recTxt.length <= 7 ? 14.5 : 12;
+        return <><text x="50" y={50 + fs * 0.12} textAnchor="middle" className="sl-dn-big" style={{ fontSize: fs }}>{recTxt}</text>
           <text x="50" y={50 + fs * 0.12 + 12.5} textAnchor="middle" className="sl-dn-small">{pct == null ? 'NO RESULTS' : pct + '%'}</text></> })()}
     </svg>
     <b style={{ color: SL_LABEL[color] || color }}>{label}</b>
@@ -79,11 +84,13 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; s
 }
 /** Overall record in the middle, every sport placed around it in a circle. */
 function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub: string; bySport: [string, Rec][] }) {
-  const k = bySport.length, W = 820, H = 800, cx = W / 2, cy = H / 2 - 10, R = 330, big = 270, small = 155;
+  // Boss 12/8: sport rings sit out in the four corners; overall record big in the middle.
+  const k = bySport.length, W = 920, H = 800, cx = W / 2, cy = H / 2, big = 280, small = 165, X = 370, Y = 255;
+  const spot = (i: number) => k === 4 ? { x: cx + (i % 2 ? X : -X), y: cy + (i < 2 ? -Y : Y) } : (() => { const a = -Math.PI / 2 + 2 * Math.PI * i / Math.max(k, 1); return { x: cx + X * Math.cos(a), y: cy + Y * Math.sin(a) } })();
   return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
-    {bySport.map(([sp, rr], i) => { const a = (k === 4 ? -3 * Math.PI / 4 : -Math.PI / 2) + 2 * Math.PI * i / Math.max(k, 1), x = cx + R * Math.cos(a), y = cy + R * 0.72 * Math.sin(a), logo = SL_LOGO[sp];
-      return <div key={sp} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}>{logo && <div className="sl-logo-box"><img className="sl-logo" src={logo} alt={sp} /></div>}<Donut r={rr} size={small} label={sp} sub={money(rr.net)} color={SL_COLORS[sp] || SL_EXTRA[(i + 1) % SL_EXTRA.length]} /></div> })}
+    {bySport.map(([sp, rr], i) => { const { x, y } = spot(i);
+      return <div key={sp} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}><Donut r={rr} size={small} label={sp} sub={money(rr.net)} color={SL_COLORS[sp] || SL_EXTRA[(i + 1) % SL_EXTRA.length]} logo={SL_LOGO[sp]} /></div> })}
   </div>;
 }
 
