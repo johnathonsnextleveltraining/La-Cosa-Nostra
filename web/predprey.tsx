@@ -158,9 +158,9 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
           {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Apex Predator" title="Apex Predator: the play" /> : <SportMark sport={r.g.sport} size={46} />}
           <div className="kj-teams">
             <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · APEX PREDATOR</span> : ''}</small>
-            <b className="kj-team"><R t={r.team} s={r.g.sport} d={day?.date} no={['lion']} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>
+            <b className="kj-team"><R t={r.team} s={r.g.sport} d={day?.date} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>
             <span className="kj-at">{word}</span>
-            <b className="kj-opp"><R t={r.opp} s={r.g.sport} d={day?.date} no={['lion']} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
+            <b className="kj-opp"><R t={r.opp} s={r.g.sport} d={day?.date} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
             <Dots seq={r.pp.last6} mode={mode} />
           </div>
           {/* Boss 12/1: big number = how much they beat (Predator) / miss (Prey) the spread by, avg of the last 6 */}

@@ -3,6 +3,7 @@
 // Steak      = Cooking in the Kitchen Oven team on the road (bet its first half)
 // Ice pick   = Freezer team on the road, so the home team is the first-half play
 // Dog bone   = Lions Den 'Worst Home' fade (Boss 12/8): the worst team at home gets fed to the road team. Bone on the road team.
+// RULE (Boss 12/8): every badge sits next to the team you are supposed to BET, on every page, the badge's own page included.
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
 import { api } from './adapter.ts';

@@ -119,10 +119,10 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           <SportMark sport={g.sport} size={40} />
           <div className="kj-teams">
             <small>{tip(g.start)} · {g.why}</small>
-            <b className="kt-team"><R t={team} s={g.sport} d={day?.date} no={['steak','icepick']} /></b>
+            <b className="kt-team"><R t={team} s={g.sport} d={day?.date} /></b>
             {g.side && g.play === team && <Crew names={onSide(g, team)} />}
             <span className="kj-at">{word}</span>
-            <b className="kt-opp"><R t={opp} s={g.sport} d={day?.date} no={['steak','icepick']} /></b>
+            <b className="kt-opp"><R t={opp} s={g.sport} d={day?.date} /></b>
             {g.side && g.play === opp && <Crew names={onSide(g, opp)} />}
             <Dots seq={stat[g.sport + ':' + team]?.seq} mode={mode} />
           </div>
