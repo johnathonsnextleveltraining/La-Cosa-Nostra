@@ -51,27 +51,34 @@ function marksFor(x: any, date: string, m: any) {
   return { lion, lockers };
 }
 
-/** Donut with gradient-filled slices: green wins, red losses, gray pushes. */
-function Donut({ r, size = 150, label, sub }: { r: Rec; size?: number; label: string; sub?: string }) {
-  const R0 = 38, C = 2 * Math.PI * R0, t = r.w + r.l + r.p;
-  const segs = t ? [['w', r.w], ['l', r.l], ['p', r.p]].filter(([, n]) => +n > 0) as [string, number][] : [];
-  let at = 0; const pct = r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) : null;
+/** Boss 12/8: donut in the style of his reference slide. Light outer disc, gray track,
+ * a colored arc for the win %, a solid colored center with the record in white, label under it in the same color. */
+const SL_COLORS: Record<string, string> = { ALL: '#1a93bb', CBB: '#3dbd9c', NBA: '#a8bf3f', CFB: '#d39152', NFL: '#e2583a' };
+const SL_EXTRA = ['#1a93bb', '#3dbd9c', '#a8bf3f', '#d39152', '#e2583a'];
+function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL }: { r: Rec; size?: number; label: string; sub?: string; color?: string }) {
+  const R0 = 35, C = 2 * Math.PI * R0, n = r.w + r.l;
+  const pct = n ? Math.round(100 * r.w / n) : null;
+  const len = pct == null ? 0 : C * pct / 100;
   return <div className="sl-donut" style={{ width: size }}>
     <svg viewBox="0 0 100 100" width={size} height={size}>
-      <defs>
-        <linearGradient id="slw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fbd791" /><stop offset=".45" stopColor="#b9a25a" /><stop offset="1" stopColor="#3f5a2e" /></linearGradient>
-        <linearGradient id="sll" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7d828b" /><stop offset=".5" stopColor="#4a4e56" /><stop offset="1" stopColor="#24272c" /></linearGradient>
-        <linearGradient id="slp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f2e2c0" /><stop offset="1" stopColor="#8a6a45" /></linearGradient>
-        
-      </defs>
-      <circle cx="50" cy="50" r={R0 - 7} fill="#16191e" />
-      <circle cx="50" cy="50" r={R0} stroke="#2a2d33" strokeWidth="13" fill="none" />
-      {segs.map(([k, n]) => { const len = C * n / t, gap = segs.length > 1 ? 1.2 : 0; const el = <circle key={k} cx="50" cy="50" r={R0} fill="none" stroke={'url(#sl' + k + ')'} strokeWidth="13" strokeDasharray={Math.max(0, len - gap) + ' ' + C} strokeDashoffset={-at} transform="rotate(-90 50 50)" />; at += len; return el })}
-      <text x="50" y="49" textAnchor="middle" className="sl-dn-big">{t ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—'}</text>
-      <text x="50" y="62" textAnchor="middle" className="sl-dn-small">{pct == null ? 'no results' : pct + '%'}</text>
+      <circle cx="50" cy="50" r="48.5" fill="#f1f1f1" stroke="#b9b9b9" strokeWidth=".6" />
+      <circle cx="50" cy="50" r={R0} stroke="#d9d9d9" strokeWidth="8" fill="none" />
+      {len > 0 && <circle cx="50" cy="50" r={R0} fill="none" stroke={color} strokeWidth="8" strokeDasharray={len + ' ' + C} transform="rotate(-90 50 50)" />}
+      <circle cx="50" cy="50" r="25" fill={color} />
+      <text x="50" y={r.p ? 50 : 51} textAnchor="middle" className="sl-dn-big">{r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : '—'}</text>
+      <text x="50" y={r.p ? 61 : 62} textAnchor="middle" className="sl-dn-small">{pct == null ? 'no results' : pct + '%'}</text>
     </svg>
-    <b>{label}</b>
+    <b style={{ color }}>{label}</b>
     {sub && <small className={tone(r.net)}>{sub}</small>}
+  </div>;
+}
+/** Overall record in the middle, every sport placed around it in a circle. */
+function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub: string; bySport: [string, Rec][] }) {
+  const k = bySport.length, W = 600, H = 440, cx = W / 2, cy = H / 2 - 14, R = 215, big = 190, small = 120;
+  return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
+    <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
+    {bySport.map(([sp, rr], i) => { const a = (k === 4 ? -3 * Math.PI / 4 : -Math.PI / 2) + 2 * Math.PI * i / Math.max(k, 1), x = cx + R * Math.cos(a), y = cy + R * 0.74 * Math.sin(a);
+      return <div key={sp} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}><Donut r={rr} size={small} label={sp} sub={money(rr.net)} color={SL_COLORS[sp] || SL_EXTRA[(i + 1) % SL_EXTRA.length]} /></div> })}
   </div>;
 }
 
@@ -145,10 +152,7 @@ export default function Shortlist({ revision, sports, op = 'shortlists', title =
   return <>{head}
     <div className="panel sl-panel">
       {!days.length ? <p className="ndl-note">{empty}{sports.length ? ' for ' + sports.join(' + ') : ''} yet.</p> : <>
-        <div className="sl-top">
-          <Donut r={all} size={170} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} />
-          <div className="sl-sports">{Object.entries(bySport).sort(([a], [b]) => a.localeCompare(b)).map(([sp, r]) => <Donut key={sp} r={r} size={96} label={sp} sub={money(r.net)} />)}</div>
-        </div>
+        <DonutWheel all={all} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} bySport={Object.entries(bySport).sort(([a], [b]) => a.localeCompare(b))} />
         {(h1.w + h1.l + h1.p + h1.pend) > 0 && <p className="sl-h1">🔥 Kitchen 1H plays (Oven vs Freezer, kept separate): <b className={h1.w > h1.l ? 'green' : h1.l > h1.w ? 'red' : ''}>{h1.w}-{h1.l}{h1.p ? '-' + h1.p : ''}</b> · {money(h1.net)}{h1.pend ? ' · ' + h1.pend + ' pending' : ''}</p>}
         {op === 'dogpounds' && <DogRing plays={days.flatMap(d => d.plays.map(x => ({ date: d.date, x })))} />}
         <div className="sl-days">{days.map(s => { const r = blank(); s.plays.forEach(x => add(r, x)); return <button key={s.date} className={'sl-day' + (shown === s.date ? ' on' : '')} onClick={() => setOpen(s.date)}>
