@@ -2,13 +2,14 @@
 // Gold lion  = King of the Jungle Apex Predator play (the team to bet, road-side, not neutral)
 // Steak      = Cooking in the Kitchen Oven team on the road (bet its first half)
 // Ice pick   = Freezer team on the road, so the home team is the first-half play
+// Dog bone   = Lions Den 'Worst Home' fade (Boss 12/8): the worst team at home gets fed to the road team. Bone on the road team.
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
 import { api } from './adapter.ts';
 
-export type Badge = { k: 'lion' | 'steak' | 'icepick'; img: string; title: string };
-const IMG = { lion: 'art/den-lion-gold.webp', steak: 'art/icon-steak.webp', icepick: 'art/icon-icepick.webp' };
-const TITLE = { lion: 'Apex Predator (King of the Jungle)', steak: 'Cooking: Oven team on the road, bet its first half', icepick: 'Ice pick: Freezer team on the road, bet the home first half' };
+export type Badge = { k: 'lion' | 'steak' | 'icepick' | 'bone'; img: string; title: string };
+const IMG = { lion: 'art/den-lion-gold.webp', steak: 'art/icon-steak.webp', icepick: 'art/icon-icepick.webp', bone: 'art/icon-bone.webp' };
+const TITLE = { lion: 'Apex Predator (King of the Jungle)', steak: 'Cooking: Oven team on the road, bet its first half', icepick: 'Ice pick: Freezer team on the road, bet the home first half', bone: 'Dog bone: Lions Den worst team at home, bet the road team' };
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges
@@ -45,6 +46,11 @@ async function load() {
       if (g.away_tag === 'oven' && g.side === 'away' && g.play === g.away) add(day.date, g.sport, g.away, 'steak');
       if (g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) add(day.date, g.sport, g.home, 'icepick');
     }
+  } catch { }
+  // Lions Den: worst team at home -> bone on the road team we bet.
+  try {
+    const m: any = await fetch('/api/sl-marks').then(r => r.json());
+    for (const [d, rows] of Object.entries<any>(m?.den || {})) for (const r of rows || []) if (r[1] === 'Worst Home' && r[3]) add(d, r[0], r[3], 'bone');
   } catch { }
   loaded = Date.now();
   for (const k of Object.keys(names)) names[k].sort((a, b) => b.length - a.length);
