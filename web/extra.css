@@ -859,3 +859,23 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 
 .sl-wheel{position:relative;width:100%;margin:0 auto}.sl-wheel-c,.sl-wheel-s{position:absolute;transform:translate(-50%,-50%)}.sl-wheel .sl-donut{width:100%!important}.sl-wheel .sl-donut svg{width:100%;height:auto}.sl-wheel-c{z-index:1}.sl-wheel-s{display:flex;flex-direction:column;align-items:center}.sl-logo-box{position:relative;width:100%;aspect-ratio:2.3/1;margin-bottom:6%}.sl-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.sl-wheel-c .sl-donut b,.sl-wheel-c .sl-donut small{white-space:nowrap}.sl-wheel-c .sl-donut b{font-size:18px}.sl-wheel-s .sl-donut b{font-size:12px}@media(max-width:600px){.sl-wheel-c .sl-donut b{font-size:10px;letter-spacing:.5px}.sl-wheel-s .sl-donut b{font-size:10px}.sl-wheel .sl-donut small{font-size:9px}}
 .sl-rec-top{font-family:'Saira Stencil One','Barlow',sans-serif;font-size:clamp(13px,3.4vw,30px);color:#fff;line-height:1;margin-bottom:6px;white-space:nowrap}
+
+/* Boss 12/8: Paid in Full rebuilt — frozen analyst row + Weekly/Calendar/Sport/Bets menu inside the sticky heading */
+.pif-sticky-heading{flex-wrap:wrap;row-gap:8px}
+.pif-bar{flex:0 0 100%;min-width:0}
+.pif-bar .pif-analysts{display:flex;gap:6px;overflow-x:auto;margin:0;padding:2px 0 6px;scrollbar-width:none}
+.pif-bar .pif-analysts::-webkit-scrollbar{display:none}
+.pif-bar .pif-analysts button{flex:1 0 0;min-width:62px;flex-direction:column;gap:4px;padding:5px 4px;font-size:11px}
+.pif-bar .pif-analysts img{width:54px;height:54px;border-radius:6px;object-fit:cover;border:1px solid #5c4d30}
+.pif-bar .pif-analysts button.selected img{border-color:var(--gold)}
+.pif-bar .pif-analysts button>span{font-size:11px;line-height:1.1}
+.pif-bar .pif-analysts small{margin-top:2px;font-size:10px}
+.pif-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border:1px solid var(--border);background:#11151b;border-radius:6px;padding:3px}
+.pif-tabs button{padding:8px 4px;border-radius:4px;color:#9da5b0;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.pif-tabs button.selected{background:#d3b97d;color:#171711}
+.pif-periods{margin:0 0 12px;width:fit-content}
+.pif-heading .pif-periods{margin:0}
+.pif-sub{display:block;font-size:11px;color:#9aa4b0;margin-top:3px}
+.pif>.pif-panel:first-child,.pif>section:first-child{margin-top:4px}
+@media(max-width:800px){.pif-bar .pif-analysts img{width:46px;height:46px}.pif-bar .pif-analysts button{min-width:54px}}
+@media(max-width:500px){.pif-sticky-heading{row-gap:6px}.pif-bar .pif-analysts{gap:4px}.pif-bar .pif-analysts button{min-width:48px;padding:4px 2px}.pif-bar .pif-analysts img{width:40px;height:40px}.pif-bar .pif-analysts button>span{font-size:9px}.pif-bar .pif-analysts small{font-size:9px}.pif-tabs button{font-size:11px;padding:7px 2px}.pif-heading{flex-wrap:wrap}}
