@@ -7,11 +7,12 @@
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
 
-export type Kind = 'lion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop';
+export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
   lion: { img: 'art/den-lion-gold.webp', name: 'Gold lion', title: 'Apex Predator (King of the Jungle): bet this team' },
+  wlion: { img: 'art/den-lion.webp', name: 'White lion', title: 'White lion: old Lions Den CBB road lane (road team vs a Best Home team / Worst Away team): bet this road team' },
   zebra: { emoji: '🦓', name: 'Zebra', title: 'Zebra = the Prey. Kill the zebra: bet the OTHER team' },
   bone: { img: 'art/icon-bone.webp', name: 'Dog bone', title: 'Worst team at home: bet this road team' },
   steak: { img: 'art/icon-steak.webp', name: 'Steak', title: 'Cooking: Oven team on the road, bet its first half' },
@@ -20,7 +21,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'Money bag: proven crew on this side (30+ games together, 60%+, in the green, whole book; spreads/totals)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'bag', 'lion', 'zebra', 'bone', 'steak', 'icepick', 'cop'];
+export const KIND_ORDER: Kind[] = ['short', 'bag', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'cop'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges

@@ -15,6 +15,7 @@ function Rec({ t }: { t?: Stat }) {
 }
 const MEANS: Record<Kind, string> = {
   lion: 'Apex Predator (King of the Jungle): a Predator on the road. Bet the team with the lion.',
+  wlion: 'Old Lions Den, college basketball road lanes that paid: the road team playing a Den "Best Home" team (44-18 since 11/8) and a Den "Worst Away" team on the road (41-19). Bet the team with the white lion.',
   zebra: 'The zebra IS the Prey (the home team that keeps losing against the spread). Kill the zebra: bet the OTHER team. Record = how betting against the zebra has done.',
   bone: 'Worst team at home gets fed to the road team. Bet the team with the bone.',
   steak: 'Kitchen Oven team on the road. Bet its first half.',
@@ -24,7 +25,6 @@ const MEANS: Record<Kind, string> = {
   cop: 'Police car: in each sport + bet type, the crew that lost the most together (25% or worse, 8+ games, whole book). If the money bag crew is on the same side, the bag wins. Think twice.',
 };
 const OTHER: { icon: any; name: string; means: string }[] = [
-  { icon: img('art/den-lion.webp'), name: 'White lion', means: 'Old Lions Den "Best" team (the retired Den). Still marks locks on Locked & Loaded.' },
   { icon: <span className="gk-emoji">👑</span>, name: 'Gold crown + BOSS', means: 'Your ticket is on this side.' },
   { icon: <span className="gk-faces">{img('art/jail-hova.webp')}{img('art/jail-nino-diesel.webp')}</span>, name: 'Mugshots', means: 'Which analysts are on that side. Tap an analyst up top to see all their picks.' },
   { icon: <b className="gk-up">▲</b>, name: 'Green arrow / green row', means: 'That bet is winning right now.' },

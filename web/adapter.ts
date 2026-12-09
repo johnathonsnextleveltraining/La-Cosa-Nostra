@@ -435,7 +435,12 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       if (g.away_tag === 'oven' && g.side === 'away' && g.play === g.away) marks.push({ date: d.date, sport: g.sport, name: g.away, k: 'steak', result: h1(g) || '', net: resNet(h1(g) || '') });
       if (g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) marks.push({ date: d.date, sport: g.sport, name: g.home, k: 'icepick', result: h1(g) || '', net: resNet(h1(g) || '') }); } } catch { }
   // Lions Den worst team at home -> bone on the road team
-  try { const m = slMarks(); for (const [d, rows] of Object.entries<any>(m.den || {})) for (const r of rows || []) if (r[1] === 'Worst Home' && r[3]) add(d, r[0], r[3], 'bone'); } catch { }
+  // Boss 12/9: WHITE LION reassigned = old Den CBB road lanes that paid (11/8-12/9): road team vs a Best Home team 44-18 (71%),
+  // Worst Away team on the road 41-19 (68%). White lion on the ROAD team. (Best Away was 32-30 = coin flip, left out; other sports flat.)
+  try { const m = slMarks(); for (const [d, rows] of Object.entries<any>(m.den || {})) for (const r of rows || []) {
+    if (r[1] === 'Worst Home' && r[3]) add(d, r[0], r[3], 'bone');
+    if (r[0] === 'CBB' && r[1] === 'Best Home' && r[3]) add(d, r[0], r[3], 'wlion');
+    if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2]) add(d, r[0], r[2], 'wlion'); } } catch { }
   // Shortlist
   try { const sl: any = await api('shortlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'short', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch { }
   // Money bag / police car: crews that agree, judged on their last 30 days together in that sport + bet type (like Hot in the Kitchen)
@@ -486,7 +491,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'cop', 'lion', 'zebra', 'bone', 'steak', 'icepick'];
+  const PRI = ['short', 'bag', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
