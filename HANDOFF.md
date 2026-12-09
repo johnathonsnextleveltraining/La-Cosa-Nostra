@@ -294,3 +294,4 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Bag skips Unders and CFB (`CUT` knob in badgesAll, `cut=0` on /api/badges-test to compare). Deep dive: 174-161 -$548 -> 103-75 +$3,720. Rule row `rules:money_bag_leaks_20261209`. Grade at 12/15.
 - Police car: no moneylines either (12/9). Was 37-53 -$678 with 4 ML longshot wins hiding it; no ML = 33-40 -$1,968.
 - Police car same leash as the bag (12/9 Boss): 30+ games together, <=40%, in the red. Knobs copN/copRate on /api/badges-test.
+- 12/9 later: Boss approved going BACK to the 8-game cop (<=25%). Long-leash cop tested 67-69, about juice-only losses.

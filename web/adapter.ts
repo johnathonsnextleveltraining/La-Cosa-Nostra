@@ -411,7 +411,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Boss 12/9 final: "go back as far as you need, I need the most reliable information". Book only has ~90 days of crew picks, so the window is ALL of it.
   // Walk-forward test, last 45 days (no ML, 2-3 man crews, best win % among tonight's crews): 25+ games 211-191 +$204 | 30+ games 60%+ 177-158 +$620 (picked) | 30+/62% 130-115 +$628 | 40+ 117-105 +$289
   if ((opt as any).mode === undefined) (opt as any).mode = 'rate';
-  const WIN_D = (opt as any).win ?? 400, MIN_N = opt.minN ?? 30, BAG_RATE = opt.bagRate ?? 0.60, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = (opt as any).copN ?? MIN_N, COP_RATE = (opt as any).copRate ?? 0.40, CUT = (opt as any).cut ?? true; void BAG_ROI;
+  const WIN_D = (opt as any).win ?? 400, MIN_N = opt.minN ?? 30, BAG_RATE = opt.bagRate ?? 0.60, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = (opt as any).copN ?? 8, COP_RATE = (opt as any).copRate ?? 0.25, CUT = (opt as any).cut ?? true; void BAG_ROI;
   // Boss 12/9 "cut out the fucking leaks": bag deep dive (45 days, 335 games) = Unders 39-51 -$3,110, CFB 37-43 -$1,865. No bag on Unders or CFB. With cuts: 103-75 (58%) +$3,720.
   const leak = (g: any) => CUT && (g.lane === 'Under' || g.sport === 'CFB');
   const all = cache!.picks as any[]; const marks: any[] = [];
@@ -469,7 +469,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       for (const [key, t] of stat) { const n = t.w + t.l; if (n < Math.min(MIN_N, COP_N)) continue; const parts = key.split('|'); const sk = parts.slice(2).join('|'); if (sk.split('+').length > 3) continue;
         const lk = parts[0] + '|' + parts[1]; const r = t.w / n; const L = lanes.get(lk) || { best: null, worst: null, bn: -Infinity, wn: Infinity };
         if (n >= MIN_N && r >= BAG_RATE && t.net > 0 && t.net > L.bn) { L.best = [sk, r, n]; L.bn = t.net }
-        // Boss 12/9: cop gets the SAME requirements as the bag: 30+ games together (whole book), 40% or worse (mirror of 60%), in the red
+        // Boss 12/9: tried the bag's leash on the cop (30+ games, <=40%): 67-69 -$13/game, long-term losers flip coins. Back to the cold-right-now cop: 8+ games, <=25% (33-40, -$27/game).
         if (r <= COP_RATE && n >= COP_N && t.net < 0 && t.net < L.wn) { L.worst = [sk, r, n]; L.wn = t.net }
         lanes.set(lk, L) }
       for (const [lk, L] of lanes) if (NO_ML && lk.split('|')[1].startsWith('ML')) L.best = null;
