@@ -26,7 +26,6 @@ const MEANS: Record<Kind, string> = {
 const OTHER: { icon: any; name: string; means: string }[] = [
   { icon: img('art/den-lion.webp'), name: 'White lion', means: 'Old Lions Den "Best" team (the retired Den). Still marks locks on Locked & Loaded.' },
   { icon: <span className="gk-emoji">👑</span>, name: 'Gold crown + BOSS', means: 'Your ticket is on this side.' },
-  { icon: <span className="gk-emoji gk-silver">👑</span>, name: 'Silver crown', means: 'The crew group making the most money on this card.' },
   { icon: <span className="gk-faces">{img('art/jail-hova.webp')}{img('art/jail-nino-diesel.webp')}</span>, name: 'Mugshots', means: 'Which analysts are on that side. Tap an analyst up top to see all their picks.' },
   { icon: <b className="gk-up">▲</b>, name: 'Green arrow / green row', means: 'That bet is winning right now.' },
   { icon: <b className="gk-down">▼</b>, name: 'Red arrow / red row', means: 'That bet is losing right now.' },

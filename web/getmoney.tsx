@@ -197,7 +197,6 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
   const mine = (rows || []).filter((r: any) => sp === 'All' || r.sport === sp).map((r: any) => ({ ...r, st: r.result || (games ? (/^1H /.test(r.market) ? evalH1(r.pick, r.market, findGame(games, r.sport, r.matchup)) : /^2H /.test(r.market) ? '' : evalPick(r.pick, r.market, findGame(games, r.sport, r.matchup))) : '') }))
     .sort((a: any, b: any) => b.others.length - a.others.length || String(a.matchup).localeCompare(b.matchup));
   // Boss 11/26: silver crown = the best-earning group on this sheet; gold crown + BOSS = Boss is on that side
-  const best = mine.filter((r: any) => !r.solo && r.w + r.l >= 5 && r.net > 0).sort((a: any, b: any) => b.net - a.net)[0]?.id;
   const day = new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   const laneTxt = (r: any) => String(r.lane || '').replace('ML chalk -300+', 'ML −300 or worse').replace('ML longshot +400', 'ML +400 or more').replace('Fav spread', 'Favorite spread');
   return <div className="gm-sheet-wrap" onClick={onClose}><div className="gm-sheet" onClick={e => e.stopPropagation()}>
@@ -208,7 +207,7 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
       <div className="gm-sheet-pick"><b><R t={r.pick} s={r.sport} d={r.date} /></b> <small>{oddsText(r.odds)} · {r.sport}</small><small className="gm-sheet-game"><R t={r.matchup} s={r.sport} d={r.date} /></small>
         <div className="gm-sheet-agree">{r.others.length ? r.others.map((x: string) => x === 'Johnny Biz' ? <span key={x} className="gm-boss gm-sheet-boss"><DenCrown size={20} /><small>BOSS</small></span> : <img key={x} src={pic(x)} alt={SHORT[x]} title={SHORT[x]} />) : null}<em>{(r.solo ? 'Riding solo · ' : '') + (has ? r.w + '–' + r.l + (r.solo ? '' : ' together') + ' · ' + laneTxt(r) + ' · 60 days' : 'under 5 games in ' + laneTxt(r))}</em></div>
       </div>
-      {has ? <div className="gm-sheet-rate">{r.id === best && <span className="gm-silver" title="Best group on this card"><DenCrown size={22} /></span>}<strong className={r.w > r.l ? 'green' : r.l > r.w ? 'red' : ''}>{Math.round(100 * r.w / n)}%</strong><small className={r.net > 0 ? 'green' : r.net < 0 ? 'red' : ''}>{money(r.net)}</small></div> : <div />}
+      {has ? <div className="gm-sheet-rate">{/* Boss 12/9: silver crown killed — the money bag badge does that job now */}<strong className={r.w > r.l ? 'green' : r.l > r.w ? 'red' : ''}>{Math.round(100 * r.w / n)}%</strong><small className={r.net > 0 ? 'green' : r.net < 0 ? 'red' : ''}>{money(r.net)}</small></div> : <div />}
     </div> })}
   </div></div>;
 }
