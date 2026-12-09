@@ -457,9 +457,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       // Boss 12/9: ONE bag holder per sport + lane = the crew (2 or 3 people) that has MADE THE MOST MONEY together in the window
       // (57%+, 8+ games). One police car per lane = the crew that has LOST the most (25% or worse, 8+ games). Shown only when that crew is on the side.
       const lanes = new Map<string, { best: [string, number, number] | null; worst: [string, number, number] | null; bn: number; wn: number }>();
-      for (const [key, t] of stat) { const n = t.w + t.l; if (n < MIN_N) continue; const parts = key.split('|'); const sk = parts.slice(2).join('|'); if (sk.split('+').length > 3) continue;
+      for (const [key, t] of stat) { const n = t.w + t.l; if (n < Math.min(MIN_N, COP_N)) continue; const parts = key.split('|'); const sk = parts.slice(2).join('|'); if (sk.split('+').length > 3) continue;
         const lk = parts[0] + '|' + parts[1]; const r = t.w / n; const L = lanes.get(lk) || { best: null, worst: null, bn: -Infinity, wn: Infinity };
-        if (r >= BAG_RATE && t.net > 0 && t.net > L.bn) { L.best = [sk, r, n]; L.bn = t.net }
+        if (n >= MIN_N && r >= BAG_RATE && t.net > 0 && t.net > L.bn) { L.best = [sk, r, n]; L.bn = t.net }
         if (r <= 0.25 && n >= COP_N && t.net < L.wn) { L.worst = [sk, r, n]; L.wn = t.net }
         lanes.set(lk, L) }
       for (const [lk, L] of lanes) if (NO_ML && lk.split('|')[1].startsWith('ML')) L.best = null;
@@ -487,8 +487,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   const PRI = ['short', 'bag', 'cop', 'lion', 'zebra', 'bone', 'steak', 'icepick'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
-  const seen = new Set<string>(); const byTeam = new Map<string, any[]>();
-  for (const m of marks) { const id = m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k; if (seen.has(id)) continue; seen.add(id); bump(m.k, m.result, m.net); const tk = m.date + '|' + m.sport + '|' + nt(m.name); const a = byTeam.get(tk) || []; a.push(m); byTeam.set(tk, a) }
+  const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
+  for (const m of marks) { const id = m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k; if (seen.has(id)) continue; seen.add(id); final.push(m); bump(m.k, m.result, m.net); const tk = m.date + '|' + m.sport + '|' + nt(m.name); const a = byTeam.get(tk) || []; a.push(m); byTeam.set(tk, a) }
   for (const ms of byTeam.values()) { const ks = [...new Set(ms.map(m => m.k))]; if (ks.length < 2) continue; ks.sort((a, b) => PRI.indexOf(a) - PRI.indexOf(b)); const lead = ms.find(m => m.k === ks.find(k => ms.some(x => x.k === k && x.result))) || ms[0]; bump(ks.join('+'), lead.result, lead.net) }
-  return { marks: [...new Map(marks.map(m => [m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k, m])).values()], stats };
+  return { marks: final, stats };
 }
