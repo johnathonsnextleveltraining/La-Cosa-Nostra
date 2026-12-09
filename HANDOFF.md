@@ -278,3 +278,8 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Sticky heading holds the title + selected analyst (right) + `PifBar` (all 7 analysts, frozen) + menu WEEKLY / CALENDAR / SPORT / BETS (`pifTab` in page.tsx).
 - Weekly = `Cash` command center: Boss gets stash/bookie/bankroll; crew gets this week / last night / month / pending. Weeks + month/annual switch follow the selected analyst.
 - Calendar = unchanged calendar + Best money connections. Sport = sport-by-sport with Week/Month/Quarter/Year. Bets = Every way to get paid (sport + Week/Month/Quarter/Year) + Cumulative profit on the same filters.
+
+## Board-unavailable fix (Boss 12/8)
+- Cause: app opened by firing ~9 OFFSET picks pages + a 3.7MB `settings` (all den:% snapshots) at once; anon statement_timeout is 3s (Boss said do NOT raise it).
+- Fixes: `api()` retries timeouts twice; full picks download uses new `picks_after` op (keyset by id, 4,000/page, falls back to old paging); `settings_since` op sends only den snapshots from the last 4 days — phone keeps older ones in IndexedDB ('snaps'); IndexedDB open has a 2s timeout so the app can't hang on "Opening the books".
+- Killed cron job `lcn-staging-event-refresh` (old staging app, every 2 min) per Boss. VACUUM ANALYZE lcn.picks.
