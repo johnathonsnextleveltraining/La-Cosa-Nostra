@@ -407,7 +407,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Boss 12/9: "the money bag needs to be in the green or what's the point" + no moneylines. Audit over the last 45 days (no ML):
   //   30d/8+ games 245-241 -$3,773 · 60d/15+ 271-261 -$2,969 · 90d/20+ 278-254 -$140 · 90d/25+ games/60%+ 212-189 +$802 (picked) · 90d/30+/62%+ 131-115 +$815
   // Police car (worst crew, 25% or worse) uses the same 90-day window, 8+ games.
-  const WIN_D = (opt as any).win ?? 90, MIN_N = opt.minN ?? 25, BAG_RATE = opt.bagRate ?? 0.60, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = 8;
+  const WIN_D = (opt as any).win ?? 90, MIN_N = opt.minN ?? 8, BAG_RATE = opt.bagRate ?? 0.57, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = 8; void BAG_ROI;
   const all = cache!.picks as any[]; const marks: any[] = [];
   const nt = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
   const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
@@ -450,17 +450,20 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       const day = byDate.get(d) || []; if (!day.length) continue;
       // Boss 12/9: like Numbers Don't Lie's Hot in the Kitchen / Cold in the Freezer — per sport + bet type, only the ONE best crew
       // (57%+, 8+ games together, last 30 days) gets the money bag and only the ONE worst crew (25% or worse) gets the police car.
-      const lanes = new Map<string, { best: [string, number, number] | null; worst: [string, number, number] | null }>();
-      for (const g of day) { const lk = g.sport + '|' + g.lane; const L = lanes.get(lk) || { best: null, worst: null };
-        for (const sk of subs([...g.names].sort())) { const t = stat.get(lk + '|' + sk); if (!t || t.w + t.l < Math.min(MIN_N, COP_N)) continue; const r = t.w / (t.w + t.l), n = t.w + t.l, roi = t.net / (n * BADGE_RISK);
-          if (n >= MIN_N && r >= BAG_RATE && roi >= BAG_ROI && !(NO_ML && g.market === 'ML') && (!L.best || r > L.best[1] || (r === L.best[1] && n > L.best[2]))) L.best = [sk, r, n];
-          if (r <= 0.25 && (!L.worst || r < L.worst[1] || (r === L.worst[1] && n > L.worst[2]))) L.worst = [sk, r, n]; }
+      // Boss 12/9: ONE bag holder per sport + lane = the crew (2 or 3 people) that has MADE THE MOST MONEY together in the window
+      // (57%+, 8+ games). One police car per lane = the crew that has LOST the most (25% or worse, 8+ games). Shown only when that crew is on the side.
+      const lanes = new Map<string, { best: [string, number, number] | null; worst: [string, number, number] | null; bn: number; wn: number }>();
+      for (const [key, t] of stat) { const n = t.w + t.l; if (n < MIN_N) continue; const parts = key.split('|'); const sk = parts.slice(2).join('|'); if (sk.split('+').length > 3) continue;
+        const lk = parts[0] + '|' + parts[1]; const r = t.w / n; const L = lanes.get(lk) || { best: null, worst: null, bn: -Infinity, wn: Infinity };
+        if (r >= BAG_RATE && t.net > 0 && t.net > L.bn) { L.best = [sk, r, n]; L.bn = t.net }
+        if (r <= 0.25 && n >= COP_N && t.net < L.wn) { L.worst = [sk, r, n]; L.wn = t.net }
         lanes.set(lk, L) }
+      for (const [lk, L] of lanes) if (NO_ML && lk.split('|')[1].startsWith('ML')) L.best = null;
       for (const g of day) { const L = lanes.get(g.sport + '|' + g.lane); if (!L) continue;
         const has = (sk: string) => sk.split('+').every(n => g.names.has(n));
         const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
         if (L.best && has(L.best[0])) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], market: g.market, lane: g.lane });
-        if (L.worst && has(L.worst[0]) && L.worst[2] >= 8) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
+        if (L.worst && has(L.worst[0])) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
     }
   } catch { }
   // Boss 12/9: "if the police show up and you holding the money bag everyone going to jail" — the police car trumps the money bag
