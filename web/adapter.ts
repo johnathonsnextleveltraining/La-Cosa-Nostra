@@ -14,7 +14,16 @@ export function setPass(p: string) { try { if (p) localStorage.setItem(PASS_KEY,
 // Boss 12/1: the crew's names. The book still stores the old ones; everything on screen uses these.
 export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', 'Paulie Publix': 'Uncle Paulie', 'Rithmm': 'Vinny Rithmm' };
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
+// Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
+  for (let tryN = 0; ; tryN++) {
+    try { return await api1(op, args, pass) } catch (e: any) {
+      if (tryN >= 2 || !/timeout|canceling statement|\(50[234]\)|reach the book/i.test(String(e?.message || e))) throw e;
+      await new Promise(ok => setTimeout(ok, 800 * (tryN + 1)));
+    }
+  }
+}
+async function api1(op: string, args: any = {}, pass = getPass()): Promise<any> {
   let r: Response;
   try {
     r = await fetch(SB + '/rest/v1/rpc/lcn_api2', {
@@ -45,9 +54,12 @@ function idb(): Promise<IDBDatabase> { return new Promise((ok, bad) => { const q
 async function kvGet(k: string): Promise<any> { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null) }) } catch { return null } }
 async function kvSet(k: string, v: any) { try { const db = await idb(); await new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(null); t.onerror = () => ok(null) }) } catch { } }
 async function fullPicks(n: number) {
-  const size = 2500, chunks: Promise<any>[] = [];
-  for (let off = 0; off < n; off += size) chunks.push(api('picks', { off, lim: size }));
-  return ([] as any[]).concat(...(await Promise.all(chunks)));
+  // Boss 12/8: 3 chunks at a time (not all 9 at once) so the database doesn't choke and time out.
+  const size = 2500, offs: number[] = [];
+  for (let off = 0; off < n; off += size) offs.push(off);
+  const out: any[][] = new Array(offs.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(3, offs.length) }, async () => { while (next < offs.length) { const i = next++; out[i] = await api('picks', { off: offs[i], lim: size }) } }));
+  return ([] as any[]).concat(...out);
 }
 // Boss 11/23: pages can ask for the book at the same moment (state + numbers). Share one download instead of two.
 let loading: { rev: number; p: Promise<void> } | null = null;
