@@ -46,7 +46,6 @@ export default function GmKey() {
   const all = Object.entries(stats).filter(([k]) => k.includes('+') && stats[k].w + stats[k].l > 0);
   const pct = (t: Stat) => t.w / Math.max(1, t.w + t.l);
   const green = all.filter(([, t]) => t.net > 0).sort(([, a], [, b]) => pct(b) - pct(a) || b.net - a.net);
-  const red = all.filter(([, t]) => t.net <= 0).sort(([, a], [, b]) => pct(b) - pct(a) || b.net - a.net);
   const comboRow = ([k, t]: [string, Stat]) => <div key={k} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} /></div></div>;
   return <>
     <button className="gk-btn" onClick={() => setOpen(true)} aria-label="What the symbols mean">KEY</button>
@@ -59,9 +58,8 @@ export default function GmKey() {
         <h3 className="gk-h3">Badges</h3>
         <div className="gk-list">{KIND_ORDER.map(k => <div key={k} className="gk-row"><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name}</b><Rec t={stats[k]} /><p>{MEANS[k]}</p></div></div>)}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
-        {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green yet.</p>}
-        <h3 className="gk-h3 gk-red">Badges that line up but lose money</h3>
-        {red.length ? <div className="gk-list">{red.map(comboRow)}</div> : <p className="gk-note">None.</p>}
+        {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green right now. They’re all still tracked, and one shows up here the day it starts making money.</p>}
+        {/* Boss 12/9: only money-making combos in the key. Every combo is still tracked; a losing one shows up here the day it turns green. */}
         <h3 className="gk-h3">Everything else</h3>
         <div className="gk-list">{OTHER.map(r => <div key={r.name} className="gk-row"><span className="gk-icon">{r.icon}</span><div><b>{r.name}</b><p>{r.means}</p></div></div>)}</div>
       </div>
