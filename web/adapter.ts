@@ -443,12 +443,19 @@ async function badgesAll() {
     for (let d = from; d <= td; d = offset(d, 1)) {
       if (d > from) { apply(offset(d, -1), 1); apply(offset(d, -31), -1) }
       const day = byDate.get(d) || []; if (!day.length) continue;
-      for (const g of day) { let hi = 0, lo = 1, any = false;
-        for (const sk of subs([...g.names].sort())) { const t = stat.get(g.sport + '|' + g.lane + '|' + sk); if (!t || t.w + t.l < 8) continue; const r = t.w / (t.w + t.l); any = true; if (r > hi) hi = r; if (r < lo) lo = r }
-        if (!any) continue;
+      // Boss 12/9: like Numbers Don't Lie's Hot in the Kitchen / Cold in the Freezer — per sport + bet type, only the ONE best crew
+      // (57%+, 8+ games together, last 30 days) gets the money bag and only the ONE worst crew (25% or worse) gets the police car.
+      const lanes = new Map<string, { best: [string, number, number] | null; worst: [string, number, number] | null }>();
+      for (const g of day) { const lk = g.sport + '|' + g.lane; const L = lanes.get(lk) || { best: null, worst: null };
+        for (const sk of subs([...g.names].sort())) { const t = stat.get(lk + '|' + sk); if (!t || t.w + t.l < 8) continue; const r = t.w / (t.w + t.l), n = t.w + t.l;
+          if (r >= 0.57 && (!L.best || r > L.best[1] || (r === L.best[1] && n > L.best[2]))) L.best = [sk, r, n];
+          if (r <= 0.25 && (!L.worst || r < L.worst[1] || (r === L.worst[1] && n > L.worst[2]))) L.worst = [sk, r, n]; }
+        lanes.set(lk, L) }
+      for (const g of day) { const L = lanes.get(g.sport + '|' + g.lane); if (!L) continue;
+        const has = (sk: string) => sk.split('+').every(n => g.names.has(n));
         const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
-        if (hi >= 0.57) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0 });
-        if (lo <= 0.25) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0 }); }
+        if (L.best && has(L.best[0])) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1] });
+        if (L.worst && has(L.worst[0])) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1] }); }
     }
   } catch { }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
