@@ -50,7 +50,8 @@ function toPick(r: any[]) {
 }
 // Speed: picks are cached on the device (IndexedDB). On open we only download rows changed since the
 // last visit; a count mismatch (e.g. deleted rows) falls back to one full download.
-function idb(): Promise<IDBDatabase> { return new Promise((ok, bad) => { const q = indexedDB.open('lcn', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => bad(q.error) }) }
+// Boss 12/8: never hang on phone storage — give up after 2s and just download.
+function idb(): Promise<IDBDatabase> { return new Promise((ok, bad) => { const t = setTimeout(() => bad(Error('idb slow')), 2000); const q = indexedDB.open('lcn', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => { clearTimeout(t); ok(q.result) }; q.onerror = () => { clearTimeout(t); bad(q.error) }; q.onblocked = () => { clearTimeout(t); bad(Error('idb blocked')) } }) }
 async function kvGet(k: string): Promise<any> { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null) }) } catch { return null } }
 async function kvSet(k: string, v: any) { try { const db = await idb(); await new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(null); t.onerror = () => ok(null) }) } catch { } }
 // Boss 12/8: fast full download — walk the book by id 4,000 at a time (no slow skip-ahead). Falls back to the old way if the server doesn't have it.
