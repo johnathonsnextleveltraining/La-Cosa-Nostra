@@ -371,6 +371,7 @@ const realFetch = window.fetch.bind(window);
     // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (tier = $ risk: 300 lock / 200 high / 100 coin)
     if (u.pathname === '/api/comp-picks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const R: Record<string, number> = { lock: 30000, high: 20000, coin: 10000 }; return json((cache!.picks as any[]).filter(p => p.analyst === who && p.date >= a && p.date <= b && Math.round(Number(p.risk)) === R[tier] && p.result !== 'Void' && !/^pass/i.test(p.status || '')).sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : String(x.matchup).localeCompare(String(y.matchup))).map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; return json((cache!.picks as any[]).filter(p => p.date === d).map(({ raw, ...p }: any) => p)) }
+    if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(await badgesAll()) }
     if (u.pathname === '/api/sl-marks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(slMarks()) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
     if (u.pathname === '/api/ndl') return json(await numbers2(Object.fromEntries(u.searchParams)));
@@ -391,4 +392,66 @@ function slMarks() {
   const den: Record<string, any[]> = {};
   for (const [d, sn] of Object.entries<any>(snaps)) { if (d < from) continue; const seen: Record<string, number> = {}; den[d] = ((sn?.['Den Nov8 Ranked']) || []).slice(1).filter((r: any) => (seen[r[0] + r[1]] = (seen[r[0] + r[1]] || 0) + 1) <= 3).map((r: any) => [r[0], String(r[1]), String(r[3]).replace(/^\d+\.\s*/, ''), (String(r[5] || '').match(/Playing:\s*(?:vs\.?|@)\s*([^\n]+)/i)?.[1] || '').replace(/\([^)]*\)/g, '').trim()]) }
   return { locks: lk, den };
+}
+
+// Boss 12/9: every badge, graded, in one place. Each mark = a team (or a total like "Over 142.5") on a date that carries a badge,
+// placed on the side you're supposed to BET. Result = how that bet did. Used by badges.ts (icons everywhere) and the Get Money KEY (win % + money).
+//   lion = Predator on the road (bet the Predator)      zebra = Prey at home (fade the Prey: bet the road team)
+//   bone = worst team at home (bet the road team)        steak / icepick = Kitchen first half
+//   short = Hova's Shortlist play                        bag / cop = crew agreeing on a side whose 30-day record together
+//                                                          (same sport + bet type, 8+ games) is 57%+ (bag) or 25% or worse (cop)
+const BADGE_RISK = 20000, BADGE_WIN = Math.round(20000 * 100 / 110);
+async function badgesAll() {
+  const all = cache!.picks as any[]; const marks: any[] = [];
+  const nt = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
+  const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
+  const resNet = (r: string) => r === 'W' ? BADGE_WIN : r === 'L' ? -BADGE_RISK : 0;
+  // proxy grade: the crew's own result on that side that day (spread for a team, the total for "Over/Under X")
+  const proxy = new Map<string, string>();
+  for (const p of all) { if (!['W', 'L', 'Push'].includes(p.result) || p.analyst === 'Johnny Biz') continue; const nm = p.market === 'Total' ? nt(p.pick) : p.market === 'Spread' ? nt(sideOf(p)) : ''; if (!nm) continue; const k = p.date + '|' + p.sport + '|' + nm; if (!proxy.has(k)) proxy.set(k, p.result) }
+  const add = (date: string, sport: string, name: string, k: string, result?: string | null) => { if (!date || !name) return; const r = result || proxy.get(date + '|' + sport + '|' + nt(name)) || ''; marks.push({ date, sport, name, k, result: r, net: resNet(r) }) };
+  // King of the Jungle
+  try { const pp: any = await api('predprey'); const fin: Record<string, any> = {}; for (const f of pp?.recent || []) fin[f.sport + ':' + f.eid] = f;
+    const awayCover = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!f || f.hscore == null || f.home_spread == null) return null; const m = -((Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread)); return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
+    for (const d of pp?.days || []) for (const g of d.games || []) { if (g.neutral) continue;
+      if (g.away_pp?.tag === 'Predator') add(d.date, g.sport, g.away, 'lion', awayCover(g));
+      if (g.home_pp?.tag === 'Prey') add(d.date, g.sport, g.away, 'zebra', awayCover(g)); } } catch { }
+  // Kitchen first half
+  try { const kt: any = await api('kitchen'); const fin: Record<string, any> = {}; for (const f of kt?.finals || []) fin[f.sport + ':' + f.eid] = f;
+    const h1 = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!g.side || !f || f.h_h1 == null || f.a_h1 == null || f.home_spread == null) return null; const hm = (Number(f.h_h1) - Number(f.a_h1)) + Number(f.home_spread) * 0.5; const m = g.side === 'home' ? hm : -hm; return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
+    for (const d of kt?.days || []) for (const g of d.games || []) { if (g.neutral || !g.side) continue;
+      if (g.away_tag === 'oven' && g.side === 'away' && g.play === g.away) marks.push({ date: d.date, sport: g.sport, name: g.away, k: 'steak', result: h1(g) || '', net: resNet(h1(g) || '') });
+      if (g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) marks.push({ date: d.date, sport: g.sport, name: g.home, k: 'icepick', result: h1(g) || '', net: resNet(h1(g) || '') }); } } catch { }
+  // Lions Den worst team at home -> bone on the road team
+  try { const m = slMarks(); for (const [d, rows] of Object.entries<any>(m.den || {})) for (const r of rows || []) if (r[1] === 'Worst Home' && r[3]) add(d, r[0], r[3], 'bone'); } catch { }
+  // Shortlist
+  try { const sl: any = await api('shortlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'short', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch { }
+  // Money bag / police car: crews that agree, judged on their last 30 days together in that sport + bet type (like Hot in the Kitchen)
+  try {
+    const MKS = ['Spread', 'Total', 'ML']; const td = today(); const from = offset(td, -45);
+    const laneOf = (p: any) => { const l = ndlLane(p); return l ? l.replace(/ \((home|road)\)/, '') : null };
+    const groups = new Map<string, any>();
+    for (const p of all) { if (p.date < offset(from, -30) || !NDL_CREW.includes(p.analyst) || !MKS.includes(p.market)) continue; const k = p.date + '|' + String(p.matchup).toLowerCase() + '|' + p.market + '|' + sideOf(p); let g = groups.get(k); if (!g) { const lane = laneOf(p); if (!lane) continue; g = { date: p.date, sport: p.sport, lane, market: p.market, pick: p.pick, side: sideOf(p), names: new Set<string>(), result: '', net: 0 }; groups.set(k, g) } g.names.add(p.analyst); if (['W', 'L', 'Push'].includes(p.result) && !g.result) { g.result = p.result; g.net = p.risk ? Math.round((p.net || 0) * BADGE_RISK / p.risk) : (p.net || 0) } }
+    const byDate = new Map<string, any[]>(); for (const g of groups.values()) { const a = byDate.get(g.date) || []; a.push(g); byDate.set(g.date, a) }
+    const subs = (ns: string[]) => { const out: string[] = []; for (let m = 1; m < 1 << ns.length; m++) { const s = ns.filter((_, i) => m & 1 << i); if (s.length >= 2 && s.length <= 4) out.push(s.join('+')) } return out };
+    for (let d = from; d <= td; d = offset(d, 1)) {
+      const day = byDate.get(d) || []; if (!day.length) continue;
+      const stat = new Map<string, { w: number; l: number }>();
+      for (let x = offset(d, -30); x < d; x = offset(x, 1)) for (const g of byDate.get(x) || []) { if (g.result !== 'W' && g.result !== 'L') continue; for (const sk of subs([...g.names].sort())) { const key = g.sport + '|' + g.lane + '|' + sk; const t = stat.get(key) || { w: 0, l: 0 }; g.result === 'W' ? t.w++ : t.l++; stat.set(key, t) } }
+      for (const g of day) { let hi = 0, lo = 1, any = false;
+        for (const sk of subs([...g.names].sort())) { const t = stat.get(g.sport + '|' + g.lane + '|' + sk); if (!t || t.w + t.l < 8) continue; const r = t.w / (t.w + t.l); any = true; if (r > hi) hi = r; if (r < lo) lo = r }
+        if (!any) continue;
+        const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
+        if (hi >= 0.57) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0 });
+        if (lo <= 0.25) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0 }); }
+    }
+  } catch { }
+  // stats: each badge + every combination that has actually happened on the same team/total on the same day
+  const PRI = ['short', 'bag', 'cop', 'lion', 'zebra', 'bone', 'steak', 'icepick'];
+  const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
+  const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
+  const seen = new Set<string>(); const byTeam = new Map<string, any[]>();
+  for (const m of marks) { const id = m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k; if (seen.has(id)) continue; seen.add(id); bump(m.k, m.result, m.net); const tk = m.date + '|' + m.sport + '|' + nt(m.name); const a = byTeam.get(tk) || []; a.push(m); byTeam.set(tk, a) }
+  for (const ms of byTeam.values()) { const ks = [...new Set(ms.map(m => m.k))]; if (ks.length < 2) continue; ks.sort((a, b) => PRI.indexOf(a) - PRI.indexOf(b)); const lead = ms.find(m => m.k === ks.find(k => ms.some(x => x.k === k && x.result))) || ms[0]; bump(ks.join('+'), lead.result, lead.net) }
+  return { marks: [...new Map(marks.map(m => [m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k, m])).values()], stats };
 }

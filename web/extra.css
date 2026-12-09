@@ -968,3 +968,26 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .br-title .gm-fedora+.gk-btn{margin-left:10px;margin-right:auto}
 .gk-faces{display:flex;align-items:center;padding-left:6px}
 .kj .sl-sport,.kt .sl-sport,.kj-box .sl-sport{color:#11151b!important;background:#d2b778!important;opacity:1!important}
+/* Boss 12/9: King of the Jungle — Predator/Prey picture and the sport boxes cut in half */
+.kj-hero{grid-template-columns:auto 1fr!important;align-items:center!important}
+.kj-pic{width:clamp(96px,24vw,230px)!important;height:auto!important;aspect-ratio:1}
+.kj-boxes{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:auto!important;gap:6px!important}
+.kj-boxes .kj-box{padding:6px 4px!important;gap:1px!important}
+.kj-boxes .kj-box b{font-size:15px!important}
+.kj-boxes .kj-box em{font-size:11px!important}
+.kj-boxes .kj-box .kj-box-rec{font-size:13px!important}
+.kj-boxes .kj-box span:not(.sl-sport){font-size:9px!important}
+.kj-boxes .kj-box-tag{font-size:11px!important;padding:2px 7px!important;margin-bottom:2px!important}
+@media(max-width:600px){.kj-boxes{grid-template-columns:1fr 1fr!important}}
+/* emoji badges (zebra, Shortlist, police car) sit like the picture badges */
+.gb-emoji{display:inline-block;width:auto;height:auto;font-size:1em;line-height:1;margin-left:.25em;vertical-align:-0.1em;font-style:normal}
+/* Boss 12/9: key records */
+.gk-note{font-size:12px;margin:6px 0 4px}
+.gk-h3{font-size:12px!important;letter-spacing:1.5px;color:#d2b778;text-transform:uppercase;margin:18px 0 4px!important}
+.gk-rec{display:block;font-size:12px;color:#c9ced6;margin-top:2px}
+.gk-rec b{color:#eee}.gk-rec.none{color:#6f7884;font-style:italic}
+.gk-rec.good b{color:#7cc9a6}.gk-rec.bad b{color:#ed8c8c}
+.gk-rec em{font-style:normal;font-weight:700}
+.gk-icons{gap:2px;flex-wrap:wrap}
+.gk-icons img{width:24px!important;height:24px!important}
+.gk-icons .gk-emoji{font-size:19px}

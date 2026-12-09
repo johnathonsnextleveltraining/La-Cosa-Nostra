@@ -6,52 +6,47 @@
 // RULE (Boss 12/8): every badge sits next to the team you are supposed to BET, on every page, the badge's own page included.
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
-import { api } from './adapter.ts';
 
-export type Badge = { k: 'lion' | 'steak' | 'icepick' | 'bone'; img: string; title: string };
-const IMG = { lion: 'art/den-lion-gold.webp', steak: 'art/icon-steak.webp', icepick: 'art/icon-icepick.webp', bone: 'art/icon-bone.webp' };
-const TITLE = { lion: 'Apex Predator (King of the Jungle)', steak: 'Cooking: Oven team on the road, bet its first half', icepick: 'Ice pick: Freezer team on the road, bet the home first half', bone: 'Dog bone: Lions Den worst team at home, bet the road team' };
+export type Kind = 'lion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop';
+export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
+// Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
+export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
+  lion: { img: 'art/den-lion-gold.webp', name: 'Gold lion', title: 'Apex Predator (King of the Jungle): bet this team' },
+  zebra: { emoji: '🦓', name: 'Zebra', title: 'Prey game: fade the Prey at home, bet this team' },
+  bone: { img: 'art/icon-bone.webp', name: 'Dog bone', title: 'Worst team at home: bet this road team' },
+  steak: { img: 'art/icon-steak.webp', name: 'Steak', title: 'Cooking: Oven team on the road, bet its first half' },
+  icepick: { img: 'art/icon-icepick.webp', name: 'Ice pick', title: 'Ice pick: Freezer team on the road, bet this home team first half' },
+  short: { emoji: '📋', name: 'Shortlist', title: "Hova's Shortlist play" },
+  bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'The crew on this side cashes together (57%+ last 30 days, same sport + bet type)' },
+  cop: { emoji: '🚓', name: 'Police car', title: 'The crew on this side busts together (25% or worse last 30 days, same sport + bet type)' },
+};
+export const KIND_ORDER: Kind[] = ['short', 'bag', 'lion', 'zebra', 'bone', 'steak', 'icepick', 'cop'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges
 let map: Map = {};
 let names: Record<string, string[]> = {};      // `${date}|${sport}` -> display names with badges
-let loaded = 0, loading: Promise<void> | null = null;
+export type Stat = { w: number; l: number; p: number; net: number; n: number };
+let stats: Record<string, Stat> = {};
+let loaded = 0, loading: Promise<void> | null = null, timer: any = null;
 const subs = new Set<() => void>();
 
-function add(date: string, sport: string, team: string, k: Badge['k']) {
-  if (!date || !team) return;
+function add(date: string, sport: string, team: string, k: Kind) {
+  if (!date || !team || !BADGE_INFO[k]) return;
   const key = date + '|' + sport + '|' + normTeam(team);
   const arr = map[key] || (map[key] = []);
-  if (!arr.some(b => b.k === k)) arr.push({ k, img: IMG[k], title: TITLE[k] });
+  if (!arr.some(b => b.k === k)) { const b = BADGE_INFO[k]; arr.push({ k, img: b.img, emoji: b.emoji, title: b.title }); arr.sort((a, c) => KIND_ORDER.indexOf(a.k) - KIND_ORDER.indexOf(c.k)) }
   const nk = date + '|' + sport; const ns = names[nk] || (names[nk] = []);
   if (!ns.includes(team)) ns.push(team);
 }
 
 async function load() {
-  map = {}; names = {};
-  // King of the Jungle: Predator on the road -> bet the Predator; Prey at home -> bet the road team. Gold lion on the team we bet.
   try {
-    const pp: any = await api('predprey');
-    for (const day of pp?.days || []) for (const g of day.games || []) {
-      if (g.neutral) continue;
-      if (g.away_pp?.tag === 'Predator') add(day.date, g.sport, g.away, 'lion');
-      if (g.home_pp?.tag === 'Prey') add(day.date, g.sport, g.away, 'lion');
-    }
-  } catch { }
-  // Cooking in the Kitchen: steak = Oven team on the road we bet; ice pick = Freezer team on the road, we bet the home team.
-  try {
-    const kt: any = await api('kitchen');
-    for (const day of kt?.days || []) for (const g of day.games || []) {
-      if (g.neutral || !g.side) continue;
-      if (g.away_tag === 'oven' && g.side === 'away' && g.play === g.away) add(day.date, g.sport, g.away, 'steak');
-      if (g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) add(day.date, g.sport, g.home, 'icepick');
-    }
-  } catch { }
-  // Lions Den: worst team at home -> bone on the road team we bet.
-  try {
-    const m: any = await fetch('/api/sl-marks').then(r => r.json());
-    for (const [d, rows] of Object.entries<any>(m?.den || {})) for (const r of rows || []) if (r[1] === 'Worst Home' && r[3]) add(d, r[0], r[3], 'bone');
+    const r: any = await fetch('/api/badges-all').then(x => x.json());
+    if (!r || !Array.isArray(r.marks)) return;
+    map = {}; names = {};
+    for (const m of r.marks) add(m.date, m.sport, m.name, m.k);
+    stats = r.stats || {};
   } catch { }
   loaded = Date.now();
   for (const k of Object.keys(names)) names[k].sort((a, b) => b.length - a.length);
@@ -60,11 +55,13 @@ async function load() {
 function ensure() {
   if (!loading || Date.now() - loaded > 5 * 60e3) { loading = load(); }
 }
+// Boss 12/9: ONE refresh timer for the whole app (it used to be one per team name on screen = hundreds of reloads).
 export function useBadgeMap() {
   const [, set] = useState(0);
-  useEffect(() => { ensure(); const f = () => set(x => x + 1); subs.add(f); const t = setInterval(() => { loading = load() }, 5 * 60e3); return () => { subs.delete(f); clearInterval(t) } }, []);
-  return { map, names };
+  useEffect(() => { ensure(); const f = () => set(x => x + 1); subs.add(f); if (!timer) timer = setInterval(() => { if (subs.size) loading = load() }, 5 * 60e3); return () => { subs.delete(f) } }, []);
+  return { map, names, stats };
 }
+export function useBadgeStats() { return useBadgeMap().stats }
 /** Badges for one team on one date (sport optional). */
 export function badgesFor(date: string | undefined, sport: string | undefined, team: string): Badge[] {
   if (!date) return [];

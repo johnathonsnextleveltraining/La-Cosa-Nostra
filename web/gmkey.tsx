@@ -1,13 +1,30 @@
-// Boss 12/9: KEY button next to the Get Money bookie picture — tap it and it tells you what every symbol means.
+// Boss 12/9: KEY button next to the Get Money bookie picture — every symbol, what it means, and (for the badges) how it cashes:
+// winning % + money at $200 a play, for each badge and for every combination of badges that has landed on the same team the same day.
 import { useState } from 'react';
 import { KitchenAppliances } from './kitchen.tsx';
+import { useBadgeStats, BADGE_INFO, KIND_ORDER, type Kind, type Stat } from './badges.ts';
 
 const img = (src: string) => <img src={src} alt="" />;
-const ROWS: { icon: any; name: string; means: string }[] = [
-  { icon: img('art/den-lion-gold.webp'), name: 'Gold lion', means: 'Apex Predator (King of the Jungle). Bet this team.' },
-  { icon: img('art/icon-bone.webp'), name: 'Dog bone', means: 'Worst team at home gets fed to the road team. Bet the team with the bone.' },
-  { icon: img('art/icon-steak.webp'), name: 'Steak', means: 'Kitchen Oven team on the road. Bet its first half.' },
-  { icon: img('art/icon-icepick.webp'), name: 'Ice pick', means: 'Kitchen Freezer team on the road. Bet the team with the ice pick (home side) in the first half.' },
+const icon = (k: Kind) => { const b = BADGE_INFO[k]; return b.img ? <img key={k} src={b.img} alt="" /> : <span key={k} className="gk-emoji">{b.emoji}</span> };
+const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
+function Rec({ t }: { t?: Stat }) {
+  const n = t ? t.w + t.l : 0;
+  if (!t || !n) return <span className="gk-rec none">no graded games yet</span>;
+  const pct = Math.round(100 * t.w / n);
+  return <span className={'gk-rec ' + (pct >= 55 ? 'good' : pct < 45 ? 'bad' : '')}><b>{t.w}-{t.l}{t.p ? '-' + t.p : ''}</b> · {pct}% · <em className={t.net > 0 ? 'green' : t.net < 0 ? 'red' : ''}>{usd(t.net)}</em></span>;
+}
+const MEANS: Record<Kind, string> = {
+  lion: 'Apex Predator (King of the Jungle): a Predator on the road. Bet the team with the lion.',
+  zebra: 'Prey game: the Prey is at home. Fade it, bet the team with the zebra.',
+  bone: 'Worst team at home gets fed to the road team. Bet the team with the bone.',
+  steak: 'Kitchen Oven team on the road. Bet its first half.',
+  icepick: 'Kitchen Freezer team on the road. Bet the team with the ice pick (home side) in the first half.',
+  short: "Hova's Shortlist play. The ones to stick with.",
+  bag: 'The crew on this side cashes together: 57%+ over the last 30 days in that sport and bet type (8+ games together). Best bets from Numbers Don’t Lie, right on the game.',
+  cop: 'The crew on this side busts together: 25% or worse over the last 30 days in that sport and bet type (8+ games). Think twice.',
+};
+const OTHER: { icon: any; name: string; means: string }[] = [
+  { icon: img('art/den-lion.webp'), name: 'White lion', means: 'Old Lions Den "Best" team (the retired Den). Still marks locks on Locked & Loaded.' },
   { icon: <span className="gk-emoji">👑</span>, name: 'Gold crown + BOSS', means: 'Your ticket is on this side.' },
   { icon: <span className="gk-emoji gk-silver">👑</span>, name: 'Silver crown', means: 'The crew group making the most money on this card.' },
   { icon: <span className="gk-faces">{img('art/jail-hova.webp')}{img('art/jail-nino-diesel.webp')}</span>, name: 'Mugshots', means: 'Which analysts are on that side. Tap an analyst up top to see all their picks.' },
@@ -19,12 +36,14 @@ const ROWS: { icon: any; name: string; means: string }[] = [
   { icon: <span className="gk-emoji">🔒</span>, name: 'Crew Locks tile', means: "Every analyst's locks together: record and money." },
   { icon: <span className="gk-emoji">👑</span>, name: 'King of the Jungle tile', means: 'Predator & Prey plays: record and money.' },
   { icon: img('art/menu-dogpound.webp'), name: 'Dog Pound tile', means: "Hova's underdog plays: record and money." },
-  { icon: <span className="gk-emoji">📋</span>, name: 'Shortlist tile', means: "Hova's stacked plays (the ones to stick with): record and money." },
+  { icon: <span className="gk-emoji">📋</span>, name: 'Shortlist tile', means: "Hova's stacked plays: record and money." },
   { icon: <KitchenAppliances size={22} />, name: 'Kitchen tile', means: 'First-half and totals plays from Cooking in the Kitchen.' },
 ];
 
 export default function GmKey() {
   const [open, setOpen] = useState(false);
+  const stats = useBadgeStats();
+  const combos = Object.entries(stats).filter(([k]) => k.includes('+')).sort(([, a], [, b]) => (b.w + b.l) - (a.w + a.l) || b.net - a.net);
   return <>
     <button className="gk-btn" onClick={() => setOpen(true)} aria-label="What the symbols mean">KEY</button>
     {open && <div className="modal-backdrop" onClick={() => setOpen(false)}>
@@ -32,7 +51,13 @@ export default function GmKey() {
         <button className="modal-close" onClick={() => setOpen(false)} aria-label="Close">✕</button>
         <span className="eyebrow">GET MONEY</span>
         <h2>What the symbols mean</h2>
-        <div className="gk-list">{ROWS.map(r => <div key={r.name} className="gk-row"><span className="gk-icon">{r.icon}</span><div><b>{r.name}</b><p>{r.means}</p></div></div>)}</div>
+        <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. Records = how betting that badge has done, $200 a play.</p>
+        <h3 className="gk-h3">Badges</h3>
+        <div className="gk-list">{KIND_ORDER.map(k => <div key={k} className="gk-row"><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name}</b><Rec t={stats[k]} /><p>{MEANS[k]}</p></div></div>)}</div>
+        <h3 className="gk-h3">When badges line up</h3>
+        {combos.length ? <div className="gk-list">{combos.map(([k, t]) => <div key={k} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} /></div></div>)}</div> : <p className="gk-note">No two badges have landed on the same team yet.</p>}
+        <h3 className="gk-h3">Everything else</h3>
+        <div className="gk-list">{OTHER.map(r => <div key={r.name} className="gk-row"><span className="gk-icon">{r.icon}</span><div><b>{r.name}</b><p>{r.means}</p></div></div>)}</div>
       </div>
     </div>}
   </>;

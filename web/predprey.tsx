@@ -155,7 +155,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         // Boss 12/7: APEX PREDATOR = every road-side play (Predator on the road / Prey at home). Gold lion marks it.
         const hunt = r.play && !r.g.neutral;
         return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (!r.play ? ' pass' : '') + (c === 'W' ? ' w' : c === 'L' ? ' l' : '') + (hunt ? ' hunt' : '')}>
-          {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Apex Predator" title="Apex Predator: the play" /> : <span className="kj-hunt-gap" />}
+          {/* Boss 12/9: no big lion here — the small badge next to the team you bet is enough */}
           <div className="kj-teams">
             <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · APEX PREDATOR</span> : ''}</small>
             <b className="kj-team"><SportTag sport={r.g.sport} /><R t={r.team} s={r.g.sport} d={day?.date} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>

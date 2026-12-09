@@ -45,6 +45,6 @@ export function R({ t, s, d, no }: { t: any; s?: string; d?: string; no?: string
     if (i % 2 === 0) return <Fragment key={i}>{p}</Fragment>;
     const hit = pool.find(r => r.name.toLowerCase() === p.toLowerCase());
     const bs = badgesFor(d, s, p).filter(b => !no?.includes(b.k));
-    return <Fragment key={i}>{hit && <span className="rk">#{hit.rank}</span>}{p}{bs.map(b => <img key={b.k} className={'gb gb-' + b.k} src={b.img} alt={b.title} title={b.title} />)}</Fragment>;
+    return <Fragment key={i}>{hit && <span className="rk">#{hit.rank}</span>}{p}{bs.map(b => b.img ? <img key={b.k} className={'gb gb-' + b.k} src={b.img} alt={b.title} title={b.title} /> : <span key={b.k} className={'gb gb-emoji gb-' + b.k} role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>)}</Fragment>;
   })}</>;
 }
