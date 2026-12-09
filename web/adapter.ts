@@ -371,7 +371,7 @@ const realFetch = window.fetch.bind(window);
     // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (tier = $ risk: 300 lock / 200 high / 100 coin)
     if (u.pathname === '/api/comp-picks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const R: Record<string, number> = { lock: 30000, high: 20000, coin: 10000 }; return json((cache!.picks as any[]).filter(p => p.analyst === who && p.date >= a && p.date <= b && Math.round(Number(p.risk)) === R[tier] && p.result !== 'Void' && !/^pass/i.test(p.status || '')).sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : String(x.matchup).localeCompare(String(y.matchup))).map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; return json((cache!.picks as any[]).filter(p => p.date === d).map(({ raw, ...p }: any) => p)) }
-    if (u.pathname === '/api/badges-test') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const q = Object.fromEntries(u.searchParams); return json(await badgesAll({ minN: q.minN ? +q.minN : undefined, bagRate: q.rate ? +q.rate : undefined, bagRoi: q.roi ? +q.roi : undefined, noML: q.noml !== '0', win: q.win ? +q.win : undefined, mode: q.mode, cut: q.cut ? q.cut !== '0' : undefined } as any)) }
+    if (u.pathname === '/api/badges-test') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const q = Object.fromEntries(u.searchParams); return json(await badgesAll({ minN: q.minN ? +q.minN : undefined, bagRate: q.rate ? +q.rate : undefined, bagRoi: q.roi ? +q.roi : undefined, noML: q.noml !== '0', win: q.win ? +q.win : undefined, mode: q.mode, copN: q.copN ? +q.copN : undefined, copRate: q.copRate ? +q.copRate : undefined, cut: q.cut ? q.cut !== '0' : undefined } as any)) }
     if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); if (!badgeMemo || badgeMemo.rev !== rev || Date.now() - badgeMemo.at > 4 * 60e3) badgeMemo = { rev, at: Date.now(), v: await badgesAll() }; return json(badgeMemo.v) }
     if (u.pathname === '/api/sl-marks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(slMarks()) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
@@ -411,7 +411,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Boss 12/9 final: "go back as far as you need, I need the most reliable information". Book only has ~90 days of crew picks, so the window is ALL of it.
   // Walk-forward test, last 45 days (no ML, 2-3 man crews, best win % among tonight's crews): 25+ games 211-191 +$204 | 30+ games 60%+ 177-158 +$620 (picked) | 30+/62% 130-115 +$628 | 40+ 117-105 +$289
   if ((opt as any).mode === undefined) (opt as any).mode = 'rate';
-  const WIN_D = (opt as any).win ?? 400, MIN_N = opt.minN ?? 30, BAG_RATE = opt.bagRate ?? 0.60, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = 8, CUT = (opt as any).cut ?? true; void BAG_ROI;
+  const WIN_D = (opt as any).win ?? 400, MIN_N = opt.minN ?? 30, BAG_RATE = opt.bagRate ?? 0.60, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = (opt as any).copN ?? MIN_N, COP_RATE = (opt as any).copRate ?? 0.40, CUT = (opt as any).cut ?? true; void BAG_ROI;
   // Boss 12/9 "cut out the fucking leaks": bag deep dive (45 days, 335 games) = Unders 39-51 -$3,110, CFB 37-43 -$1,865. No bag on Unders or CFB. With cuts: 103-75 (58%) +$3,720.
   const leak = (g: any) => CUT && (g.lane === 'Under' || g.sport === 'CFB');
   const all = cache!.picks as any[]; const marks: any[] = [];
@@ -469,7 +469,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       for (const [key, t] of stat) { const n = t.w + t.l; if (n < Math.min(MIN_N, COP_N)) continue; const parts = key.split('|'); const sk = parts.slice(2).join('|'); if (sk.split('+').length > 3) continue;
         const lk = parts[0] + '|' + parts[1]; const r = t.w / n; const L = lanes.get(lk) || { best: null, worst: null, bn: -Infinity, wn: Infinity };
         if (n >= MIN_N && r >= BAG_RATE && t.net > 0 && t.net > L.bn) { L.best = [sk, r, n]; L.bn = t.net }
-        if (r <= 0.25 && n >= COP_N && t.net < L.wn) { L.worst = [sk, r, n]; L.wn = t.net }
+        // Boss 12/9: cop gets the SAME requirements as the bag: 30+ games together (whole book), 40% or worse (mirror of 60%), in the red
+        if (r <= COP_RATE && n >= COP_N && t.net < 0 && t.net < L.wn) { L.worst = [sk, r, n]; L.wn = t.net }
         lanes.set(lk, L) }
       for (const [lk, L] of lanes) if (NO_ML && lk.split('|')[1].startsWith('ML')) L.best = null;
       // Boss 12/9: no moneylines on the police car either (ML longshots hid it: 4-13 but +$1,290; no ML = 33-40 -$1,968)
