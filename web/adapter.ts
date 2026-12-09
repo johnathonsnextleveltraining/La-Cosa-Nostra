@@ -371,6 +371,7 @@ const realFetch = window.fetch.bind(window);
     // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (tier = $ risk: 300 lock / 200 high / 100 coin)
     if (u.pathname === '/api/comp-picks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const R: Record<string, number> = { lock: 30000, high: 20000, coin: 10000 }; return json((cache!.picks as any[]).filter(p => p.analyst === who && p.date >= a && p.date <= b && Math.round(Number(p.risk)) === R[tier] && p.result !== 'Void' && !/^pass/i.test(p.status || '')).sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : String(x.matchup).localeCompare(String(y.matchup))).map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; return json((cache!.picks as any[]).filter(p => p.date === d).map(({ raw, ...p }: any) => p)) }
+    if (u.pathname === '/api/badges-test') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const q = Object.fromEntries(u.searchParams); return json(await badgesAll({ minN: q.minN ? +q.minN : undefined, bagRate: q.rate ? +q.rate : undefined, bagRoi: q.roi ? +q.roi : undefined, noML: q.noml === '1' })) }
     if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); if (!badgeMemo || badgeMemo.rev !== rev || Date.now() - badgeMemo.at > 4 * 60e3) badgeMemo = { rev, at: Date.now(), v: await badgesAll() }; return json(badgeMemo.v) }
     if (u.pathname === '/api/sl-marks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(slMarks()) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
@@ -402,7 +403,8 @@ function slMarks() {
 //                                                          (same sport + bet type, 8+ games) is 57%+ (bag) or 25% or worse (cop)
 let badgeMemo: { rev: number; at: number; v: any } | null = null;
 const BADGE_RISK = 20000, BADGE_WIN = Math.round(20000 * 100 / 110);
-async function badgesAll() {
+async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number; noML?: boolean } = {}) {
+  const MIN_N = opt.minN ?? 8, BAG_RATE = opt.bagRate ?? 0.57, BAG_ROI = opt.bagRoi ?? -9, NO_ML = opt.noML ?? false;
   const all = cache!.picks as any[]; const marks: any[] = [];
   const nt = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
   const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
@@ -436,9 +438,9 @@ async function badgesAll() {
     const byDate = new Map<string, any[]>(); for (const g of groups.values()) { const a = byDate.get(g.date) || []; a.push(g); byDate.set(g.date, a) }
     const subs = (ns: string[]) => { const out: string[] = []; for (let m = 1; m < 1 << ns.length; m++) { const s = ns.filter((_, i) => m & 1 << i); if (s.length >= 2 && s.length <= 4) out.push(s.join('+')) } return out };
     // fast: count each day's crew results once, then slide a 30-day window (add the new day, drop the old one)
-    const dayCount = (x: string) => { const m = new Map<string, number[]>(); for (const g of byDate.get(x) || []) { if (g.result !== 'W' && g.result !== 'L') continue; for (const sk of subs([...g.names].sort())) { const key = g.sport + '|' + g.lane + '|' + sk; const t = m.get(key) || [0, 0]; g.result === 'W' ? t[0]++ : t[1]++; m.set(key, t) } } return m };
-    const stat = new Map<string, { w: number; l: number }>(); const cnt = new Map<string, Map<string, number[]>>();
-    const apply = (x: string, sign: number) => { let m = cnt.get(x); if (!m) { m = dayCount(x); cnt.set(x, m) } for (const [k, v] of m) { const t = stat.get(k) || { w: 0, l: 0 }; t.w += sign * v[0]; t.l += sign * v[1]; stat.set(k, t) } };
+    const dayCount = (x: string) => { const m = new Map<string, number[]>(); for (const g of byDate.get(x) || []) { if (g.result !== 'W' && g.result !== 'L') continue; for (const sk of subs([...g.names].sort())) { const key = g.sport + '|' + g.lane + '|' + sk; const t = m.get(key) || [0, 0, 0]; g.result === 'W' ? t[0]++ : t[1]++; t[2] += g.net; m.set(key, t) } } return m };
+    const stat = new Map<string, { w: number; l: number; net: number }>(); const cnt = new Map<string, Map<string, number[]>>();
+    const apply = (x: string, sign: number) => { let m = cnt.get(x); if (!m) { m = dayCount(x); cnt.set(x, m) } for (const [k, v] of m) { const t = stat.get(k) || { w: 0, l: 0, net: 0 }; t.w += sign * v[0]; t.l += sign * v[1]; t.net += sign * v[2]; stat.set(k, t) } };
     for (let x = offset(from, -30); x < from; x = offset(x, 1)) apply(x, 1);
     for (let d = from; d <= td; d = offset(d, 1)) {
       if (d > from) { apply(offset(d, -1), 1); apply(offset(d, -31), -1) }
@@ -447,15 +449,15 @@ async function badgesAll() {
       // (57%+, 8+ games together, last 30 days) gets the money bag and only the ONE worst crew (25% or worse) gets the police car.
       const lanes = new Map<string, { best: [string, number, number] | null; worst: [string, number, number] | null }>();
       for (const g of day) { const lk = g.sport + '|' + g.lane; const L = lanes.get(lk) || { best: null, worst: null };
-        for (const sk of subs([...g.names].sort())) { const t = stat.get(lk + '|' + sk); if (!t || t.w + t.l < 8) continue; const r = t.w / (t.w + t.l), n = t.w + t.l;
-          if (r >= 0.57 && (!L.best || r > L.best[1] || (r === L.best[1] && n > L.best[2]))) L.best = [sk, r, n];
+        for (const sk of subs([...g.names].sort())) { const t = stat.get(lk + '|' + sk); if (!t || t.w + t.l < MIN_N) continue; const r = t.w / (t.w + t.l), n = t.w + t.l, roi = t.net / (n * BADGE_RISK);
+          if (r >= BAG_RATE && roi >= BAG_ROI && !(NO_ML && g.market === 'ML') && (!L.best || r > L.best[1] || (r === L.best[1] && n > L.best[2]))) L.best = [sk, r, n];
           if (r <= 0.25 && (!L.worst || r < L.worst[1] || (r === L.worst[1] && n > L.worst[2]))) L.worst = [sk, r, n]; }
         lanes.set(lk, L) }
       for (const g of day) { const L = lanes.get(g.sport + '|' + g.lane); if (!L) continue;
         const has = (sk: string) => sk.split('+').every(n => g.names.has(n));
         const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
         if (L.best && has(L.best[0])) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], market: g.market, lane: g.lane });
-        if (L.worst && has(L.worst[0])) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
+        if (L.worst && has(L.worst[0]) && L.worst[2] >= 8) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
     }
   } catch { }
   // Boss 12/9: "if the police show up and you holding the money bag everyone going to jail" — the police car trumps the money bag
