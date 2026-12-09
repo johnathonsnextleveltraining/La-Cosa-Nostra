@@ -472,6 +472,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if (r <= 0.25 && n >= COP_N && t.net < L.wn) { L.worst = [sk, r, n]; L.wn = t.net }
         lanes.set(lk, L) }
       for (const [lk, L] of lanes) if (NO_ML && lk.split('|')[1].startsWith('ML')) L.best = null;
+      // Boss 12/9: no moneylines on the police car either (ML longshots hid it: 4-13 but +$1,290; no ML = 33-40 -$1,968)
       // mode 'rate' (tested 12/9): best win % among the crews on tonight's card (like Hot in the Kitchen) instead of the one most-money holder
       if ((opt as any).mode === 'rate') { for (const L of lanes.values()) { L.best = null; L.bn = -Infinity }
         for (const g of day) { const lk = g.sport + '|' + g.lane; const L = lanes.get(lk) || { best: null, worst: L0(), bn: -Infinity, wn: Infinity };
@@ -482,7 +483,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         const has = (sk: string) => sk.split('+').every(n => g.names.has(n));
         const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
         if (L.best && has(L.best[0]) && !leak(g)) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], crewN: L.best[2], market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
-        if (L.worst && has(L.worst[0])) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
+        if (L.worst && has(L.worst[0]) && !(NO_ML && g.market === 'ML')) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
     }
   } catch { }
   // Boss 12/9: "if the police show up and you holding the money bag everyone going to jail" — the police car trumps the money bag
