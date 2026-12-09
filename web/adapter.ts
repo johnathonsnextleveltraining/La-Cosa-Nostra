@@ -371,7 +371,7 @@ const realFetch = window.fetch.bind(window);
     // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (tier = $ risk: 300 lock / 200 high / 100 coin)
     if (u.pathname === '/api/comp-picks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const R: Record<string, number> = { lock: 30000, high: 20000, coin: 10000 }; return json((cache!.picks as any[]).filter(p => p.analyst === who && p.date >= a && p.date <= b && Math.round(Number(p.risk)) === R[tier] && p.result !== 'Void' && !/^pass/i.test(p.status || '')).sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : String(x.matchup).localeCompare(String(y.matchup))).map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; return json((cache!.picks as any[]).filter(p => p.date === d).map(({ raw, ...p }: any) => p)) }
-    if (u.pathname === '/api/badges-test') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const q = Object.fromEntries(u.searchParams); return json(await badgesAll({ minN: q.minN ? +q.minN : undefined, bagRate: q.rate ? +q.rate : undefined, bagRoi: q.roi ? +q.roi : undefined, noML: q.noml === '1', win: q.win ? +q.win : undefined } as any)) }
+    if (u.pathname === '/api/badges-test') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const q = Object.fromEntries(u.searchParams); return json(await badgesAll({ minN: q.minN ? +q.minN : undefined, bagRate: q.rate ? +q.rate : undefined, bagRoi: q.roi ? +q.roi : undefined, noML: q.noml !== '0', win: q.win ? +q.win : undefined, mode: q.mode } as any)) }
     if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); if (!badgeMemo || badgeMemo.rev !== rev || Date.now() - badgeMemo.at > 4 * 60e3) badgeMemo = { rev, at: Date.now(), v: await badgesAll() }; return json(badgeMemo.v) }
     if (u.pathname === '/api/sl-marks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(slMarks()) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
@@ -403,6 +403,7 @@ function slMarks() {
 //                                                          (same sport + bet type, 8+ games) is 57%+ (bag) or 25% or worse (cop)
 let badgeMemo: { rev: number; at: number; v: any } | null = null;
 const BADGE_RISK = 20000, BADGE_WIN = Math.round(20000 * 100 / 110);
+const L0 = (): [string, number, number] | null => null;
 async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number; noML?: boolean } = {}) {
   // Boss 12/9: "the money bag needs to be in the green or what's the point" + no moneylines. Audit over the last 45 days (no ML):
   //   30d/8+ games 245-241 -$3,773 · 60d/15+ 271-261 -$2,969 · 90d/20+ 278-254 -$140 · 90d/25+ games/60%+ 212-189 +$802 (picked) · 90d/30+/62%+ 131-115 +$815
@@ -459,6 +460,12 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if (r <= 0.25 && n >= COP_N && t.net < L.wn) { L.worst = [sk, r, n]; L.wn = t.net }
         lanes.set(lk, L) }
       for (const [lk, L] of lanes) if (NO_ML && lk.split('|')[1].startsWith('ML')) L.best = null;
+      // mode 'rate' (tested 12/9): best win % among the crews on tonight's card (like Hot in the Kitchen) instead of the one most-money holder
+      if ((opt as any).mode === 'rate') { for (const L of lanes.values()) { L.best = null; L.bn = -Infinity }
+        for (const g of day) { const lk = g.sport + '|' + g.lane; const L = lanes.get(lk) || { best: null, worst: L0(), bn: -Infinity, wn: Infinity };
+          for (const sk of subs([...g.names].sort())) { if (sk.split('+').length > 3) continue; const t = stat.get(lk + '|' + sk); if (!t) continue; const n = t.w + t.l; if (n < MIN_N) continue; const r = t.w / n;
+            if (r >= BAG_RATE && t.net > 0 && !(NO_ML && g.market === 'ML') && (!L.best || r > L.best[1] || (r === L.best[1] && n > L.best[2]))) L.best = [sk, r, n] }
+          lanes.set(lk, L) } }
       for (const g of day) { const L = lanes.get(g.sport + '|' + g.lane); if (!L) continue;
         const has = (sk: string) => sk.split('+').every(n => g.names.has(n));
         const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
