@@ -20,8 +20,8 @@ const MEANS: Record<Kind, string> = {
   steak: 'Kitchen Oven team on the road. Bet its first half.',
   icepick: 'Kitchen Freezer team on the road. Bet the team with the ice pick (home side) in the first half.',
   short: "Hova's Shortlist play. The ones to stick with.",
-  bag: 'The crew on this side cashes together and makes money: 60%+ and in the green over the last 90 days in that sport and bet type, 25+ games together. Spreads and totals only, no moneylines. Use it as a tiebreaker, not a reason to bet. It beats the police car on the same side.',
-  cop: 'The crew on this side busts together: 25% or worse over the last 90 days in that sport and bet type (8+ games). If a money bag crew is on the same side, the bag wins and the police car comes off. Think twice.',
+  bag: 'Money bag holder: in each sport + bet type, the ONE crew (2 or 3 people) that made the most money together the last 45 days (57%+, 8+ games, in the green). The bag shows when that crew is on the same side. Spreads and totals only. Tiebreaker, not a reason to bet. Beats the police car on the same side.',
+  cop: 'Police car: in each sport + bet type, the ONE crew that lost the most money together the last 45 days (25% or worse, 8+ games). If the money bag crew is on the same side, the bag wins. Think twice.',
 };
 const OTHER: { icon: any; name: string; means: string }[] = [
   { icon: img('art/den-lion.webp'), name: 'White lion', means: 'Old Lions Den "Best" team (the retired Den). Still marks locks on Locked & Loaded.' },
