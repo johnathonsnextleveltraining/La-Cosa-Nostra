@@ -283,3 +283,9 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Cause: app opened by firing ~9 OFFSET picks pages + a 3.7MB `settings` (all den:% snapshots) at once; anon statement_timeout is 3s (Boss said do NOT raise it).
 - Fixes: `api()` retries timeouts twice; full picks download uses new `picks_after` op (keyset by id, 4,000/page, falls back to old paging); `settings_since` op sends only den snapshots from the last 4 days — phone keeps older ones in IndexedDB ('snaps'); IndexedDB open has a 2s timeout so the app can't hang on "Opening the books".
 - Killed cron job `lcn-staging-event-refresh` (old staging app, every 2 min) per Boss. VACUUM ANALYZE lcn.picks.
+
+## Boss 12/9 list
+- Computer layout = CSS @media(min-width:1001px) in extra.css (menu full height, banner strip scrolls away, main max 1240). `shell-full` pages show the whole banner (Competition, KotJ, Kitchen, L&L, Paid in Full, NDL); Get Money/Dog Pound/Ledger/Sit-Down stay cropped.
+- Get Money KEY = web/gmkey.tsx. Day cards = web/daystrip.tsx (KotJ + Kitchen 1H + Kitchen totals; replaced TONIGHT/LAST NIGHT).
+- Kitchen totals: L10 record in the bet direction; NBA Freezer vs Freezer tonight (ESPN schedule) = bracket "* PLAY THE OVER" (NBA fade-the-lean rule; CBB Freezer = Under, no bracket).
+- lcn_api2 'locks' override adds betsPct/moneyPct from the pick (Paulie = public %, Tommy = sharp money %).
