@@ -886,3 +886,7 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .pif-bar .pif-analysts button>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Boss 12/8: Paid in Full craps banner cropped right below the dice for more screen */
 .shell.shell-pif{--bh:calc(var(--st) + var(--bw)*.455)}
+
+/* Boss 12/9: computer = the phone layout in a phone-width window, centered */
+body.lcn-desk{margin:0;height:100vh;overflow:hidden;background:#07080b;display:flex;justify-content:center}
+.lcn-desk-frame{width:430px;height:100vh;border:0;border-left:1px solid #2a2f38;border-right:1px solid #2a2f38;background:#0b0d11;display:block}
