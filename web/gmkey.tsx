@@ -43,7 +43,12 @@ const OTHER: { icon: any; name: string; means: string }[] = [
 export default function GmKey() {
   const [open, setOpen] = useState(false);
   const stats = useBadgeStats();
-  const combos = Object.entries(stats).filter(([k]) => k.includes('+')).sort(([, a], [, b]) => (b.w + b.l) - (a.w + a.l) || b.net - a.net);
+  // Boss 12/9: combos that win together AND are in the green up top (best win % first); the rest below
+  const all = Object.entries(stats).filter(([k]) => k.includes('+') && stats[k].w + stats[k].l > 0);
+  const pct = (t: Stat) => t.w / Math.max(1, t.w + t.l);
+  const green = all.filter(([, t]) => t.net > 0).sort(([, a], [, b]) => pct(b) - pct(a) || b.net - a.net);
+  const red = all.filter(([, t]) => t.net <= 0).sort(([, a], [, b]) => pct(b) - pct(a) || b.net - a.net);
+  const comboRow = ([k, t]: [string, Stat]) => <div key={k} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} /></div></div>;
   return <>
     <button className="gk-btn" onClick={() => setOpen(true)} aria-label="What the symbols mean">KEY</button>
     {open && <div className="modal-backdrop" onClick={() => setOpen(false)}>
@@ -54,8 +59,10 @@ export default function GmKey() {
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. Records = how betting that badge has done, $200 a play.</p>
         <h3 className="gk-h3">Badges</h3>
         <div className="gk-list">{KIND_ORDER.map(k => <div key={k} className="gk-row"><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name}</b><Rec t={stats[k]} /><p>{MEANS[k]}</p></div></div>)}</div>
-        <h3 className="gk-h3">When badges line up</h3>
-        {combos.length ? <div className="gk-list">{combos.map(([k, t]) => <div key={k} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} /></div></div>)}</div> : <p className="gk-note">No two badges have landed on the same team yet.</p>}
+        <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
+        {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green yet.</p>}
+        <h3 className="gk-h3 gk-red">Badges that line up but lose money</h3>
+        {red.length ? <div className="gk-list">{red.map(comboRow)}</div> : <p className="gk-note">None.</p>}
         <h3 className="gk-h3">Everything else</h3>
         <div className="gk-list">{OTHER.map(r => <div key={r.name} className="gk-row"><span className="gk-icon">{r.icon}</span><div><b>{r.name}</b><p>{r.means}</p></div></div>)}</div>
       </div>
