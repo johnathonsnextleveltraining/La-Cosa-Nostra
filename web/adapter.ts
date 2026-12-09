@@ -408,7 +408,10 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Boss 12/9: "the money bag needs to be in the green or what's the point" + no moneylines. Audit over the last 45 days (no ML):
   //   30d/8+ games 245-241 -$3,773 · 60d/15+ 271-261 -$2,969 · 90d/20+ 278-254 -$140 · 90d/25+ games/60%+ 212-189 +$802 (picked) · 90d/30+/62%+ 131-115 +$815
   // Police car (worst crew, 25% or worse) uses the same 90-day window, 8+ games.
-  const WIN_D = (opt as any).win ?? 45, MIN_N = opt.minN ?? 8, BAG_RATE = opt.bagRate ?? 0.57, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = 8; void BAG_ROI;
+  // Boss 12/9 final: "go back as far as you need, I need the most reliable information". Book only has ~90 days of crew picks, so the window is ALL of it.
+  // Walk-forward test, last 45 days (no ML, 2-3 man crews, best win % among tonight's crews): 25+ games 211-191 +$204 | 30+ games 60%+ 177-158 +$620 (picked) | 30+/62% 130-115 +$628 | 40+ 117-105 +$289
+  if ((opt as any).mode === undefined) (opt as any).mode = 'rate';
+  const WIN_D = (opt as any).win ?? 400, MIN_N = opt.minN ?? 30, BAG_RATE = opt.bagRate ?? 0.60, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = 8; void BAG_ROI;
   const all = cache!.picks as any[]; const marks: any[] = [];
   const nt = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
   const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
