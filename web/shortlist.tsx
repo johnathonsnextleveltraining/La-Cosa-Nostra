@@ -91,7 +91,9 @@ function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub
   // Boss 12/8: sport rings sit out in the four corners; overall record big in the middle.
   // Boss 12/8 (later): sport rings bigger, pushed away from the middle; CBB top left, NBA bottom right.
   const k = bySport.length, W = 960, H = 1040, cx = W / 2, cy = H / 2, big = 260, small = 300, X = 325, Y = 310;
-  const spot = (i: number) => k === 4 ? { x: cx + (i % 2 ? X : -X), y: cy + (i < 2 ? -Y : Y) } : (() => { const a = -Math.PI / 2 + 2 * Math.PI * i / Math.max(k, 1); return { x: cx + X * Math.cos(a), y: cy + Y * Math.sin(a) } })();
+  // Boss 12/8: every sport owns its corner no matter how many sports show up (CBB top left, CFB top right, NFL bottom left, NBA bottom right) — never stacked on the middle.
+  const CORNER: Record<string, number> = { CBB: 0, CFB: 1, NFL: 2, NBA: 3 };
+  const spot = (i: number) => { const c = CORNER[bySport[i]?.[0]] ?? i % 4; return { x: cx + (c % 2 ? X : -X), y: cy + (c < 2 ? -Y : Y) } };
   return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
     {bySport.map(([sp, rr], i) => { const { x, y } = spot(i);
