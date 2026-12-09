@@ -371,7 +371,7 @@ const realFetch = window.fetch.bind(window);
     // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (tier = $ risk: 300 lock / 200 high / 100 coin)
     if (u.pathname === '/api/comp-picks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const R: Record<string, number> = { lock: 30000, high: 20000, coin: 10000 }; return json((cache!.picks as any[]).filter(p => p.analyst === who && p.date >= a && p.date <= b && Math.round(Number(p.risk)) === R[tier] && p.result !== 'Void' && !/^pass/i.test(p.status || '')).sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : String(x.matchup).localeCompare(String(y.matchup))).map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; return json((cache!.picks as any[]).filter(p => p.date === d).map(({ raw, ...p }: any) => p)) }
-    if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(await badgesAll()) }
+    if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); if (!badgeMemo || badgeMemo.rev !== rev || Date.now() - badgeMemo.at > 4 * 60e3) badgeMemo = { rev, at: Date.now(), v: await badgesAll() }; return json(badgeMemo.v) }
     if (u.pathname === '/api/sl-marks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(slMarks()) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
     if (u.pathname === '/api/ndl') return json(await numbers2(Object.fromEntries(u.searchParams)));
@@ -400,6 +400,7 @@ function slMarks() {
 //   bone = worst team at home (bet the road team)        steak / icepick = Kitchen first half
 //   short = Hova's Shortlist play                        bag / cop = crew agreeing on a side whose 30-day record together
 //                                                          (same sport + bet type, 8+ games) is 57%+ (bag) or 25% or worse (cop)
+let badgeMemo: { rev: number; at: number; v: any } | null = null;
 const BADGE_RISK = 20000, BADGE_WIN = Math.round(20000 * 100 / 110);
 async function badgesAll() {
   const all = cache!.picks as any[]; const marks: any[] = [];
@@ -434,10 +435,14 @@ async function badgesAll() {
     for (const p of all) { if (p.date < offset(from, -30) || !NDL_CREW.includes(p.analyst) || !MKS.includes(p.market)) continue; const k = p.date + '|' + String(p.matchup).toLowerCase() + '|' + p.market + '|' + sideOf(p); let g = groups.get(k); if (!g) { const lane = laneOf(p); if (!lane) continue; g = { date: p.date, sport: p.sport, lane, market: p.market, pick: p.pick, side: sideOf(p), names: new Set<string>(), result: '', net: 0 }; groups.set(k, g) } g.names.add(p.analyst); if (['W', 'L', 'Push'].includes(p.result) && !g.result) { g.result = p.result; g.net = p.risk ? Math.round((p.net || 0) * BADGE_RISK / p.risk) : (p.net || 0) } }
     const byDate = new Map<string, any[]>(); for (const g of groups.values()) { const a = byDate.get(g.date) || []; a.push(g); byDate.set(g.date, a) }
     const subs = (ns: string[]) => { const out: string[] = []; for (let m = 1; m < 1 << ns.length; m++) { const s = ns.filter((_, i) => m & 1 << i); if (s.length >= 2 && s.length <= 4) out.push(s.join('+')) } return out };
+    // fast: count each day's crew results once, then slide a 30-day window (add the new day, drop the old one)
+    const dayCount = (x: string) => { const m = new Map<string, number[]>(); for (const g of byDate.get(x) || []) { if (g.result !== 'W' && g.result !== 'L') continue; for (const sk of subs([...g.names].sort())) { const key = g.sport + '|' + g.lane + '|' + sk; const t = m.get(key) || [0, 0]; g.result === 'W' ? t[0]++ : t[1]++; m.set(key, t) } } return m };
+    const stat = new Map<string, { w: number; l: number }>(); const cnt = new Map<string, Map<string, number[]>>();
+    const apply = (x: string, sign: number) => { let m = cnt.get(x); if (!m) { m = dayCount(x); cnt.set(x, m) } for (const [k, v] of m) { const t = stat.get(k) || { w: 0, l: 0 }; t.w += sign * v[0]; t.l += sign * v[1]; stat.set(k, t) } };
+    for (let x = offset(from, -30); x < from; x = offset(x, 1)) apply(x, 1);
     for (let d = from; d <= td; d = offset(d, 1)) {
+      if (d > from) { apply(offset(d, -1), 1); apply(offset(d, -31), -1) }
       const day = byDate.get(d) || []; if (!day.length) continue;
-      const stat = new Map<string, { w: number; l: number }>();
-      for (let x = offset(d, -30); x < d; x = offset(x, 1)) for (const g of byDate.get(x) || []) { if (g.result !== 'W' && g.result !== 'L') continue; for (const sk of subs([...g.names].sort())) { const key = g.sport + '|' + g.lane + '|' + sk; const t = stat.get(key) || { w: 0, l: 0 }; g.result === 'W' ? t.w++ : t.l++; stat.set(key, t) } }
       for (const g of day) { let hi = 0, lo = 1, any = false;
         for (const sk of subs([...g.names].sort())) { const t = stat.get(g.sport + '|' + g.lane + '|' + sk); if (!t || t.w + t.l < 8) continue; const r = t.w / (t.w + t.l); any = true; if (r > hi) hi = r; if (r < lo) lo = r }
         if (!any) continue;
