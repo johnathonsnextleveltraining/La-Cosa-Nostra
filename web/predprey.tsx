@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
-import { SportMark } from './sporticons.tsx';
+import { DayStrip, SportTag } from './daystrip.tsx';
 
 const SPORTS = ['CBB', 'NBA', 'CFB', 'NFL'];
 const RISK = 20000, WIN = Math.round(20000 * 100 / 110); // $200 at -110 (we don't store the spread price on every game)
@@ -86,7 +86,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
   const [res, setRes] = useState<any>(initial ?? null);
   const [err, setErr] = useState('');
   const [mode, setMode] = useState<Mode>('pred');
-  const [view, setView] = useState<'today' | 'last'>('today');
+  const [sel, setSel] = useState('');  // Boss 12/9: day cards replace TONIGHT / LAST NIGHT
   useEffect(() => { if (initial) return; let live = true; api('predprey').then(r => { if (live) { setRes(r); setErr('') } }).catch(e => live && setErr(String(e?.message || e))); return () => { live = false } }, [revision]);
 
   const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.recent || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
@@ -94,7 +94,10 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
   if (!res) return <div className="empty"><h2>Loading the hunt…</h2></div>;
 
   const days: { date: string; games: G[] }[] = res.days || [];
-  const day = view === 'today' ? days[0] : days[1];
+  const day = days.find(d => d.date === sel) || days[0];
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const dayWord = !day ? '' : day.date === today ? 'TONIGHT' : md(day.date).toUpperCase();
+  const strip = days.map(d => { const r = recOf(d.games || [], ['pred', 'prey'], sport, finals); return { date: d.date, ...r } });
   const rows = rowsFor(day?.games || [], mode, sport);
   const all = rowsFor(day?.games || [], mode, 'All');
   // Boss 11/30: the trophy boxes show Predator + Prey together for the night (same as Get Money): record, win %, money
@@ -106,11 +109,8 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         <button role="tab" aria-selected={mode === 'pred'} className={'pred' + (mode === 'pred' ? ' on' : '')} onClick={() => setMode('pred')}>PREDATOR</button>
         <button role="tab" aria-selected={mode === 'prey'} className={'prey' + (mode === 'prey' ? ' on' : '')} onClick={() => setMode('prey')}>PREY</button>
       </div>
-      <div className="kj-switch" role="tablist" aria-label="Tonight or last night">
-        <button role="tab" aria-selected={view === 'today'} className={view === 'today' ? 'on' : ''} onClick={() => setView('today')}>TONIGHT</button>
-        <button role="tab" aria-selected={view === 'last'} className={view === 'last' ? 'on' : ''} onClick={() => setView('last')}>LAST NIGHT</button>
-      </div>
     </div>
+    <DayStrip days={strip} sel={day?.date || ''} onSel={setSel} />
 
     <div className="kj-hero">
       <img className="kj-pic" key={mode} src={mode === 'pred' ? 'art/kotj-predator.webp' : 'art/kotj-prey.webp'} alt={mode === 'pred' ? 'The Predator' : 'The Prey'} />
@@ -118,7 +118,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         {SPORTS.map(sp => {
           const t = box(sp), n = t.w + t.l;
           return <div key={sp} className={'kj-box' + (sport === sp ? ' sel' : '')}>
-            <SportMark sport={sp} size={44} />
+            <span className="sl-sport kj-box-tag">{sp}</span>
             <strong className={'kj-box-rec ' + (n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : '')}>{n ? `${t.w}-${t.l}${t.p ? '-' + t.p : ''}` : '—'}</strong>
             <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : t.pend ? t.pend + ' live' : 'no plays'}</b>
             <em className={tone(t.net)}>{n ? usd(t.net) : ''}</em>
@@ -130,20 +130,20 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
 
     {(() => {
       const g = day?.games || [];
-      const allDays = days.slice(view === 'today' ? 0 : 1);
+      const allDays = days.filter(d => !day || d.date <= day.date);
       const row = (sp: string) => {
         const pr = recOf(g, ['pred'], sp, finals), py = recOf(g, ['prey'], sp, finals);
         const at = allDays.reduce((t, d) => add(t, recOf(d.games || [], ['pred', 'prey'], sp, finals)), { w: 0, l: 0, p: 0, pend: 0, net: 0 } as Rc);
         return <tr key={sp} className={sport === sp ? 'sel' : ''}><th>{sp === 'All' ? 'ALL' : sp}</th><RecCell r={pr} /><RecCell r={py} /><RecCell r={add(pr, py)} /><RecCell r={{ ...at, pend: 0 }} /></tr>;
       };
       return <table className="kj-recs">
-        <thead><tr><th></th><th>PREDATOR</th><th>PREY</th><th>{view === 'today' ? 'TONIGHT' : 'LAST NIGHT'}</th><th>ALL TIME</th></tr></thead>
+        <thead><tr><th></th><th>PREDATOR</th><th>PREY</th><th>{day && day.date === today ? 'TONIGHT' : 'THAT DAY'}</th><th>ALL TIME</th></tr></thead>
         <tbody>{[...SPORTS, 'All'].map(row)}</tbody>
       </table>;
     })()}
 
     <div className="kj-list-head">
-      <h3>{mode === 'pred' ? 'Predators on the hunt' : 'Prey on the menu'} <span>{view === 'today' ? 'TONIGHT' : 'LAST NIGHT'}{day?.date ? ' · ' + md(day.date).toUpperCase() : ''}</span></h3>
+      <h3>{mode === 'pred' ? 'Predators on the hunt' : 'Prey on the menu'} <span>{dayWord}{day?.date && day.date === today ? ' · ' + md(day.date).toUpperCase() : ''}</span></h3>
       <small>{mode === 'pred' ? 'Bet them on the road' : 'Bet against them at home'} · home-side games are a pass · last 6 games · money at $200 a game</small>
     </div>
     <div className="kj-list">
@@ -155,10 +155,10 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
         // Boss 12/7: APEX PREDATOR = every road-side play (Predator on the road / Prey at home). Gold lion marks it.
         const hunt = r.play && !r.g.neutral;
         return <div key={r.g.sport + r.g.eid + r.side} className={'kj-row' + (!r.play ? ' pass' : '') + (c === 'W' ? ' w' : c === 'L' ? ' l' : '') + (hunt ? ' hunt' : '')}>
-          {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Apex Predator" title="Apex Predator: the play" /> : <SportMark sport={r.g.sport} size={46} />}
+          {hunt ? <img className="kj-hunt" src="art/den-lion-gold.webp" alt="Apex Predator" title="Apex Predator: the play" /> : <span className="kj-hunt-gap" />}
           <div className="kj-teams">
             <small>{tip(r.g.start)}{r.pp.den ? ' · 👑 KING OF THE JUNGLE' : ''}{hunt ? <span className="kj-hunt-tag"> · APEX PREDATOR</span> : ''}</small>
-            <b className="kj-team"><R t={r.team} s={r.g.sport} d={day?.date} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>
+            <b className="kj-team"><SportTag sport={r.g.sport} /><R t={r.team} s={r.g.sport} d={day?.date} />{mode === 'pred' && tl && <span className="kj-line"> {tl}</span>}</b>
             <span className="kj-at">{word}</span>
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} d={day?.date} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
             <Dots seq={r.pp.last6} mode={mode} />
@@ -177,7 +177,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
           </div>
         </div>;
       })}
-      {!rows.length && <p className="den-empty">No {mode === 'pred' ? 'Predators' : 'Prey'} {sport !== 'All' ? 'in ' + sport + ' ' : ''}{view === 'today' ? 'on the slate tonight' : 'played last night'}.</p>}
+      {!rows.length && <p className="den-empty">No {mode === 'pred' ? 'Predators' : 'Prey'} {sport !== 'All' ? 'in ' + sport + ' ' : ''}{day && day.date === today ? 'on the slate tonight' : 'played that day'}.</p>}
     </div>
   </div>;
 }

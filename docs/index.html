@@ -293,7 +293,7 @@ h1{line-height:1.05}
 .gm-boss{display:inline-flex;flex-direction:column;align-items:center;color:var(--gold);filter:drop-shadow(0 0 6px #d2b77888);line-height:1;margin-left:4px}.gm-boss small{font-family:'Barlow',Arial,sans-serif!important;font-size:8px!important;font-weight:800;letter-spacing:1px;color:var(--gold)!important;margin-top:2px}
 .gm-more{display:block;width:100%;text-align:left;border:0;border-top:1px solid #222831;background:none;color:#9aa3ad;font-size:12px;padding:8px 0 0}.gm-head,.gm-score{cursor:pointer}
 .br-title .gm-fedora{height:110px}@media(max-width:600px){.br-title .gm-fedora{height:92px}}
-.gm-game.live.gm-mine{border-color:var(--gold);box-shadow:0 0 0 1px #d2b77888,0 0 14px #d2b77833}
+.gm-game.live.gm-mine{border-color:var(--gold);box-shadow:0 0 0 1px #d2b77888}
 /* Boss 11/18: Big Board TODAY / LAST NIGHT switch + analyst chips */
 .bb-switch{display:flex;gap:0;margin:16px 0 12px;border:1px solid #3a3427;border-radius:999px;overflow:hidden;width:max-content;max-width:100%}
 .bb-switch button{background:#12151b;color:#c5cbd2;border:0;padding:10px 22px;font-family:'Saira Stencil One','Barlow',sans-serif;font-size:15px;letter-spacing:.06em;cursor:pointer}
@@ -1011,10 +1011,57 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
   .pif-bar .pif-analysts button{padding:4px!important;flex-direction:row!important;gap:8px!important;justify-content:center}
   .pif-tabs button{padding:6px 4px!important}
 }
+/* Boss 12/9: King of the Jungle + Kitchen — day cards, gold sport tags instead of trophies, Kitchen Under L10, PLAY THE OVER bracket */
+.kj-hunt-gap{display:none}
+.kj-box-tag{font-size:15px!important;letter-spacing:1.5px!important;padding:4px 12px!important;margin:0 0 4px!important}
+.kj-team .sl-sport,.kt-team .sl-sport,.kt-opp .sl-sport{font-size:10px;padding:2px 6px;margin-right:6px;vertical-align:3px}
+.ds-days{margin:14px 0 12px}
+.ds-total{border-color:#6b5a36;background:#1a1812;cursor:default}
+.ds-total span{color:#d2b778!important;font-weight:700;letter-spacing:.5px}
+.kt-l10{font-size:11px;font-weight:700;letter-spacing:.5px;margin-left:6px;white-space:nowrap}
+.kt-l10.freezer{color:#8ab4ff}.kt-l10.oven{color:#f0883e}
+.kt-pair{display:grid;grid-template-columns:minmax(0,1fr) 26px auto;align-items:stretch;gap:0;margin-bottom:12px}
+.kt-pair-teams{display:flex;flex-direction:column;gap:8px}
+.kt-pair-teams .kj-row{margin:0}
+.kt-pair-bracket{border:3px solid #d2b778;border-left:0;border-radius:0 12px 12px 0;margin:30px 0 30px 0}
+.kt-pair-call{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 4px 0 10px;text-align:center;max-width:120px}
+.kt-pair-call strong{color:#d2b778;font-size:13px;letter-spacing:.5px;line-height:1.15}
+.kt-pair-call small{color:#9aa4b0;font-size:10px}
+@media(max-width:500px){.kt-pair{grid-template-columns:minmax(0,1fr) 16px 86px}.kt-pair-call strong{font-size:11px}}
+/* Boss 12/9: Locked & Loaded split % next to Paulie's / Tommy's bet */
+.lk2-split{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:4px;vertical-align:3px;white-space:nowrap}
+.lk2-split.pub{background:#1f3a24;color:#8fdc9a;border:1px solid #3c6b44}
+.lk2-split.shp{background:#2c2340;color:#d8c27a;border:1px solid #5b4a7a}
+/* Boss 12/9: Get Money KEY button + symbol key */
+.gk-btn{align-self:center;margin-left:10px;border:1px solid #b59d62;color:#d2b778;background:#15130d;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:1.5px}
+.gk-btn:hover{background:#2a2414}
+.gk-modal{max-width:560px}
+.gk-modal h2{margin-top:6px!important}
+.gk-list{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.gk-row{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #262c34}
+.gk-row:last-child{border-bottom:0}
+.gk-row b{font-size:13px;color:#eee}
+.gk-row p{font-size:12px;margin:2px 0 0;line-height:1.4}
+.gk-icon{display:flex;justify-content:center;align-items:center;min-height:34px}
+.gk-icon img{width:34px;height:34px;object-fit:contain}
+.gk-faces img{width:26px!important;height:26px!important;border-radius:50%;margin-left:-6px;border:1px solid #333}
+.gk-emoji{font-size:24px;line-height:1}
+.gk-silver{filter:grayscale(1) brightness(1.4)}
+.gk-up{color:#7cc9a6;font-size:18px}.gk-down{color:#ed8c8c;font-size:18px}
+.gk-live{color:#ed8c8c;font-size:11px;font-weight:800;letter-spacing:.5px}
+.gk-res{display:flex;gap:6px;font-size:16px}
+/* Boss 12/9 computer: whole picture (no crop) on Competition, King of the Jungle, Kitchen, Locked & Loaded, Paid in Full, Numbers Don't Lie.
+   Height follows the picture's own shape; capped at 640 so it never swallows the page. */
+@media(min-width:1001px){
+  .shell.shell-full{--dbh:min(640px,calc((100vw - var(--aw)) * .5625))}
+  .shell.shell-full .lcn-banner img{object-fit:contain!important;background:#080a0d}
+}
+/* Boss 12/9 computer: Shortlist / Dog Pound circles a lot smaller so the whole wheel fits on one screen */
+@media(min-width:1001px){.sl-wheel{max-width:min(540px,60vh)!important}}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=27c832b6"></script>
+<script src="app.js?v=60f6e073"></script>
 </body>
 </html>

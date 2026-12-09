@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
-import { SportMark } from './sporticons.tsx';
+import { DayStrip, SportTag } from './daystrip.tsx';
 import KitchenTotals from './kitchen-totals.tsx';
 
 const SPORTS = ['CBB', 'NBA'];
@@ -43,7 +43,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const [res, setRes] = useState<any>(null);
   const [err, setErr] = useState('');
   const [mode, setMode] = useState<Mode>('oven');
-  const [view, setView] = useState<'today' | 'last'>('today');
+  const [sel, setSel] = useState('');  // Boss 12/9: day cards replace TONIGHT / LAST NIGHT
   const [bet, setBet] = useState<'h1' | 'tot'>('h1');  // Boss 12/7: 1H spreads or O/U totals
   useEffect(() => { let live = true; api('kitchen').then(r => { if (live) { setRes(r); setErr('') } }).catch(e => live && setErr(String(e?.message || e))); return () => { live = false } }, [revision]);
   const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.finals || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
@@ -52,8 +52,11 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
 
   const days: any[] = res.days || [];
   const latest = days[0];
-  const day = view === 'today' ? days[0] : days[1];
+  const day = days.find(d => d.date === sel) || days[0];
   const sps = SPORTS.filter(s => sport === 'All' || s === sport);
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const dayWord = !day ? '' : day.date === today ? 'TONIGHT · ' + md(day.date).toUpperCase() : md(day.date).toUpperCase();
+  const strip = days.map(d => { const t = { date: d.date, w: 0, l: 0, p: 0, pend: 0, net: 0 }; for (const g of (d.games || []).filter((x: G) => x.side && sps.includes(x.sport))) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++; else t.pend++ } return t });
   const plays: G[] = (day?.games || []).filter((g: G) => sps.includes(g.sport));
   // which analysts picked the team we're betting (spread or ML), by game
   const onSide = (g: G, team: string) => [...new Set<string>((res.picks || []).filter((p: any) => p.date === day?.date && p.sport === g.sport && norm(p.matchup) === norm(g.away + ' at ' + g.home)
@@ -85,16 +88,13 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
         <button role="tab" aria-selected={mode === 'oven'} className={'oven' + (mode === 'oven' ? ' on' : '')} onClick={() => setMode('oven')}>🔥 THE OVEN</button>
         <button role="tab" aria-selected={mode === 'freezer'} className={'freezer' + (mode === 'freezer' ? ' on' : '')} onClick={() => setMode('freezer')}>🧊 THE FREEZER</button>
       </div>
-      <div className="kj-switch" role="tablist" aria-label="Tonight or last night">
-        <button role="tab" aria-selected={view === 'today'} className={view === 'today' ? 'on' : ''} onClick={() => setView('today')}>TONIGHT</button>
-        <button role="tab" aria-selected={view === 'last'} className={view === 'last' ? 'on' : ''} onClick={() => setView('last')}>LAST NIGHT</button>
-      </div>
     </div>
 
-    {bet === 'tot' ? <KitchenTotals sport={sport} revision={revision} mode={mode} view={view} /> : <>
+    {bet === 'tot' ? <KitchenTotals sport={sport} revision={revision} mode={mode} sel={sel} onSel={setSel} /> : <>
+    <DayStrip days={strip} sel={day?.date || ''} onSel={setSel} />
     <div className="kt-boxes">
       {sps.map(sp => { const t = box(sp), n = t.w + t.l; return <div key={sp} className="kj-box">
-        <SportMark sport={sp} size={40} />
+        <span className="sl-sport kj-box-tag">{sp}</span>
         <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : '—'}</b>
         <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' pending' : 'no plays'}</em>
         {n > 0 && <span>1H {t.w}-{t.l}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
@@ -102,7 +102,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
     </div>
 
     <div className="kj-list-head">
-      <h3>{mode === 'oven' ? 'Cooking tonight' : 'Iced tonight'} <span>{view === 'today' ? 'TONIGHT' : 'LAST NIGHT'}{day?.date ? ' · ' + md(day.date).toUpperCase() : ''}</span></h3>
+      <h3>{mode === 'oven' ? 'Cooking' : 'Iced'} <span>{dayWord}</span></h3>
       <small>First half only · {mode === 'oven' ? 'bet the Oven team' : 'bet against the Freezer team'} · $200 a game</small>
     </div>
     <div className="kj-list">
@@ -116,10 +116,10 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
         // Boss 12/7: ice pick = the Freezer team is ON THE ROAD (we take the home team's 1H). Fading road Freezer teams: 50-40; at home only 38-43.
         const chilled = mode === 'freezer' && g.side === 'home' && !g.neutral && g.play === opp;
         return <div key={g.sport + g.eid} className={'kj-row' + (!g.side ? ' pass' : '') + (r === 'W' ? ' w' : r === 'L' ? ' l' : '') + (cooking ? ' cooking' : '')}>
-          <SportMark sport={g.sport} size={40} />
+          <span className="kj-hunt-gap" />
           <div className="kj-teams">
             <small>{tip(g.start)} · {g.why}</small>
-            <b className="kt-team"><R t={team} s={g.sport} d={day?.date} /></b>
+            <b className="kt-team"><SportTag sport={g.sport} /><R t={team} s={g.sport} d={day?.date} /></b>
             {g.side && g.play === team && <Crew names={onSide(g, team)} />}
             <span className="kj-at">{word}</span>
             <b className="kt-opp"><R t={opp} s={g.sport} d={day?.date} /></b>
@@ -135,7 +135,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           </div>
         </div>;
       })}
-      {!mine.length && <p className="den-empty">No {mode === 'oven' ? 'Oven' : 'Freezer'} teams {view === 'today' ? 'on the slate tonight' : 'played last night'}.</p>}
+      {!mine.length && <p className="den-empty">No {mode === 'oven' ? 'Oven' : 'Freezer'} teams {day && day.date === today ? 'on the slate tonight' : 'played that day'}.</p>}
     </div>
 
     {sps.map(sp => { const list: T[] = [...(latest?.sports?.[sp]?.[mode] || [])].sort((a: T, b: T) => mode === 'oven' ? Number(b.cov) - Number(a.cov) : Number(a.cov) - Number(b.cov)); return <section key={sp} className="kt-sec">
