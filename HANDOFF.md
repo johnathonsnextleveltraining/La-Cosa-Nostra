@@ -289,3 +289,6 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - Get Money KEY = web/gmkey.tsx. Day cards = web/daystrip.tsx (KotJ + Kitchen 1H + Kitchen totals; replaced TONIGHT/LAST NIGHT).
 - Kitchen totals: L10 record in the bet direction; NBA Freezer vs Freezer tonight (ESPN schedule) = bracket "* PLAY THE OVER" (NBA fade-the-lean rule; CBB Freezer = Under, no bracket).
 - lcn_api2 'locks' override adds betsPct/moneyPct from the pick (Paulie = public %, Tommy = sharp money %).
+
+## 12/9 money bag leak cut
+- Bag skips Unders and CFB (`CUT` knob in badgesAll, `cut=0` on /api/badges-test to compare). Deep dive: 174-161 -$548 -> 103-75 +$3,720. Rule row `rules:money_bag_leaks_20261209`. Grade at 12/15.
