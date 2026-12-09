@@ -20,16 +20,8 @@ function Gate() {
   </form>;
 }
 
-// Boss 12/9: on a computer the app runs inside a phone-width window in the middle of the screen, so it lays out
-// exactly like the phone (the page itself checks the width of that window, not the monitor). Phones never hit this.
-// Add ?full=1 to the address to see the old stretched computer layout.
-const desk = window.top === window && window.innerWidth > 600 && !/[?&]full=1/.test(location.search);
-if (desk) {
-  document.body.classList.add('lcn-desk');
-  const f = document.createElement('iframe');
-  f.src = location.pathname + location.search + location.hash; f.title = 'La Cosa Nostra'; f.className = 'lcn-desk-frame';
-  document.getElementById('root')!.replaceWith(f);
-} else {
+// Boss 12/9: phone-column idea dropped; computer gets its own real layout (CSS, min-width:1001px).
+{
   const root = createRoot(document.getElementById('root')!);
   root.render(getPass() ? <Home /> : <Gate />);
 }
