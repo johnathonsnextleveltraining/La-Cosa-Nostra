@@ -17,8 +17,8 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   steak: { img: 'art/icon-steak.webp', name: 'Steak', title: 'Cooking: Oven team on the road, bet its first half' },
   icepick: { img: 'art/icon-icepick.webp', name: 'Ice pick', title: 'Ice pick: Freezer team on the road, bet this home team first half' },
   short: { emoji: '📋', name: 'Shortlist', title: "Hova's Shortlist play" },
-  bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'The crew on this side cashes together (57%+ last 30 days, same sport + bet type)' },
-  cop: { emoji: '🚓', name: 'Police car', title: 'The crew on this side busts together (25% or worse last 30 days, same sport + bet type)' },
+  bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'Money bag: this crew cashes AND makes money together (60%+, in the green, 90 days, 25+ games; no moneylines)' },
+  cop: { emoji: '🚓', name: 'Police car', title: 'Police car: this crew busts together (25% or worse, 90 days, 8+ games)' },
 };
 export const KIND_ORDER: Kind[] = ['short', 'bag', 'lion', 'zebra', 'bone', 'steak', 'icepick', 'cop'];
 

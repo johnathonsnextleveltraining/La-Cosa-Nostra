@@ -404,7 +404,10 @@ function slMarks() {
 let badgeMemo: { rev: number; at: number; v: any } | null = null;
 const BADGE_RISK = 20000, BADGE_WIN = Math.round(20000 * 100 / 110);
 async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number; noML?: boolean } = {}) {
-  const WIN_D = (opt as any).win ?? 30, MIN_N = opt.minN ?? 8, BAG_RATE = opt.bagRate ?? 0.57, BAG_ROI = opt.bagRoi ?? -9, NO_ML = opt.noML ?? false;
+  // Boss 12/9: "the money bag needs to be in the green or what's the point" + no moneylines. Audit over the last 45 days (no ML):
+  //   30d/8+ games 245-241 -$3,773 · 60d/15+ 271-261 -$2,969 · 90d/20+ 278-254 -$140 · 90d/25+ games/60%+ 212-189 +$802 (picked) · 90d/30+/62%+ 131-115 +$815
+  // Police car (worst crew, 25% or worse) uses the same 90-day window, 8+ games.
+  const WIN_D = (opt as any).win ?? 90, MIN_N = opt.minN ?? 25, BAG_RATE = opt.bagRate ?? 0.60, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = 8;
   const all = cache!.picks as any[]; const marks: any[] = [];
   const nt = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
   const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
@@ -449,8 +452,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       // (57%+, 8+ games together, last 30 days) gets the money bag and only the ONE worst crew (25% or worse) gets the police car.
       const lanes = new Map<string, { best: [string, number, number] | null; worst: [string, number, number] | null }>();
       for (const g of day) { const lk = g.sport + '|' + g.lane; const L = lanes.get(lk) || { best: null, worst: null };
-        for (const sk of subs([...g.names].sort())) { const t = stat.get(lk + '|' + sk); if (!t || t.w + t.l < MIN_N) continue; const r = t.w / (t.w + t.l), n = t.w + t.l, roi = t.net / (n * BADGE_RISK);
-          if (r >= BAG_RATE && roi >= BAG_ROI && !(NO_ML && g.market === 'ML') && (!L.best || r > L.best[1] || (r === L.best[1] && n > L.best[2]))) L.best = [sk, r, n];
+        for (const sk of subs([...g.names].sort())) { const t = stat.get(lk + '|' + sk); if (!t || t.w + t.l < Math.min(MIN_N, COP_N)) continue; const r = t.w / (t.w + t.l), n = t.w + t.l, roi = t.net / (n * BADGE_RISK);
+          if (n >= MIN_N && r >= BAG_RATE && roi >= BAG_ROI && !(NO_ML && g.market === 'ML') && (!L.best || r > L.best[1] || (r === L.best[1] && n > L.best[2]))) L.best = [sk, r, n];
           if (r <= 0.25 && (!L.worst || r < L.worst[1] || (r === L.worst[1] && n > L.worst[2]))) L.worst = [sk, r, n]; }
         lanes.set(lk, L) }
       for (const g of day) { const L = lanes.get(g.sport + '|' + g.lane); if (!L) continue;
