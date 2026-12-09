@@ -76,8 +76,8 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: 
       {len > 0 && <circle cx="50" cy="50" r={R0} fill="none" stroke={color} strokeWidth="7" strokeDasharray={len + ' ' + C} transform="rotate(-90 50 50)" />}
       <circle cx="50" cy="50" r="32" fill={color} />
       {logo ? <>
-        <image href={logo} x="26" y="22" width="48" height="39" preserveAspectRatio="xMidYMid meet" />
-        <text x="50" y="73.5" textAnchor="middle" className="sl-dn-small" style={{ fontSize: 10.5, fill: SL_PCT[color] }}>{pct == null ? '—' : pct + '%'}</text>
+        <image href={logo} x="34" y="25" width="32" height="30" preserveAspectRatio="xMidYMid meet" />
+        <text x="50" y="70.5" textAnchor="middle" className="sl-dn-small" style={{ fontSize: 10.5, fill: SL_PCT[color] }}>{pct == null ? '—' : pct + '%'}</text>
       </> : (() => { const fs = recTxt.length <= 4 ? 19 : recTxt.length <= 5 ? 17 : recTxt.length <= 7 ? 14.5 : 12;
         return <><text x="50" y={50 + fs * 0.12} textAnchor="middle" className="sl-dn-big" style={{ fontSize: fs }}>{recTxt}</text>
           <text x="50" y={50 + fs * 0.12 + 12.5} textAnchor="middle" className="sl-dn-small">{pct == null ? 'NO RESULTS' : pct + '%'}</text></> })()}
@@ -89,7 +89,8 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: 
 /** Overall record in the middle, every sport placed around it in a circle. */
 function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub: string; bySport: [string, Rec][] }) {
   // Boss 12/8: sport rings sit out in the four corners; overall record big in the middle.
-  const k = bySport.length, W = 960, H = 820, cx = W / 2, cy = H / 2, big = 308, small = 182, X = 385, Y = 262;
+  // Boss 12/8 (later): sport rings bigger, pushed away from the middle; CBB top left, NBA bottom right.
+  const k = bySport.length, W = 960, H = 1040, cx = W / 2, cy = H / 2, big = 260, small = 300, X = 325, Y = 310;
   const spot = (i: number) => k === 4 ? { x: cx + (i % 2 ? X : -X), y: cy + (i < 2 ? -Y : Y) } : (() => { const a = -Math.PI / 2 + 2 * Math.PI * i / Math.max(k, 1); return { x: cx + X * Math.cos(a), y: cy + Y * Math.sin(a) } })();
   return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
@@ -168,7 +169,7 @@ export default function Shortlist({ revision, sports, op = 'shortlists', title =
   return <>{head}
     <div className="panel sl-panel">
       {!days.length ? <p className="ndl-note">{empty}{sports.length ? ' for ' + sports.join(' + ') : ''} yet.</p> : <>
-        <DonutWheel all={all} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} bySport={Object.entries(bySport).sort(([a], [b]) => a.localeCompare(b))} />
+        <DonutWheel all={all} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} bySport={Object.entries(bySport).sort(([a], [b]) => { const o = ['CBB', 'CFB', 'NFL', 'NBA']; return (o.indexOf(a) + 1 || 9) - (o.indexOf(b) + 1 || 9) || a.localeCompare(b) })} />
         {(h1.w + h1.l + h1.p + h1.pend) > 0 && <p className="sl-h1">🔥 Kitchen 1H plays (Oven vs Freezer, kept separate): <b className={h1.w > h1.l ? 'green' : h1.l > h1.w ? 'red' : ''}>{h1.w}-{h1.l}{h1.p ? '-' + h1.p : ''}</b> · {money(h1.net)}{h1.pend ? ' · ' + h1.pend + ' pending' : ''}</p>}
         {op === 'dogpounds' && <DogRing plays={days.flatMap(d => d.plays.map(x => ({ date: d.date, x })))} />}
         <div className="sl-days">{days.map(s => { const r = blank(); s.plays.forEach(x => add(r, x)); return <button key={s.date} className={'sl-day' + (shown === s.date ? ' on' : '')} onClick={() => setOpen(s.date)}>
