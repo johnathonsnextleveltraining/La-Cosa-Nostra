@@ -1000,10 +1000,21 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
   main{max-width:1240px!important;margin:0 auto!important;padding:28px 40px 0!important}
 }
 @media(min-width:1001px) and (max-width:1100px){.shell{--aw:205px}}
+/* Boss 12/9 computer: Paid in Full frozen header slimmed so the numbers get the screen */
+@media(min-width:1001px){
+  .pif-sticky-heading{padding-top:10px!important;padding-bottom:8px!important;margin-bottom:14px!important}
+  .pif-sticky-heading .eyebrow,.pif-sticky-heading .pif-page-title~p,.pif-sticky-heading>div>p{display:none}
+  .pif-page-title img{width:64px!important;height:64px!important}
+  .pif-sticky-heading h1{font-size:34px!important;margin:0!important}
+  .pif-selected-summary img{width:52px!important;height:52px!important}
+  .pif-bar .pif-analysts img{width:40px!important;height:40px!important}
+  .pif-bar .pif-analysts button{padding:4px!important;flex-direction:row!important;gap:8px!important;justify-content:center}
+  .pif-tabs button{padding:6px 4px!important}
+}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=4109049f"></script>
+<script src="app.js?v=27c832b6"></script>
 </body>
 </html>
