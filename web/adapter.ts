@@ -448,7 +448,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const MKS = ['Spread', 'Total', 'ML']; const td = today(); const from = offset(td, -45);
     const laneOf = (p: any) => { const l = ndlLane(p); return l ? l.replace(/ \((home|road)\)/, '') : null };
     const groups = new Map<string, any>();
-    for (const p of all) { if (p.date < offset(from, -WIN_D) || !NDL_CREW.includes(p.analyst) || !MKS.includes(p.market)) continue; const k = p.date + '|' + String(p.matchup).toLowerCase() + '|' + p.market + '|' + sideOf(p); let g = groups.get(k); if (!g) { const lane = laneOf(p); if (!lane) continue; g = { date: p.date, sport: p.sport, lane, market: p.market, pick: p.pick, side: sideOf(p), names: new Set<string>(), result: '', net: 0 }; groups.set(k, g) } g.names.add(p.analyst); if (['W', 'L', 'Push'].includes(p.result) && !g.result) { g.result = p.result; g.net = p.risk ? Math.round((p.net || 0) * BADGE_RISK / p.risk) : (p.net || 0) } }
+    for (const p of all) { if (p.date < offset(from, -WIN_D) || !NDL_CREW.includes(p.analyst) || !MKS.includes(p.market)) continue; const k = p.date + '|' + String(p.matchup).toLowerCase() + '|' + p.market + '|' + sideOf(p); let g = groups.get(k); if (!g) { const lane = laneOf(p); if (!lane) continue; g = { date: p.date, sport: p.sport, lane, market: p.market, pick: p.pick, side: sideOf(p), names: new Set<string>(), result: '', net: 0, matchup: p.matchup, odds: p.odds }; groups.set(k, g) } g.names.add(p.analyst); if (['W', 'L', 'Push'].includes(p.result) && !g.result) { g.result = p.result; g.net = p.risk ? Math.round((p.net || 0) * BADGE_RISK / p.risk) : (p.net || 0) } }
     const byDate = new Map<string, any[]>(); for (const g of groups.values()) { const a = byDate.get(g.date) || []; a.push(g); byDate.set(g.date, a) }
     const subs = (ns: string[]) => { const out: string[] = []; for (let m = 1; m < 1 << ns.length; m++) { const s = ns.filter((_, i) => m & 1 << i); if (s.length >= 2 && s.length <= 4) out.push(s.join('+')) } return out };
     // fast: count each day's crew results once, then slide a 30-day window (add the new day, drop the old one)
@@ -479,7 +479,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       for (const g of day) { const L = lanes.get(g.sport + '|' + g.lane); if (!L) continue;
         const has = (sk: string) => sk.split('+').every(n => g.names.has(n));
         const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
-        if (L.best && has(L.best[0])) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], market: g.market, lane: g.lane });
+        if (L.best && has(L.best[0])) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], crewN: L.best[2], market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
         if (L.worst && has(L.worst[0])) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
     }
   } catch { }
