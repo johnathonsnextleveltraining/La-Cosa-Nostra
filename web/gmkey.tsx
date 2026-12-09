@@ -42,10 +42,10 @@ const OTHER: { icon: any; name: string; means: string }[] = [
 export default function GmKey() {
   const [open, setOpen] = useState(false);
   const stats = useBadgeStats();
-  // Boss 12/9: combos that win together AND are in the green up top (best win % first); the rest below
+  // Boss 12/9: combos that win together AND are in the green up top (most money first, Boss 12/9); the rest below
   const all = Object.entries(stats).filter(([k]) => k.includes('+') && stats[k].w + stats[k].l > 0);
   const pct = (t: Stat) => t.w / Math.max(1, t.w + t.l);
-  const green = all.filter(([, t]) => t.net > 0).sort(([, a], [, b]) => pct(b) - pct(a) || b.net - a.net);
+  const green = all.filter(([, t]) => t.net > 0).sort(([, a], [, b]) => b.net - a.net || pct(b) - pct(a));
   const comboRow = ([k, t]: [string, Stat]) => <div key={k} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} /></div></div>;
   return <>
     <button className="gk-btn" onClick={() => setOpen(true)} aria-label="What the symbols mean">KEY</button>
