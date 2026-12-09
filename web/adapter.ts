@@ -458,6 +458,10 @@ async function badgesAll() {
         if (L.worst && has(L.worst[0])) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1] }); }
     }
   } catch { }
+  // Boss 12/9: "if the police show up and you holding the money bag everyone going to jail" — the police car trumps the money bag
+  // on the same side, every time, unless that side is a Shortlist play (then both stay up and Hova re-checks the Shortlist play).
+  { const side = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name); const cops = new Set(marks.filter(m => m.k === 'cop').map(side)), shorts = new Set(marks.filter(m => m.k === 'short').map(side));
+    for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'bag' && cops.has(side(m)) && !shorts.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
   const PRI = ['short', 'bag', 'cop', 'lion', 'zebra', 'bone', 'steak', 'icepick'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
