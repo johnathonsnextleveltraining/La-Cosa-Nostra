@@ -53,7 +53,15 @@ function toPick(r: any[]) {
 function idb(): Promise<IDBDatabase> { return new Promise((ok, bad) => { const q = indexedDB.open('lcn', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => bad(q.error) }) }
 async function kvGet(k: string): Promise<any> { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null) }) } catch { return null } }
 async function kvSet(k: string, v: any) { try { const db = await idb(); await new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(null); t.onerror = () => ok(null) }) } catch { } }
+// Boss 12/8: fast full download — walk the book by id 4,000 at a time (no slow skip-ahead). Falls back to the old way if the server doesn't have it.
 async function fullPicks(n: number) {
+  try {
+    const out: any[] = []; let after = '';
+    for (let i = 0; i < 50; i++) { const page: any[] = await api('picks_after', { after, lim: 4000 }); if (!Array.isArray(page)) throw Error('old server'); out.push(...page); if (page.length < 4000) return out; after = String(page[page.length - 1][0]) }
+    return out;
+  } catch { return fullPicksOld(n) }
+}
+async function fullPicksOld(n: number) {
   // Boss 12/8: 3 chunks at a time (not all 9 at once) so the database doesn't choke and time out.
   const size = 2500, offs: number[] = [];
   for (let off = 0; off < n; off += size) offs.push(off);
