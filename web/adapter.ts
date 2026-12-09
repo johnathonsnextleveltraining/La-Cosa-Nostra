@@ -76,8 +76,21 @@ function loadAll(revision: number): Promise<void> {
   const p = loadAllOnce(revision).finally(() => { if (loading && loading.p === p) loading = null });
   loading = { rev: revision, p }; return p;
 }
+// Boss 12/8: old Lions Den snapshots (3.7MB) never change — keep them on the phone, only download the last few days.
+async function loadSettings() {
+  try {
+    const saved: any = await kvGet('snaps'); const have = saved && saved.snaps && typeof saved.snaps === 'object';
+    const since = have ? new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 10) : '';
+    const v: any = await api('settings_since', { since });
+    if (!v || !Array.isArray(v.keys)) throw Error('old server');
+    const snaps: any = {}; const keep = new Set(v.keys);
+    if (have) for (const k of Object.keys(saved.snaps)) if (keep.has(k)) snaps[k] = saved.snaps[k];
+    Object.assign(snaps, v.snaps || {}); kvSet('snaps', { snaps });
+    const { keys, ...rest } = v; return { ...rest, snaps };
+  } catch { return api('settings') }
+}
 async function loadAllOnce(revision: number) {
-  const [sig, locks, settings, saved] = await Promise.all([api('sig'), api('locks'), api('settings'), kvGet('picks')]);
+  const [sig, locks, settings, saved] = await Promise.all([api('sig'), api('locks'), loadSettings(), kvGet('picks')]);
   let rows: any[];
   if (saved && saved.since && Array.isArray(saved.rows)) {
     const fresh: any[] = await api('picks_since', { since: saved.since });
