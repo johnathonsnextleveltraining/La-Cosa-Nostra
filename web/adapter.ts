@@ -425,7 +425,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const awayCover = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!f || f.hscore == null || f.home_spread == null) return null; const m = -((Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread)); return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
     for (const d of pp?.days || []) for (const g of d.games || []) { if (g.neutral) continue;
       if (g.away_pp?.tag === 'Predator') add(d.date, g.sport, g.away, 'lion', awayCover(g));
-      if (g.home_pp?.tag === 'Prey') add(d.date, g.sport, g.away, 'zebra', awayCover(g)); } } catch { }
+      // Boss 12/9: "we are looking to kill the zebra not be the zebra" — the zebra sits ON the Prey (home team). Bet the OTHER team.
+      // (Only exception to the badge-on-the-team-you-bet rule.) Graded as our bet: the road team against the spread.
+      if (g.home_pp?.tag === 'Prey') { const r = awayCover(g) || ''; marks.push({ date: d.date, sport: g.sport, name: g.home, k: 'zebra', result: r, net: r === 'W' ? BADGE_WIN : r === 'L' ? -BADGE_RISK : 0 }) } } } catch { }
   // Kitchen first half
   try { const kt: any = await api('kitchen'); const fin: Record<string, any> = {}; for (const f of kt?.finals || []) fin[f.sport + ':' + f.eid] = f;
     const h1 = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!g.side || !f || f.h_h1 == null || f.a_h1 == null || f.home_spread == null) return null; const hm = (Number(f.h_h1) - Number(f.a_h1)) + Number(f.home_spread) * 0.5; const m = g.side === 'home' ? hm : -hm; return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };

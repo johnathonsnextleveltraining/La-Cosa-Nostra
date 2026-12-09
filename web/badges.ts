@@ -12,7 +12,7 @@ export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
   lion: { img: 'art/den-lion-gold.webp', name: 'Gold lion', title: 'Apex Predator (King of the Jungle): bet this team' },
-  zebra: { emoji: '🦓', name: 'Zebra', title: 'Prey game: fade the Prey at home, bet this team' },
+  zebra: { emoji: '🦓', name: 'Zebra', title: 'Zebra = the Prey. Kill the zebra: bet the OTHER team' },
   bone: { img: 'art/icon-bone.webp', name: 'Dog bone', title: 'Worst team at home: bet this road team' },
   steak: { img: 'art/icon-steak.webp', name: 'Steak', title: 'Cooking: Oven team on the road, bet its first half' },
   icepick: { img: 'art/icon-icepick.webp', name: 'Ice pick', title: 'Ice pick: Freezer team on the road, bet this home team first half' },

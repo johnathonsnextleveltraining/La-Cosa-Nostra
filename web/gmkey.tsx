@@ -15,7 +15,7 @@ function Rec({ t }: { t?: Stat }) {
 }
 const MEANS: Record<Kind, string> = {
   lion: 'Apex Predator (King of the Jungle): a Predator on the road. Bet the team with the lion.',
-  zebra: 'Prey game: the Prey is at home. Fade it, bet the team with the zebra.',
+  zebra: 'The zebra IS the Prey (the home team that keeps losing against the spread). Kill the zebra: bet the OTHER team. Record = how betting against the zebra has done.',
   bone: 'Worst team at home gets fed to the road team. Bet the team with the bone.',
   steak: 'Kitchen Oven team on the road. Bet its first half.',
   icepick: 'Kitchen Freezer team on the road. Bet the team with the ice pick (home side) in the first half.',
@@ -56,7 +56,7 @@ export default function GmKey() {
         <button className="modal-close" onClick={() => setOpen(false)} aria-label="Close">✕</button>
         <span className="eyebrow">GET MONEY</span>
         <h2>What the symbols mean</h2>
-        <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. Records = how betting that badge has done, $200 a play.</p>
+        <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The zebra is the one exception: it sits on the team you bet AGAINST. Records = how betting that badge has done, $200 a play.</p>
         <h3 className="gk-h3">Badges</h3>
         <div className="gk-list">{KIND_ORDER.map(k => <div key={k} className="gk-row"><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name}</b><Rec t={stats[k]} /><p>{MEANS[k]}</p></div></div>)}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
