@@ -25,7 +25,7 @@ function Week({ rows }: { rows: Mark[] }) {
 }
 function Games({ rows }: { rows: Mark[] }) {
   if (!rows.length) return <p className="gk-games-none">No games with this badge the last 7 days.</p>;
-  return <div className="gk-games">{rows.map((m, i) => <div key={i} className="gk-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt">{m.k === 'zebra' ? 'Fade ' + m.name : (m.pick || m.name)}</span><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><span className={'gk-gn ' + (m.net > 0 ? 'green' : m.net < 0 ? 'red' : '')}>{m.result ? usd(m.net || 0) : 'pending'}</span></div>)}</div>;
+  return <div className="gk-games">{rows.map((m, i) => <div key={i} className="gk-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt">{m.k === 'zebra' ? 'Fade ' + m.name : (m.pick || m.name)}</span><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : m.date < ymd(new Date()) ? '–' : '•'}</span><span className={'gk-gn ' + (m.net > 0 ? 'green' : m.net < 0 ? 'red' : '')}>{m.result ? usd(m.net || 0) : m.date < ymd(new Date()) ? 'no line' : 'pending'}</span></div>)}</div>;
 }
 const MEANS: Record<Kind, string> = {
   lion: 'Apex Predator (King of the Jungle): a Predator on the road. Bet the team with the lion.',
