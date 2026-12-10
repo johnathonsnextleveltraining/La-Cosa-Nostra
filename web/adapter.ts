@@ -421,7 +421,11 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // proxy grade: the crew's own result on that side that day (spread for a team, the total for "Over/Under X")
   const proxy = new Map<string, string>();
   for (const p of all) { if (!['W', 'L', 'Push'].includes(p.result) || p.analyst === 'Johnny Biz') continue; const nm = p.market === 'Total' ? nt(p.pick) : p.market === 'Spread' ? nt(sideOf(p)) : ''; if (!nm) continue; const k = p.date + '|' + p.sport + '|' + nm; if (!proxy.has(k)) proxy.set(k, p.result) }
-  const add = (date: string, sport: string, name: string, k: string, result?: string | null) => { if (!date || !name) return; const r = result || proxy.get(date + '|' + sport + '|' + nt(name)) || ''; marks.push({ date, sport, name, k, result: r, net: resNet(r) }) };
+  // Boss 12/9 "how are games in the past still pending": grade every team badge off the real final score + closing spread (lcn.ats_games),
+  // the crew's own pick on that team is only the fallback now (it left games ungraded when nobody on the crew was on that team).
+  const ats = new Map<string, string>();
+  try { const rows: any[] = await api('ats_final', { from: offset(today(), -60) }); for (const [d, sp, aw, hm, as_, hs, hsp] of rows || []) { const m = (Number(hs) - Number(as_)) + Number(hsp); const h = m > 0 ? 'W' : m < 0 ? 'L' : 'Push', a = m > 0 ? 'L' : m < 0 ? 'W' : 'Push'; ats.set(d + '|' + sp + '|' + nt(hm), h); ats.set(d + '|' + sp + '|' + nt(aw), a) } } catch { }
+  const add = (date: string, sport: string, name: string, k: string, result?: string | null) => { if (!date || !name) return; const key = date + '|' + sport + '|' + nt(name); const r = result || ats.get(key) || proxy.get(key) || ''; marks.push({ date, sport, name, k, result: r, net: resNet(r) }) };
   // King of the Jungle
   try { const pp: any = await api('predprey'); const fin: Record<string, any> = {}; for (const f of pp?.recent || []) fin[f.sport + ':' + f.eid] = f;
     const awayCover = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!f || f.hscore == null || f.home_spread == null) return null; const m = -((Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread)); return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
