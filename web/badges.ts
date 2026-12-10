@@ -29,6 +29,8 @@ let map: Map = {};
 let names: Record<string, string[]> = {};      // `${date}|${sport}` -> display names with badges
 export type Stat = { w: number; l: number; p: number; net: number; n: number };
 let stats: Record<string, Stat> = {};
+export type Mark = { date: string; sport: string; name: string; k: Kind; result: string; net: number; pick?: string; matchup?: string; crew?: string };
+let marks: Mark[] = [];
 let loaded = 0, loading: Promise<void> | null = null, timer: any = null;
 const subs = new Set<() => void>();
 
@@ -48,6 +50,7 @@ async function load() {
     map = {}; names = {};
     for (const m of r.marks) add(m.date, m.sport, m.name, m.k);
     stats = r.stats || {};
+    marks = r.marks;
   } catch { }
   loaded = Date.now();
   for (const k of Object.keys(names)) names[k].sort((a, b) => b.length - a.length);
@@ -63,6 +66,7 @@ export function useBadgeMap() {
   return { map, names, stats };
 }
 export function useBadgeStats() { return useBadgeMap().stats }
+export function useBadgeMarks() { useBadgeMap(); return marks }
 /** Badges for one team on one date (sport optional). */
 export function badgesFor(date: string | undefined, sport: string | undefined, team: string): Badge[] {
   if (!date) return [];
