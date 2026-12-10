@@ -171,7 +171,17 @@ export function useKitchenRecord(day: string | string[], sport: string, revision
     const gs: G[] = (res.days || []).filter((x: any) => want.has(x.date)).flatMap((x: any) => x.games || []).filter((g: G) => g.side && (sport === 'All' || g.sport === sport));
     if (!gs.length) return null;
     const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
-    for (const g of gs) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++; else t.pending++ }
+    for (const g of gs) {
+      const r = graded(g, finals);
+      if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++;
+      else {
+        // Boss 12/10: no "live" ghosts. A final with no betting line (non-D1 opponent) is no action; a game that hasn't tipped isn't live.
+        const f = finals[g.sport + ':' + g.eid];
+        if (f && f.home_spread == null) continue;
+        if ((g as any).start && Date.parse((g as any).start) > Date.now()) continue;
+        t.pending++;
+      }
+    }
     return t;
   }, [res, key, sport]);
 }

@@ -27,14 +27,14 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   const fromList = (rows: any[]): Rec | null => {
     const ps = rows.filter(x => inRange(x.date)).flatMap(x => x.plays || []).filter(keep); if (!ps.length) return null;
     const out: Rec = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
-    for (const x of ps) { if (x.result === 'W') out.w++; else if (x.result === 'L') out.l++; else if (/push/i.test(x.result || '')) out.p++; else { out.pending!++; continue } out.net! += Number(x.net_cents) || 0 }
+    for (const x of ps) { if (x.result === 'W') out.w++; else if (x.result === 'L') out.l++; else if (/push/i.test(x.result || '')) out.p++; else if (/void/i.test(x.result || '')) continue; else { out.pending!++; continue } out.net! += Number(x.net_cents) || 0 }
     return out;
   };
   const locks = ((): Rec | null => {
     const ls = (data?.lockHistory || []).filter((l: any) => inRange(l.date) && l.analyst !== 'Johnny Biz' && (sport === 'All' || l.sport === sport));
     if (!ls.length) return null;
     const out: Rec = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
-    for (const l of ls) { if (l.result === 'W') out.w++; else if (l.result === 'L') out.l++; else if (l.result === 'Push') out.p++; else { out.pending!++; continue } out.net! += Number(l.net) || 0 }
+    for (const l of ls) { if (l.result === 'W') out.w++; else if (l.result === 'L') out.l++; else if (l.result === 'Push') out.p++; else if (/void/i.test(l.result || '') || /^pass/i.test(l.status || '')) continue; else { out.pending!++; continue } out.net! += Number(l.net) || 0 }
     return out;
   })();
   // Boss 11/30: the Den tile is Predator & Prey now (ATS record, no money)

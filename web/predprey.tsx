@@ -196,7 +196,17 @@ export function usePredPreyRecord(day: string | string[], sport: string, revisio
     const rs = ds.flatMap((d: any) => [...rowsFor(d.games || [], 'pred', sport).filter(r => r.play).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport).filter(r => r.play).map(r => ['prey', r] as const)]);
     if (!rs.length) return null;
     const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
-    for (const [m, r] of rs) { const b = betResult(covered(r.g, r.side, finals), m); if (b === 'W') { t.w++; t.net += WIN } else if (b === 'L') { t.l++; t.net -= RISK } else if (b === 'P') t.p++; else t.pending++ }
+    for (const [m, r] of rs) {
+      const b = betResult(covered(r.g, r.side, finals), m);
+      if (b === 'W') { t.w++; t.net += WIN } else if (b === 'L') { t.l++; t.net -= RISK } else if (b === 'P') t.p++;
+      else {
+        // Boss 12/10: no-line finals are no action; games that haven't tipped aren't live
+        const f = finals[r.g.sport + ':' + r.g.eid];
+        if (f && f.home_spread == null) continue;
+        if (r.g.start && Date.parse(r.g.start) > Date.now()) continue;
+        t.pending++;
+      }
+    }
     return t;
   }, [res, key, sport]);
 }
