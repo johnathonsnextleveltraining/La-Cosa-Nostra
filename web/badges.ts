@@ -7,7 +7,7 @@
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
 
-export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop';
+export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
@@ -19,9 +19,11 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   icepick: { img: 'art/icon-icepick.webp', name: 'Ice pick', title: 'Ice pick: Freezer team on the road, bet this home team first half' },
   short: { emoji: '📋', name: 'Shortlist', title: "Hova's Shortlist play" },
   bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'Money bag: proven crew on this side (30+ games together, 60%+, in the green, whole book; spreads/totals)' },
+  target: { emoji: '🎯', name: 'Attack: tired legs', title: '🎯 Attack: home team back from a road game on short rest vs a visitor on the 2nd game of a road trip. Bet this home team' },
+  tfade: { emoji: '🎯', name: 'Attack: home fade', title: '🎯 Attack: UTRGV / Northern Colorado home fade spot. Bet this road team' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'bag', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'cop'];
+export const KIND_ORDER: Kind[] = ['short', 'bag', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'cop'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges

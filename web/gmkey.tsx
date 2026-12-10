@@ -36,6 +36,8 @@ const MEANS: Record<Kind, string> = {
   icepick: 'Kitchen Freezer team on the road. Bet the team with the ice pick (home side) in the first half.',
   short: "Hova's Shortlist play. The ones to stick with.",
   bag: 'Money bag: the 2- or 3-man crew on this side with the best record together in this sport + bet type, judged on everything in the book: 30+ games together, 60%+ and in the green. Spreads and Overs only. No Unders, no college football (that is where it leaked). Tiebreaker, not a reason to bet. Beats the police car on the same side.',
+  target: 'Attack (tired legs): small-conference game (Southland, Big Sky, Summit, Big West) where the home team just got back from a road game on 2 days rest or less and the visitor is on the 2nd game of a road trip. 45-23 (66%) the last 3 seasons. Bet the team with the target.',
+  tfade: 'Attack (home fade): UTRGV at home as a small favorite, right after covering, or with a total under 145; Northern Colorado at home in non-conference, laying 7+, or right after a 10+ win. Bet the road team with the target.',
   cop: 'Police car: in each sport + bet type, the crew that lost the most together (ice cold right now: 25% or worse over 8+ games together). Spreads and totals only, no moneylines. If the money bag crew is on the same side, the bag wins. Think twice.',
 };
 const OTHER: { icon: any; name: string; means: string }[] = [
