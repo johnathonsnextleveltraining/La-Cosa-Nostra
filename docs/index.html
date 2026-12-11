@@ -601,14 +601,14 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gm-sheet-head img{width:48px;height:48px;border-radius:8px;object-fit:cover;object-position:center 20%}
 .gm-sheet-head div{flex:1;display:flex;flex-direction:column}.gm-sheet-head b{font-size:18px}.gm-sheet-head small{color:#8b95a0;font-size:12px}
 .gm-sheet-head button{background:none;border:1px solid var(--border);color:#c5cbd2;border-radius:6px;padding:6px 10px;cursor:pointer}
-.gm-sheet-row{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:9px 4px;border-bottom:1px solid #1f252c}
+.gm-sheet-row{display:grid;grid-template-columns:38px 1fr;gap:8px;padding:9px 4px;border-bottom:1px solid #1f252c}
 .gm-sheet-row.win .gm-mark{color:#a4ef75}.gm-sheet-row.lose .gm-mark{color:#ff6666}
 .gm-sheet-pick b{font-size:15px}.gm-sheet-pick small{color:#8b95a0;font-size:11px}.gm-sheet-game{display:block;margin-top:2px}
 .gm-sheet-agree{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px}
 .gm-sheet-agree img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:center 20%}
 .gm-sheet-agree em{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px}
 .gm-sheet-agree .gm-boss{color:var(--gold);display:inline-flex}
-.gm-sheet-row{grid-template-columns:22px 1fr auto}
+.gm-sheet-row{grid-template-columns:38px 1fr auto}
 .gm-sheet-rate{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:64px}
 .gm-sheet-rate strong{font-family:'Saira Stencil One','Barlow',sans-serif;font-weight:400;font-size:28px;line-height:1}
 .gm-sheet-rate small{font-size:13px;margin-top:3px}
@@ -1099,10 +1099,14 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gk-gn:not(.green):not(.red){color:#6f7884;font-weight:400}
 .gk-game .green,.gk-gr.green{color:#7cc9a6}.gk-game .red,.gk-gr.red{color:#ed8c8c}
 .gk-games-none{font-size:12px;color:#6f7884;font-style:italic;margin-top:6px}
+/* Boss 12/11: points won/lost by, under the check / x on the analyst sheet */
+.gm-mark-col{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:38px}
+.gm-by{font-size:12px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.gm-by.green{color:#a4ef75}.gm-by.red{color:#ff6666}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=6d7e4485"></script>
+<script src="app.js?v=7f487088"></script>
 </body>
 </html>

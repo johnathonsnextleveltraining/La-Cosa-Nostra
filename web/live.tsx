@@ -60,6 +60,19 @@ export function findGame(games: Record<string, Game>, sport: string, matchup: st
   const hit = (flip: boolean) => Object.entries(games).find(([key]) => key.startsWith(sport + '|') && (() => { const [, x, y] = key.split('|'); return flip ? m(x, nh) && m(y, na) : m(x, na) && m(y, nh) })())?.[1];
   return games[sport + '|' + nh + '|' + na] || hit(false) || hit(true) || null;
 }
+/** Boss 12/11: how much a pick covered (+) or missed (-) by, against its own number. null if it can't be read. */
+export function pickMargin(pick: string, market: string, g: Game | null): number | null {
+  if (!g || g.state === 'pre' || g.as == null || g.hs == null) return null;
+  if (market === 'Total') { const m = String(pick).match(/^(over|under)\s+([\d.]+)/i); if (!m) return null; const t = g.as + g.hs - Number(m[2]); return /over/i.test(m[1]) ? t : -t }
+  const pk0 = /\s+(PK|pick'?em|pick|even)$/i.test(String(pick).trim());
+  const team = norm(String(pick).trim().replace(/\s+(ML|PK|pick'?em|pick|even|[+-]?\d+(\.\d+)?)$/i, ''));
+  const isHome = norm(g.home).startsWith(team) || team.startsWith(norm(g.home)), isAway = norm(g.away).startsWith(team) || team.startsWith(norm(g.away));
+  if (isHome === isAway) return null;
+  const diff = isHome ? g.hs - g.as : g.as - g.hs;
+  if (market === 'ML') return diff;
+  const line = pk0 ? 0 : Number((String(pick).trim().match(/([+-]?\d+(?:\.\d+)?)$/) || [])[1]); if (isNaN(line)) return null;
+  return diff + line;
+}
 /** 'W' | 'L' | 'Push' when final; 'up' | 'down' | 'even' while live; '' before tip or when it can't be read. */
 export function evalPick(pick: string, market: string, g: Game | null): string {
   if (!g || g.state === 'pre') return '';
