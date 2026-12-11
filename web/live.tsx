@@ -66,12 +66,14 @@ export function evalPick(pick: string, market: string, g: Game | null): string {
   const fin = g.state === 'post';
   const done = (v: number) => fin ? (v > 0 ? 'W' : v < 0 ? 'L' : 'Push') : (v > 0 ? 'up' : v < 0 ? 'down' : 'even');
   if (market === 'Total') { const m = pick.match(/^(over|under)\s+([\d.]+)/i); if (!m) return ''; const t = g.as + g.hs - Number(m[2]); return done(/over/i.test(m[1]) ? t : -t) }
-  const team = norm(pick.replace(/\s+(ML|[+-]?\d+(\.\d+)?)$/i, ''));
+  // Boss 12/10: PK / pick'em / even = a 0 spread (just win the game)
+  const pk0 = /\s+(PK|pick'?em|pick|even)$/i.test(pick.trim());
+  const team = norm(pick.trim().replace(/\s+(ML|PK|pick'?em|pick|even|[+-]?\d+(\.\d+)?)$/i, ''));
   const isHome = norm(g.home).startsWith(team) || team.startsWith(norm(g.home)), isAway = norm(g.away).startsWith(team) || team.startsWith(norm(g.away));
   if (isHome === isAway) return '';
   const diff = isHome ? g.hs - g.as : g.as - g.hs;
   if (market === 'ML') return done(diff);
-  const line = Number((pick.match(/([+-]?\d+(?:\.\d+)?)$/) || [])[1]); if (isNaN(line)) return '';
+  const line = pk0 ? 0 : Number((pick.trim().match(/([+-]?\d+(?:\.\d+)?)$/) || [])[1]); if (isNaN(line)) return '';
   return done(diff + line);
 }
 /** Boss 12/7: first-half bets ('1H Spread' / '1H Total' / '1H ML'). Live read while the first half is on, final read off the halftime score. */
