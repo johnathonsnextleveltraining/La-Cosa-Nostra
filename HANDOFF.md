@@ -318,3 +318,4 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - MORNING RUN (12/9 Boss): note on the card (1) Summit non-con Over lean, (2) small-conf non-con road dog +10.5 to +20 with total 140+. Watch list in settings rules:attack_target_20261209.
 - HOVA CARD RULE from 12/10 (rules:hova_badge_first_20261209): badge games first (white lion, 🎯, bone while earning) -> Hova pick on badge side; locks from badge games first; against a badge only with a written reason; still 35 picks. Track Hova with/against badge for Monday meetings.
 - 12/10: PK = 0 spread. Live (web/live.tsx evalPick) and lcn.grade_sel both understand PK / pick em / even.
+- 12/10 Boss: voided/passed picks never show on Get Money (game cards + analyst sheet). "If picks get voided then take them off the fucking slate".
