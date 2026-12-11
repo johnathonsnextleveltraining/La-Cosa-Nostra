@@ -45,17 +45,21 @@ function add(date: string, sport: string, team: string, k: Kind) {
   if (!ns.includes(team)) ns.push(team);
 }
 
-async function load() {
-  try {
-    const r: any = await fetch('/api/badges-all').then(x => x.json());
-    if (!r || !Array.isArray(r.marks)) return;
-    map = {}; names = {};
-    for (const m of r.marks) add(m.date, m.sport, m.name, m.k);
-    stats = r.stats || {};
-    marks = r.marks;
-  } catch { }
-  loaded = Date.now();
+function apply(r: any) {
+  if (!r || !Array.isArray(r.marks) || (!r.marks.length && marks.length)) return;
+  map = {}; names = {};
+  for (const m of r.marks) add(m.date, m.sport, m.name, m.k);
+  stats = r.stats || {};
+  marks = r.marks;
   for (const k of Object.keys(names)) names[k].sort((a, b) => b.length - a.length);
+  subs.forEach(f => f());
+}
+// Boss 12/10 "that shit is starting to get annoying": show the last saved badges right away, then swap in the fresh math when it finishes.
+let first = true;
+async function load() {
+  if (first) { first = false; try { apply(await fetch('/api/badges-cached').then(x => x.json())) } catch { } }
+  try { apply(await fetch('/api/badges-all').then(x => x.json())) } catch { }
+  loaded = Date.now();
   subs.forEach(f => f());
 }
 function ensure() {
