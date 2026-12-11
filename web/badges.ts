@@ -1,13 +1,13 @@
 // Boss 12/7: a game's badges follow it everywhere it shows up in the app.
 // Gold lion  = King of the Jungle Apex Predator play (the team to bet, road-side, not neutral)
 // Steak      = Cooking in the Kitchen Oven team on the road (bet its first half)
-// Ice pick   = Freezer team on the road, so the home team is the first-half play
+// Ice pick   = Freezer team on the road, so the home team is the first-half play (Boss 12/10: NBA ice pick was 0-5, so in the NBA it flips to the ROAD team)
 // Dog bone   = Lions Den 'Worst Home' fade (Boss 12/8): the worst team at home gets fed to the road team. Bone on the road team.
 // RULE (Boss 12/8): every badge sits next to the team you are supposed to BET, on every page, the badge's own page included.
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
 
-export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade';
+export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
@@ -21,9 +21,14 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'Money bag: proven crew on this side (30+ games together, 60%+, in the green, whole book; spreads/totals)' },
   target: { emoji: '🎯', name: 'Attack: tired legs', title: '🎯 Attack: home team back from a road game on short rest vs a visitor on the 2nd game of a road trip. Bet this home team' },
   tfade: { emoji: '🎯', name: 'Attack: home fade', title: '🎯 Attack: UTRGV / Northern Colorado home fade spot. Bet this road team' },
+  // Boss 12/10 research badges (tracking; not Shortlist/locks until Boss votes at the Monday meeting)
+  alt: { emoji: '⛰️', name: 'Altitude', title: '⛰️ Altitude: mountain home favorite vs a sea-level visitor (135-106 over 3 seasons). Bet this home team' },
+  maac: { emoji: '❄️', name: 'MAAC Under', title: '❄️ MAAC: bet the Under (206-164 conf, 27-13 non-conf this year) / fade the MAAC home favorite (147-178): bet this side' },
+  bso: { emoji: '🔥', name: 'Big South Over', title: '🔥 Big South non-conference game: bet the Over (67-38, every season)' },
+  bigdog: { emoji: '🐶', name: 'Big dog', title: '🐶 Southland/Big Sky/Summit/Big West road dog +10.5 to +20, non-conference, total 140+ (154-101). Bet this road dog' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'bag', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'cop'];
+export const KIND_ORDER: Kind[] = ['short', 'bag', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog', 'cop'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges

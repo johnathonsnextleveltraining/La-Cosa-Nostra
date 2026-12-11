@@ -33,11 +33,15 @@ const MEANS: Record<Kind, string> = {
   zebra: 'The zebra IS the Prey (the home team that keeps losing against the spread). Kill the zebra: bet the OTHER team. Record = how betting against the zebra has done.',
   bone: 'Worst team at home gets fed to the road team. Bet the team with the bone.',
   steak: 'Kitchen Oven team on the road. Bet its first half.',
-  icepick: 'Kitchen Freezer team on the road. Bet the team with the ice pick (home side) in the first half.',
+  icepick: 'Kitchen Freezer team on the road. Bet the team with the ice pick in the first half: the home side in college; in the NBA it flipped to the road team (Boss 12/10, the NBA home side went 0-5).',
   short: "Hova's Shortlist play. The ones to stick with.",
   bag: 'Money bag: the 2- or 3-man crew on this side with the best record together in this sport + bet type, judged on everything in the book: 30+ games together, 60%+ and in the green. Spreads and Overs only. No Unders, no college football (that is where it leaked). Tiebreaker, not a reason to bet. Beats the police car on the same side.',
   target: 'Attack (tired legs): small-conference game (Southland, Big Sky, Summit, Big West) where the home team just got back from a road game on 2 days rest or less and the visitor is on the 2nd game of a road trip. 45-23 (66%) the last 3 seasons. Bet the team with the target.',
   tfade: 'Attack (home fade): UTRGV at home as a small favorite, right after covering, or with a total under 145; Northern Colorado at home in non-conference, laying 7+, or right after a 10+ win. Bet the road team with the target.',
+  alt: 'Altitude (Boss 12/10, tracking): a mountain home team (Montana St, Weber St, Idaho St, N Colorado, N Arizona, Denver, Southern Utah, Utah Valley, Air Force, Wyoming, New Mexico, Colorado, Colorado St, Utah St, BYU, Utah, Montana) favored at home against a sea-level visitor. 135-106 the last 3 seasons. Bet the home team.',
+  maac: 'MAAC (Boss 12/10, tracking): the Under in any MAAC game (206-164 in conference play, 27-13 non-conference this year), and the road team when a MAAC team is the home favorite (147-178). Bet the side with the snowflake.',
+  bso: 'Big South Over (Boss 12/10, tracking): any Big South non-conference game goes on the Over. 67-38, it cashed every season, 19-12 this year.',
+  bigdog: 'Big dog (Boss 12/10, tracking): a Southland / Big Sky / Summit / Big West team on the road as a 10.5 to 20 point dog in a non-conference game with a total of 140+. 154-101 the last 3 seasons. Only works in those 4 leagues.',
   cop: 'Police car: in each sport + bet type, the crew that lost the most together (ice cold right now: 25% or worse over 8+ games together). Spreads and totals only, no moneylines. If the money bag crew is on the same side, the bag wins. Think twice.',
 };
 const OTHER: { icon: any; name: string; means: string }[] = [

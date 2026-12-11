@@ -428,6 +428,12 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   const ats = new Map<string, string>();
   let atsRows: any[] = [];
   try { const rows: any[] = await api('ats_final', { from: offset(today(), -60) }); atsRows = rows || []; for (const [d, sp, aw, hm, as_, hs, hsp] of rows || []) { if (hsp == null || hsp === '') continue; const m = (Number(hs) - Number(as_)) + Number(hsp); const h = m > 0 ? 'W' : m < 0 ? 'L' : 'Push', a = m > 0 ? 'L' : m < 0 ? 'W' : 'Push'; ats.set(d + '|' + sp + '|' + nt(hm), h); ats.set(d + '|' + sp + '|' + nt(aw), a) } } catch { }
+  // team's own spread for a date (finals from ats_final, tonight from ESPN) -- used by the bone leak cut
+  const lineMap = new Map<string, number>();
+  for (const [d, sp, aw, hm, , , hsp] of atsRows) { if (hsp == null || hsp === '') continue; lineMap.set(d + '|' + sp + '|' + nt(hm), Number(hsp)); lineMap.set(d + '|' + sp + '|' + nt(aw), -Number(hsp)) }
+  try { const td0 = today().replace(/-/g, ''); for (const [sp, path] of [['CBB', 'basketball/mens-college-basketball'], ['NBA', 'basketball/nba']]) { const j = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/' + path + '/scoreboard?groups=50&limit=400&dates=' + td0, { cache: 'no-store' })).json();
+    for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); const o = c?.odds?.[0]; if (!h || !a || o?.spread == null) continue; const dd = today(); if (!lineMap.has(dd + '|' + sp + '|' + nt(h.team.displayName))) { lineMap.set(dd + '|' + sp + '|' + nt(h.team.displayName), Number(o.spread)); lineMap.set(dd + '|' + sp + '|' + nt(a.team.displayName), -Number(o.spread)) } } } } catch { }
+  const lineFor = (d: string, sp: string, team: string) => { const v = lineMap.get(d + '|' + sp + '|' + nt(team)); return v == null || isNaN(v) ? null : v };
   const add = (date: string, sport: string, name: string, k: string, result?: string | null) => { if (!date || !name || /^no\s/i.test(name)) return; const key = date + '|' + sport + '|' + nt(name); const r = result || ats.get(key) || proxy.get(key) || ''; marks.push({ date, sport, name, k, result: r, net: resNet(r) }) };
   // King of the Jungle
   try { const pp: any = await api('predprey'); const fin: Record<string, any> = {}; for (const f of pp?.recent || []) fin[f.sport + ':' + f.eid] = f;
@@ -442,12 +448,14 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const h1 = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!g.side || !f || f.h_h1 == null || f.a_h1 == null || f.home_spread == null) return null; const hm = (Number(f.h_h1) - Number(f.a_h1)) + Number(f.home_spread) * 0.5; const m = g.side === 'home' ? hm : -hm; return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
     for (const d of kt?.days || []) for (const g of d.games || []) { if (g.neutral || !g.side) continue;
       if (g.away_tag === 'oven' && g.side === 'away' && g.play === g.away) marks.push({ date: d.date, sport: g.sport, name: g.away, k: 'steak', result: h1(g) || '', net: resNet(h1(g) || '') });
-      if (g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) marks.push({ date: d.date, sport: g.sport, name: g.home, k: 'icepick', result: h1(g) || '', net: resNet(h1(g) || '') }); } } catch { }
+      // Boss 12/10: the NBA ice pick (home side) went 0-5: "if shit is 0-5 that's a sign to go the other way" -> in the NBA the ice pick sits on the ROAD team
+      if (g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) { const r0 = h1(g) || ''; const flip = g.sport === 'NBA'; const r = flip ? (r0 === 'W' ? 'L' : r0 === 'L' ? 'W' : r0) : r0; marks.push({ date: d.date, sport: g.sport, name: flip ? g.away : g.home, k: 'icepick', result: r, net: resNet(r) }) } } } catch { }
   // Lions Den worst team at home -> bone on the road team
   // Boss 12/9: WHITE LION reassigned = old Den CBB road lanes that paid (11/8-12/9): road team vs a Best Home team 44-18 (71%),
   // Worst Away team on the road 41-19 (68%). White lion on the ROAD team. (Best Away was 32-30 = coin flip, left out; other sports flat.)
   try { const m = slMarks(); for (const [d, rows] of Object.entries<any>(m.den || {})) for (const r of rows || []) {
-    if (r[1] === 'Worst Home' && r[3]) add(d, r[0], r[3], 'bone');
+    // Boss 12/10 "cut the leaks": no bone on a CBB dog getting 13+ (7-14) or on an NBA favorite (12-12)
+    if (r[1] === 'Worst Home' && r[3]) { const ln = lineFor(d, r[0], r[3]); if (ln != null && ((r[0] === 'CBB' && ln >= 13) || (r[0] === 'NBA' && ln < 0))) continue; add(d, r[0], r[3], 'bone') }
     if (r[0] === 'CBB' && r[1] === 'Best Home' && r[3]) add(d, r[0], r[3], 'wlion');
     if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2]) add(d, r[0], r[2], 'wlion'); } } catch { }
   // Shortlist
@@ -501,6 +509,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   //           Northern Colorado at home vs a lined non-conference team (0-8) / laying 7+ (5-11) / right after a 10+ win (2-10) -> 🎯 on the ROAD team.
   try {
     const SMALL = new Set(['25', '5', '49', '9']);
+    const ALT = new Set(['Montana State Bobcats', 'Weber State Wildcats', 'Idaho State Bengals', 'Northern Colorado Bears', 'Northern Arizona Lumberjacks', 'Denver Pioneers', 'Southern Utah Thunderbirds', 'Utah Valley Wolverines', 'Air Force Falcons', 'Wyoming Cowboys', 'New Mexico Lobos', 'Colorado Buffaloes', 'Colorado State Rams', 'Utah State Aggies', 'BYU Cougars', 'Utah Utes', 'Montana Grizzlies'].map(nt));
     type GG = { d: string; away: string; home: string; as: number | null; hs: number | null; sp: number | null; tot: number | null; neutral: boolean; hc: string; ac: string };
     const games: GG[] = []; const seenG = new Set<string>();
     const num = (x: any) => x == null || x === '' || isNaN(Number(x)) ? null : Number(x);
@@ -519,6 +528,16 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const g of games) { if (g.neutral) continue;
       if (SMALL.has(g.hc) && g.hc === g.ac) { const hp = prevOf(g.home, g.d), ap = prevOf(g.away, g.d);
         if (hp && wasRoad(hp, g.home) && days(hp.d, g.d) <= 2 && wasRoad(ap, g.away)) add(g.d, 'CBB', g.home, 'target') }
+      // Boss 12/10 research badges (tracking): ⛰️ altitude, ❄️ MAAC, 🔥 Big South Over, 🐶 big dog
+      if (g.sp != null) {
+        const tot = g.tot; const fin = g.hs != null && g.as != null; const pts = fin ? (g.hs as number) + (g.as as number) : null;
+        const ouRes = (side: 'Over' | 'Under') => pts == null || tot == null ? '' : pts === tot ? 'Push' : (pts > tot) === (side === 'Over') ? 'W' : 'L';
+        if (ALT.has(nt(g.home)) && !ALT.has(nt(g.away)) && g.sp < 0) add(g.d, 'CBB', g.home, 'alt');
+        if ((g.hc === '13' || g.ac === '13') && tot != null) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'maac', result: r, net: resNet(r) }) }
+        if (g.hc === '13' && g.sp < 0) add(g.d, 'CBB', g.away, 'maac');
+        if ((g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'bso', result: r, net: resNet(r) }) }
+        if (SMALL.has(g.ac) && g.hc !== g.ac && g.sp <= -10.5 && g.sp >= -20 && tot != null && tot >= 140) add(g.d, 'CBB', g.away, 'bigdog');
+      }
       const H = nt(g.home); if (g.sp == null) continue;
       if (H === nt('UT Rio Grande Valley Vaqueros')) { const p = prevOf(g.home, g.d);
         if ((g.sp <= -0.5 && g.sp >= -6.5) || (p && coveredFor(p, g.home) === true) || (g.tot != null && g.tot < 145)) add(g.d, 'CBB', g.away, 'tfade') }
@@ -533,7 +552,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick'];
+  const PRI = ['short', 'bag', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
