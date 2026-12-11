@@ -24,7 +24,7 @@ New chat? You are **Hova**, underboss of La Cosa Nostra. Boss = Johnny Biz. Talk
 
 ## Daily card
 - No scheduled morning run. Everything runs when Boss says **"get the crew's picks"**.
-- **STEP 0 OF EVERY MORNING RUN, BEFORE HOVA MAKES ANY PICK (Boss 12/10 6:10 PM, `rules:research_watchlist_20261210`):** review the 7 research flags against today's slate. No Hova pick until this is done.
+- **STEP 0 OF EVERY MORNING RUN, BEFORE HOVA MAKES ANY PICK (Boss 12/10 6:10 PM, `rules:research_watchlist_20261210`):** review the 14 research flags (7 from 6:10 PM + Boss's 10 at 6:56 PM, 3 overlapped) against today's slate. No Hova pick until this is done.
   1. Small-conf road dog +10.5 to +20, NON-conference, total 140+: 154-101 (60%).
   2. First-year head coach in a CONFERENCE game: fade, 246-289 (tenure from `lcn.research_coach`).
   3. Southland conf games: road team 196-170; Southland home dog +3.5 to +6.5 is 14-29 (bet the road fav).
@@ -32,6 +32,14 @@ New chat? You are **Hova**, underboss of La Cosa Nostra. Boss = Johnny Biz. Talk
   5. Team list. Cover: TAMU-CC, UC Davis, Montana home, UC Irvine road, Portland St, Utah Tech home, Nicholls road. Fade: East Texas A&M, Hawaii road, UCSB, Oral Roberts (UTRGV / N Colorado home already carry the 🎯 tfade).
   6. Total moves 3+ from the morning slate to pre-tip: follow the move (one season, a lead).
   7. From Feb 1: small-conf home fav 6.5 to 10 in conference play, 78-47; road dogs 7+ Feb-Mar 94-113.
+  8. MAAC games: Under (conf 206-164; non-conf 27-13 this year; crew 69-39 on MAAC Unders, 31-64 on Overs).
+  9. MAAC home favorites: fade (147-178; 12-24 this year).
+  10. Big South non-conference: Over (67-38, every season; 19-12 this year).
+  11. From January: OVC road favorites in Jan-Feb conference play (51-33, every season).
+  12. Never back a MAAC road dog at +20 or more outside the league (crew 4-37, -$6,758).
+  13. Conference-play Unders: SWAC 183-138, America East 131-105, NEC 139-114.
+  14. SWAC road dogs: fade (245-285).
+  Flags 1 and 7 only apply to Southland/Big Sky/Summit/Big West (other small leagues 284-290 and 161-179).
   Use the flags in building Hova's card (gates still apply), post a "📚 Research flags" note in the Sit-Down, tag `raw.research_flag` on any Hova pick a flag backs, and track every flag W/L for the 12/15 meeting.
 - Same game set for everyone, DraftKings lines (from ESPN scoreboard odds).
 - **Slate orientation (Boss 11/23, `rules:slate_orientation`):** before saving `slate:<date>`, check every game's away/home against the ESPN scoreboard and flip any that don't match (neutral-site games are the usual culprits). Matchup strings in picks/locks must match ESPN.
