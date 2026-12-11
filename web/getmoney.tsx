@@ -118,8 +118,8 @@ function Tonight({ data, sport }: { data: any; sport: string }) {
   const picks = useMemo(() => (data.current || []).flatMap((p: any) => MK.includes(p.market) || /^[12]H /.test(p.market) ? [p] : legsOf(p)).filter((p: any) => names.includes(p.analyst) && (MK.includes(p.market) || (p.analyst === 'Johnny Biz' && /^[12]H /.test(p.market))) && (sport === 'All' || p.sport === sport)), [data.current, sport]);
 
   // Boss 12/2: his first-half tickets count as pending until graded (no live full-game read on a 1H bet)
-  // Boss 12/10: a voided/passed pick still shows its live color on the game card (green/red off the score), it just doesn't count as a bet
-  const rows = picks.map((p: any) => { const g = findGame(games, p.sport, p.matchup); return { p, g, s: (p.result && !/void/i.test(p.result) ? p.result : '') || (/^1H /.test(p.market) ? evalH1(p.pick, p.market, g) : /^2H /.test(p.market) ? '' : evalPick(p.pick, p.market, g)) } });
+  // Boss 12/10: "If picks get voided then take them off the fucking slate" — voided/passed picks never show on Get Money
+  const rows = picks.filter((p: any) => !/void/i.test(String(p.result || '')) && !/^pass/i.test(String(p.status || ''))).map((p: any) => { const g = findGame(games, p.sport, p.matchup); return { p, g, s: (p.result && !/void/i.test(p.result) ? p.result : '') || (/^1H /.test(p.market) ? evalH1(p.pick, p.market, g) : /^2H /.test(p.market) ? '' : evalPick(p.pick, p.market, g)) } });
 
   // Top strip: each analyst's night so far (finals count, live shown as up/down)
   const strip = names.map(n => {
@@ -195,7 +195,7 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
   const [sp, setSp] = useState(sport);
   useEffect(() => { setRows(null); fetch('/api/sheet?date=' + date + '&who=' + encodeURIComponent(name), { cache: 'no-store' }).then(r => r.json()).then(v => setRows(Array.isArray(v) ? v : [])).catch(() => setRows([])) }, [date, name, data?.revision]);
   const sportsHere = ['NBA', 'NFL', 'CBB', 'CFB'].filter(x => (rows || []).some((r: any) => r.sport === x));
-  const mine = (rows || []).filter((r: any) => sp === 'All' || r.sport === sp).map((r: any) => ({ ...r, st: (r.result && !/void/i.test(r.result) ? r.result : '') || (games ? (/^1H /.test(r.market) ? evalH1(r.pick, r.market, findGame(games, r.sport, r.matchup)) : /^2H /.test(r.market) ? '' : evalPick(r.pick, r.market, findGame(games, r.sport, r.matchup))) : '') }))
+  const mine = (rows || []).filter((r: any) => (sp === 'All' || r.sport === sp) && !/void/i.test(String(r.result || '')) && !/^pass/i.test(String(r.status || ''))).map((r: any) => ({ ...r, st: (r.result && !/void/i.test(r.result) ? r.result : '') || (games ? (/^1H /.test(r.market) ? evalH1(r.pick, r.market, findGame(games, r.sport, r.matchup)) : /^2H /.test(r.market) ? '' : evalPick(r.pick, r.market, findGame(games, r.sport, r.matchup))) : '') }))
     .sort((a: any, b: any) => b.others.length - a.others.length || String(a.matchup).localeCompare(b.matchup));
   // Boss 11/26: silver crown = the best-earning group on this sheet; gold crown + BOSS = Boss is on that side
   const day = new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
