@@ -58,6 +58,8 @@ function apply(r: any) {
 let first = true;
 async function load() {
   if (first) { first = false; try { apply(await fetch('/api/badges-cached').then(x => x.json())) } catch { } }
+  else await new Promise(r => setTimeout(r, 0));
+  await new Promise(r => setTimeout(r, 2500)); // let the screen paint before the heavy math
   try { apply(await fetch('/api/badges-all').then(x => x.json())) } catch { }
   loaded = Date.now();
   subs.forEach(f => f());
