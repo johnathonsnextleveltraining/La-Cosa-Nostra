@@ -49,10 +49,10 @@ export default function KitchenTotals({ sport, revision, mode, sel, onSel }: { s
   const latest = days[0];
   const sps = SPORTS.filter(s => sport === 'All' || s === sport);
   const dayWord = !day ? '' : day.date === today ? 'TONIGHT · ' + md(day.date).toUpperCase() : md(day.date).toUpperCase();
-  const strip = days.map(d => { const t = { date: d.date, w: 0, l: 0, p: 0, pend: 0, net: 0 }; for (const g of (d.games || []).filter((x: any) => x.play && sps.includes(x.sport))) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++; else t.pend++ } return t });
+  const strip = days.map(d => { const t = { date: d.date, w: 0, l: 0, p: 0, pend: 0, up: 0, net: 0 }; for (const g of (d.games || []).filter((x: any) => x.play && sps.includes(x.sport))) { const r = graded(g, finals); if (!r && g.start && Date.parse(g.start) > Date.now()) { t.up++; continue } if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++; else t.pend++ } return t });
   const all: any[] = (day?.games || []).filter((g: any) => sps.includes(g.sport));
   const mine = all.filter(g => g.play ? (mode === 'oven' ? /^Over/i.test(g.play) : /^Under/i.test(g.play)) : true);
-  const box = (sp: string) => { const t = { w: 0, l: 0, pend: 0, net: 0 }; for (const g of all.filter(x => x.sport === sp && x.play)) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r !== 'P') t.pend++ } return t };
+  const box = (sp: string) => { const t = { w: 0, l: 0, pend: 0, up: 0, net: 0 }; for (const g of all.filter(x => x.sport === sp && x.play)) { const r = graded(g, finals); if (!r && g.start && Date.parse(g.start) > Date.now()) { t.up++; continue } if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r !== 'P') t.pend++ } return t };
   const cls = (tag?: string | null) => tag === 'oven' ? 'kt-ou-oven' : tag === 'freezer' ? 'kt-ou-freezer' : '';
 
   return <>
@@ -61,7 +61,7 @@ export default function KitchenTotals({ sport, revision, mode, sel, onSel }: { s
       {sps.map(sp => { const t = box(sp), n = t.w + t.l; return <div key={sp} className="kj-box">
         <span className="sl-sport kj-box-tag">{sp}</span>
         <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : '—'}</b>
-        <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' pending' : 'no plays'}</em>
+        <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' live' : t.up ? t.up + ' on deck' : 'no plays'}</em>
         {n > 0 && <span>O/U {t.w}-{t.l}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
       </div> })}
     </div>

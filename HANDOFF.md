@@ -322,3 +322,12 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 - HOVA CARD RULE from 12/10 (rules:hova_badge_first_20261209): badge games first (white lion, 🎯, bone while earning) -> Hova pick on badge side; locks from badge games first; against a badge only with a written reason; still 35 picks. Track Hova with/against badge for Monday meetings.
 - 12/10: PK = 0 spread. Live (web/live.tsx evalPick) and lcn.grade_sel both understand PK / pick em / even.
 - 12/10 Boss: voided/passed picks never show on Get Money (game cards + analyst sheet). "If picks get voided then take them off the fucking slate".
+
+## NIGHTLY 2 AM CLEAR (Boss 12/12 5:45 AM)
+"I shouldn't ever see pending when I wake up. Everything should be cleared."
+- pg_cron `lcn-nightly-clear` at 08:00 UTC (2 AM CST) runs `lcn.nightly_clear()`:
+  runs auto_grade, then VOIDS (never deletes) any pick from a past slate with no result (status 'Void (no grade)', raw.void_why),
+  marks past Kitchen 1H games with no line / no 1H score as no action (side -> orig_side), same for Kitchen totals (play -> orig_play),
+  and posts a 'nightly_clear' alert listing any of Boss's own tickets it voided. Last run summary: settings 'nightly_clear:last'.
+- App: games that haven't tipped show "N on deck", never "pending" or "Live". A final with no line is no action.
+- When daylight saving starts (March), 2 AM CDT = 07:00 UTC: move the cron.

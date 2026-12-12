@@ -1,6 +1,6 @@
 // Boss 12/9: day cards with the record + money for each day (same look as the Shortlist / Get Money).
 // Used on King of the Jungle and Cooking in the Kitchen in place of the TONIGHT / LAST NIGHT switch.
-export type DayRec = { date: string; w: number; l: number; p: number; pend: number; net: number };
+export type DayRec = { date: string; w: number; l: number; p: number; pend: number; up?: number; net: number };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
 const label = (d: string, today: string) => d === today ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -18,7 +18,7 @@ export function DayStrip({ days, sel, onSel }: { days: DayRec[]; sel: string; on
     {days.map(d => <button key={d.date} className={'sl-day' + (sel === d.date ? ' on' : '')} onClick={() => onSel(d.date)} aria-pressed={sel === d.date}>
       <span>{label(d.date, today)}</span>
       <b>{d.w + d.l + d.p ? d.w + '–' + d.l + (d.p ? '–' + d.p : '') : d.pend ? 'Live' : '—'}</b>
-      <small className={tone(d.net)}>{d.w + d.l ? usd(d.net) + (d.pend ? ' · ' + d.pend + ' live' : '') : d.pend ? d.pend + ' pending' : 'no plays'}</small>
+      <small className={tone(d.net)}>{d.w + d.l ? usd(d.net) + (d.pend ? ' · ' + d.pend + ' live' : '') : d.pend ? d.pend + ' live' : d.up ? d.up + ' on deck' : 'no plays'}</small>
     </button>)}
   </div>;
 }

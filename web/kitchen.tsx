@@ -34,6 +34,13 @@ function graded(g: G, finals: Record<string, any>) {
   const m = g.side === 'home' ? hm : -hm;
   return m > 0 ? 'W' : m < 0 ? 'L' : 'P';
 }
+// Boss 12/12 5:45 AM: no fake "pending". A game that hasn't tipped is on deck, not live; a final with no line is no action.
+function notYet(g: any, finals: Record<string, any>): '' | 'up' | 'noaction' {
+  const f = finals[g.sport + ':' + g.eid];
+  if (f && f.home_spread == null) return 'noaction';
+  if (g.start && Date.parse(g.start) > Date.now()) return 'up';
+  return '';
+}
 function Dots({ seq, mode }: { seq?: string; mode: Mode }) {
   const s = String(seq || '').padEnd(10, '-').slice(0, 10).split('');
   return <span className={'kt-dots ' + mode}>{s.map((c, i) => <i key={i} className={c === 'W' ? 'on' : c === '-' ? 'none' : ''} title={c === 'W' ? 'covered the 1H' : c === 'L' ? 'lost the 1H' : c === 'P' ? 'push' : ''} />)}</span>;
@@ -56,7 +63,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const sps = SPORTS.filter(s => sport === 'All' || s === sport);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const dayWord = !day ? '' : day.date === today ? 'TONIGHT · ' + md(day.date).toUpperCase() : md(day.date).toUpperCase();
-  const strip = days.map(d => { const t = { date: d.date, w: 0, l: 0, p: 0, pend: 0, net: 0 }; for (const g of (d.games || []).filter((x: G) => x.side && sps.includes(x.sport))) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++; else t.pend++ } return t });
+  const strip = days.map(d => { const t = { date: d.date, w: 0, l: 0, p: 0, pend: 0, up: 0, net: 0 }; for (const g of (d.games || []).filter((x: G) => x.side && sps.includes(x.sport))) { const r = graded(g, finals); const ny = r ? '' : notYet(g, finals); if (ny) { if (ny === 'up') t.up++; continue } if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++; else t.pend++ } return t });
   const plays: G[] = (day?.games || []).filter((g: G) => sps.includes(g.sport));
   // which analysts picked the team we're betting (spread or ML), by game
   const onSide = (g: G, team: string) => [...new Set<string>((res.picks || []).filter((p: any) => p.date === day?.date && p.sport === g.sport && norm(p.matchup) === norm(g.away + ' at ' + g.home)
@@ -73,8 +80,8 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
     <strong>{Number(t.cov) > 0 ? '+' : ''}{Number(t.cov).toFixed(1)}</strong><small>{Number(t.cov) >= 0 ? 'COVERS 1H BY' : 'LOSES 1H BY'}</small></div> : null;
 
   const box = (sp: string) => {
-    const t = { w: 0, l: 0, pend: 0, net: 0 };
-    for (const g of plays.filter(x => x.sport === sp && x.side)) { const r = graded(g, finals); if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r !== 'P') t.pend++ }
+    const t = { w: 0, l: 0, pend: 0, up: 0, net: 0 };
+    for (const g of plays.filter(x => x.sport === sp && x.side)) { const r = graded(g, finals); const ny = r ? '' : notYet(g, finals); if (ny) { if (ny === 'up') t.up++; continue } if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r !== 'P') t.pend++ }
     return t;
   };
 
@@ -96,7 +103,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
       {sps.map(sp => { const t = box(sp), n = t.w + t.l; return <div key={sp} className="kj-box">
         <span className="sl-sport kj-box-tag">{sp}</span>
         <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : '—'}</b>
-        <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' pending' : 'no plays'}</em>
+        <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' live' : t.up ? t.up + ' on deck' : 'no plays'}</em>
         {n > 0 && <span>1H {t.w}-{t.l}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
       </div> })}
     </div>
