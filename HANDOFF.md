@@ -331,3 +331,8 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
   and posts a 'nightly_clear' alert listing any of Boss's own tickets it voided. Last run summary: settings 'nightly_clear:last'.
 - App: games that haven't tipped show "N on deck", never "pending" or "Live". A final with no line is no action.
 - When daylight saving starts (March), 2 AM CDT = 07:00 UTC: move the cron.
+
+## BADGE TABLES = ALL-TIME + LAST 14 DAYS (Boss 12/13 5:44 AM)
+Every badge report/table (chat, Sit-Down, Monday meeting) shows the long-run record AND the last 14 days side by side, and says which one it is.
+Count each GAME once for a badge's own record; per-analyst tables are labeled as such. App KEY page shows "Last 14 days" under each badge (web/gmkey.tsx last7() now spans 14 days).
+Why: 12/13 Boss saw the bone 5-13 over 7 days while Hova quoted all-time per-analyst numbers (71-38).

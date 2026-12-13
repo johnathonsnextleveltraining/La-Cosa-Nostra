@@ -16,12 +16,12 @@ function Rec({ t }: { t?: Stat }) {
 // Boss 12/9: last 7 days under each badge, and tap the badge to see those games with ✓ / ✕
 const ymd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(d);
 const md = (d: string) => +d.slice(5, 7) + '/' + +d.slice(8, 10);
-function last7(marks: Mark[], k: Kind) { const from = ymd(new Date(Date.now() - 6 * 864e5)); return marks.filter(m => m.k === k && m.date >= from).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0) }
+function last7(marks: Mark[], k: Kind) { const from = ymd(new Date(Date.now() - 13 * 864e5)); return marks.filter(m => m.k === k && m.date >= from).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0) }
 function Week({ rows }: { rows: Mark[] }) {
   const t = { w: 0, l: 0, p: 0, net: 0, n: 0 } as Stat; for (const m of rows) { if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else if (m.result === 'Push') t.p++; t.net += m.net || 0 }
-  if (!t.w && !t.l && !t.p) return <span className="gk-rec gk-week none">Last 7 days: no graded games</span>;
+  if (!t.w && !t.l && !t.p) return <span className="gk-rec gk-week none">Last 14 days: no graded games</span>;
   const pct = Math.round(100 * t.w / Math.max(1, t.w + t.l));
-  return <span className="gk-rec gk-week">Last 7 days: <b>{t.w}-{t.l}{t.p ? '-' + t.p : ''}</b> · {pct}% · <em className={t.net > 0 ? 'green' : t.net < 0 ? 'red' : ''}>{usd(t.net)}</em></span>;
+  return <span className="gk-rec gk-week">Last 14 days: <b>{t.w}-{t.l}{t.p ? '-' + t.p : ''}</b> · {pct}% · <em className={t.net > 0 ? 'green' : t.net < 0 ? 'red' : ''}>{usd(t.net)}</em></span>;
 }
 function Games({ rows }: { rows: Mark[] }) {
   if (!rows.length) return <p className="gk-games-none">No games with this badge the last 7 days.</p>;
@@ -78,7 +78,7 @@ export default function GmKey() {
         <h2>What the symbols mean</h2>
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The zebra is the one exception: it sits on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 7 days.</p>
         <h3 className="gk-h3">Badges</h3>
-        <div className="gk-list">{KIND_ORDER.map(k => { const wk = last7(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 7 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
+        <div className="gk-list">{KIND_ORDER.map(k => { const wk = last7(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
         <p className="gk-note">5+ games together, most money first.</p>
         {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green right now. They’re all still tracked, and one shows up here the day it starts making money.</p>}
