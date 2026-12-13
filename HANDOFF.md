@@ -345,3 +345,10 @@ Why: 12/13 Boss saw the bone 5-13 over 7 days while Hova quoted all-time per-ana
 - Badges are recomputed from the current rules over all history, so the old records change too.
 - Money bag tightening (no Overs, no CBB favorites) NOT applied: waiting on Boss.
 - Badge cache key BADGE_KV in web/adapter.ts includes a rule version: bump it on every badge rule change.
+
+## SHORTLIST RULES (Boss 12/13 6:20 AM, rules:shortlist_20261213)
+- Money bag Overs STAY. Bag unchanged (CBB favorites question still open).
+- Extra signals don't mean extra strength: never rank a play up for having more flames.
+- Keep ranking: lead with Tommy's money on small dogs 0-3.5 (17-8).
+- NBA home dogs: Hova filters the noise; list one only with a real edge (Tommy money + my number agree, no fade flag).
+- Research flag alone never gets a play on the list (2-7). Tommy's money = main door; Hova+Nino = second door on probation.
