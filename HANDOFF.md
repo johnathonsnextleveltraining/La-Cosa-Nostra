@@ -344,3 +344,4 @@ Why: 12/13 Boss saw the bone 5-13 over 7 days while Hova quoted all-time per-ana
 - Big dog badge CUT (17-18, 2-7 last week). Research flag 1 still tracked in the morning flag note.
 - Badges are recomputed from the current rules over all history, so the old records change too.
 - Money bag tightening (no Overs, no CBB favorites) NOT applied: waiting on Boss.
+- Badge cache key BADGE_KV in web/adapter.ts includes a rule version: bump it on every badge rule change.
