@@ -336,3 +336,11 @@ Rule 7a's blanket "no favorite locks" replaced by a favorite whitelist (applies 
 Every badge report/table (chat, Sit-Down, Monday meeting) shows the long-run record AND the last 14 days side by side, and says which one it is.
 Count each GAME once for a badge's own record; per-analyst tables are labeled as such. App KEY page shows "Last 14 days" under each badge (web/gmkey.tsx last7() now spans 14 days).
 Why: 12/13 Boss saw the bone 5-13 over 7 days while Hova quoted all-time per-analyst numbers (71-38).
+
+## BADGE TIGHTENING (Boss 12/13 6:00 AM, research:badge_tendencies_20261213)
+- Bone: CBB/CFB only when the road team is getting points (road dog 31-14, road fav 7-7; 2-6 since 12/6). NBA stays dogs-only, CBB 13+ cut stays.
+- White lion: not when the road team is a 0-3.5 favorite (6-7).
+- MAAC: side picks unchanged; Under badge only when the total is under 150 (26-15 vs 6-10).
+- Big dog badge CUT (17-18, 2-7 last week). Research flag 1 still tracked in the morning flag note.
+- Badges are recomputed from the current rules over all history, so the old records change too.
+- Money bag tightening (no Overs, no CBB favorites) NOT applied: waiting on Boss.

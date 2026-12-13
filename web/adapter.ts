@@ -455,9 +455,11 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Worst Away team on the road 41-19 (68%). White lion on the ROAD team. (Best Away was 32-30 = coin flip, left out; other sports flat.)
   try { const m = slMarks(); for (const [d, rows] of Object.entries<any>(m.den || {})) for (const r of rows || []) {
     // Boss 12/10 "cut the leaks": no bone on a CBB dog getting 13+ (7-14) or on an NBA favorite (12-12)
-    if (r[1] === 'Worst Home' && r[3]) { const ln = lineFor(d, r[0], r[3]); if (ln != null && ((r[0] === 'CBB' && ln >= 13) || (r[0] === 'NBA' && ln < 0))) continue; add(d, r[0], r[3], 'bone') }
-    if (r[0] === 'CBB' && r[1] === 'Best Home' && r[3]) add(d, r[0], r[3], 'wlion');
-    if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2]) add(d, r[0], r[2], 'wlion'); } } catch { }
+    if (r[1] === 'Worst Home' && r[3]) { const ln = lineFor(d, r[0], r[3]); if (ln != null && ((r[0] === 'CBB' && ln >= 13) || (r[0] === 'NBA' && ln < 0) || ((r[0] === 'CBB' || r[0] === 'CFB') && ln <= 0))) continue; add(d, r[0], r[3], 'bone') } // Boss 12/13: CBB/CFB bone only on a road team getting points (road dog 31-14, road fav 7-7, 2-6 since 12/6)
+    // Boss 12/13: no white lion when the road team is a small favorite (0 to 3.5): 6-7
+    const smallFav = (tm: string) => { const ln = lineFor(d, r[0], tm); return ln != null && ln < 0 && ln >= -3.5 };
+    if (r[0] === 'CBB' && r[1] === 'Best Home' && r[3] && !smallFav(r[3])) add(d, r[0], r[3], 'wlion');
+    if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2] && !smallFav(r[2])) add(d, r[0], r[2], 'wlion'); } } catch { }
   // Shortlist
   try { const sl: any = await api('shortlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'short', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch { }
   // Money bag / police car: crews that agree, judged on their last 30 days together in that sport + bet type (like Hot in the Kitchen)
@@ -533,10 +535,10 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         const tot = g.tot; const fin = g.hs != null && g.as != null; const pts = fin ? (g.hs as number) + (g.as as number) : null;
         const ouRes = (side: 'Over' | 'Under') => pts == null || tot == null ? '' : pts === tot ? 'Push' : (pts > tot) === (side === 'Over') ? 'W' : 'L';
         if (ALT.has(nt(g.home)) && !ALT.has(nt(g.away)) && g.sp < 0) add(g.d, 'CBB', g.home, 'alt');
-        if ((g.hc === '13' || g.ac === '13') && tot != null) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'maac', result: r, net: resNet(r) }) }
+        if ((g.hc === '13' || g.ac === '13') && tot != null && tot < 150) { /* Boss 12/13: MAAC Under only on totals under 150 (26-15; 150+ was 6-10) */ const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'maac', result: r, net: resNet(r) }) }
         if (g.hc === '13' && g.sp < 0) add(g.d, 'CBB', g.away, 'maac');
         if ((g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'bso', result: r, net: resNet(r) }) }
-        if (SMALL.has(g.ac) && g.hc !== g.ac && g.sp <= -10.5 && g.sp >= -20 && tot != null && tot >= 140) add(g.d, 'CBB', g.away, 'bigdog');
+        // Boss 12/13: big dog badge CUT (17-18, 2-7 the last week). Research flag 1 still tracked in the morning notes.
       }
       const H = nt(g.home); if (g.sp == null) continue;
       if (H === nt('UT Rio Grande Valley Vaqueros')) { const p = prevOf(g.home, g.d);

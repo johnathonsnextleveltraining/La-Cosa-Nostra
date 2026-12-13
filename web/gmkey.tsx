@@ -29,9 +29,9 @@ function Games({ rows }: { rows: Mark[] }) {
 }
 const MEANS: Record<Kind, string> = {
   lion: 'Apex Predator (King of the Jungle): a Predator on the road. Bet the team with the lion.',
-  wlion: 'Old Lions Den, college basketball road lanes that paid: the road team playing a Den "Best Home" team (44-18 since 11/8) and a Den "Worst Away" team on the road (41-19). Bet the team with the white lion.',
+  wlion: 'Old Lions Den, college basketball road lanes that paid: the road team playing a Den "Best Home" team (44-18 since 11/8) and a Den "Worst Away" team on the road (41-19). Bet the team with the white lion. Boss 12/13: no white lion when the road team is a 0 to 3.5 point favorite (6-7).',
   zebra: 'The zebra IS the Prey (the home team that keeps losing against the spread). Kill the zebra: bet the OTHER team. Record = how betting against the zebra has done.',
-  bone: 'Worst team at home gets fed to the road team. Bet the team with the bone.',
+  bone: 'Worst team at home gets fed to the road team. Bet the team with the bone. Boss 12/13: in college basketball and college football the bone only shows when the road team is getting points (road dogs 31-14, road favorites 7-7).',
   steak: 'Kitchen Oven team on the road. Bet its first half.',
   icepick: 'Kitchen Freezer team on the road. Bet the team with the ice pick in the first half: the home side in college; in the NBA it flipped to the road team (Boss 12/10, the NBA home side went 0-5).',
   short: "Hova's Shortlist play. The ones to stick with.",
@@ -39,7 +39,7 @@ const MEANS: Record<Kind, string> = {
   target: 'Attack (tired legs): small-conference game (Southland, Big Sky, Summit, Big West) where the home team just got back from a road game on 2 days rest or less and the visitor is on the 2nd game of a road trip. 45-23 (66%) the last 3 seasons. Bet the team with the target.',
   tfade: 'Attack (home fade): UTRGV at home as a small favorite, right after covering, or with a total under 145; Northern Colorado at home in non-conference, laying 7+, or right after a 10+ win. Bet the road team with the target.',
   alt: 'Altitude (Boss 12/10, tracking): a mountain home team (Montana St, Weber St, Idaho St, N Colorado, N Arizona, Denver, Southern Utah, Utah Valley, Air Force, Wyoming, New Mexico, Colorado, Colorado St, Utah St, BYU, Utah, Montana) favored at home against a sea-level visitor. 135-106 the last 3 seasons. Bet the home team.',
-  maac: 'MAAC (Boss 12/10, tracking): the Under in any MAAC game (206-164 in conference play, 27-13 non-conference this year), and the road team when a MAAC team is the home favorite (147-178). Bet the side with the snowflake.',
+  maac: 'MAAC (Boss 12/10, tracking): the Under in any MAAC game with a total under 150 (Boss 12/13: under 150 went 26-15, 150+ went 6-10) (206-164 in conference play, 27-13 non-conference this year), and the road team when a MAAC team is the home favorite (147-178). Bet the side with the snowflake.',
   bso: 'Big South Over (Boss 12/10, tracking): any Big South non-conference game goes on the Over. 67-38, it cashed every season, 19-12 this year.',
   bigdog: 'Big dog (Boss 12/10, tracking): a Southland / Big Sky / Summit / Big West team on the road as a 10.5 to 20 point dog in a non-conference game with a total of 140+. 154-101 the last 3 seasons. Only works in those 4 leagues.',
   cop: 'Police car: in each sport + bet type, the crew that lost the most together (ice cold right now: 25% or worse over 8+ games together). Spreads and totals only, no moneylines. If the money bag crew is on the same side, the bag wins. Think twice.',
