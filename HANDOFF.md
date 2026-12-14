@@ -529,3 +529,11 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/14 5:08 PM Boss "use these rules" (rules:kotj_20261215): from 12/15 KOTJ bets ONLY road-dog Predators (36-26) and home Prey that are
   favored or +6.5 or less (53-40). lcn.pp_regrade grades from the morning line (end of build_predator_prey, start of tony_fill, every 15 min).
   App isPlay + lion/zebra badges follow g.grade from 12/15; pass rows show the reason. Pre-12/15 days keep the old rule.
+
+## 12/14 5:18 PM — 🎯 Paulie sweet spot (tpaul)
+- Boss: Paulie at 70-75% tickets = target AND it feeds Big Tony with whatever the badges didn't fill.
+- Qualifier `lcn.paulie_band_ok(sport,market,bets_pct)`: 70 <= bp < 75, CBB/CFB any market, NBA Spread/Total (no NBA ML), no NFL. Exactly 75% left out (16-19, -$958).
+- Record at the cut: 78-45 all time (+$5,036 flat $200 real price), 23-14 last 14 days (+$1,325).
+- `lcn.paulie_band(from)` + lcn_api2 op `paulie_band`; client badge kind `tpaul` (🎯) in adapter badgesAll, display only — NOT in the TGT list sent to lcn_tony.
+- `lcn.tony_fill` step 0 (before Kitchen/KOTJ/splits): Paulie band picks, pregame, one per game Tony isn't on, real price, raw.fill='paulie_band'.
+- gmkey: group "Crew: Uncle Paulie" base 78-45. BADGE_KV badges2:20261214p.

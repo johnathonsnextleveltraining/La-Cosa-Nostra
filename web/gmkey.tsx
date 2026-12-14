@@ -70,6 +70,7 @@ const MEANS: Record<Kind, string> = {
   till: 'Target: Illinois road Over (Boss 12/13): whenever Illinois plays on the road (not a neutral court), bet the Over. 22-9 the last 3 seasons, every season.',
   bso: 'Big South Over (Boss 12/10, tracking): any Big South non-conference game goes on the Over. 67-38, it cashed every season, 19-12 this year.',
   bigdog: 'Big dog (Boss 12/10, tracking): a Southland / Big Sky / Summit / Big West team on the road as a 10.5 to 20 point dog in a non-conference game with a total of 140+. 154-101 the last 3 seasons. Only works in those 4 leagues.',
+  tpaul: 'Target: Paulie sweet spot (Boss 12/14): Uncle Paulie\u2019s side when 70-74% of the tickets are on it. CBB/CFB any bet, NBA spreads/totals. No NFL (3-6), no NBA moneylines (3-5), and exactly 75% is out (16-19). 78-45 all time, 23-14 the last 14 days. Fills Big Tony\u2019s open slots after the badges.',
   cop: 'Police car: in each sport + bet type, the crew that lost the most together (ice cold right now: 25% or worse over 8+ games together). Spreads and totals only, no moneylines. If the money bag crew is on the same side, the bag wins. Think twice.',
 };
 
@@ -83,6 +84,7 @@ const TGT_CONF: { conf: string; items: { k: Kind; base: [number, number] }[] }[]
   { conf: 'Big East', items: [{ k: 'tbeu', base: [120, 101] }, { k: 'txav', base: [22, 12] }, { k: 'tsjr', base: [22, 11] }, { k: 'tbet', base: [16, 8] }] },
   { conf: 'MAAC', items: [{ k: 'tmhf', base: [15, 7] }, { k: 'tmaac', base: [148, 146] }] },
   { conf: 'Summit', items: [{ k: 'tsum', base: [69, 44] }] },
+  { conf: 'Crew: Uncle Paulie', items: [{ k: 'tpaul', base: [78, 45] }] },
   { conf: 'Southland / Big Sky / Summit / Big West', items: [{ k: 'target', base: [45, 23] }, { k: 'tfade', base: [0, 0] }] },
 ];
 const MIN_LIVE = 5;
