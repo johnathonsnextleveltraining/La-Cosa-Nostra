@@ -55,6 +55,9 @@ export default function GetMoney({ data, sport, den, view: pv, setView: psv }: {
 const morning = (n: string) => 'art/morning-' + art[n] + '.webp';
 // Boss 12/14 3:06 PM: looking back, every day of the week gets its own theme for the crew's pics.
 // Sun County Blues · Mon mugshots · Tue mafia · Wed the vault · Thu morning suits · Fri Paid in Full · Sat Numbers Don't Lie. (No 'lounge' set: it has a glow ring.)
+// Boss 12/14 3:20 PM: LAST 7 DAYS = orange jumpsuits (solo cuts from the yard-crew pic). Big Tony isn't in that pic yet -> his mugshot.
+const YARD: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Vinny Rithmm': 'vinny', 'Johnny Biz': 'johnny' };
+const yard = (n: string) => YARD[n] ? 'art/yard-' + YARD[n] + '.webp?v=20261214h' : pic(n);
 const THEME = ['comp', 'jail', 'mafia', 'vault', 'morning', 'pif', 'ndl'];
 const themed = (n: string, date: string) => {
   const t = THEME[new Date(date + 'T12:00:00Z').getUTCDay()];
@@ -102,12 +105,12 @@ export function LastNight({ data, sport, den, days }: { data: any; sport: string
     <div className="gm-bar"><div><span>{multi ? 'LAST 7 DAYS' : yest === offset(data.date, -1) ? 'LAST NIGHT' : 'THAT NIGHT'}</span> <b>{multi ? new Date(span[span.length - 1] + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' – ' + day : day}</b>{sport !== 'All' ? <> · <b>{sport}</b></> : null}</div></div>
     {/* Boss 11/29: last night's Shortlist/Locks/Den/Crew boxes removed — the Get Money tiles up top show last night now */}
     {rows.length ? <Ring extra="gm-strip-last" items={rows} box={(r, cls) => r ? <div key={r.n} role="button" tabIndex={0} onClick={() => !multi && setSheet(r.n)} className={'gm-box ' + (multi ? '' : 'gm-tap ') + cls + (r.n === 'Johnny Biz' ? ' boss' : '')}>
-      <img key={(multi ? 'all' : yest) + r.n} src={multi ? (r.n === 'Johnny Biz' ? BOSSPIC : morning(r.n)) : themed(r.n, yest)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? BOSSPIC : pic(r.n) }} alt="" />
+      <img key={(multi ? 'all' : yest) + r.n} src={multi ? yard(r.n) : themed(r.n, yest)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? BOSSPIC : pic(r.n) }} alt="" />
       <span>{SHORT[r.n]}</span>
       <b>{rec(r.s)}</b>
       <strong className={tone(r.s.net)}>{money(r.s.net)}</strong>
       <small>{r.s.pending ? r.s.pending + ' pending' : 'done'}</small>
-    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src={multi ? BOSSPIC : themed('Johnny Biz', yest)} alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled {multi ? 'in the last 7 days' : 'that night'}{sport !== 'All' ? ' in ' + sport : ''}.</p>}
+    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src={multi ? yard('Johnny Biz') : themed('Johnny Biz', yest)} alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled {multi ? 'in the last 7 days' : 'that night'}{sport !== 'All' ? ' in ' + sport : ''}.</p>}
     {sheet && <AnalystSheet data={data} name={sheet} date={yest} sport={sport} games={null} onClose={() => setSheet('')} />}
   </div>;
 }
