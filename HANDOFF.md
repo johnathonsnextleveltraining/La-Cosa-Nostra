@@ -381,3 +381,9 @@ Plumbing: lcn.ats_games got hrank/arank (AP 1-25, ESPN curatedRank); lcn.load_at
 - **tsec79** — SEC ranked favorite -7 to -9.5 vs an unranked SEC team, any site → the favorite (26-13, every season)
 - **tbhd10** — Big Ten conference home dog +10 or more, any ranks, not neutral → home dog (16-3, every season). This season 0-1 (Minnesota +10.5 v Illinois).
 Already targeted from the same list: tsecm (SEC March Over), tsecf (SEC ranked home fav 7-13.5), tbrr (Big Ten ranked v ranked road). KEY "Targets by conference" lists all of them. BADGE_KV badges2:20261213f.
+
+## 🎯 THE HIT LIST (Boss 12/13 8:50 PM, meeting #4) — replaces the Dog Pound
+"Dog pound: renamed the hit list. short list of 5 picks. 5 top targets: targets need major paulie or vinny money behind It." Cover = Drive "hit list.png" (lion Boss + tiger Vinny hunting, Tommy/Paulie in the tree) → docs/art/banner-hitlist(.webp/-sm), menu icon menu-hitlist.webp (tiger crop).
+- Page/menu/tile "Dog Pound" → "The Hit List". Shortlist still lives at the top of that page.
+- Storage: settings `hitlist:<date>` {date, plays:[{sport,pick,matchup,odds,eid,market Spread|Total,side home|away|over|under,line,target,money}]}; api op 'hitlists'; graded by lcn.grade_hitlist (from ats_games finals by eid), called inside lcn.grade_lists. Fresh record from 12/14. Old dogpound:* rows kept, no longer shown or built.
+- Daily build: max 5, only 🎯 target games, only when Paulie (or Vinny) money is "major" on the same side. Thresholds pending Boss answer — see rules:hitlist_20261213.

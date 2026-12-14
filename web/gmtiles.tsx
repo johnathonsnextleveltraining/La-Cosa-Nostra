@@ -22,7 +22,7 @@ const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); 
 export default function GmTiles({ data, sport, days, den, icons, onOpen }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any }; onOpen?: (page: string, anchor?: string) => void }) {
   const inRange = (d: string) => days.includes(d);
   const [lists, setLists] = useState<{ dog: any[]; short: any[] }>({ dog: [], short: [] });
-  useEffect(() => { let live = true; Promise.all([api('dogpounds'), api('shortlists')]).then(([d, s]) => { if (live) setLists({ dog: Array.isArray(d) ? d : [], short: Array.isArray(s) ? s : [] }) }).catch(() => {}); return () => { live = false } }, [data?.revision, days.join(',')]);
+  useEffect(() => { let live = true; Promise.all([api('hitlists'), api('shortlists')]).then(([d, s]) => { if (live) setLists({ dog: Array.isArray(d) ? d : [], short: Array.isArray(s) ? s : [] }) }).catch(() => {}); return () => { live = false } }, [data?.revision, days.join(',')]);
   const keep = (x: any) => sport === 'All' || x.sport === sport;
   const fromList = (rows: any[]): Rec | null => {
     const ps = rows.filter(x => inRange(x.date)).flatMap(x => x.plays || []).filter(keep); if (!ps.length) return null;
@@ -44,8 +44,8 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   return <><div className="gm-tiles-label">{days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     <Tile icon={icons.locks} name="Crew Locks" r={locks} go={onOpen && (() => onOpen('Locked & Loaded'))} />
     <Tile icon={icons.den} name="King of the Jungle" r={denRec} go={onOpen && (() => onOpen('King of the Jungle'))} />
-    <Tile icon={icons.dog} name="Dog Pound" r={fromList(lists.dog)} go={onOpen && (() => onOpen('Dog Pound'))} />
-    <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={onOpen && (() => onOpen('Dog Pound', 'the-shortlist'))} />
+    <Tile icon={icons.dog} name="The Hit List" r={fromList(lists.dog)} go={onOpen && (() => onOpen('The Hit List'))} />
+    <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={onOpen && (() => onOpen('The Hit List', 'the-shortlist'))} />
     <Tile icon={<KitchenAppliances size={30} />} name="The Kitchen" r={kitRec} go={onOpen && (() => onOpen('Cooking in the Kitchen'))} />
   </div></>;
 }

@@ -150,7 +150,7 @@ export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }
   </div>;
 }
 // Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
-export default function Shortlist({ revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs Tommy Sharp or Hova + Nino on it.', empty = 'No shortlist plays' }: { revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
+export default function Shortlist({ revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs Tommy Sharp’s money on it.', empty = 'No shortlist plays' }: { revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
   const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null), [kit, setKit] = useState<any>(null), [pp, setPp] = useState<any>(null);
   useEffect(() => { let live = true; api('kitchen').then(v => live && setKit(v)).catch(() => { }); api('predprey').then(v => live && setPp(v)).catch(() => { }); return () => { live = false } }, [revision]);
   useEffect(() => { let live = true; fetch('/api/sl-marks').then(r => r.json()).then(v => live && v && !v.error && setMarks(v)).catch(() => { }); return () => { live = false } }, [revision]);
