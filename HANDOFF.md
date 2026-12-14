@@ -482,3 +482,9 @@ Competition #1 is over: Tommy won, Hova got his ass handed to him ("tighten your
 - Data: lcn_api2 op `comp_blocks` {from,to,cut} -> lcn.comp_blocks(f,t,cut). Margin from final scores in lcn.ats_games
   (spread/ML/total). Unmatched games show plain (no flag) until ats_games loads them.
 - Clicking Tommy's reigning-champ card opens the Competition #1 (12/2–12/13) board. Do this for every future champ card.
+
+## 12/14 3:06 PM — Get Money look-back themes (Boss)
+Clicking a past day on Get Money shows the crew in that weekday's theme (web/getmoney.tsx THEME/themed):
+Sun County Blues (comp-*) · Mon mugshots (jail-*) · Tue mafia · Wed vault · Thu morning · Fri pif · Sat ndl.
+No 'lounge' set (glow ring — Boss hates glows). TODAY keeps mugshots + Boss in County Blues. LAST 7 DAYS = morning.
+Ring pics are tall rectangles (3:4), all ring boxes equal size.

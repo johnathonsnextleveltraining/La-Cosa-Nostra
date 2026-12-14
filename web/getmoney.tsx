@@ -107,7 +107,7 @@ export function LastNight({ data, sport, den, days }: { data: any; sport: string
       <b>{rec(r.s)}</b>
       <strong className={tone(r.s.net)}>{money(r.s.net)}</strong>
       <small>{r.s.pending ? r.s.pending + ' pending' : 'done'}</small>
-    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src={BOSSPIC} alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled {multi ? 'in the last 7 days' : 'that night'}{sport !== 'All' ? ' in ' + sport : ''}.</p>}
+    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src={multi ? BOSSPIC : themed('Johnny Biz', yest)} alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled {multi ? 'in the last 7 days' : 'that night'}{sport !== 'All' ? ' in ' + sport : ''}.</p>}
     {sheet && <AnalystSheet data={data} name={sheet} date={yest} sport={sport} games={null} onClose={() => setSheet('')} />}
   </div>;
 }
