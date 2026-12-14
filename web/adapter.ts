@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214m';
+const BADGE_KV = 'badges2:20261214n';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -443,6 +443,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   try { const pp: any = await api('predprey'); const fin: Record<string, any> = {}; for (const f of pp?.recent || []) fin[f.sport + ':' + f.eid] = f;
     const awayCover = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!f || f.hscore == null || f.home_spread == null) return null; const m = -((Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread)); return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
     for (const d of pp?.days || []) for (const g of d.games || []) { if (g.neutral) continue;
+      // Boss 12/14 5:08 PM: from 12/15 the lion / zebra only go up when King of the Jungle actually bets it (road-dog Predator; home Prey favored or +6.5 or less)
+      if (d.date >= '2026-12-15' && g.grade !== 'APEX PREDATOR') continue;
       if (g.away_pp?.tag === 'Predator') add(d.date, g.sport, g.away, 'lion', awayCover(g));
       // Boss 12/9: "we are looking to kill the zebra not be the zebra" — the zebra sits ON the Prey (home team). Bet the OTHER team.
       // (Only exception to the badge-on-the-team-you-bet rule.) Graded as our bet: the road team against the spread.

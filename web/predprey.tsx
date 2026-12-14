@@ -33,11 +33,17 @@ const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en
 
 type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean; cov6?: number | null; rec6?: string | null };
 // G audit 12/14: play/side/grade come from lcn.build_predator_prey (the team King of the Jungle bets, which side, PASS for home side)
-type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP; play?: string; side?: 'away' | 'home'; grade?: string };
+type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP; play?: string; side?: 'away' | 'home'; grade?: string; rule_1215?: string; bet_line?: number };
 type Mode = 'pred' | 'prey';
 type Row = { g: G; side: 'away' | 'home'; team: string; opp: string; pp: PP; play: boolean };
 // Boss 12/7: road side only. Predator on the road or Prey at home = the play (APEX PREDATOR, gold lion); Predator at home / Prey on the road = PASS.
-const isPlay = (side: 'away' | 'home', g: G, mode: Mode) => !!g.neutral || (mode === 'pred' ? side === 'away' : side === 'home');
+const isPlayOld = (side: 'away' | 'home', g: G, mode: Mode) => !!g.neutral || (mode === 'pred' ? side === 'away' : side === 'home');
+// Boss 12/14 5:08 PM (season backtest): from 12/15 the play is whatever lcn.pp_regrade graded — Predator on the road as a DOG (36-26),
+// home Prey faded only when the Prey is favored or a dog of +6.5 or less (53-40). Everything else (and no line yet) = PASS.
+const RULE_1215 = '2026-12-15';
+const isPlay = (side: 'away' | 'home', g: G, mode: Mode, date?: string) => date && date >= RULE_1215
+  ? g.grade === 'APEX PREDATOR' && (mode === 'pred' ? g.side === side : g.side !== side)  // Predator row = we bet that team; Prey row = we bet the other team
+  : isPlayOld(side, g, mode);
 
 // did the team on `side` cover? (null = not final / no line)
 // Boss 12/14: how much the side covered by (team's margin vs the closing spread)
@@ -56,13 +62,13 @@ function covered(g: G, side: 'away' | 'home', finals: Record<string, any>) {
 const betResult = (c: string | null, mode: Mode) => c == null ? null : c === 'P' ? 'P' : mode === 'pred' ? c : (c === 'W' ? 'L' : 'W');
 const money6 = (seq: string, mode: Mode) => seq.split('').reduce((t, c) => { const r = betResult(c, mode); return t + (r === 'W' ? WIN : r === 'L' ? -RISK : 0) }, 0);
 
-function rowsFor(games: G[], mode: Mode, sport: string): Row[] {
+function rowsFor(games: G[], mode: Mode, sport: string, date?: string): Row[] {
   const want = mode === 'pred' ? 'Predator' : 'Prey';
   const out: Row[] = [];
   for (const g of games) {
     if (sport !== 'All' && g.sport !== sport) continue;
-    if (g.away_pp?.tag === want) out.push({ g, side: 'away', team: g.away, opp: g.home, pp: g.away_pp, play: isPlay('away', g, mode) });
-    if (g.home_pp?.tag === want) out.push({ g, side: 'home', team: g.home, opp: g.away, pp: g.home_pp, play: isPlay('home', g, mode) });
+    if (g.away_pp?.tag === want) out.push({ g, side: 'away', team: g.away, opp: g.home, pp: g.away_pp, play: isPlay('away', g, mode, date) });
+    if (g.home_pp?.tag === want) out.push({ g, side: 'home', team: g.home, opp: g.away, pp: g.home_pp, play: isPlay('home', g, mode, date) });
   }
   // Boss 12/1: chronological. Earliest tip on top; same tip -> King of the Jungle first, then the strongest signal.
   return out.sort((a, b) => String(a.g.start).localeCompare(String(b.g.start)) || Number(!!b.pp.den) - Number(!!a.pp.den) || (mode === 'pred' ? (b.pp.pct ?? 0) - (a.pp.pct ?? 0) : (a.pp.pct ?? 0) - (b.pp.pct ?? 0)));
@@ -70,9 +76,9 @@ function rowsFor(games: G[], mode: Mode, sport: string): Row[] {
 
 // Boss 11/30: records per sport on the page (Get Money's tile = Predator + Prey together)
 type Rc = { w: number; l: number; p: number; pend: number; net: number };
-function recOf(games: G[], modes: Mode[], sp: string, finals: Record<string, any>): Rc {
+function recOf(games: G[], modes: Mode[], sp: string, finals: Record<string, any>, date?: string): Rc {
   const t: Rc = { w: 0, l: 0, p: 0, pend: 0, net: 0 };
-  for (const m of modes) for (const r of rowsFor(games, m, sp).filter(x => x.play)) {
+  for (const m of modes) for (const r of rowsFor(games, m, sp, date).filter(x => x.play)) {
     const b = betResult(covered(r.g, r.side, finals), m);
     if (b === 'W') { t.w++; t.net += WIN } else if (b === 'L') { t.l++; t.net -= RISK } else if (b === 'P') t.p++; else t.pend++;
   }
@@ -107,10 +113,10 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const dayWord = !day ? '' : day.date === today ? 'TONIGHT' : md(day.date).toUpperCase();
   // Boss 12/14 5:01 PM: Predators and Prey get SEPARATE records — the strip and boxes follow the PREDATOR / PREY switch, never lumped together
-  const strip = days.map(d => { const r = recOf(d.games || [], [mode], sport, finals); return { date: d.date, ...r } });
-  const rows = rowsFor(day?.games || [], mode, sport);
-  const all = rowsFor(day?.games || [], mode, 'All');
-  const box = (sp: string) => recOf(day?.games || [], [mode], sp, finals);
+  const strip = days.map(d => { const r = recOf(d.games || [], [mode], sport, finals, d.date); return { date: d.date, ...r } });
+  const rows = rowsFor(day?.games || [], mode, sport, day?.date);
+  const all = rowsFor(day?.games || [], mode, 'All', day?.date);
+  const box = (sp: string) => recOf(day?.games || [], [mode], sp, finals, day?.date);
 
   return <div className={'kj ' + mode}>
     <div className="kj-switches">
@@ -141,10 +147,10 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
       const g = day?.games || [];
       const allDays = days.filter(d => !day || d.date <= day.date);
       const row = (sp: string) => {
-        const pr = recOf(g, ['pred'], sp, finals), py = recOf(g, ['prey'], sp, finals);
+        const pr = recOf(g, ['pred'], sp, finals, day?.date), py = recOf(g, ['prey'], sp, finals, day?.date);
         const z = { w: 0, l: 0, p: 0, pend: 0, net: 0 } as Rc;
-        const atPr = allDays.reduce((t, d) => add(t, recOf(d.games || [], ['pred'], sp, finals)), { ...z });
-        const atPy = allDays.reduce((t, d) => add(t, recOf(d.games || [], ['prey'], sp, finals)), { ...z });
+        const atPr = allDays.reduce((t, d) => add(t, recOf(d.games || [], ['pred'], sp, finals, d.date)), { ...z });
+        const atPy = allDays.reduce((t, d) => add(t, recOf(d.games || [], ['prey'], sp, finals, d.date)), { ...z });
         return <tr key={sp} className={sport === sp ? 'sel' : ''}><th>{sp === 'All' ? 'ALL' : sp}</th><RecCell r={pr} /><RecCell r={py} /><RecCell r={{ ...atPr, pend: 0 }} /><RecCell r={{ ...atPy, pend: 0 }} /></tr>;
       };
       return <table className="kj-recs">
@@ -155,7 +161,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
 
     <div className="kj-list-head">
       <h3>{mode === 'pred' ? 'Predators on the hunt' : 'Prey on the menu'} <span>{dayWord}{day?.date && day.date === today ? ' · ' + md(day.date).toUpperCase() : ''}</span></h3>
-      <small>{mode === 'pred' ? 'Bet them on the road' : 'Bet against them at home'} · home-side games are a pass · last 6 games · money at $200 a game</small>
+      <small>{day?.date && day.date >= RULE_1215 ? (mode === 'pred' ? 'Bet them on the road ONLY when they get points' : 'Fade them at home ONLY when they\'re favored or a dog of +6.5 or less') : (mode === 'pred' ? 'Bet them on the road' : 'Bet against them at home')} · everything else is a pass · last 6 games · money at $200 a game</small>
     </div>
     <div className="kj-list">
       {rows.map(r => {
@@ -173,6 +179,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
             <span className="kj-at">{word}</span>
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} d={day?.date} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
             <Dots seq={r.pp.last6} mode={mode} />
+            {day?.date && day.date >= RULE_1215 && r.g.rule_1215 ? <small className={'kj-why ' + (r.play ? 'go' : 'pass')}>{r.play ? '✅ ' : '⛔ '}{r.g.rule_1215}</small> : null}
             {(() => { const xs = other(day?.date || '', r.g.sport, r.g.eid, String(r.g.play || ''), 'King of the Jungle'); return xs.length ? <span className="xlist-warn">⚠️ {xs.map(x => x.list + ' is on ' + shortTeam(x.team)).join(' · ')}: the OTHER side{!r.play ? ' (this one is a pass here)' : ''}</span> : null })()}
           </div>
           {/* Boss 12/1: big number = how much they beat (Predator) / miss (Prey) the spread by, avg of the last 6 */}
@@ -181,7 +188,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
             <small>{mode === 'pred' ? 'COVERS BY' : 'LOSES ATS BY'}</small>
           </div>}
           <div className="kj-right">
-            {!r.play && <span className="kj-caution" title="Not a play tonight">⚠️</span>}
+            {!r.play && <span className="kj-caution" title={r.g.rule_1215 || 'Not a play tonight'}>⚠️</span>}
             <em className={'kj-m6 ' + tone(m6)}>{usd(m6)}</em>
             <strong className="kj-rec6">{r.pp.rec6 || ''}</strong>
             <small>last 6{r.pp.ats ? ' · season ' + r.pp.ats : ''}</small>
@@ -205,7 +212,7 @@ export function usePredPreyRecord(day: string | string[], sport: string, revisio
     const want = new Set(Array.isArray(day) ? day : [day]);
     const finals: Record<string, any> = {}; for (const f of res.recent || []) finals[f.sport + ':' + f.eid] = f;
     const ds = (res.days || []).filter((x: any) => want.has(x.date)); if (!ds.length) return null;
-    const rs = ds.flatMap((d: any) => [...rowsFor(d.games || [], 'pred', sport).filter(r => r.play).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport).filter(r => r.play).map(r => ['prey', r] as const)]);
+    const rs = ds.flatMap((d: any) => [...rowsFor(d.games || [], 'pred', sport, d.date).filter(r => r.play).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport, d.date).filter(r => r.play).map(r => ['prey', r] as const)]);
     if (!rs.length) return null;
     const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
     for (const [m, r] of rs) {

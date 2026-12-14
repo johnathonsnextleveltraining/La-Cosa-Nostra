@@ -526,3 +526,6 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - lcn.build_sp_picks: both abbreviations must match; one-abbreviation match only if exactly one game fits (12/12 LOU/ORU was a real cross-match); counts real inserts.
 - OPEN: Boss hasn't said if Hova can lock CBB totals. CFB shortlist gate vs written CFB rule left as is (bowls only).
 - 12/14 5:01 PM Boss: King of the Jungle records split — boxes + day strip follow the PREDATOR/PREY switch; table = Predator/Prey that day + Predator/Prey all time (no combined column).
+- 12/14 5:08 PM Boss "use these rules" (rules:kotj_20261215): from 12/15 KOTJ bets ONLY road-dog Predators (36-26) and home Prey that are
+  favored or +6.5 or less (53-40). lcn.pp_regrade grades from the morning line (end of build_predator_prey, start of tony_fill, every 15 min).
+  App isPlay + lion/zebra badges follow g.grade from 12/15; pass rows show the reason. Pre-12/15 days keep the old rule.
