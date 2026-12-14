@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
 import { DayStrip, SportTag } from './daystrip.tsx';
-import KitchenTotals from './kitchen-totals.tsx';
 
 const SPORTS = ['CBB', 'NBA'];
 const RISK = 20000, WIN = Math.round(20000 * 100 / 110);
@@ -87,17 +86,14 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
 
   return <div className={'kt ' + mode}>
     <div className="kj-switches">
-      <div className="kj-switch" role="tablist" aria-label="First half or totals">
-        <button role="tab" aria-selected={bet === 'h1'} className={'bet-h1' + (bet === 'h1' ? ' on' : '')} onClick={() => setBet('h1')}>1H SPREADS</button>
-        <button role="tab" aria-selected={bet === 'tot'} className={'bet-tot' + (bet === 'tot' ? ' on' : '')} onClick={() => setBet('tot')}>TOTALS</button>
-      </div>
+      {/* Boss 12/13 10:09 PM: Kitchen TOTALS killed (15-20, nothing held up). 1H spreads only. */}
       <div className="kj-switch" role="tablist" aria-label="Oven or Freezer">
         <button role="tab" aria-selected={mode === 'oven'} className={'oven' + (mode === 'oven' ? ' on' : '')} onClick={() => setMode('oven')}>🔥 THE OVEN</button>
         <button role="tab" aria-selected={mode === 'freezer'} className={'freezer' + (mode === 'freezer' ? ' on' : '')} onClick={() => setMode('freezer')}>🧊 THE FREEZER</button>
       </div>
     </div>
 
-    {bet === 'tot' ? <KitchenTotals sport={sport} revision={revision} mode={mode} sel={sel} onSel={setSel} /> : <>
+    {bet !== 'h1' ? null : <>
     <DayStrip days={strip} sel={day?.date || ''} onSel={setSel} />
     <div className="kt-boxes">
       {sps.map(sp => { const t = box(sp), n = t.w + t.l; return <div key={sp} className="kj-box">

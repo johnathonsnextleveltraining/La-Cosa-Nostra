@@ -411,3 +411,6 @@ Rank greens first, then reds, then by the target's 3-yr %. Art: art/target-green
 - CBB small dog 0-3.5 off 2+ ATS losses: NOT used (failed backtest 413-411).
 - Morning notes: NBA road favorite off 2+ covers = lean line (rules:streak_badges_20261213).
 - BADGE_KV badges2:20261213g.
+
+## KITCHEN TOTALS KILLED (Boss 12/13 10:09 PM: "kill it")
+15-20 since 12/8; only pattern (CBB Unders 140-149.5, 8-3) did not hold in 3 yrs of ACC/B1G/SEC data. Removed the TOTALS tab from the Kitchen page (1H spreads only), auto_grade no longer calls lcn.build_kitchen_totals, and the morning run SKIPS build_kitchen_totals. kitchen_totals:* rows kept, not shown. Real totals plays = the 🎯 targets.
