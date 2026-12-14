@@ -387,3 +387,12 @@ Already targeted from the same list: tsecm (SEC March Over), tsecf (SEC ranked h
 - Page/menu/tile "Dog Pound" → "The Hit List". Shortlist still lives at the top of that page.
 - Storage: settings `hitlist:<date>` {date, plays:[{sport,pick,matchup,odds,eid,market Spread|Total,side home|away|over|under,line,target,money}]}; api op 'hitlists'; graded by lcn.grade_hitlist (from ats_games finals by eid), called inside lcn.grade_lists. Fresh record from 12/14. Old dogpound:* rows kept, no longer shown or built.
 - Daily build: max 5, only 🎯 target games, only when Paulie (or Vinny) money is "major" on the same side. Thresholds pending Boss answer — see rules:hitlist_20261213.
+
+## HIT LIST PAGE LAYOUT (Boss 12/13 9:07 PM)
+1. Desktop cover shows the WHOLE hunting picture ('The Hit List' added to the shell-full list).
+2. Shortlist top: Nino's square "building the short list.png" (art/sl-building.webp) on the left half, the five sport circles on the right (Shortlist prop photo).
+3. Under every ✓/✕: how much the bet won/lost by (cover margin; totals = distance from the number), from ats_games via op sl_extras.
+4. Locks badge REMOVED from Shortlist rows. Each row shows 💰 Tommy's money % (his pick on that game, spread first then ML; "on the other side" if he's against us) and 🎟 Paulie's tickets % on our side (from raw.money_pct / raw.bets_pct of Sharp Syndicate / Paulie Publix picks). NOTE the api layer renames analysts to "Tommy Sharp" / "Uncle Paulie".
+5. Orange-jumpsuit crew (art/yard-crew.webp) between the Shortlist and the Hit List.
+6. Hit List uses the same running calendar boxes.
+7. Hit List circles are by CONFERENCE (groupBy="conf", plays need x.conf = 'ACC'|'Big Ten'|'SEC'|'Summit'|'MAAC'). Logos from Boss: art/conf-*.webp. Still missing logos: Southland, Big Sky, Big West (tired-legs target, UTRGV/N Colorado fade).
