@@ -1,7 +1,7 @@
 // Boss 12/1: The Competition (12/2-12/15). 35 picks a day: 15 Coin Flips $100, 15 High Confidence $200, 5 Locks $300.
 import { useEffect, useState } from 'react';
 import { api } from './adapter.ts';
-import { crew, art } from '../src/lib/engine.ts';
+import { compCrew as crew, art } from '../src/lib/engine.ts';
 import { R as RT } from './ranks.tsx';
 
 const TIERS = [['lock', 'LOCKS', '$300'], ['high', 'HIGH CONFIDENCE', '$200'], ['coin', 'COIN FLIPS', '$100']] as const;

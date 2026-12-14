@@ -18,7 +18,7 @@ const md = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', 
 const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 type Mode = 'oven' | 'freezer';
 // Boss 12/7: crew faces in the striped jumpsuits (lineup portraits) under the team we're betting
-const JAIL: Record<string, string> = { 'Hova Da God': 'hova', "G' Money": 'g', 'Nino Brown': 'nino-diesel', 'Paulie Publix': 'paulie', 'Rithmm': 'rithmm', 'Sharp Syndicate': 'sharps' };
+const JAIL: Record<string, string> = { 'Hova Da God': 'hova', "G' Money": 'g', 'Nino Brown': 'nino-diesel', 'Paulie Publix': 'paulie', 'Rithmm': 'vinny', 'Big Tony': 'rithmm', 'Sharp Syndicate': 'sharps' };
 const norm = (t: string) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function Crew({ names }: { names: string[] }) {
   if (!names.length) return <small className="kt-crew-none">No crew on this side</small>;

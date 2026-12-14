@@ -14,8 +14,8 @@ const blank = (): Rec => ({ w: 0, l: 0, p: 0, pend: 0, net: 0, risk: 0 });
 const add = (r: Rec, x: any) => { const res = String(x.result || ''); if (res === 'W') r.w++; else if (res === 'L') r.l++; else if (/^push$/i.test(res)) r.p++; else { r.pend++; return } r.net += Number(x.net_cents) || 0; r.risk += 20000 };
 
 
-const SQK: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Vinny Rithmm': 'rithmm', 'Johnny Biz': 'johnny' };
-const SHORTN: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Johnny Biz': 'Boss' };
+const SQK: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Vinny Rithmm': 'vinny', 'Big Tony': 'rithmm', 'Johnny Biz': 'johnny' };
+const SHORTN: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Big Tony': 'Big Tony', 'Johnny Biz': 'Boss' };
 // Boss 12/5: one flame per signal on a Shortlist / Dog Pound play (play.signals = ['Tommy short dog', ...]).
 const sigs = (x: any): string[] => Array.isArray(x?.signals) ? x.signals.filter(Boolean).map(String) : [];
 const teamOf = (pick: string) => /\b(over|under)\b/i.test(pick) ? '' : String(pick).replace(/\s+ML$/i, '').replace(/\s+[+-]?\d+(?:\.\d+)?\s*$/, '').replace(/\s+PK$/i, '').trim();

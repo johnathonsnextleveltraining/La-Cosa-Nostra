@@ -173,7 +173,7 @@ async function ledger(q: Record<string, string>) {
   return { count: rows.length, summary: sum, rows: rows.slice(page * 50, page * 50 + 50).map(p => ({ ...p, lock: lockIds.has(p.id), research: res.get(p.id) || null, form: form(p) })) };
 }
 // Boss 11/23 "Numbers Don't Lie": crew dashboard built from the cached book (live grades included).
-const NDL_CREW = ['Hova Da God', 'Nino Brown', "G' Money", 'Tommy Sharp', 'Uncle Paulie', 'Vinny Rithmm'];
+const NDL_CREW = ['Hova Da God', 'Nino Brown', "G' Money", 'Tommy Sharp', 'Uncle Paulie', 'Big Tony'];
 function ndlLane(p: any): string | null {
   const pk = String(p.pick || '');
   if (p.market === 'Total') return /^over/i.test(pk) ? 'Over' : /^under/i.test(pk) ? 'Under' : null;

@@ -427,3 +427,10 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 - 12/14 7:34 AM (ride the wave): steak also = CBB team ABOVE .500 (going in) that covered its last 3, now a ROAD FAVORITE (3-yr 125-97 every season, this yr 18-10). BADGE_KV badges2:20261214b.
 - 12/14 7:41 AM: "steak is dead" — all three streak-predator spots (CBB neutral dog off 2 covers, CBB winning road fav off 3 covers, NBA road fav off 2 covers) now show the 🐯 TIGER (art/icon-tiger.webp, Boss's tiger head). Internal kind key is still 'steak' so the record carries; display name "Tiger: streak predator". BADGE_KV badges2:20261214c.
 - 12/14 7:43 AM: the tiger badge is named "Tiger: ATS Killer" (never "streak predator"/steak). BADGE_KV badges2:20261214d.
+
+## 🐻 BIG TONY REPLACES VINNY (Boss 12/14 7:57 + 8:04 AM, `rules:big_tony_20261214`)
+"Vinny's record is Vinny's record!!! Tony starts a fresh new person." Vinny Rithmm is dead from 12/14. His picks stay in the book as analyst 'Rithmm' (shown as Vinny Rithmm), frozen, never merged. Everything learned from him stays on file.
+- Big Tony (grizzly) = NEW analyst, book name 'Big Tony', fresh record from 12/14. He sits in Vinny's seat: engine.ts `crew`, NDL_CREW, Get Money seat p5, Numbers, Shortlist, Kitchen, Paid in Full.
+- Art: Nino redrew 41 files keeping the old names, so art key 'rithmm' (rithmm.webp, jail-/mafia-/baby-/lounge-/morning-/vault-/paid-/pif-/ndl-rithmm, duos/losers *-rithmm) = TONY. Vinny's tiger art is kept as *-vinny.webp (art key 'vinny') for his history (Ledger, Kitchen history).
+- The Competition (12/2-12/15) keeps the original six incl. Vinny (`compCrew` in engine.ts).
+- PENDING: how Big Tony's card gets built. Never invent Tony picks.
