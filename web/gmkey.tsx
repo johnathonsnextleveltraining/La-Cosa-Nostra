@@ -52,6 +52,40 @@ const MEANS: Record<Kind, string> = {
   bigdog: 'Big dog (Boss 12/10, tracking): a Southland / Big Sky / Summit / Big West team on the road as a 10.5 to 20 point dog in a non-conference game with a total of 140+. 154-101 the last 3 seasons. Only works in those 4 leagues.',
   cop: 'Police car: in each sport + bet type, the crew that lost the most together (ice cold right now: 25% or worse over 8+ games together). Spreads and totals only, no moneylines. If the money bag crew is on the same side, the bag wins. Think twice.',
 };
+
+// Boss 12/13 8:22 PM: "separate these targets by conference so we can see which conferences are keeping the trends we are searching for
+// and which ones are going against the last three years". 3-yr = the research baseline (ATS / O-U vs ESPN close); This season = live badge record.
+const TGT_CONF: { conf: string; items: { k: Kind; base: [number, number] }[] }[] = [
+  { conf: 'ACC', items: [{ k: 'tacc', base: [43, 29] }] },
+  { conf: 'Big Ten', items: [{ k: 'tbrr', base: [23, 7] }, { k: 'tbhd', base: [24, 10] }] },
+  { conf: 'SEC', items: [{ k: 'tsecf', base: [42, 20] }, { k: 'tsecm', base: [76, 35] }] },
+  { conf: 'MAAC', items: [{ k: 'tmhf', base: [15, 7] }, { k: 'tmaac', base: [148, 146] }] },
+  { conf: 'Summit', items: [{ k: 'tsum', base: [69, 44] }] },
+  { conf: 'Southland / Big Sky / Summit / Big West', items: [{ k: 'target', base: [45, 23] }] },
+];
+const MIN_LIVE = 5;
+function verdict(base: [number, number], t?: { w: number; l: number }) {
+  const n = t ? t.w + t.l : 0; if (n < MIN_LIVE) return { cls: 'wait', txt: n ? `Too early (${n} game${n > 1 ? 's' : ''})` : 'No games yet' };
+  const bp = base[0] / (base[0] + base[1]), lp = (t as any).w / n;
+  if (lp >= bp - 0.05) return { cls: 'hold', txt: 'Keeping the trend' };
+  if (lp >= 0.5) return { cls: 'cool', txt: 'Cooling' };
+  return { cls: 'against', txt: 'Going against it' };
+}
+const rec = (w: number, l: number) => `${w}-${l}${w + l ? ' (' + Math.round(100 * w / (w + l)) + '%)' : ''}`;
+function TargetsByConf({ stats, marks }: { stats: Record<string, Stat>; marks: Mark[] }) {
+  return <div className="tc-wrap">{TGT_CONF.map(c => {
+    const live = c.items.reduce((a, it) => { const t = stats[it.k]; return { w: a.w + (t?.w || 0), l: a.l + (t?.l || 0) } }, { w: 0, l: 0 });
+    const base = c.items.reduce((a, it) => [a[0] + it.base[0], a[1] + it.base[1]] as [number, number], [0, 0] as [number, number]);
+    const v = verdict(base, live);
+    return <div key={c.conf} className="tc-conf">
+      <div className="tc-head"><b>{c.conf}</b><span className={'tc-v ' + v.cls}>{v.txt}</span></div>
+      <div className="tc-grid tc-labels"><span>🎯 Target</span><span>3 years</span><span>This season</span><span>Last 14 days</span></div>
+      {c.items.map(it => { const t = stats[it.k]; const wk = last7(marks, it.k); let w = 0, l = 0; for (const m of wk) { if (m.result === 'W') w++; else if (m.result === 'L') l++ }
+        const iv = verdict(it.base, t);
+        return <div key={it.k} className="tc-grid tc-row"><span>{BADGE_INFO[it.k].name.replace(/^Target: /, '')}<i className={'tc-v sm ' + iv.cls}>{iv.txt}</i></span><span>{rec(it.base[0], it.base[1])}</span><span className={iv.cls}>{t ? rec(t.w, t.l) : '0-0'}</span><span>{rec(w, l)}</span></div> })}
+    </div> })}</div>;
+}
+
 const OTHER: { icon: any; name: string; means: string }[] = [
   { icon: <span className="gk-emoji">👑</span>, name: 'Gold crown + BOSS', means: 'Your ticket is on this side.' },
   { icon: <span className="gk-faces">{img('art/jail-hova.webp')}{img('art/jail-nino-diesel.webp')}</span>, name: 'Mugshots', means: 'Which analysts are on that side. Tap an analyst up top to see all their picks.' },
@@ -85,6 +119,9 @@ export default function GmKey() {
         <span className="eyebrow">GET MONEY</span>
         <h2>What the symbols mean</h2>
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The zebra is the one exception: it sits on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 7 days.</p>
+        <h3 className="gk-h3">🎯 Targets by conference</h3>
+        <p className="gk-note">Is each conference still doing what it did the last 3 years? Keeping the trend = within 5 points of its 3-year rate. Needs {MIN_LIVE}+ games this season before it gets a verdict.</p>
+        <TargetsByConf stats={stats} marks={marks} />
         <h3 className="gk-h3">Badges</h3>
         <div className="gk-list">{KIND_ORDER.map(k => { const wk = last7(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>

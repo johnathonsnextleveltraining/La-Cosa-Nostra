@@ -1103,10 +1103,27 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gm-mark-col{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:38px}
 .gm-by{font-size:12px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
 .gm-by.green{color:#a4ef75}.gm-by.red{color:#ff6666}
+
+/* Boss 12/13: 🎯 targets by conference (no glows) */
+.tc-wrap{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px}
+.tc-conf{border:1px solid #262c34;border-radius:8px;padding:8px 10px;background:#14181d}
+.tc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.tc-head b{font-size:14px;color:#f1d27a}
+.tc-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px;align-items:center;font-size:12px}
+.tc-labels{color:#6f7884;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding:2px 0;border-bottom:1px solid #262c34}
+.tc-row{padding:6px 0;border-bottom:1px solid #1d2229;color:#c9ced6}
+.tc-row:last-child{border-bottom:0}
+.tc-row span:first-child{color:#eee;display:flex;flex-direction:column;gap:2px}
+.tc-v{font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;background:#262c34;color:#a9b1bc;font-style:normal}
+.tc-v.sm{font-size:10px;padding:1px 6px;align-self:flex-start}
+.tc-v.hold,.tc-row .hold{color:#7cc9a6}.tc-v.hold{background:#16362a}
+.tc-v.cool,.tc-row .cool{color:#f1d27a}.tc-v.cool{background:#3a3216}
+.tc-v.against,.tc-row .against{color:#ed8c8c}.tc-v.against{background:#3d1c1c}
+.tc-row .wait{color:#c9ced6}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=f3266a20"></script>
+<script src="app.js?v=0b6a87dd"></script>
 </body>
 </html>
