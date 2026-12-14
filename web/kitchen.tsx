@@ -3,6 +3,7 @@
 // FREEZER = teams getting killed in the 1H over their last 10 (bet against them in the 1H).
 // CBB = small conferences only; NBA = everybody. Kill switch: Oven out after 3 straight 1H losses, Freezer out after 3 straight 1H covers.
 // 1H line = half the closing full-game spread (estimate; real 1H lines aren't stored). Built daily by lcn.build_kitchen -> kitchen:<date>.
+import { MgN } from './margin.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
@@ -139,7 +140,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
             {cooking && <span className="kt-steak-inline" role="img" aria-label="Cooking: bet this team's first half" title="Cooking: bet this team's first half">🔥</span>}
             {chilled && <img className="kt-steak-inline" src="art/icon-icepick.webp" alt="Ice pick: Freezer team on the road, bet the home team" title="Ice pick: Freezer team on the road, bet the home team" />}
             <strong className="kt-play">{g.play ? g.play + ' (full game)' : 'PASS'}</strong>
-            {r && <span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>}
+            {r && <span className="mg-col"><span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>{(() => { const f = finals[g.sport + ':' + g.eid]; if (!f || f.home_spread == null) return null; const hm = (Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread); return <MgN m={g.side === 'home' ? hm : -hm} result={r === 'P' ? 'Push' : r} /> })()}</span>}
           </div>
         </div>;
       })}

@@ -1,5 +1,6 @@
 // Boss 12/9: KEY button next to the Get Money bookie picture — every symbol, what it means, and (for the badges) how it cashes:
 // winning % + money at $200 a play, for each badge and for every combination of badges that has landed on the same team the same day.
+import { Mg, MgN } from './margin.tsx';
 import { useState } from 'react';
 import { KitchenAppliances } from './kitchen.tsx';
 import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, type Kind, type Stat, type Mark } from './badges.ts';
@@ -25,7 +26,7 @@ function Week({ rows }: { rows: Mark[] }) {
 }
 function Games({ rows }: { rows: Mark[] }) {
   if (!rows.length) return <p className="gk-games-none">No games with this badge the last 7 days.</p>;
-  return <div className="gk-games">{rows.map((m, i) => <div key={i} className="gk-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt">{m.k === 'zebra' || m.k === 'trap' ? 'Fade ' + m.name : (m.pick || m.name)}</span><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : m.date < ymd(new Date()) ? '–' : '•'}</span><span className={'gk-gn ' + (m.net > 0 ? 'green' : m.net < 0 ? 'red' : '')}>{m.result ? usd(m.net || 0) : m.date < ymd(new Date()) ? 'no line' : 'pending'}</span></div>)}</div>;
+  return <div className="gk-games">{rows.map((m, i) => <div key={i} className="gk-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt">{m.k === 'zebra' || m.k === 'trap' ? 'Fade ' + m.name : (m.pick || m.name)}</span><span className="mg-col"><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : m.date < ymd(new Date()) ? '–' : '•'}</span><MgN m={m.mg} result={m.result} /></span><span className={'gk-gn ' + (m.net > 0 ? 'green' : m.net < 0 ? 'red' : '')}>{m.result ? usd(m.net || 0) : m.date < ymd(new Date()) ? 'no line' : 'pending'}</span></div>)}</div>;
 }
 const MEANS: Record<Kind, string> = {
   lion: 'Apex Predator (King of the Jungle): a Predator on the road. Bet the team with the lion.',

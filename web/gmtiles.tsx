@@ -1,5 +1,6 @@
 // Boss 11/29: Get Money tiles above the sports menu: Locks, Lions Den, Dog Pound, Shortlist.
 // Boss 12/4: the tiles follow the Get Money date strip: one day, or the running 7 days.
+import { Mg, MgN } from './margin.tsx';
 import { useEffect, useState } from 'react';
 import { api } from './adapter.ts';
 import { usePredPreyRecord } from './predprey.tsx';
@@ -26,7 +27,7 @@ function WlionGames({ marks, onClose, k = 'wlion', title = 'White Lion', note = 
     <span className="eyebrow">GET MONEY</span><h2>{title} · last 7 days</h2>
     <p className="gk-note"><b className={t.w > t.l ? 'green' : t.l > t.w ? 'red' : ''}>{t.w}-{t.l}</b> · {usd(t.net)} at $200 a play. {note}</p>
     {!rows.length ? <p className="gk-games-none">No {title.toLowerCase()} games the last 7 days.</p> : <div className="gk-games wl-games">{rows.map((m: any, i: number) => { const g: any = game(m); const away = g && nt2(g[2]) === nt2(m.name); const opp = g ? (away ? '@ ' + g[3] : 'vs ' + g[2]) : ''; const ln = g && g[6] != null && g[6] !== '' ? (away ? -Number(g[6]) : Number(g[6])) : null; const fin = g && g[4] != null ? (away ? g[4] + '-' + g[5] : g[5] + '-' + g[4]) : '';
-      return <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt"><b>{m.name}{ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''}</b>{opp ? <small> {opp}{fin ? ' · ' + fin : ''}</small> : null}</span><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><span className={'gk-gn ' + ((m.net || 0) > 0 ? 'green' : (m.net || 0) < 0 ? 'red' : '')}>{m.result ? usd(Number(m.net) || 0) : 'Pending'}</span></div> })}</div>}
+      return <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt"><b>{m.name}{ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''}</b>{opp ? <small> {opp}{fin ? ' · ' + fin : ''}</small> : null}</span><span className="mg-col"><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><MgN m={m.mg} result={m.result} /></span><span className={'gk-gn ' + ((m.net || 0) > 0 ? 'green' : (m.net || 0) < 0 ? 'red' : '')}>{m.result ? usd(Number(m.net) || 0) : 'Pending'}</span></div> })}</div>}
   </div></div>;
 }
 function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; go?: () => void }) {

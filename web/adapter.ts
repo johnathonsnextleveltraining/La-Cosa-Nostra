@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214k';
+const BADGE_KV = 'badges2:20261214m';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -428,9 +428,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   for (const p of all) { if (!['W', 'L', 'Push'].includes(p.result) || p.analyst === 'Johnny Biz') continue; const nm = p.market === 'Total' ? nt(p.pick) : p.market === 'Spread' ? nt(sideOf(p)) : ''; if (!nm) continue; const k = p.date + '|' + p.sport + '|' + nm; if (!proxy.has(k)) proxy.set(k, p.result) }
   // Boss 12/9 "how are games in the past still pending": grade every team badge off the real final score + closing spread (lcn.ats_games),
   // the crew's own pick on that team is only the fallback now (it left games ungraded when nobody on the crew was on that team).
-  const ats = new Map<string, string>();
+  const ats = new Map<string, string>(); const atsM = new Map<string, number>(); /* Boss 12/14: cover margin under every ✓/✕ */
   let atsRows: any[] = [];
-  try { const rows: any[] = await api('ats_final', { from: offset(today(), -60) }); atsRows = rows || []; for (const [d, sp, aw, hm, as_, hs, hsp] of rows || []) { if (hsp == null || hsp === '') continue; const m = (Number(hs) - Number(as_)) + Number(hsp); const h = m > 0 ? 'W' : m < 0 ? 'L' : 'Push', a = m > 0 ? 'L' : m < 0 ? 'W' : 'Push'; ats.set(d + '|' + sp + '|' + nt(hm), h); ats.set(d + '|' + sp + '|' + nt(aw), a) } } catch { }
+  try { const rows: any[] = await api('ats_final', { from: offset(today(), -60) }); atsRows = rows || []; for (const [d, sp, aw, hm, as_, hs, hsp] of rows || []) { if (hsp == null || hsp === '') continue; const m = (Number(hs) - Number(as_)) + Number(hsp); const h = m > 0 ? 'W' : m < 0 ? 'L' : 'Push', a = m > 0 ? 'L' : m < 0 ? 'W' : 'Push'; ats.set(d + '|' + sp + '|' + nt(hm), h); ats.set(d + '|' + sp + '|' + nt(aw), a); atsM.set(d + '|' + sp + '|' + nt(hm), m); atsM.set(d + '|' + sp + '|' + nt(aw), -m) } } catch { }
   // team's own spread for a date (finals from ats_final, tonight from ESPN) -- used by the bone leak cut
   const lineMap = new Map<string, number>();
   for (const [d, sp, aw, hm, , , hsp] of atsRows) { if (hsp == null || hsp === '') continue; lineMap.set(d + '|' + sp + '|' + nt(hm), Number(hsp)); lineMap.set(d + '|' + sp + '|' + nt(aw), -Number(hsp)) }
@@ -672,5 +672,6 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     if (out.length && getPass() && (() => { try { return sessionStorage.getItem('tony-sent') !== sk } catch { return true } })()) {
       fetch(SB + '/rest/v1/rpc/lcn_tony', { method: 'POST', cache: 'no-store', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: getPass(), d: td, plays: out }) })
         .then(r => r.ok && (() => { try { sessionStorage.setItem('tony-sent', sk) } catch { } })()).catch(() => { }) } } catch { }
+  for (const m of final) { const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null && !/^(Over|Under) /.test(m.name)) m.mg = ['zebra', 'trap', 'cop'].includes(m.k) ? -v : v }
   return { marks: final, stats };
 }

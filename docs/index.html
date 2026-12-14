@@ -1181,10 +1181,30 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .comp-title-champ small{display:block;font-size:10px;letter-spacing:.12em;color:#d4ac55;font-weight:800}
 .comp-title-champ b{display:block;font-size:20px;font-weight:900;color:#f1ece0;white-space:nowrap}
 @media(max-width:600px){.comp-title-champ img{height:78px;width:78px}.comp-title-champ b{font-size:15px}}
+/* Boss 12/14 12:00 PM: won/lost-by margin under every ✓ / ✕, everywhere */
+.mg-col{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none}
+.mg{display:block;font-size:10px;font-weight:800;line-height:1.1;letter-spacing:.02em;color:#a9b1bc;white-space:nowrap}
+.mg.green{color:#7cc9a6}.mg.red{color:#ed8c8c}
+/* Boss 12/14 12:00: Tommy wide under the title, badge line beside it */
+.comp2-champ-wide{flex:1 1 100%;padding:14px 18px;gap:18px}
+.comp2-champ-wide img{width:min(42%,320px);height:auto;aspect-ratio:1/1;border-radius:14px}
+.comp2-champ-wide b{font-size:34px}.comp2-champ-wide small{font-size:12px}.comp2-champ-wide em{font-size:13px}
+@media(max-width:600px){.comp2-champ-wide img{width:46%}.comp2-champ-wide b{font-size:22px}}
+.bc-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#12151a;border:1px solid #3a3427;border-radius:12px;padding:8px 12px;cursor:pointer;flex:none;color:inherit}
+.bc-row small{font-size:9px;letter-spacing:.14em;color:#d4ac55;font-weight:800}
+.bc-row>span{display:flex;gap:6px;align-items:center}
+.bc-ic{object-fit:contain;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.bc-board{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bc-line{display:flex;align-items:center;gap:10px;background:#12151a;border:1px solid #2a3035;border-radius:10px;padding:8px 12px;cursor:pointer;color:inherit;text-align:left}
+.bc-line.up{border-color:#2f5c43}.bc-line.down{border-color:#6e3d3d}
+.bc-nm{flex:1}.bc-nm b{display:block;font-size:15px;color:#f1ece0}.bc-nm small{font-size:11px;color:#9aa0a8}
+.bc-line strong{font-size:18px;font-weight:900;color:#9aa0a8}.bc-line strong.green{color:#4ade80}.bc-line strong.red{color:#f87171}
+.bc-head-ic{font-size:30px}
+@media(max-width:600px){.bc-row .bc-ic{width:22px!important;height:22px!important}}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=9e7581dd"></script>
+<script src="app.js?v=9315b30a"></script>
 </body>
 </html>

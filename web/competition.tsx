@@ -1,17 +1,20 @@
 // Boss 12/14 11:41 AM: Competition #2 (12/14-12/28). 20 picks a day: 5 Locks $300, 8 High Confidence $200, 7 Coin Flips $100.
 // Records start clean on Day 1 (12/14). Scored STRICTLY on money. County Blues art from Nino: banner = cafeteria craps,
 // solo shots next to every name, Tommy Sharp (Competition #1 winner) is the reigning champ next to the title.
+import { Mg, MgN } from './margin.tsx';
 import { useEffect, useState } from 'react';
 import { api } from './adapter.ts';
 import { compCrew as crew } from '../src/lib/engine.ts';
 import { R as RT } from './ranks.tsx';
+import { BADGE_INFO } from './badges.ts';
+import { MgN } from './margin.tsx';
 
 const TIERS = [['lock', 'LOCKS', '$300', 5], ['high', 'HIGH CONFIDENCE', '$200', 8], ['coin', 'COIN FLIPS', '$100', 7]] as const;
 const SHORT: Record<string, string> = { 'Hova Da God': 'Hova Da God', 'Nino Brown': 'Nino Brown', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy Sharp', 'Uncle Paulie': 'Uncle Paulie', 'Big Tony': 'Big Tony' };
 const PIC: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Big Tony': 'tony' };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 const md = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const V = '20261214d';
+const V = '20261214e';
 
 export default function Competition({ revision }: { revision?: number }) {
   const [res, setRes] = useState<any>(null), [err, setErr] = useState('');
@@ -37,6 +40,10 @@ export default function Competition({ revision }: { revision?: number }) {
   const lead = rows[0]?.net || 0;
   return <div className="comp comp2">
     <div className="comp2-top">
+      <div className="comp2-champ comp2-champ-wide">
+        <img src={'art/comp-champ.webp?v=' + V} alt={champ + ' walking out of County Jail with the money'} />
+        <div><small>👑 REIGNING CHAMP</small><b>{SHORT[champ] || champ}</b><em>Won Competition #1. Walked out the county with everybody's money.</em></div>
+      </div>
       <div className="comp2-day">
         <b>{dayN === 0 ? 'STARTS ' + (start ? md(start).toUpperCase() : 'TOMORROW') : 'DAY ' + dayN + ' OF ' + total}</b>
         <small>Competition #2 · {start && end ? md(start) + ' – ' + md(end) : ''}</small>
@@ -71,8 +78,41 @@ export default function Competition({ revision }: { revision?: number }) {
           return <div className="comp-day" onTouchStart={e => setTx(e.touches[0].clientX)} onTouchEnd={e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; setTx(null); if (dx < -40) go(k + 1); else if (dx > 40) go(k - 1) }}>
             <div className="comp-day-head"><button className="comp-nav" disabled={k === 0} onClick={() => go(k - 1)} aria-label="Previous day">‹</button><b>{new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span>{w}–{l}{ps.length - w - l ? ' · ' + (ps.length - w - l) + ' on deck' : ''}</span><em className={n > 0 ? 'green' : n < 0 ? 'red' : ''}>{w + l ? usd(n) : ''}</em><button className="comp-nav" disabled={k === days.length - 1} onClick={() => go(k + 1)} aria-label="Next day">›</button></div>
             <div className="comp-dots">{days.map((x, i) => <i key={x} className={i === k ? 'on' : ''} onClick={() => go(i)} />)}</div>
-            {ps.map((p: any) => <div key={p.id} className={'gm-sheet-row ' + (p.result === 'W' ? 'win' : p.result === 'L' ? 'lose' : '')}><span className="gm-mark">{p.result === 'W' ? '✓' : p.result === 'L' ? '✕' : /push/i.test(p.result) ? '∞' : '•'}</span><div className="gm-sheet-pick"><b><span className="sl-sport">{p.sport}</span> <RT t={p.pick} s={p.sport} d={p.date} /></b> <small>{p.odds > 0 ? '+' + p.odds : p.odds}</small><small className="gm-sheet-game"><RT t={p.matchup} s={p.sport} d={p.date} /></small></div><em className={'comp-net ' + (Number(p.net) > 0 ? 'green' : Number(p.net) < 0 ? 'red' : '')}>{p.result ? usd(Number(p.net) || 0) : ''}</em></div>)}
+            {ps.map((p: any) => <div key={p.id} className={'gm-sheet-row ' + (p.result === 'W' ? 'win' : p.result === 'L' ? 'lose' : '')}><span className="mg-col"><span className="gm-mark">{p.result === 'W' ? '✓' : p.result === 'L' ? '✕' : /push/i.test(p.result) ? '∞' : '•'}</span><Mg pick={p.pick} market={p.market} sport={p.sport} matchup={p.matchup} date={p.date} result={p.result} /></span><div className="gm-sheet-pick"><b><span className="sl-sport">{p.sport}</span> <RT t={p.pick} s={p.sport} d={p.date} /></b> <small>{p.odds > 0 ? '+' + p.odds : p.odds}</small><small className="gm-sheet-game"><RT t={p.matchup} s={p.sport} d={p.date} /></small></div><em className={'comp-net ' + (Number(p.net) > 0 ? 'green' : Number(p.net) < 0 ? 'red' : '')}>{p.result ? usd(Number(p.net) || 0) : ''}</em></div>)}
           </div> })()}
     </div></div>}
   </div>;
+}
+
+// Boss 12/14 12:00 PM: the badges that still have to prove themselves, in a line next to THE COMPETITION title.
+// Tap the line = the Badge Competition (fresh from 12/14, money only). Tap a badge = its games, with the won/lost-by margin.
+const BADGE_KINDS = ['steak', 'hog', 'trap', 'cop', 'zebra', 'wlion'] as const;
+const BADGE_FROM = '2026-12-14';
+const FADE_K = ['zebra', 'trap', 'cop'];
+function BIcon({ k, size = 28 }: { k: string; size?: number }) {
+  const b: any = (BADGE_INFO as any)[k] || {};
+  return b.img ? <img className="bc-ic" src={b.img} alt={b.name} title={b.name} style={{ width: size, height: size }} /> : <span className="bc-ic bc-emoji" role="img" aria-label={b.name} title={b.name} style={{ fontSize: size * 0.8 }}>{b.emoji}</span>;
+}
+const BNAME: Record<string, string> = { steak: 'Tiger', hog: 'Pumba', trap: 'Trap', cop: 'Police car', zebra: 'Zebra', wlion: 'White lion' };
+export function BadgeRow() {
+  const [open, setOpen] = useState(false), [marks, setMarks] = useState<any[] | null>(null), [pick, setPick] = useState<string | null>(null);
+  useEffect(() => { if (!open || marks) return; fetch('/api/badges-all', { cache: 'no-store' }).then(r => r.json()).then(v => setMarks(v?.marks || [])).catch(() => setMarks([])) }, [open]);
+  const rows = (marks || []).filter((m: any) => (BADGE_KINDS as readonly string[]).includes(m.k) && m.date >= BADGE_FROM);
+  const seen = new Set<string>(); const uniq = rows.filter((m: any) => { const id = m.k + '|' + m.date + '|' + m.sport + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true });
+  const board = BADGE_KINDS.map(k => { const g = uniq.filter((m: any) => m.k === k); const t = { k, w: 0, l: 0, p: 0, pend: 0, net: 0, games: g }; for (const m of g) { if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else if (m.result === 'Push') t.p++; else t.pend++; t.net += m.result ? Number(m.net) || 0 : 0 } return t }).sort((a, b) => b.net - a.net || b.w - a.w);
+  const sel = board.find(b => b.k === pick);
+  return <>
+    <button className="bc-row" onClick={() => { setOpen(true); setPick(null) }} aria-label="Open the Badge Competition">
+      <small>PROVE IT</small><span>{BADGE_KINDS.map(k => <BIcon key={k} k={k} size={30} />)}</span>
+    </button>
+    {open && <div className="gm-sheet-wrap" onClick={() => setOpen(false)}><div className="gm-sheet bc-sheet" onClick={e => e.stopPropagation()}>
+      <div className="gm-sheet-head">{sel ? <BIcon k={sel.k} size={40} /> : <span className="bc-head-ic">🏁</span>}<div><b>{sel ? BNAME[sel.k] : 'The Badge Competition'}</b><small>{sel ? (sel.w + '–' + sel.l + (sel.p ? '–' + sel.p : '') + ' · ' + usd(sel.net) + ' · $200 a game') : 'Fresh from Dec 14 · money only · $200 a game'}</small></div>{sel ? <button onClick={() => setPick(null)} aria-label="Back">‹</button> : null}<button onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
+      {marks == null ? <p className="muted">Pulling the badges…</p> : !sel ? <div className="bc-board">{board.map((b, i) => <button key={b.k} className={'bc-line ' + (b.net > 0 ? 'up' : b.net < 0 ? 'down' : '')} onClick={() => setPick(b.k)}>
+          <span className="comp-rank">{i + 1}</span><BIcon k={b.k} size={36} /><span className="bc-nm"><b>{BNAME[b.k]}</b><small>{b.w}–{b.l}{b.p ? '–' + b.p : ''}{b.pend ? ' · ' + b.pend + ' on deck' : ''}</small></span><strong className={b.net > 0 ? 'green' : b.net < 0 ? 'red' : ''}>{usd(b.net)}</strong></button>)}</div>
+        : !sel.games.length ? <p className="muted">No {BNAME[sel.k]} games yet.</p> : <div>{[...sel.games].sort((a: any, b: any) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).map((m: any, i: number) => <div key={i} className={'gm-sheet-row ' + (m.result === 'W' ? 'win' : m.result === 'L' ? 'lose' : '')}>
+          <span className="mg-col"><span className="gm-mark">{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><MgN m={m.mg} result={m.result} /></span>
+          <div className="gm-sheet-pick"><b><span className="sl-sport">{m.sport}</span> {FADE_K.includes(m.k) ? 'Fade ' + m.name : m.name}</b><small className="gm-sheet-game">{md(m.date)}</small></div>
+          <em className={'comp-net ' + (Number(m.net) > 0 ? 'green' : Number(m.net) < 0 ? 'red' : '')}>{m.result ? usd(Number(m.net) || 0) : 'On deck'}</em></div>)}</div>}
+    </div></div>}
+  </>;
 }

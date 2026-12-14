@@ -6,6 +6,7 @@
 // Layout (Boss 11/30): PREDATOR / PREY switch + TONIGHT / LAST NIGHT switch; picture on one side, 4 sport boxes (win % + money) on the other;
 // then one row per team: Predator green / "at|vs" white / opponent yellow  (Prey red / bettor team sky purple),
 // 6 dots for the last 6 games (solid = covered, empty = didn't), ATS record right, money on the last 6 at $200 a game under it.
+import { MgN } from './margin.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
@@ -37,6 +38,11 @@ type Row = { g: G; side: 'away' | 'home'; team: string; opp: string; pp: PP; pla
 const isPlay = (side: 'away' | 'home', g: G, mode: Mode) => !!g.neutral || (mode === 'pred' ? side === 'away' : side === 'home');
 
 // did the team on `side` cover? (null = not final / no line)
+// Boss 12/14: how much the side covered by (team's margin vs the closing spread)
+function coverBy(g: G, side: 'away' | 'home', finals: Record<string, any>): number | null {
+  const f = finals[g.sport + ':' + g.eid]; if (!f || f.hscore == null || f.home_spread == null) return null;
+  const hm = (Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread); return side === 'home' ? hm : -hm;
+}
 function covered(g: G, side: 'away' | 'home', finals: Record<string, any>) {
   const f = finals[g.sport + ':' + g.eid];
   if (!f || f.hscore == null || f.home_spread == null) return null;
@@ -173,7 +179,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
             <em className={'kj-m6 ' + tone(m6)}>{usd(m6)}</em>
             <strong className="kj-rec6">{r.pp.rec6 || ''}</strong>
             <small>last 6{r.pp.ats ? ' · season ' + r.pp.ats : ''}</small>
-            {c && <span className={'kj-res ' + (c === 'W' ? 'green' : c === 'L' ? 'red' : '')}>{c === 'W' ? '✓ CASHED' : c === 'L' ? '✕ LOST' : 'PUSH'}</span>}
+            {c && <span className="mg-col"><span className={'kj-res ' + (c === 'W' ? 'green' : c === 'L' ? 'red' : '')}>{c === 'W' ? '✓ CASHED' : c === 'L' ? '✕ LOST' : 'PUSH'}</span>{(() => { const v = coverBy(r.g, r.side, finals); return <MgN m={v == null ? null : mode === 'pred' ? v : -v} result={c === 'P' ? 'Push' : c} /> })()}</span>}
           </div>
         </div>;
       })}

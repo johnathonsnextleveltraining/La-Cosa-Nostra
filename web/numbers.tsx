@@ -1,5 +1,7 @@
 // "Numbers Don't Lie" (Boss 11/23): the crew dashboard. Results, win %, trends, where we eat, where we bleed.
 // Computed on the phone from the cached book (/api/numbers in adapter.ts); live ✓/✕ grades count right away.
+import { Mg, MgN } from './margin.tsx';
+import { lockTerms } from './live.tsx';
 import { useEffect, useState } from 'react';
 import { art } from '../src/lib/engine';
 import { R } from './ranks.tsx';
@@ -135,7 +137,7 @@ export default function Numbers({ revision, footer }: { sport?: string; revision
 
     {d.locks && <><div className="section-title"><h2>🔒 The Locks <span>{title.toUpperCase()}</span></h2></div>
       <div className="panel ndl2-locks"><div className="lk-head"><Gauge v={d.locks.rate} label="Lock win %" sub={rec(d.locks)} /><div><b className={tone(d.locks.net)}>{money(d.locks.net)}</b><small>ROI {pct(d.locks.roi)}</small>{['A', 'B', 'C'].map(g => d.locks.grades[g]?.n ? <div key={g} className="lk-grade"><span>{g}</span>{rec(d.locks.grades[g])} <em className={tone(d.locks.grades[g].net)}>{money(d.locks.grades[g].net)}</em></div> : null)}</div></div>
-        {d.locks.recent.map((l: any, i: number) => <div key={i} className="lk-row"><img src={SQ(l.analyst)} alt="" /><span className={'lg-mark ' + (l.result === 'W' ? 'w' : l.result === 'L' ? 'l' : 'p')}>{l.result === 'W' ? '✓' : l.result === 'L' ? '✕' : '∞'}</span><div><b>{l.card}</b><small>{SHORT[l.analyst]} · {l.sport} · {new Date(l.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div></div>)}{!d.locks.n && <p className="ndl-note">No graded locks in this range.</p>}</div></>}
+        {d.locks.recent.map((l: any, i: number) => <div key={i} className="lk-row"><img src={SQ(l.analyst)} alt="" /><span className="mg-col"><span className={'lg-mark ' + (l.result === 'W' ? 'w' : l.result === 'L' ? 'l' : 'p')}>{l.result === 'W' ? '✓' : l.result === 'L' ? '✕' : '∞'}</span>{(() => { const t = lockTerms({ card: l.card, sport: l.sport }); return <Mg pick={t.pick} market={t.market} sport={l.sport} matchup={t.matchup} date={l.date} result={l.result} /> })()}</span><div><b>{l.card}</b><small>{SHORT[l.analyst]} · {l.sport} · {new Date(l.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div></div>)}{!d.locks.n && <p className="ndl-note">No graded locks in this range.</p>}</div></>}
 
     <div className="section-title"><h2>🤝 When the Crew Agrees</h2></div>
     <div className="panel">{d.together && <div className="agree-sel"><Faces names={sel} /><div><b>When {who(sel)} {sel.length > 2 ? 'all ' : ''}agree</b><small>{rec(d.together)} · {pct(d.together.rate)} · <em className={tone(d.together.net)}>{money(d.together.net)}</em></small></div></div>}
@@ -159,7 +161,7 @@ function Kitchen({ kind, sports, revision }: { kind: 'hot' | 'cold'; sports: str
     <div className={'panel table-wrap ndl-heat kf ' + (hot ? 'kf-hot' : 'kf-cold')}><table><thead><tr><th></th>{HEAT_LANES.map(l => <th key={l}>{laneLabel(l)}</th>)}</tr></thead><tbody>{rowsSports.map(s => <tr key={s}><th>{s}</th>{HEAT_LANES.map(l => { const c = cell(s, l); return <td key={l} className={c ? 'kf-on hm-click' : ''} onClick={() => c && setOpen({ s, l, c })}>{c ? <><b>{Math.round(c.rate * 100)}%</b><Faces names={c.names} /><small>{c.w}–{c.l} · {money(c.net)}</small></> : '·'}</td> })}</tr>)}</tbody></table></div>}
     {open && <div className="gm-sheet-wrap" onClick={() => setOpen(null)}><div className="gm-sheet" onClick={e => e.stopPropagation()}>
       <div className="gm-sheet-head"><Faces names={open.c.names} /><div><b>{who(open.c.names)}</b><small>{open.s} · {laneLabel(open.l)} · {day === 'today' ? 'Today' : 'Last Night'} · {Math.round(open.c.rate * 100)}% together, {open.c.w}–{open.c.l}, {money(open.c.net)} (30 days)</small></div><button onClick={() => setOpen(null)} aria-label="Close">✕</button></div>
-      {open.c.games.map((g: any, i: number) => <div key={i} className={'gm-sheet-row ' + (g.result === 'W' ? 'win' : g.result === 'L' ? 'lose' : '')}><span className="gm-mark">{g.result === 'W' ? '✓' : g.result === 'L' ? '✕' : g.result === 'Push' ? '∞' : '•'}</span><div className="gm-sheet-pick"><b><R t={g.pick} s={open.s} /></b> <small>{g.odds > 0 ? '+' + g.odds : g.odds}</small><small className="gm-sheet-game"><R t={g.matchup} s={open.s} /></small><div className="gm-sheet-agree"><Faces names={g.names} /></div></div><div /></div>)}
+      {open.c.games.map((g: any, i: number) => <div key={i} className={'gm-sheet-row ' + (g.result === 'W' ? 'win' : g.result === 'L' ? 'lose' : '')}><span className="mg-col"><span className="gm-mark">{g.result === 'W' ? '✓' : g.result === 'L' ? '✕' : g.result === 'Push' ? '∞' : '•'}</span><Mg pick={g.pick} sport={open.s} matchup={g.matchup} date={g.date} result={g.result} /></span><div className="gm-sheet-pick"><b><R t={g.pick} s={open.s} /></b> <small>{g.odds > 0 ? '+' + g.odds : g.odds}</small><small className="gm-sheet-game"><R t={g.matchup} s={open.s} /></small><div className="gm-sheet-agree"><Faces names={g.names} /></div></div><div /></div>)}
     </div></div>}
   </>;
 }
