@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261213b';
+const BADGE_KV = 'badges2:20261213c';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -540,6 +540,13 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if ((g.hc === '13' || g.ac === '13') && tot != null && tot < 150) { /* Boss 12/13: MAAC Under only on totals under 150 (26-15; 150+ was 6-10) */ const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'maac', result: r, net: resNet(r) }) }
         if (g.hc === '13' && g.sp < 0) add(g.d, 'CBB', g.away, 'maac');
         if ((g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'bso', result: r, net: resNet(r) }) }
+        // Boss 12/13 meeting 🎯 TARGETS (flag report research:flag_report_20261214):
+        //  tsum  = Summit (49) team at HOME vs a non-conference visitor, not neutral -> Over (home 69-44 / 25-7; road was a coin flip)
+        //  tmaac = MAAC vs MAAC -> Under at any total (227-171); MAAC non-conference -> Under only when the total is under 150
+        //  tmhf  = MAAC home favorite pick-em to -3.5 vs another conference -> 🎯 on the ROAD team (15-7 / 8-0)
+        if (!g.neutral && g.hc === '49' && g.ac !== '49' && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'tsum', result: r, net: resNet(r) }) }
+        if (tot != null && ((g.hc === '13' && g.ac === '13') || ((g.hc === '13') !== (g.ac === '13') && tot < 150))) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tmaac', result: r, net: resNet(r) }) }
+        if (!g.neutral && g.hc === '13' && g.ac !== '13' && g.sp <= 0 && g.sp >= -3.5) add(g.d, 'CBB', g.away, 'tmhf');
         // Boss 12/13: big dog badge CUT (17-18, 2-7 the last week). Research flag 1 still tracked in the morning notes.
       }
       const H = nt(g.home); if (g.sp == null) continue;
@@ -556,7 +563,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];

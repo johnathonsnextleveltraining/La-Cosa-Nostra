@@ -7,7 +7,7 @@
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
 
-export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog';
+export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
@@ -26,9 +26,13 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   maac: { emoji: '❄️', name: 'MAAC Under', title: '❄️ MAAC: bet the Under (206-164 conf, 27-13 non-conf this year) / fade the MAAC home favorite (147-178): bet this side' },
   bso: { emoji: '🔥', name: 'Big South Over', title: '🔥 Big South non-conference game: bet the Over (67-38, every season)' },
   bigdog: { emoji: '🐶', name: 'Big dog', title: '🐶 Southland/Big Sky/Summit/Big West road dog +10.5 to +20, non-conference, total 140+ (154-101). Bet this road dog' },
+  // Boss 12/13 meeting: the three 🎯 TARGETS from the 14-flag report, each tracked on its own record
+  tsum: { emoji: '🎯', name: 'Target: Summit home Over', title: '🎯 Target: Summit team at HOME vs a non-conference opponent: bet the Over (69-44 over 3 seasons, 25-7 this year). Dies when Summit play starts 1/7' },
+  tmaac: { emoji: '🎯', name: 'Target: MAAC Under', title: '🎯 Target: MAAC vs MAAC Under at any total (227-171), or MAAC non-conference Under with the total under 150' },
+  tmhf: { emoji: '🎯', name: 'Target: MAAC home fav fade', title: '🎯 Target: MAAC home favorite pick-em to -3.5 vs a team from another conference: bet this road team (15-7 over 3 seasons, 8-0 this year)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'bag', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'cop'];
+export const KIND_ORDER: Kind[] = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'cop'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges
