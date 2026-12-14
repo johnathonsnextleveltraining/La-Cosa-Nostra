@@ -537,3 +537,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - `lcn.paulie_band(from)` + lcn_api2 op `paulie_band`; client badge kind `tpaul` (🎯) in adapter badgesAll, display only — NOT in the TGT list sent to lcn_tony.
 - `lcn.tony_fill` step 0 (before Kitchen/KOTJ/splits): Paulie band picks, pregame, one per game Tony isn't on, real price, raw.fill='paulie_band'.
 - gmkey: group "Crew: Uncle Paulie" base 78-45. BADGE_KV badges2:20261214p.
+- 12/14 5:33 PM: /api/comp-picks now uses op comp_tier_rows (server filters analyst+tier+dates); no loadAll of the whole book per click.
