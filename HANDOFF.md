@@ -445,3 +445,4 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 
 - 12/14 8:55 AM: trap moved ONTO the home favorite (zebra-style), graded as the road dog ATS; icon art/icon-trap.webp (Boss mousetrap pic). Zebra + trap show a red "BET THE OTHER TEAM" tag right after the badge everywhere R renders (ranks.tsx .gb-other). BADGE_KV badges2:20261214g.
 - 12/14 8:56 AM: zebra/trap tag text is just "FADE".
+- 12/14 8:58 AM: police car also gets the FADE tag (the 3 fade badges: zebra, trap, cop).
