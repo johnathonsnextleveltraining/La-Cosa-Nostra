@@ -414,3 +414,6 @@ Rank greens first, then reds, then by the target's 3-yr %. Art: art/target-green
 
 ## KITCHEN TOTALS KILLED (Boss 12/13 10:09 PM: "kill it")
 15-20 since 12/8; only pattern (CBB Unders 140-149.5, 8-3) did not hold in 3 yrs of ACC/B1G/SEC data. Removed the TOTALS tab from the Kitchen page (1H spreads only), auto_grade no longer calls lcn.build_kitchen_totals, and the morning run SKIPS build_kitchen_totals. kitchen_totals:* rows kept, not shown. Real totals plays = the 🎯 targets.
+
+## NBA SPLIT RULE (Boss 12/13 10:13 PM, after the Kings +3.5 leak)
+NBA spreads: Tommy's money clears a Shortlist play ONLY if Paulie is not on the other side (same side, or no Paulie spread pick = OK; Tommy vs Paulie split = OFF). CBB unchanged (Tommy wins CBB spread splits 50-42). Why: NBA spread splits Paulie 46-38; Tommy NBA vs Paulie 81-114.
