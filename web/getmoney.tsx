@@ -7,6 +7,8 @@ import { art, crew, offset, summarize } from '../src/lib/engine';
 // Boss 11/17: gold crown + BOSS under it marks his tickets (same crown as Locked & Loaded)
 function DenCrown({size=24}:{size?:number}){return <svg width={size} height={size} viewBox="0 0 240 200" fill="currentColor" aria-hidden="true" focusable="false"><defs><path id="den-fleur" d="M0-35C-13-23-16-12-8-4C-19-14-31-7-27 4C-24 13-13 14-10 6C-11 18-5 21 0 22C5 21 11 18 10 6C13 14 24 13 27 4C31-7 19-14 8-4C16-12 13-23 0-35ZM-10 26H10V32H-10Z"/></defs><use href="#den-fleur" transform="translate(120 37) scale(.95)"/><use href="#den-fleur" transform="translate(62 65) scale(.7)"/><use href="#den-fleur" transform="translate(178 65) scale(.7)"/><use href="#den-fleur" transform="translate(18 72) rotate(-22) scale(.58)"/><use href="#den-fleur" transform="translate(222 72) rotate(22) scale(.58)"/><path d="M17 88Q34 126 59 130L59 88Q77 124 97 126L120 69L143 126Q163 124 181 88L181 130Q206 126 223 88L200 157Q120 134 40 157Z"/><path d="M41 164Q120 141 199 164L196 176Q120 156 44 176Z"/><path d="M44 183Q120 163 196 183L194 193Q120 175 46 193Z"/><path d="M120 137L124 143L120 149L116 143Z" fill="#0b0e12"/></svg>}
 import { useLiveData, findGame, evalPick, evalH1, pickMargin, fetchGames, type Game } from './live';
+// Boss 12/14 2:59 PM: his middle circle on Get Money = his solo County Blues pic
+const BOSSPIC = 'art/comp-boss.webp?v=20261214f';
 
 const SHORT: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Big Tony': 'Big Tony', 'Johnny Biz': 'Johnny Biz' };
 const pic = (n: string) => 'art/jail-' + art[n] + (n === 'Nino Brown' ? '-diesel' : '') + '.webp';
@@ -92,12 +94,12 @@ export function LastNight({ data, sport, den, days }: { data: any; sport: string
     <div className="gm-bar"><div><span>{multi ? 'LAST 7 DAYS' : yest === offset(data.date, -1) ? 'LAST NIGHT' : 'THAT NIGHT'}</span> <b>{multi ? new Date(span[span.length - 1] + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' – ' + day : day}</b>{sport !== 'All' ? <> · <b>{sport}</b></> : null}</div></div>
     {/* Boss 11/29: last night's Shortlist/Locks/Den/Crew boxes removed — the Get Money tiles up top show last night now */}
     {rows.length ? <Ring extra="gm-strip-last" items={rows} box={(r, cls) => r ? <div key={r.n} role="button" tabIndex={0} onClick={() => !multi && setSheet(r.n)} className={'gm-box ' + (multi ? '' : 'gm-tap ') + cls + (r.n === 'Johnny Biz' ? ' boss' : '')}>
-      <img src={morning(r.n)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? 'art/johnny-free-face.webp' : pic(r.n) }} alt="" />
+      <img src={r.n === 'Johnny Biz' ? BOSSPIC : morning(r.n)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? BOSSPIC : pic(r.n) }} alt="" />
       <span>{SHORT[r.n]}</span>
       <b>{rec(r.s)}</b>
       <strong className={tone(r.s.net)}>{money(r.s.net)}</strong>
       <small>{r.s.pending ? r.s.pending + ' pending' : 'done'}</small>
-    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src="art/johnny-free-face.webp" alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled {multi ? 'in the last 7 days' : 'that night'}{sport !== 'All' ? ' in ' + sport : ''}.</p>}
+    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src={BOSSPIC} alt="" /><span>Johnny Biz</span><b>—</b><small>no bets</small></div>} /> : <p className="muted">Nothing settled {multi ? 'in the last 7 days' : 'that night'}{sport !== 'All' ? ' in ' + sport : ''}.</p>}
     {sheet && <AnalystSheet data={data} name={sheet} date={yest} sport={sport} games={null} onClose={() => setSheet('')} />}
   </div>;
 }
@@ -147,12 +149,12 @@ function Tonight({ data, sport }: { data: any; sport: string }) {
       <button onClick={reload}>{stamp ? 'Updated ' + new Date(stamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : 'Loading scores…'} ↻</button>
     </div>
     <Ring items={strip} box={(x, cls) => x ? <div key={x.n} role="button" tabIndex={0} onClick={() => setSheet(x.n)} className={'gm-box gm-tap ' + cls + (x.n === 'Johnny Biz' ? ' boss' : '')}>
-      <img src={x.n === 'Johnny Biz' ? 'art/johnny-free-face.webp' : pic(x.n)} alt="" />
+      <img src={x.n === 'Johnny Biz' ? BOSSPIC : pic(x.n)} alt="" />
       <span>{SHORT[x.n]}</span>
       <b>{x.w}–{x.l}{x.push ? '–' + x.push : ''}</b>
       <strong className={x.net > 0 ? 'green' : x.net < 0 ? 'red' : ''}>{money(x.net)}</strong>
       <small>{x.up || x.down ? <><em className="green">{x.up}▲</em> <em className="red">{x.down}▼</em> live</> : x.left ? x.left + ' to go' : 'done'}</small>
-    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src="art/johnny-free-face.webp" alt="" /><span>Johnny Biz</span><b>—</b><small>no bets yet</small></div>} />
+    </div> : <div key="boss" className={'gm-box boss ' + cls}><img src={BOSSPIC} alt="" /><span>Johnny Biz</span><b>—</b><small>no bets yet</small></div>} />
     {sheet && <AnalystSheet data={data} name={sheet} date={data.date} sport={sport} games={games} onClose={() => setSheet('')} />}
     <div className="gm-games">{list.map(x => <GameCard key={x.k} x={x} />)}</div>
     {!list.length && <p className="muted">No picks on tonight's card for this sport.</p>}
@@ -204,7 +206,7 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
   const day = new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   const laneTxt = (r: any) => String(r.lane || '').replace('ML chalk -300+', 'ML −300 or worse').replace('ML longshot +400', 'ML +400 or more').replace('Fav spread', 'Favorite spread');
   return <div className="gm-sheet-wrap" onClick={onClose}><div className="gm-sheet" onClick={e => e.stopPropagation()}>
-    <div className="gm-sheet-head"><img src={name === 'Johnny Biz' ? 'art/johnny-free-face.webp' : pic(name)} alt="" /><div><b>{SHORT[name]}</b><small>{day} · {mine.length} picks</small></div><div className="gm-sheet-sports">{['All', ...sportsHere].map(x => <button key={x} className={sp === x ? 'on' : ''} onClick={() => setSp(x)}>{x === 'All' ? 'ALL' : x}</button>)}</div><button onClick={onClose} aria-label="Close">✕</button></div>
+    <div className="gm-sheet-head"><img src={name === 'Johnny Biz' ? BOSSPIC : pic(name)} alt="" /><div><b>{SHORT[name]}</b><small>{day} · {mine.length} picks</small></div><div className="gm-sheet-sports">{['All', ...sportsHere].map(x => <button key={x} className={sp === x ? 'on' : ''} onClick={() => setSp(x)}>{x === 'All' ? 'ALL' : x}</button>)}</div><button onClick={onClose} aria-label="Close">✕</button></div>
     {rows === null ? <p className="muted">Loading…</p> : !mine.length ? <p className="muted">No picks{sp !== 'All' ? ' in ' + sp : ''}.</p> :
     mine.map((r: any) => { const n = r.w + r.l, has = n >= 5; return <div key={r.id} className={'gm-sheet-row ' + (r.st === 'W' || r.st === 'up' ? 'win' : r.st === 'L' || r.st === 'down' ? 'lose' : '')}>
       {(() => { const G = games || pastG; const g = G && !/^[12]H /.test(r.market) ? findGame(G, r.sport, r.matchup) : null; const mg = pickMargin(r.pick, r.market, g); const t = mg == null ? '' : (mg > 0 ? '+' : mg < 0 ? '−' : '') + String(Math.abs(mg)); /* Boss 12/11: points won/lost by under the ✓ / ✕ */
