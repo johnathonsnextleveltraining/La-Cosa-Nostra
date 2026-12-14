@@ -451,3 +451,4 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 - 12/14 9:23 AM: Boss picked 8 B12/BE targets: tisu, thou, twvu, txav, tcol (on home team), tb12f, tb12d (on unranked fav), tbet (Big East tourney fav, neutral loop). KEY "Targets by conference" has Big 12 + Big East blocks. BADGE_KV badges2:20261214i.
 - 12/14 9:24 AM: + toks Oklahoma State home Over (33-19, 3/3 seasons; 2-5 this yr).
 - 12/14 9:25 AM: + tsjr St. John's road ATS (22-11, 3/3 seasons).
+- 12/14 9:29 AM: KEY: all 🎯 kinds collapsed into ONE row "Trends that follow each conference" (total record+money, 💰 top earner, 🩸 bleeder); tap -> conference buttons -> that conference block + each target explained. TARGET_KINDS = kinds with 🎯 emoji.

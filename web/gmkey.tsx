@@ -82,7 +82,7 @@ const TGT_CONF: { conf: string; items: { k: Kind; base: [number, number] }[] }[]
   { conf: 'Big East', items: [{ k: 'tbeu', base: [120, 101] }, { k: 'txav', base: [22, 12] }, { k: 'tsjr', base: [22, 11] }, { k: 'tbet', base: [16, 8] }] },
   { conf: 'MAAC', items: [{ k: 'tmhf', base: [15, 7] }, { k: 'tmaac', base: [148, 146] }] },
   { conf: 'Summit', items: [{ k: 'tsum', base: [69, 44] }] },
-  { conf: 'Southland / Big Sky / Summit / Big West', items: [{ k: 'target', base: [45, 23] }] },
+  { conf: 'Southland / Big Sky / Summit / Big West', items: [{ k: 'target', base: [45, 23] }, { k: 'tfade', base: [0, 0] }] },
 ];
 const MIN_LIVE = 5;
 function verdict(base: [number, number], t?: { w: number; l: number }) {
@@ -93,8 +93,8 @@ function verdict(base: [number, number], t?: { w: number; l: number }) {
   return { cls: 'against', txt: 'Going against it' };
 }
 const rec = (w: number, l: number) => `${w}-${l}${w + l ? ' (' + Math.round(100 * w / (w + l)) + '%)' : ''}`;
-function TargetsByConf({ stats, marks }: { stats: Record<string, Stat>; marks: Mark[] }) {
-  return <div className="tc-wrap">{TGT_CONF.map(c => {
+function TargetsByConf({ stats, marks, only }: { stats: Record<string, Stat>; marks: Mark[]; only?: string }) {
+  return <div className="tc-wrap">{TGT_CONF.filter(c => !only || c.conf === only).map(c => {
     const live = c.items.reduce((a, it) => { const t = stats[it.k]; return { w: a.w + (t?.w || 0), l: a.l + (t?.l || 0) } }, { w: 0, l: 0 });
     const base = c.items.reduce((a, it) => [a[0] + it.base[0], a[1] + it.base[1]] as [number, number], [0, 0] as [number, number]);
     const v = verdict(base, live);
@@ -103,8 +103,43 @@ function TargetsByConf({ stats, marks }: { stats: Record<string, Stat>; marks: M
       <div className="tc-grid tc-labels"><span>🎯 Target</span><span>3 years</span><span>This season</span><span>Last 14 days</span></div>
       {c.items.map(it => { const t = stats[it.k]; const wk = last7(marks, it.k); let w = 0, l = 0; for (const m of wk) { if (m.result === 'W') w++; else if (m.result === 'L') l++ }
         const iv = verdict(it.base, t);
-        return <div key={it.k} className="tc-grid tc-row"><span>{BADGE_INFO[it.k].name.replace(/^Target: /, '')}<i className={'tc-v sm ' + iv.cls}>{iv.txt}</i></span><span>{rec(it.base[0], it.base[1])}</span><span className={iv.cls}>{t ? rec(t.w, t.l) : '0-0'}</span><span>{rec(w, l)}</span></div> })}
+        return <div key={it.k} className="tc-grid tc-row"><span>{BADGE_INFO[it.k].name.replace(/^Target: /, '')}<i className={'tc-v sm ' + iv.cls}>{iv.txt}</i></span><span>{it.base[0] + it.base[1] ? rec(it.base[0], it.base[1]) : '—'}</span><span className={iv.cls}>{t ? rec(t.w, t.l) : '0-0'}</span><span>{rec(w, l)}</span></div> })}
     </div> })}</div>;
+}
+
+// Boss 12/14 9:29 AM: ONE target row in the KEY ("Trends that follow each conference"): all targets' record + money,
+// the target making the most money and the one bleeding. Tap it -> pick a conference -> that conference's targets.
+export const TARGET_KINDS: Kind[] = KIND_ORDER.filter(k => BADGE_INFO[k]?.emoji === '🎯');
+const sumStats = (stats: Record<string, Stat>, ks: Kind[]): Stat => ks.reduce((a, k) => { const t = stats[k]; if (t) { a.w += t.w; a.l += t.l; a.p += t.p; a.net += t.net; a.n += t.n } return a }, { w: 0, l: 0, p: 0, net: 0, n: 0 } as Stat);
+function TargetRow({ stats, marks }: { stats: Record<string, Stat>; marks: Mark[] }) {
+  const [open, setOpen] = useState(false); const [conf, setConf] = useState<string | null>(null);
+  const tot = sumStats(stats, TARGET_KINDS);
+  const graded = TARGET_KINDS.filter(k => stats[k] && stats[k].w + stats[k].l > 0).sort((a, b) => stats[b].net - stats[a].net);
+  const best = graded.find(k => stats[k].net > 0) || null; const worst = [...graded].reverse().find(k => stats[k].net < 0) || null;
+  const wk = marks.filter(m => TARGET_KINDS.includes(m.k as Kind) && m.date >= ymd(new Date(Date.now() - 13 * 864e5)));
+  const nm = (k: Kind) => BADGE_INFO[k].name.replace(/^Target: /, '');
+  return <>
+    <div className={'gk-row gk-tap' + (open ? ' on' : '')} onClick={() => { setOpen(!open); setConf(null) }} role="button" aria-expanded={open}>
+      <span className="gk-icon"><span className="gk-emoji">🎯</span></span>
+      <div><b>Trends that follow each conference <i className="gk-caret">{open ? '▲' : '▼'}</i></b>
+        <span className="gk-rec gk-sub-l">All {TARGET_KINDS.length} targets</span><Rec t={tot} />{marks.length ? <Week rows={wk} /> : null}
+        <div className="gk-subs">
+          <div className="gk-sub"><span className="gk-sub-tag green">💰 Making the most</span>{best ? <><b>{nm(best)}</b><Rec t={stats[best]} /></> : <span className="gk-rec none">nobody in the green yet</span>}</div>
+          <div className="gk-sub"><span className="gk-sub-tag red">🩸 Bleeding</span>{worst ? <><b>{nm(worst)}</b><Rec t={stats[worst]} /></> : <span className="gk-rec none">nobody bleeding</span>}</div>
+        </div>
+      </div>
+    </div>
+    {open && <div className="gk-confs" onClick={e => e.stopPropagation()}>
+      {!conf ? <>
+        <p className="gk-note">Pick a conference to see its targets.</p>
+        <div className="gk-conf-list">{TGT_CONF.map(c => { const t = sumStats(stats, c.items.map(i => i.k)); return <button key={c.conf} className="gk-conf-btn" onClick={() => setConf(c.conf)}><b>{c.conf}</b><small>{c.items.length} target{c.items.length > 1 ? 's' : ''}</small><Rec t={t} /></button> })}</div>
+      </> : <>
+        <button className="gk-back" onClick={() => setConf(null)}>‹ All conferences</button>
+        <TargetsByConf stats={stats} marks={marks} only={conf} />
+        <div className="gk-list">{(TGT_CONF.find(c => c.conf === conf)?.items || []).map(it => <div key={it.k} className="gk-row"><span className="gk-icon">{icon(it.k)}</span><div><b>{nm(it.k)}</b><p>{MEANS[it.k]}</p></div></div>)}</div>
+      </>}
+    </div>}
+  </>;
 }
 
 const OTHER: { icon: any; name: string; means: string }[] = [
@@ -141,12 +176,9 @@ export default function GmKey() {
         <button className="modal-close" onClick={() => setOpen(false)} aria-label="Close">✕</button>
         <span className="eyebrow">GET MONEY</span>
         <h2>What the symbols mean</h2>
-        <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The zebra is the one exception: it sits on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 7 days.</p>
-        <h3 className="gk-h3">🎯 Targets by conference</h3>
-        <p className="gk-note">Is each conference still doing what it did the last 3 years? Keeping the trend = within 5 points of its 3-year rate. Needs {MIN_LIVE}+ games this season before it gets a verdict.</p>
-        <TargetsByConf stats={stats} marks={marks} />
+        <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, trap, police car) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 7 days.</p>
         <h3 className="gk-h3">Badges</h3>
-        <div className="gk-list">{KIND_ORDER.map(k => { const wk = last7(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
+        <div className="gk-list"><TargetRow stats={stats} marks={marks} />{KIND_ORDER.filter(k => !TARGET_KINDS.includes(k)).map(k => { const wk = last7(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
         <p className="gk-note">5+ games together, most money first.</p>
         {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green right now. They’re all still tracked, and one shows up here the day it starts making money.</p>}
