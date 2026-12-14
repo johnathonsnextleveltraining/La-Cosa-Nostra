@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214e';
+const BADGE_KV = 'badges2:20261214f';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -550,6 +550,13 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const suBelow = (list: GG[], team: string, d: string) => { let w = 0, n = 0; for (const g of list) { if (g.d >= d || g.hs == null || g.as == null) continue; const home = nt(g.home) === nt(team); if (!home && nt(g.away) !== nt(team)) continue; n++; if ((home ? g.hs - g.as : g.as - g.hs) > 0) w++ } return n >= 4 && w / n < 0.5 };
     for (const g of games) { if (g.sp == null || g.sp === 0) continue; const dog = g.sp > 0 ? g.home : g.away;
       if (missedLast2(games, dog, g.d) && suBelow(games, dog, g.d)) add(g.d, 'CBB', dog, 'hog') }
+    // Boss 12/14 8:44 AM backtest (ride the wave): CBB HOME FAVORITE that won EXACTLY 3 straight (SU) covers only 327-405 (44.7%) over 3.5 seasons,
+    // losing money every season (this yr 40-58) -> 🪤 Trap House badge on the ROAD DOG (bet the dog). 4+ wins = coin flip, so exactly 3 only.
+    const wonExactly3 = (list: GG[], team: string, d: string) => { const a = list.filter(g => g.d < d && g.hs != null && g.as != null && (nt(g.home) === nt(team) || nt(g.away) === nt(team))); if (a.length < 3) return false;
+      const won = (g: GG) => { const home = nt(g.home) === nt(team); return (home ? (g.hs as number) - (g.as as number) : (g.as as number) - (g.hs as number)) > 0 };
+      const n = a.length; return won(a[n - 1]) && won(a[n - 2]) && won(a[n - 3]) && (n === 3 || !won(a[n - 4])) };
+    for (const g of games) { if (g.d < STREAK_FROM || g.neutral || g.sp == null || g.sp >= 0) continue;
+      if (wonExactly3(games, g.home, g.d)) add(g.d, 'CBB', g.away, 'trap') }
     try { const nba: GG[] = []; const seenN = new Set<string>();
       for (const r of atsRows) { if (r[1] !== 'NBA') continue; const g: GG = { d: String(r[0]), away: r[2], home: r[3], as: num(r[4]), hs: num(r[5]), sp: num(r[6]), tot: num(r[10]), neutral: !!r[7], hc: '', ac: '' }; seenN.add(g.d + '|' + nt(g.home)); nba.push(g) }
       const td3 = today(); const jn = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + td3.replace(/-/g, ''), { cache: 'no-store' })).json();
@@ -617,7 +624,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];

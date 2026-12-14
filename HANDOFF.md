@@ -440,3 +440,5 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 - 🐗💰 **TOMMY & PUMBA** (Boss's name): a 🐗 warthog team with Tommy's (Sharp Syndicate) money on the same side = automatic **#1 on the Shortlist** (backtest 20-6, 77%; + Paulie too 5-0). Tag the play's signals with "Tommy & Pumba". Spread only, all other Shortlist rules still apply (Tommy is the door, NBA split rule, no CBB fav 0-3.5 — warthogs are dogs anyway).
 
 - 12/14 8:33 AM: Get Money has a 🐗 Pumba box (warthog badge record for the date strip) between White Lion and King of the Jungle; tap = last 7 days of warthog games. 6 boxes: one row desktop, 3x2 on phone.
+
+- 12/14 8:44 AM backtest: home favs on SU win streaks / road favs on SU losing streaks (CBB 3.5 seasons, NBA 3+ seasons) are coin flips EXCEPT CBB home fav that won EXACTLY 3 straight: covers 327-405 (44.7%), loses every season (this yr 40-58). Ride the wave -> new 🪤 Trap House badge (kind trap) on the road dog, fresh from STREAK_FROM. NBA road fav lost 3+ 59-45 noted only (small). BADGE_KV badges2:20261214f.
