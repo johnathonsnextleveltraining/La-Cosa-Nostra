@@ -53,6 +53,14 @@ export default function GetMoney({ data, sport, den, view: pv, setView: psv }: {
 // Boss 11/26: last night uses the same tall boxes as tonight, with Nino's "Morning After" portraits,
 // and four records up top: Shortlist, Locks, Lions Den, Crew.
 const morning = (n: string) => 'art/morning-' + art[n] + '.webp';
+// Boss 12/14 3:06 PM: looking back, every day of the week gets its own theme for the crew's pics.
+// Sun County Blues · Mon mugshots · Tue mafia · Wed the vault · Thu morning suits · Fri Paid in Full · Sat Numbers Don't Lie. (No 'lounge' set: it has a glow ring.)
+const THEME = ['comp', 'jail', 'mafia', 'vault', 'morning', 'pif', 'ndl'];
+const themed = (n: string, date: string) => {
+  const t = THEME[new Date(date + 'T12:00:00Z').getUTCDay()];
+  if (t === 'comp') return 'art/comp-' + (n === 'Johnny Biz' ? 'boss' : n === 'Big Tony' ? 'tony' : art[n]) + '.webp?v=20261214f';
+  return 'art/' + t + '-' + art[n] + (t === 'jail' && n === 'Nino Brown' ? '-diesel' : '') + '.webp';
+};
 export function LastNight({ data, sport, den, days }: { data: any; sport: string; den?: { w: number; l: number; p: number }; days?: string[] }) {
   const span = days && days.length ? days : [offset(data.date, -1)], yest = span[0], multi = span.length > 1;
   const fits = (r: any) => span.includes(r.date) && (sport === 'All' || r.sport === sport);
@@ -94,7 +102,7 @@ export function LastNight({ data, sport, den, days }: { data: any; sport: string
     <div className="gm-bar"><div><span>{multi ? 'LAST 7 DAYS' : yest === offset(data.date, -1) ? 'LAST NIGHT' : 'THAT NIGHT'}</span> <b>{multi ? new Date(span[span.length - 1] + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' – ' + day : day}</b>{sport !== 'All' ? <> · <b>{sport}</b></> : null}</div></div>
     {/* Boss 11/29: last night's Shortlist/Locks/Den/Crew boxes removed — the Get Money tiles up top show last night now */}
     {rows.length ? <Ring extra="gm-strip-last" items={rows} box={(r, cls) => r ? <div key={r.n} role="button" tabIndex={0} onClick={() => !multi && setSheet(r.n)} className={'gm-box ' + (multi ? '' : 'gm-tap ') + cls + (r.n === 'Johnny Biz' ? ' boss' : '')}>
-      <img src={r.n === 'Johnny Biz' ? BOSSPIC : morning(r.n)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? BOSSPIC : pic(r.n) }} alt="" />
+      <img key={(multi ? 'all' : yest) + r.n} src={multi ? (r.n === 'Johnny Biz' ? BOSSPIC : morning(r.n)) : themed(r.n, yest)} onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = r.n === 'Johnny Biz' ? BOSSPIC : pic(r.n) }} alt="" />
       <span>{SHORT[r.n]}</span>
       <b>{rec(r.s)}</b>
       <strong className={tone(r.s.net)}>{money(r.s.net)}</strong>
