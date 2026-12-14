@@ -93,8 +93,11 @@ export const CONF_RING: Record<string, { logo?: string; color: string; pct: stri
   SEC: { logo: 'art/conf-sec.webp', color: '#0f2f6b', pct: '#f6c04a', label: '#f6c04a' },
   Summit: { logo: 'art/conf-summit.webp', color: '#c9d2e3', pct: '#1e3f8f', label: '#9fb4dc' },
   MAAC: { logo: 'art/conf-maac.webp', color: '#f1e7cf', pct: '#14305e', label: '#e8b84a' },
+  Southland: { logo: 'art/conf-southland.webp', color: '#f2f0ea', pct: '#111111', label: '#c9a74e' },
+  'Big Sky': { logo: 'art/conf-bigsky.webp', color: '#ece8f4', pct: '#5b2c91', label: '#a98bd6' },
+  'Big West': { logo: 'art/conf-bigwest.webp', color: '#eeeeee', pct: '#111111', label: '#b9bcc2' },
 };
-const CONF_ORDER = ['ACC', 'Big Ten', 'SEC', 'Summit', 'MAAC'];
+const CONF_ORDER = ['ACC', 'Big Ten', 'SEC', 'Summit', 'MAAC', 'Southland', 'Big Sky', 'Big West'];
 /** Overall record in the middle, every sport placed around it in a circle. */
 function DonutWheel({ all, label, sub, bySport, conf }: { all: Rec; label: string; sub: string; bySport: [string, Rec][]; conf?: boolean }) {
   if (conf) return <ConfWheel all={all} label={label} sub={sub} groups={bySport} />;
@@ -113,7 +116,7 @@ function DonutWheel({ all, label, sub, bySport, conf }: { all: Rec; label: strin
 
 // Boss 12/13: conference rings sit on a circle around the overall record (works for any number of conferences).
 function ConfWheel({ all, label, sub, groups }: { all: Rec; label: string; sub: string; groups: [string, Rec][] }) {
-  const W = 1000, H = 1120, cx = W / 2, cy = H / 2 + 20, big = 270, small = 230, RR = 380; const n = Math.max(groups.length, 1);
+  const W = 1000, H = 1120, cx = W / 2, cy = H / 2 + 20, big = 260, small = groups.length > 6 ? 190 : 230, RR = groups.length > 6 ? 390 : 380; const n = Math.max(groups.length, 1);
   return <div className="sl-wheel sl-wheel-conf" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
     {groups.map(([cf, rr], i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n, x = cx + RR * Math.cos(a), y = cy + RR * Math.sin(a) * 1.02; const c = CONF_RING[cf] || { color: '#4e5f8a', pct: '#fff', label: '#8fa2d2' };
@@ -193,7 +196,7 @@ export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }
   </div>;
 }
 // Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
-export default function Shortlist({ photo, groupBy = 'sport', revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs Tommy Sharp’s money on it.', empty = 'No shortlist plays' }: { photo?: string; groupBy?: 'sport' | 'conf'; revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
+export default function Shortlist({ photo, photoAlt, groupBy = 'sport', revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs Tommy Sharp’s money on it.', empty = 'No shortlist plays' }: { photo?: string; photoAlt?: string; groupBy?: 'sport' | 'conf'; revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
   const [ex, setEx] = useState<any>(null); const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null), [kit, setKit] = useState<any>(null), [pp, setPp] = useState<any>(null);
   useEffect(() => { let live = true; api('kitchen').then(v => live && setKit(v)).catch(() => { }); api('predprey').then(v => live && setPp(v)).catch(() => { }); return () => { live = false } }, [revision]);
   useEffect(() => { let live = true; fetch('/api/sl-marks').then(r => r.json()).then(v => live && v && !v.error && setMarks(v)).catch(() => { }); return () => { live = false } }, [revision]);
@@ -214,10 +217,10 @@ export default function Shortlist({ photo, groupBy = 'sport', revision, sports, 
   const roi = all.risk ? Math.round(1000 * all.net / all.risk) / 10 : null;
   return <>{head}
     <div className="panel sl-panel">
-      {!days.length ? <>{groupBy === 'conf' && <ConfWheel all={all} label={label} sub="Starts tonight" groups={CONF_ORDER.map(c => [c, blank()] as [string, Rec])} />}<p className="ndl-note">{empty}{sports.length ? ' for ' + sports.join(' + ') : ''} yet.</p></> : <>
+      {!days.length ? <>{groupBy === 'conf' && (() => { const w = <ConfWheel all={all} label={label} sub="Starts tonight" groups={CONF_ORDER.map(c => [c, blank()] as [string, Rec])} />; return photo ? <div className="sl-top"><img className="sl-top-img" src={photo} alt={photoAlt || ''} /><div className="sl-top-wheel">{w}</div></div> : w })()}<p className="ndl-note">{empty}{sports.length ? ' for ' + sports.join(' + ') : ''} yet.</p></> : <>
         {(() => { const wheel = <DonutWheel all={all} conf={groupBy === 'conf'} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} bySport={groupBy === 'conf' ? [...CONF_ORDER.map(c => [c, bySport[c] || blank()] as [string, Rec]), ...Object.entries(bySport).filter(([k]) => !CONF_ORDER.includes(k))] : Object.entries(bySport).sort(([a], [b]) => { const o = ['CBB', 'CFB', 'NFL', 'NBA']; return (o.indexOf(a) + 1 || 9) - (o.indexOf(b) + 1 || 9) || a.localeCompare(b) })} />;
           /* Boss 12/13: Nino's square picture on half the screen, the five circles on the other half, before the day's list */
-          return photo ? <div className="sl-top"><img className="sl-top-img" src={photo} alt="Hova and Dr. Nino building the Shortlist while the Boss watches from the door" /><div className="sl-top-wheel">{wheel}</div></div> : wheel })()}
+          return photo ? <div className="sl-top"><img className="sl-top-img" src={photo} alt={photoAlt || ''} /><div className="sl-top-wheel">{wheel}</div></div> : wheel })()}
         {(h1.w + h1.l + h1.p + h1.pend) > 0 && <p className="sl-h1">🔥 Kitchen 1H plays (Oven vs Freezer, kept separate): <b className={h1.w > h1.l ? 'green' : h1.l > h1.w ? 'red' : ''}>{h1.w}-{h1.l}{h1.p ? '-' + h1.p : ''}</b> · {money(h1.net)}{h1.pend ? ' · ' + h1.pend + ' pending' : ''}</p>}
         {op === 'dogpounds' && <DogRing plays={days.flatMap(d => d.plays.map(x => ({ date: d.date, x })))} />}
         <div className="sl-days">{days.map(s => { const r = blank(); s.plays.forEach(x => add(r, x)); return <button key={s.date} className={'sl-day' + (shown === s.date ? ' on' : '')} onClick={() => setOpen(s.date)}>
