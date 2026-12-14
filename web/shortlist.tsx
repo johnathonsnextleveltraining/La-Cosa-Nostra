@@ -131,13 +131,14 @@ function marginFor(x: any, date: string, ex: any): number | null {
   const ln = /\sML$/i.test(pick) || /\sPK$/i.test(pick) ? 0 : Number((pick.match(/([+-]\d+(?:\.\d+)?)\s*$/) || [])[1] || 0);
   return (home ? hs - as : as - hs) + ln;
 }
+const isTom = (a: string) => a === 'Sharp Syndicate' || a === 'Tommy Sharp', isPau = (a: string) => a === 'Paulie Publix' || a === 'Uncle Paulie';
 function splitsFor(x: any, date: string, ex: any) {
   const d = ex?.[date]; if (!d) return null; const pick = String(x.pick || ''), ou = ouOf(pick), team = teamOf(pick);
   const rows = (d.splits || []).filter((r: any[]) => r[0] === x.sport && r[1] === x.matchup);
   const mine = (sel: string) => ou ? ouOf(sel) === ou : !!team && sameTeam(teamOf(sel), team);
   const pickM = ou ? 'Total' : 'Spread';
-  const tom = rows.filter((r: any[]) => r[6] === 'Sharp Syndicate' && (ou ? r[2] === 'Total' : r[2] !== 'Total')).sort((a: any[], b: any[]) => (a[2] === pickM ? 0 : 1) - (b[2] === pickM ? 0 : 1))[0];
-  const pau = rows.find((r: any[]) => r[6] === 'Paulie Publix' && r[2] === pickM) || rows.find((r: any[]) => r[6] === 'Paulie Publix' && (ou ? r[2] === 'Total' : r[2] !== 'Total'));
+  const tom = rows.filter((r: any[]) => isTom(r[6]) && (ou ? r[2] === 'Total' : r[2] !== 'Total')).sort((a: any[], b: any[]) => (a[2] === pickM ? 0 : 1) - (b[2] === pickM ? 0 : 1))[0];
+  const pau = rows.find((r: any[]) => isPau(r[6]) && r[2] === pickM) || rows.find((r: any[]) => isPau(r[6]) && (ou ? r[2] === 'Total' : r[2] !== 'Total'));
   const t = tom ? { pct: mine(tom[3]) ? tom[5] : 100 - tom[5], with: mine(tom[3]), mkt: tom[2] } : null;
   const pl = pau ? { pct: mine(pau[3]) ? pau[4] : 100 - pau[4], mkt: pau[2] } : null;
   return t || pl ? { tom: t, pau: pl } : null;
@@ -197,7 +198,7 @@ export default function Shortlist({ photo, groupBy = 'sport', revision, sports, 
   useEffect(() => { let live = true; api('kitchen').then(v => live && setKit(v)).catch(() => { }); api('predprey').then(v => live && setPp(v)).catch(() => { }); return () => { live = false } }, [revision]);
   useEffect(() => { let live = true; fetch('/api/sl-marks').then(r => r.json()).then(v => live && v && !v.error && setMarks(v)).catch(() => { }); return () => { live = false } }, [revision]);
   const tick = useTick();
-  useEffect(() => { if (!rows) return; let live = true; api('sl_extras', { dates: rows.slice(0, 40).map((r: any) => r.date) }).then(v => { (window as any).__slx = v; if (live && v && !v.error) setEx(v) }).catch(() => { }); return () => { live = false } }, [rows?.length, revision]);
+  useEffect(() => { if (!rows) return; let live = true; api('sl_extras', { dates: rows.slice(0, 40).map((r: any) => r.date) }).then(v => live && v && !v.error && setEx(v)).catch(() => { }); return () => { live = false } }, [rows?.length, revision]);
   // Boss 11/24: grade shortlist plays live from ESPN finals; the nightly grader makes them official.
   useEffect(() => { let live = true; api(op).then(async v => { if (!live) return; if (!Array.isArray(v)) { setErr(v?.error || 'Could not load this list'); return } setRows(v); const out = await liveGrade(v); if (live) setRows(out) }).catch(e => live && setErr(String(e))); return () => { live = false } }, [revision, tick, op]);
   const head = <div className="section-title"><h2>{title}</h2></div>;
