@@ -1155,3 +1155,4 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .comp2 .comp2-side .comp-cell em{font-size:12px}
 @media(max-width:600px){.comp2 .comp2-side .comp-cell{padding:8px 2px}.comp2 .comp2-side .comp-cell small{font-size:9px}.comp2 .comp2-side .comp-cell strong{font-size:16px}.comp2 .comp2-side .comp-cell em{font-size:10px}}
 .hl-crew-top{margin:6px auto 18px}
+.hl-crew-hl{margin:34px auto 10px}
