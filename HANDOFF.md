@@ -453,3 +453,9 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 - 12/14 9:25 AM: + tsjr St. John's road ATS (22-11, 3/3 seasons).
 - 12/14 9:29 AM: KEY: all 🎯 kinds collapsed into ONE row "Trends that follow each conference" (total record+money, 💰 top earner, 🩸 bleeder); tap -> conference buttons -> that conference block + each target explained. TARGET_KINDS = kinds with 🎯 emoji.
 - 12/14 9:40 AM: Hova, G and Nino each MUST pick (any side) on EVERY Big Tony game, same market. Morning run order: Tony's card has to land first (app open) -> Hova adds picks on all Tony games -> G gets the Tony games in Gemini -> Nino told in Sit-Down (posted 'All' 12/14). Data Health check 'Missing picks on Tony games'.
+
+## 🐆🐍 TOMMY & PAULIE CARDS BUILT OFF THEIR LANES (Boss 12/14 10:02 AM, `rules:sp_cards_20261214`)
+"I want you to use this to build their cards moving forward." After EVERY splits build (`lcn.build_sp_picks` am / `lcn.build_sp_picks_refresh` 10 AM):
+1. `select lcn.sp_card_lanes('<date>')` -> voids (status 'Pass (pregame)', result 'Void', raw.cut_lane) every Tommy/Paulie pick in a TRASH lane, tags the rest raw.lane, and tags lock recipes raw.recipe/raw.recipe_rank. Pulls yesterday's CBB results first (`lcn.load_research_days`) so records/streaks/rest are current (`lcn.ctx_asof(d)`).
+2. Locks: `select * from lcn.sp_lock_order('<date>')` -> recipes first, then kept eat lanes (Tommy by gap, Paulie by money %). Tommy 6, Paulie 8. Void (don't delete) old sp locks before re-locking at 10 AM.
+Research: research:tommy_paulie_lanes_20261214, research:tommy_paulie_winners_20261214. Dry run on 12/13: 46 cut / 24 kept / 2 recipes.
