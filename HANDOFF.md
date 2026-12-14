@@ -356,6 +356,6 @@ Why: 12/13 Boss saw the bone 5-13 over 7 days while Hova quoted all-time per-ana
 ## 🎯 TARGETS (Boss 12/13 meeting, 7:35 PM) — three separate badges, all 🎯, each with its own record
 From the 14-flag report (research:flag_report_20261214). Boss: "Keep track of these ones with the target sign."
 - **tsum** — Summit (group 49) team at HOME vs a non-conference visitor, not neutral → the Over. 3-yr 69-44, this yr 25-7. Summit on the road = coin flip, no badge. Dies 1/7 when Summit play starts. Lined home games left: UCSD@St. Thomas 12/15, Sam Houston@Omaha 12/15, Green Bay@North Dakota 12/17, Chicago St@South Dakota 12/19, Lindenwood@Kansas City 12/19, Central Ark@Oral Roberts 12/19, Idaho St@NDSU 12/20, SIUE@Kansas City 12/21, Green Bay@South Dakota St 12/21.
-- **tmaac** — MAAC vs MAAC → Under at any total (3-yr 227-171). MAAC vs another conference → Under only when total < 150 (54-35 this yr, coin flip long-run). Never non-conf 150+.
+- **tmaac** — MAAC vs another conference, total < 150 → Under (54-35 this yr, coin flip long-run). Never 150+. MAAC vs MAAC CUT (Boss 12/13 7:42 PM "fuck that": 53%/52% in 2 of 3 seasons; only March tourney cashed every year 48-24).
 - **tmhf** — MAAC home favorite PK to -3.5 vs ANOTHER conference → 🎯 on the ROAD team (3-yr 15-7, this yr 8-0). Boss: "this is the only one I want a target on" (not -4 to -6.5, not MAAC vs MAAC).
 Morning run: flag these in the 📚 Research flags note. Grade them in the Monday report. BADGE_KV bumped to badges2:20261213c.

@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261213c';
+const BADGE_KV = 'badges2:20261213d';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -542,10 +542,10 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if ((g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'bso', result: r, net: resNet(r) }) }
         // Boss 12/13 meeting 🎯 TARGETS (flag report research:flag_report_20261214):
         //  tsum  = Summit (49) team at HOME vs a non-conference visitor, not neutral -> Over (home 69-44 / 25-7; road was a coin flip)
-        //  tmaac = MAAC vs MAAC -> Under at any total (227-171); MAAC non-conference -> Under only when the total is under 150
+        //  tmaac = MAAC vs another conference -> Under only when the total is under 150 (MAAC vs MAAC cut 12/13 7:42 PM: 52-53% in 2 of 3 seasons)
         //  tmhf  = MAAC home favorite pick-em to -3.5 vs another conference -> 🎯 on the ROAD team (15-7 / 8-0)
         if (!g.neutral && g.hc === '49' && g.ac !== '49' && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'tsum', result: r, net: resNet(r) }) }
-        if (tot != null && ((g.hc === '13' && g.ac === '13') || ((g.hc === '13') !== (g.ac === '13') && tot < 150))) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tmaac', result: r, net: resNet(r) }) }
+        if (tot != null && (g.hc === '13') !== (g.ac === '13') && tot < 150) /* Boss 12/13 7:42 PM: "MAAC vs MAAC ... fuck that" -> conference games cut, non-conf under 150 only */ { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tmaac', result: r, net: resNet(r) }) }
         if (!g.neutral && g.hc === '13' && g.ac !== '13' && g.sp <= 0 && g.sp >= -3.5) add(g.d, 'CBB', g.away, 'tmhf');
         // Boss 12/13: big dog badge CUT (17-18, 2-7 the last week). Research flag 1 still tracked in the morning notes.
       }

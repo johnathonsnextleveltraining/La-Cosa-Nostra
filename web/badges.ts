@@ -28,7 +28,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   bigdog: { emoji: '🐶', name: 'Big dog', title: '🐶 Southland/Big Sky/Summit/Big West road dog +10.5 to +20, non-conference, total 140+ (154-101). Bet this road dog' },
   // Boss 12/13 meeting: the three 🎯 TARGETS from the 14-flag report, each tracked on its own record
   tsum: { emoji: '🎯', name: 'Target: Summit home Over', title: '🎯 Target: Summit team at HOME vs a non-conference opponent: bet the Over (69-44 over 3 seasons, 25-7 this year). Dies when Summit play starts 1/7' },
-  tmaac: { emoji: '🎯', name: 'Target: MAAC Under', title: '🎯 Target: MAAC vs MAAC Under at any total (227-171), or MAAC non-conference Under with the total under 150' },
+  tmaac: { emoji: '🎯', name: 'Target: MAAC Under', title: '🎯 Target: MAAC vs a team from another conference, total under 150: bet the Under (54-35 this year)' },
   tmhf: { emoji: '🎯', name: 'Target: MAAC home fav fade', title: '🎯 Target: MAAC home favorite pick-em to -3.5 vs a team from another conference: bet this road team (15-7 over 3 seasons, 8-0 this year)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
 };
