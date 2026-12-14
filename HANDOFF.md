@@ -488,3 +488,12 @@ Clicking a past day on Get Money shows the crew in that weekday's theme (web/get
 Sun County Blues (comp-*) · Mon mugshots (jail-*) · Tue mafia · Wed vault · Thu morning · Fri pif · Sat ndl.
 No 'lounge' set (glow ring — Boss hates glows). TODAY keeps mugshots + Boss in County Blues. LAST 7 DAYS = orange jumpsuits (docs/art/yard-*.webp, cut from art-source/orange-yard-crew-original.png; 12/14 3:24 PM Boss sent v2 with Big Tony (art-source/orange-yard-crew-v2-with-tony.png) — all 7 cut, also the Hit List yard pic).
 Ring pics are tall rectangles (3:4), all ring boxes equal size.
+
+## 12/14 3:49 PM — G' Money audit fixes (Boss: "checks and balances")
+1. King of the Jungle phantom games: ESPN's CFB scoreboard returns the whole bowl week for any date. lcn.build_predator_prey now
+   skips games that don't start on the slate day (Central) and any TBD team. Cleaned every saved pp:<date> the same way.
+2. Opposite-side flag (web/conflicts.ts, useConflicts): King of the Jungle / The Short List / Stacking Chips — same date+sport+eid,
+   different team -> yellow "⚠️ <list> is on <team>: the OTHER side" on the play (KOTJ rows + Short List/Chips plays). Notes when the
+   KOTJ side is a PASS (home side).
+3. Kitchen copy matches the rule: NBA FULL-GAME spread; 1H numbers are labeled "1H FORM" (how teams make the Oven/Freezer).
+G's other notes (not done yet): Paulie 56% but worst $ -> show avg price/juice; "188 picks" vs crew "to go" counts; small code cleanups.

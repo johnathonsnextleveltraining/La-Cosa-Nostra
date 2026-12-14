@@ -81,7 +81,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
     .sort((a, b) => mode === 'oven' ? covOf(b) - covOf(a) : covOf(a) - covOf(b));
   // Boss 12/7: big number like the Jungle = avg points they beat (Oven) / miss (Freezer) the 1H number by, last 10
   const Cov = ({ t }: { t?: T }) => t && t.cov != null ? <div className={'kj-cov ' + (Number(t.cov) > 0 ? 'green' : Number(t.cov) < 0 ? 'red' : '')}>
-    <strong>{Number(t.cov) > 0 ? '+' : ''}{Number(t.cov).toFixed(1)}</strong><small>{Number(t.cov) >= 0 ? 'COVERS 1H BY' : 'LOSES 1H BY'}</small></div> : null;
+    <strong>{Number(t.cov) > 0 ? '+' : ''}{Number(t.cov).toFixed(1)}</strong><small>{Number(t.cov) >= 0 ? '1H FORM · COVERS BY' : '1H FORM · LOSES BY'}</small></div> : null;
 
   const box = (sp: string) => {
     const t = { w: 0, l: 0, pend: 0, up: 0, net: 0 };
@@ -112,7 +112,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
 
     <div className="kj-list-head">
       <h3>{mode === 'oven' ? 'Cooking' : 'Iced'} <span>{dayWord}</span></h3>
-      <small>First half only · {mode === 'oven' ? 'bet the Oven team' : 'bet against the Freezer team'} · $200 a game</small>
+      <small>NBA · FULL-GAME spread · {mode === 'oven' ? 'bet the Oven team' : 'bet against the Freezer team'} · $200 a game</small>
     </div>
     <div className="kj-list">
       {mine.map(g => {
@@ -137,7 +137,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           </div>
           <Cov t={stat[g.sport + ':' + team]} />
           <div className="kj-right">
-            {cooking && <span className="kt-steak-inline" role="img" aria-label="Cooking: bet this team's first half" title="Cooking: bet this team's first half">🔥</span>}
+            {cooking && <span className="kt-steak-inline" role="img" aria-label="Cooking: bet this team, full-game spread" title="Cooking: bet this team, full-game spread">🔥</span>}
             {chilled && <img className="kt-steak-inline" src="art/icon-icepick.webp" alt="Ice pick: Freezer team on the road, bet the home team" title="Ice pick: Freezer team on the road, bet the home team" />}
             <strong className="kt-play">{g.play ? g.play + ' (full game)' : 'PASS'}</strong>
             {r && <span className="mg-col"><span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>{(() => { const f = finals[g.sport + ':' + g.eid]; if (!f || f.home_spread == null) return null; const hm = (Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread); return <MgN m={g.side === 'home' ? hm : -hm} result={r === 'P' ? 'Push' : r} /> })()}</span>}
@@ -158,7 +158,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
             <Dots seq={t.seq} mode={mode} />
           </div>
           <Cov t={t} />
-          <div className="kj-right"><strong className="kt-rec">{t.w}-{t.l}{t.p ? '-' + t.p : ''}</strong><small>1H last {t.n}</small></div>
+          <div className="kj-right"><strong className="kt-rec">{t.w}-{t.l}{t.p ? '-' + t.p : ''}</strong><small>1H form, last {t.n}</small></div>
         </div>)}
         {!list.length && <p className="den-empty">Not enough games yet.</p>}
       </div>

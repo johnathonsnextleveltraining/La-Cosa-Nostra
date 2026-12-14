@@ -9,6 +9,7 @@
 import { MgN } from './margin.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
+import { useConflicts, shortTeam } from './conflicts.ts';
 import { R } from './ranks.tsx';
 import { DayStrip, SportTag } from './daystrip.tsx';
 
@@ -93,6 +94,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
   const [err, setErr] = useState('');
   const [mode, setMode] = useState<Mode>('pred');
   const [sel, setSel] = useState('');  // Boss 12/9: day cards replace TONIGHT / LAST NIGHT
+  const other = useConflicts(revision); // Boss 12/14: flag when another list is on the other side
   useEffect(() => { if (initial) return; let live = true; api('predprey').then(r => { if (live) { setRes(r); setErr('') } }).catch(e => live && setErr(String(e?.message || e))); return () => { live = false } }, [revision]);
 
   const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.recent || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
@@ -168,6 +170,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
             <span className="kj-at">{word}</span>
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} d={day?.date} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
             <Dots seq={r.pp.last6} mode={mode} />
+            {(() => { const xs = other(day?.date || '', r.g.sport, r.g.eid, String((r.g as any).play || ''), 'King of the Jungle'); return xs.length ? <span className="xlist-warn">⚠️ {xs.map(x => x.list + ' is on ' + shortTeam(x.team)).join(' · ')}: the OTHER side{!r.play ? ' (this one is a pass here)' : ''}</span> : null })()}
           </div>
           {/* Boss 12/1: big number = how much they beat (Predator) / miss (Prey) the spread by, avg of the last 6 */}
           {r.pp.cov6 != null && <div className={'kj-cov ' + (Number(r.pp.cov6) > 0 ? 'green' : Number(r.pp.cov6) < 0 ? 'red' : '')}>
