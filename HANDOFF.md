@@ -514,3 +514,14 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
   sitdown/unread polling + numbers retry (harmless); live.tsx prefix match (needs BOTH teams to match).
 - 12/14 ~4:55 PM G re-check: all DONE RIGHT except (a) KOTJ type G didn't declare play/side/grade (data had them; flag worked live) -> typed now, no `as any`;
   (b) Stacking Chips max-2-shared guard now also on the page: "↔ Also on The Short List (n of 2 shared allowed)", red "⛔" if > 2.
+
+## 12/14 ~5:30 PM — G' Money DATABASE audit fixes (Boss: "tomorrow no ML no picks over 20")
+- NEW trigger lcn.list_guard (lcn.settings): from 12/15, shortlist:<date> and chips:<date> = spreads only (no ML, no totals, no 1H),
+  no line 20+ either side, Short List max 7, Chips max 4, max 2 shared games. Tested (7 cases, rolled back). Rules: rules:lists_20261215.
+- lcn.grade_lists: grades each list play off its OWN line vs final score (eid -> ats_games) first; crew-pick match only as fallback; res reset per play.
+- lcn.grade_sel: returns NULL (ungraded) when the selection's team matches neither team — it used to return 'L'.
+- lcn.grade_kitchen_shortlist: 1H win pays by the real price (was flat 18182).
+- lcn.tony_fill: skips KOTJ PASS plays; NEW step 3 = NFL/NBA Tommy+Paulie agree, then Tommy alone, real price.
+  MORNING RUN: after the splits pull + lanes, call lcn.tony_fill(today) AGAIN so the split fill lands. Tested by rebuilding 12/14's 76ers/Steelers (rolled back).
+- lcn.build_sp_picks: both abbreviations must match; one-abbreviation match only if exactly one game fits (12/12 LOU/ORU was a real cross-match); counts real inserts.
+- OPEN: Boss hasn't said if Hova can lock CBB totals. CFB shortlist gate vs written CFB rule left as is (bowls only).
