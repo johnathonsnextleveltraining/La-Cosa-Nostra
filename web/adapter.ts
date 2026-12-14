@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214f';
+const BADGE_KV = 'badges2:20261214g';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -556,7 +556,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       const won = (g: GG) => { const home = nt(g.home) === nt(team); return (home ? (g.hs as number) - (g.as as number) : (g.as as number) - (g.hs as number)) > 0 };
       const n = a.length; return won(a[n - 1]) && won(a[n - 2]) && won(a[n - 3]) && (n === 3 || !won(a[n - 4])) };
     for (const g of games) { if (g.d < STREAK_FROM || g.neutral || g.sp == null || g.sp >= 0) continue;
-      if (wonExactly3(games, g.home, g.d)) add(g.d, 'CBB', g.away, 'trap') }
+      // Boss 12/14 8:55 AM: trap sits ON the home favorite (zebra-style), bet the OTHER team. Graded as our bet: the road dog ATS.
+      if (wonExactly3(games, g.home, g.d)) { const ka = g.d + '|CBB|' + nt(g.away), kh = g.d + '|CBB|' + nt(g.home); const hz = ats.get(kh) || proxy.get(kh); const r = ats.get(ka) || proxy.get(ka) || (hz === 'W' ? 'L' : hz === 'L' ? 'W' : hz || ''); marks.push({ date: g.d, sport: 'CBB', name: g.home, k: 'trap', result: r, net: resNet(r) }) } }
     try { const nba: GG[] = []; const seenN = new Set<string>();
       for (const r of atsRows) { if (r[1] !== 'NBA') continue; const g: GG = { d: String(r[0]), away: r[2], home: r[3], as: num(r[4]), hs: num(r[5]), sp: num(r[6]), tot: num(r[10]), neutral: !!r[7], hc: '', ac: '' }; seenN.add(g.d + '|' + nt(g.home)); nba.push(g) }
       const td3 = today(); const jn = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + td3.replace(/-/g, ''), { cache: 'no-store' })).json();

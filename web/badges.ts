@@ -17,7 +17,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   bone: { img: 'art/icon-bone.webp', name: 'Dog bone', title: 'Worst team at home: bet this road team' },
   // Boss 12/14 7:41 AM: "steak is dead" -> all three streak-predator spots wear the TIGER (internal key stays 'steak' so the record carries)
   steak: { img: 'art/icon-tiger.webp', name: 'Tiger: ATS Killer', title: 'Tiger: CBB neutral-court dog that covered its last 2, CBB team above .500 that covered its last 3 now a road favorite, or NBA road favorite that covered its last 2. Bet this team (full game spread)' },
-  trap: { emoji: '🪤', name: 'Trap House: fade the 3-game heater', title: 'Trap House: a CBB home favorite that won exactly 3 straight. Bet the road dog with the trap' },
+  trap: { img: 'art/icon-trap.webp', name: 'Trap', title: 'Trap = a CBB home favorite that won exactly 3 straight. Spring the trap: bet the OTHER team' },
   hog: { emoji: '🐗', name: 'Warthog: bounce-back dog', title: 'Warthog: a CBB team under .500 that missed its last 2 covers, now getting points. Bet this team' },
   eleph: { emoji: '🐘', name: 'Elephant: fade the big fav', title: 'Elephant: a CBB favorite of 10+ that just covered 2 straight. Bet this dog' },
   icepick: { img: 'art/icon-icepick.webp', name: 'Ice pick', title: 'Ice pick: Freezer team on the road, bet this home team first half' },
