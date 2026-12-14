@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214c';
+const BADGE_KV = 'badges2:20261214d';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -449,7 +449,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   try { const kt: any = await api('kitchen'); const fin: Record<string, any> = {}; for (const f of kt?.finals || []) fin[f.sport + ':' + f.eid] = f;
     const h1 = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!g.side || !f || f.h_h1 == null || f.a_h1 == null || f.home_spread == null) return null; const hm = (Number(f.h_h1) - Number(f.a_h1)) + Number(f.home_spread) * 0.5; const m = g.side === 'home' ? hm : -hm; return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
     for (const d of kt?.days || []) for (const g of d.games || []) { if (g.neutral || !g.side) continue;
-      // Boss 12/13 10:00 PM: the Kitchen 1H steak is RETIRED ("that 1H steak is raw and ain't getting no traction"). The steak now = streak predators (see below).
+      // Boss 12/13 10:00 PM: the Kitchen 1H steak is RETIRED ("that 1H steak is raw and ain't getting no traction"). The steak now = ATS Killers (see below).
       // Boss 12/10: the NBA ice pick (home side) went 0-5: "if shit is 0-5 that's a sign to go the other way" -> in the NBA the ice pick sits on the ROAD team
       if (false && g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) { /* Boss 12/13 10:34 PM: ice pick RETIRED with the 1H Kitchen */ const r0 = h1(g) || ''; const flip = g.sport === 'NBA'; const r = flip ? (r0 === 'W' ? 'L' : r0 === 'L' ? 'W' : r0) : r0; marks.push({ date: d.date, sport: g.sport, name: flip ? g.away : g.home, k: 'icepick', result: r, net: resNet(r) }) } } } catch { }
   // Lions Den worst team at home -> bone on the road team
@@ -524,7 +524,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; if (seenG.has(td2 + '|' + nt(h.team.displayName))) continue;
         const o = c.odds?.[0]; games.push({ d: td2, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(o?.spread), tot: num(o?.overUnder), neutral: !!c.neutralSite, hc: String(h.team.conferenceId ?? ''), ac: String(a.team.conferenceId ?? ''), hr: rk(h), ar: rk(a) }) } } catch { }
     games.sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
-    // Boss 12/13 10:00 PM 🥩 STEAK = streak predators, fresh record from 12/14 (research:after_2ats_wins_20261213):
+    // Boss 12/13 10:00 PM 🥩 STEAK = ATS Killers, fresh record from 12/14 (research:after_2ats_wins_20261213):
     //  CBB neutral-court DOG that covered its last 2 lined games -> steak on that dog (3-yr 140-101, every season; this yr 45-20)
     //  NBA ROAD FAVORITE that covered its last 2 lined games -> steak on that favorite (3-yr 201-166, every season)
     // 🐘 ELEPHANT = CBB favorite of 10+ that covered its last 2 -> the elephant sits on the DOG you bet (3-yr fav 164-195 = dog 54%). Fresh from 12/14.
