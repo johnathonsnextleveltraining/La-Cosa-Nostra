@@ -58,9 +58,11 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   if (err) return <div className="alert error" role="alert">The Kitchen didn’t load: {err}</div>;
   if (!res) return <div className="empty"><h2>Preheating…</h2></div>;
 
-  const days: any[] = (res.days || []).filter((d: any) => String(d.date) >= FRESH);
-  const latest = days[0];
-  const day = days.find(d => d.date === sel) || days[0];
+  // Boss 12/13: the team lists always show (latest build); only the RECORD starts fresh on 12/14
+  const allDays: any[] = res.days || [];
+  const days: any[] = allDays.filter((d: any) => String(d.date) >= FRESH);
+  const latest = allDays[0];
+  const day = allDays.find(d => d.date === sel) || allDays[0];
   const sps = SPORTS.filter(s => sport === 'All' || s === sport);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const dayWord = !day ? '' : day.date === today ? 'TONIGHT · ' + md(day.date).toUpperCase() : md(day.date).toUpperCase();
@@ -82,6 +84,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
 
   const box = (sp: string) => {
     const t = { w: 0, l: 0, pend: 0, up: 0, net: 0 };
+    if (!day || String(day.date) < FRESH) return t;  // Boss 12/13: no record before the fresh start
     for (const g of plays.filter(x => x.sport === sp && x.side)) { const r = graded(g, finals); const ny = r ? '' : notYet(g, finals); if (ny) { if (ny === 'up') t.up++; continue } if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r !== 'P') t.pend++ }
     return t;
   };
