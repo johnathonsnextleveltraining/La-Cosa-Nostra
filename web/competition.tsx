@@ -11,7 +11,7 @@ const SHORT: Record<string, string> = { 'Hova Da God': 'Hova Da God', 'Nino Brow
 const PIC: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Big Tony': 'tony' };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 const md = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const V = '20261214c';
+const V = '20261214d';
 
 export default function Competition({ revision }: { revision?: number }) {
   const [res, setRes] = useState<any>(null), [err, setErr] = useState('');
