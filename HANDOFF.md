@@ -446,3 +446,4 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 - 12/14 8:55 AM: trap moved ONTO the home favorite (zebra-style), graded as the road dog ATS; icon art/icon-trap.webp (Boss mousetrap pic). Zebra + trap show a red "BET THE OTHER TEAM" tag right after the badge everywhere R renders (ranks.tsx .gb-other). BADGE_KV badges2:20261214g.
 - 12/14 8:56 AM: zebra/trap tag text is just "FADE".
 - 12/14 8:58 AM: police car also gets the FADE tag (the 3 fade badges: zebra, trap, cop).
+- 12/14 9:10 AM: research_ats now has EVERY D1 game (ESPN group 50) for 23-24..26-27 w/ AP ranks; spreads loaded for all games of ever-ranked teams (lcn.load_research_odds_rk). Other new games have no line yet. Trap re-checked on fuller data: fav 374-454, every season. Ranked-team-after-loss-and-drop backtest: no badge (research:ranked_drop_20261214).
