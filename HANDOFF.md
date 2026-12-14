@@ -486,5 +486,5 @@ Competition #1 is over: Tommy won, Hova got his ass handed to him ("tighten your
 ## 12/14 3:06 PM — Get Money look-back themes (Boss)
 Clicking a past day on Get Money shows the crew in that weekday's theme (web/getmoney.tsx THEME/themed):
 Sun County Blues (comp-*) · Mon mugshots (jail-*) · Tue mafia · Wed vault · Thu morning · Fri pif · Sat ndl.
-No 'lounge' set (glow ring — Boss hates glows). TODAY keeps mugshots + Boss in County Blues. LAST 7 DAYS = orange jumpsuits (docs/art/yard-*.webp, cut from art-source/orange-yard-crew-original.png; Big Tony not in it -> mugshot until Nino makes one).
+No 'lounge' set (glow ring — Boss hates glows). TODAY keeps mugshots + Boss in County Blues. LAST 7 DAYS = orange jumpsuits (docs/art/yard-*.webp, cut from art-source/orange-yard-crew-original.png; 12/14 3:24 PM Boss sent v2 with Big Tony (art-source/orange-yard-crew-v2-with-tony.png) — all 7 cut, also the Hit List yard pic).
 Ring pics are tall rectangles (3:4), all ring boxes equal size.

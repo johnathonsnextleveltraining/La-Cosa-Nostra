@@ -10,7 +10,7 @@ import {hasDependentCbbAgreement,hovaCbbDisclosure,hovaCbbSource} from '../lib/a
 import {BoardSync} from '../lib/board-sync';
 import {art,crew,summarize,offset,today,norm,Pick,lockTerms,eventKey,side,quote} from '../lib/engine';
 // Boss 12/14: bump when banner art changes so phones drop the old cached pictures
-const ARTV='20261214e';
+const ARTV='20261214f';
 import {MessageSquare,LayoutDashboard,LockKeyhole,Banknote,Users,BookOpen,Upload,ShieldCheck,RefreshCw,ChevronRight,ArrowUpRight,Menu,X,Search,Download,Trophy,Settings2,Check,Plus,Activity,ChefHat} from '../../web/lucide.tsx';
 import SitDown from '../../web/sitdown.tsx';
 import { useUnread } from '../../web/unread.ts';
