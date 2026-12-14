@@ -497,3 +497,18 @@ Ring pics are tall rectangles (3:4), all ring boxes equal size.
    KOTJ side is a PASS (home side).
 3. Kitchen copy matches the rule: NBA FULL-GAME spread; 1H numbers are labeled "1H FORM" (how teams make the Oven/Freezer).
 G's other notes (not done yet): Paulie 56% but worst $ -> show avg price/juice; "188 picks" vs crew "to go" counts; small code cleanups.
+
+## 12/14 ~4:30 PM — G' Money full audit, round 2 (Boss: "knock all the shit out")
+Cleanup: 'use client' to line 1 of page.tsx; duplicate MgN import (competition); REAL BUG: two lockTerms collided in page.tsx —
+  engine's (risk/odds) is now `lockMoney` (LockEditor uses it; its risk/price boxes were coming up blank), live.tsx's stays `lockTerms`.
+  Dead code out: Ledger isDen + unused den, Locks date0, Kitchen dead 'bet' switch, Get Money unused Shortlist fetch.
+KEY: last7 -> last14 (window was 14 days), labels match; Tiger/Elephant text separates backtest numbers from the 12/14 record; ice pick marked RETIRED.
+Badges: BadgeRow dedup uses normalized team names. KOTJ/zebra grading: final-score grade on either side before crew-pick proxy.
+Competition drill-down: by the pick's real tier (new lcn_api2 op comp_tier_ids), not by stake.
+Stacking Chips: only rows >= 2026-12-14, max 4 shown per day.
+Paid in Full agreements: 30/60-day windows = completed days, today excluded (matches paid-engine; today's ungraded picks were knocking out cohorts).
+NDL: tot[c] guard; month start = YYYY-MM-01; best/worst cards show avg win, avg loss and break-even % (why 56% can lose money).
+margin.tsx: failed ESPN fetch no longer cached. logbet: client check risk > 0 and sane odds.
+"188 picks on tonight's card" -> only live picks (voids/passes excluded), labeled "live picks (crew + Boss)". L&L move label = "in the last 7 days".
+Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30); team-name helper merge (big refactor, risky mid-slate);
+  sitdown/unread polling + numbers retry (harmless); live.tsx prefix match (needs BOTH teams to match).

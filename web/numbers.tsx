@@ -113,8 +113,8 @@ export default function Numbers({ revision, footer }: { sport?: string; revision
     {bar}
     <div className="ndl2-who"><h2>{title}</h2><p>{(sports.length ? sports.join(' + ') : 'All sports')} · {R2.find(r => r[0] === range)![1]} · {S.n.toLocaleString()} picks · <b className={tone(S.net)}>{money(S.net)}</b> · ROI {pct(S.roi)}</p></div>
     {!sel.length && best && worst && best !== worst && <div className="ndl2-bw">
-      <div className="bw good"><img src={BIG(best.analyst)} alt="" /><div><span>BEST ANALYST</span><b>{SHORT[best.analyst]}</b><small>{rec(best)} · {pct(best.rate)} · <em className={tone(best.net)}>{money(best.net)}</em></small></div></div>
-      <div className="bw bad"><img src={BIG(worst.analyst)} alt="" /><div><span>WORST ANALYST</span><b>{SHORT[worst.analyst]}</b><small>{rec(worst)} · {pct(worst.rate)} · <em className={tone(worst.net)}>{money(worst.net)}</em></small></div></div>
+      <div className="bw good"><img src={BIG(best.analyst)} alt="" /><div><span>BEST ANALYST</span><b>{SHORT[best.analyst]}</b><small>{rec(best)} · {pct(best.rate)} · <em className={tone(best.net)}>{money(best.net)}</em></small>{best.avgW ? <small className="bw-why">Wins pay {money(Math.round(best.avgW))} · losses cost {money(-Math.round(best.avgL)).replace('+', '')} · needs {pct(best.be)} to break even</small> : null}</div></div>
+      <div className="bw bad"><img src={BIG(worst.analyst)} alt="" /><div><span>WORST ANALYST</span><b>{SHORT[worst.analyst]}</b><small>{rec(worst)} · {pct(worst.rate)} · <em className={tone(worst.net)}>{money(worst.net)}</em></small>{worst.avgW ? <small className="bw-why">Wins pay {money(Math.round(worst.avgW))} · losses cost {money(-Math.round(worst.avgL)).replace('+', '')} · needs {pct(worst.be)} to break even</small> : null}</div></div>
     </div>}
 
     <div className="ndl2-sec"><h2>Raw Numbers</h2></div>

@@ -1165,3 +1165,4 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 @media(max-width:600px){.gm-ring>.gm-box img{max-width:92px}}
 /* Boss 12/14 3:49 PM: two lists on opposite sides of the same game */
 .xlist-warn{display:block;margin-top:6px;padding:5px 8px;border-radius:8px;border:1px solid #8a6d1f;background:#2a210c;color:#facc15;font-size:12px;font-weight:700;line-height:1.35}
+.bw-why{display:block;margin-top:3px;font-size:11px;color:#facc15}

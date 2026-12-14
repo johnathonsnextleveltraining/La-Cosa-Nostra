@@ -11,7 +11,8 @@ function gamesFor(date: string): Promise<Record<string, Game>> {
   const recent = date >= ymd(new Date(Date.now() - 864e5));
   const c = cache.get(date);
   if (c && (!recent || Date.now() - c.at < 180e3)) return c.p;
-  const p = fetchGames(date).catch(() => ({} as Record<string, Game>));
+  // G audit 12/14: a failed ESPN fetch is NOT cached (old dates were stuck empty forever) — next call retries
+  const p = fetchGames(date).catch(() => { setTimeout(() => { if (cache.get(date)?.p === p) cache.delete(date) }, 15e3); return {} as Record<string, Game> });
   cache.set(date, { at: Date.now(), p });
   p.then(() => subs.forEach(f => f()));
   return p;

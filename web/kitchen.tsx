@@ -53,7 +53,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const [err, setErr] = useState('');
   const [mode, setMode] = useState<Mode>('oven');
   const [sel, setSel] = useState('');  // Boss 12/9: day cards replace TONIGHT / LAST NIGHT
-  const [bet, setBet] = useState<'h1' | 'tot'>('h1');  // Boss 12/7: 1H spreads or O/U totals
+  // G audit 12/14: dead 'bet' (1H vs totals) switch removed — totals were killed 12/13, only one view left
   useEffect(() => { let live = true; api('kitchen').then(r => { if (live) { setRes(r); setErr('') } }).catch(e => live && setErr(String(e?.message || e))); return () => { live = false } }, [revision]);
   const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.finals || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
   if (err) return <div className="alert error" role="alert">The Kitchen didn’t load: {err}</div>;
@@ -99,7 +99,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
       </div>
     </div>
 
-    {bet !== 'h1' ? null : <>
+    <>
     <DayStrip days={strip} sel={day?.date || ''} onSel={setSel} />
     <div className="kt-boxes">
       {sps.map(sp => { const t = box(sp), n = t.w + t.l; return <div key={sp} className="kj-box">
@@ -164,7 +164,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
       </div>
     </section> })}
     <p className="kt-note">NBA only. Teams make the Oven / Freezer off their first-half cover record (last 10), but we bet the FULL-GAME spread: the same NBA sides went 28-17 full game vs 21-24 in the first half. Fresh record from Dec 14; the college Kitchen is retired.</p>
-    </>}
+    </>
   </div>;
 }
 

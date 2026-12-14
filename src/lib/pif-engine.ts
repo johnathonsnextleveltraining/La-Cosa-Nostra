@@ -33,9 +33,9 @@ export function pifViews(picks:Pick[],asof:string,shared:Shared):PifData{
  }
  const agreements:PifData['agreements']=[];
  for(const analyst of names)for(const sport of ['All','NBA','NFL','CBB','CFB'])for(const window of ['30','60','All'] as const){
-  const from=window==='All'?'':offset(asof,window==='30'?-29:-59),candidates=new Map<string,{names:string[];rows:Pick[]}>();
+  /* G audit 12/14: same window as paid-engine — the last 30/60 COMPLETED days, today excluded (today's ungraded picks were knocking whole cohorts out) */const from=window==='All'?'':offset(asof,window==='30'?-30:-60),candidates=new Map<string,{names:string[];rows:Pick[]}>();
   for(const c of cohorts.values())if(c.names.includes(analyst)&&(sport==='All'||sport===c.sport)){
-   const key=JSON.stringify(c.names),target=candidates.get(key)??{names:c.names,rows:[]};target.rows.push(...c.own.get(analyst)!.filter(p=>p.date>=from));candidates.set(key,target);
+   const key=JSON.stringify(c.names),target=candidates.get(key)??{names:c.names,rows:[]};target.rows.push(...c.own.get(analyst)!.filter(p=>p.date>=from&&p.date<asof));candidates.set(key,target);
   }
   const eligible=[...candidates.values()].filter(c=>c.rows.every(p=>p.net!==null)).map(c=>({names:c.names,...summarize(c.rows)})).filter(c=>c.w+c.l>=1).sort((a,b)=>b.net-a.net||b.w-a.w||JSON.stringify(a.names).localeCompare(JSON.stringify(b.names)));
   agreements.push({analyst,sport,window,duo:eligible.find(c=>c.names.length===2)??null,trio:eligible.find(c=>c.names.length===3)??null});

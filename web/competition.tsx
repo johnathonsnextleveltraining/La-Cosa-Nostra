@@ -8,7 +8,6 @@ import { api } from './adapter.ts';
 import { compCrew as crew } from '../src/lib/engine.ts';
 import { R as RT } from './ranks.tsx';
 import { BADGE_INFO } from './badges.ts';
-import { MgN } from './margin.tsx';
 
 const TIERS = [['lock', 'LOCKS', '$300', 5], ['high', 'HIGH CONFIDENCE', '$200', 8], ['coin', 'COIN FLIPS', '$100', 7]] as const;
 const SHORT: Record<string, string> = { 'Hova Da God': 'Hova Da God', 'Nino Brown': 'Nino Brown', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy Sharp', 'Uncle Paulie': 'Uncle Paulie', 'Big Tony': 'Big Tony' };
@@ -110,7 +109,7 @@ export function BadgeRow() {
   const [open, setOpen] = useState(false), [marks, setMarks] = useState<any[] | null>(null), [pick, setPick] = useState<string | null>(null);
   useEffect(() => { if (!open || marks) return; fetch('/api/badges-all', { cache: 'no-store' }).then(r => r.json()).then(v => setMarks(v?.marks || [])).catch(() => setMarks([])) }, [open]);
   const rows = (marks || []).filter((m: any) => (BADGE_KINDS as readonly string[]).includes(m.k) && m.date >= BADGE_FROM);
-  const seen = new Set<string>(); const uniq = rows.filter((m: any) => { const id = m.k + '|' + m.date + '|' + m.sport + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true });
+  const seen = new Set<string>(); const uniq = rows.filter((m: any) => { const id = m.k + '|' + m.date + '|' + m.sport + '|' + String(m.name || '').toLowerCase().replace(/[^a-z0-9]/g, ''); /* G audit 12/14: normalized so 'St. Mary's' / 'St Marys' don't count twice */ if (seen.has(id)) return false; seen.add(id); return true });
   const board = BADGE_KINDS.map(k => { const g = uniq.filter((m: any) => m.k === k); const t = { k, w: 0, l: 0, p: 0, pend: 0, net: 0, games: g }; for (const m of g) { if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else if (m.result === 'Push') t.p++; else t.pend++; t.net += m.result ? Number(m.net) || 0 : 0 } return t }).sort((a, b) => b.net - a.net || b.w - a.w);
   const sel = board.find(b => b.k === pick);
   return <>

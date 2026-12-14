@@ -211,7 +211,8 @@ export default function Shortlist({ noWheel, photo, photoAlt, groupBy = 'sport',
   if (err) return <>{head}<p className="ndl-note">{err}</p></>;
   if (!rows) return <>{head}<p className="ndl-note">Pulling the list…</p></>;
   const keep = (x: any) => !sports.length || sports.includes(x.sport);
-  const days = rows.map(s => ({ date: s.date as string, plays: ((s.plays || []) as any[]).filter(keep) })).filter(s => s.plays.length);
+  // G audit 12/14: Stacking Chips is a fresh test from Dec 14 — never count anything older, and hold the max-4 cap on screen too
+  const days = rows.filter(s => op !== 'chips' || String(s.date) >= '2026-12-14').map(s => ({ date: s.date as string, plays: ((s.plays || []) as any[]).filter(keep).slice(0, op === 'chips' ? 4 : 99) })).filter(s => s.plays.length);
   const all = blank(), bySport: Record<string, Rec> = {};
   // Boss 12/7: Kitchen 1H plays (Oven vs Freezer) keep their own record, out of the full-game Shortlist record
   const h1 = blank();

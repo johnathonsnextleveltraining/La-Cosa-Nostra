@@ -15,7 +15,11 @@ export default function LogBet({ data, onSaved }: { data: any; onSaved: () => vo
   const odds = parseInt(f.odds, 10), risk = Number(f.risk);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 6000); return () => clearTimeout(t) }, [msg]);
   async function submit(e: any) {
-    e.preventDefault(); setErr(''); setBusy(true);
+    e.preventDefault(); setErr('');
+    // G audit 12/14: catch a 0 / negative / junk amount or price before it goes to the book (the book rejects it too)
+    if (!(Number(risk) > 0)) { setErr('Risk has to be more than $0'); return }
+    if (!Number.isFinite(Number(odds)) || Math.abs(Number(odds)) < 100) { setErr('Odds look wrong (use -110, +150…)'); return }
+    setBusy(true);
     try {
       await api('logbet', { date: f.date, sport: f.sport, market: f.market, matchup: f.game, selection: f.selection.trim(), odds, risk, book: f.book });
       setMsg(`Logged: ${f.selection} (${odds > 0 ? '+' : ''}${odds}) · risk $${risk} to win ${money(Math.round(toWin(risk, odds) * 100))}`);

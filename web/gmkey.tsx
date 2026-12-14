@@ -14,10 +14,10 @@ function Rec({ t }: { t?: Stat }) {
   const pct = Math.round(100 * t.w / n);
   return <span className={'gk-rec ' + (pct >= 55 ? 'good' : pct < 45 ? 'bad' : '')}><b>{t.w}-{t.l}{t.p ? '-' + t.p : ''}</b> · {pct}% · <em className={t.net > 0 ? 'green' : t.net < 0 ? 'red' : ''}>{usd(t.net)}</em></span>;
 }
-// Boss 12/9: last 7 days under each badge, and tap the badge to see those games with ✓ / ✕
+// Boss 12/9 (window = 14 days per Boss 12/13; G audit 12/14 fixed the name/label): last 14 days under each badge, and tap the badge to see those games with ✓ / ✕
 const ymd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(d);
 const md = (d: string) => +d.slice(5, 7) + '/' + +d.slice(8, 10);
-function last7(marks: Mark[], k: Kind) { const from = ymd(new Date(Date.now() - 13 * 864e5)); return marks.filter(m => m.k === k && m.date >= from).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0) }
+function last14(marks: Mark[], k: Kind) { const from = ymd(new Date(Date.now() - 13 * 864e5)); return marks.filter(m => m.k === k && m.date >= from).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0) }
 function Week({ rows }: { rows: Mark[] }) {
   const t = { w: 0, l: 0, p: 0, net: 0, n: 0 } as Stat; for (const m of rows) { if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else if (m.result === 'Push') t.p++; t.net += m.net || 0 }
   if (!t.w && !t.l && !t.p) return <span className="gk-rec gk-week none">Last 14 days: no graded games</span>;
@@ -25,7 +25,7 @@ function Week({ rows }: { rows: Mark[] }) {
   return <span className="gk-rec gk-week">Last 14 days: <b>{t.w}-{t.l}{t.p ? '-' + t.p : ''}</b> · {pct}% · <em className={t.net > 0 ? 'green' : t.net < 0 ? 'red' : ''}>{usd(t.net)}</em></span>;
 }
 function Games({ rows }: { rows: Mark[] }) {
-  if (!rows.length) return <p className="gk-games-none">No games with this badge the last 7 days.</p>;
+  if (!rows.length) return <p className="gk-games-none">No games with this badge the last 14 days.</p>;
   return <div className="gk-games">{rows.map((m, i) => <div key={i} className="gk-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt">{m.k === 'zebra' || m.k === 'trap' ? 'Fade ' + m.name : (m.pick || m.name)}</span><span className="mg-col"><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : m.date < ymd(new Date()) ? '–' : '•'}</span><MgN m={m.mg} result={m.result} /></span><span className={'gk-gn ' + (m.net > 0 ? 'green' : m.net < 0 ? 'red' : '')}>{m.result ? usd(m.net || 0) : m.date < ymd(new Date()) ? 'no line' : 'pending'}</span></div>)}</div>;
 }
 const MEANS: Record<Kind, string> = {
@@ -33,7 +33,7 @@ const MEANS: Record<Kind, string> = {
   wlion: 'Old Lions Den, college basketball road lanes that paid: the road team playing a Den "Best Home" team (44-18 since 11/8) and a Den "Worst Away" team on the road (41-19). Bet the team with the white lion. Boss 12/13: no white lion when the road team is a 0 to 3.5 point favorite (6-7).',
   zebra: 'The zebra IS the Prey (the home team that keeps losing against the spread). Kill the zebra: BET THE OTHER TEAM. Record = how betting against the zebra has done.',
   bone: 'Worst team at home gets fed to the road team. Bet the team with the bone. Boss 12/13: in college basketball and college football the bone only shows when the road team is getting points (road dogs 31-14, road favorites 7-7).',
-  steak: 'Tiger = ATS Killer (Boss 12/14: the steak is dead, the tiger took its spots; record from 12/14). Three spots, bet the team with the tiger, full-game spread: (1) a college team that covered its last 2 playing as a DOG on a neutral court (185-121, every season; 20-7 this year when the streak hits 3); (2) a college team ABOVE .500 that covered its last 3, now a ROAD FAVORITE (125-97 over 3 seasons, every season; 18-10 this year); (3) an NBA road favorite that covered its last 2 (201-166, every season).',
+  steak: 'Tiger = ATS Killer (Boss 12/14: the steak is dead, the tiger took its spots; record counts from 12/14; the season numbers below are the backtest that built the rule). Three spots, bet the team with the tiger, full-game spread: (1) a college team that covered its last 2 playing as a DOG on a neutral court (185-121, every season; 20-7 this year when the streak hits 3); (2) a college team ABOVE .500 that covered its last 3, now a ROAD FAVORITE (125-97 over 3 seasons, every season; 18-10 this year); (3) an NBA road favorite that covered its last 2 (201-166, every season).',
   tisu: 'Iowa State on the road: bet the Under. 22-9 over 3 seasons, over 61% in 2 of 3.',
   thou: 'Houston at home: bet the Under. 33-17 over 3 seasons, over 61% in 2 of 3. That defense chokes everybody.',
   twvu: 'West Virginia on the road: bet the Under. 19-10 over 3 seasons, over 61% in 2 of 3.',
@@ -47,8 +47,8 @@ const MEANS: Record<Kind, string> = {
   tbeu: '🎯 Big East non-conference Under (Boss 12/14, ride the wave): any Big East team vs a team from another conference, bet the Under. It went Under every season (120-101 over 3 seasons) and is 45-22 this season. Dies when non-conference play ends.',
   trap: 'Trap House (Boss 12/14, ride the wave): a college home favorite that just won exactly 3 straight. The books and the public pay up for the heater and the favorite covers only 45.2% (374-454 over 3.5 seasons with every D1 game loaded, losing every season; this season 36-58). The trap sits ON the home favorite: bet the OTHER team (the road dog). Streaks of 4+ are a coin flip, so exactly 3 only.',
   hog: 'Warthog (Boss 12/14, ride the wave): a college team under .500 going into the game that failed to cover its last 2, now getting points. Everybody gives up on it, the number gets too big, and it bounces. This season as a dog 109-79 (58%); as a road dog 70-55, and 539-465 over the last 3 seasons. Bet the team with the warthog.',
-  eleph: 'Elephant (Boss 12/13, fresh from 12/14): a college favorite of 10+ that just covered 2 straight. The book jacks their number and they slip back (favorite 164-195 over 3 seasons). Bet the dog with the elephant. A lean, not a lock.',
-  icepick: 'Kitchen Freezer team on the road. Bet the team with the ice pick in the first half: the home side in college; in the NBA it flipped to the road team (Boss 12/10, the NBA home side went 0-5).',
+  eleph: 'Elephant (Boss 12/13, fresh from 12/14): a college favorite of 10+ that just covered 2 straight. The book jacks their number and they slip back (backtest: those favorites went 164-195 over 3 seasons; the badge record counts from 12/14). Bet the dog with the elephant. A lean, not a lock.',
+  icepick: 'RETIRED 12/13 (the Kitchen went NBA full-game only). Old games still show it. Was: Kitchen Freezer team on the road. Bet the team with the ice pick in the first half: the home side in college; in the NBA it flipped to the road team (Boss 12/10, the NBA home side went 0-5).',
   short: "Hova's Shortlist play. The ones to stick with.",
   bag: 'Money bag: the 2- or 3-man crew on this side with the best record together in this sport + bet type, judged on everything in the book: 30+ games together, 60%+ and in the green. Spreads and Overs only. No Unders, no college football (that is where it leaked). Tiebreaker, not a reason to bet. Beats the police car on the same side.',
   target: 'Attack (tired legs): small-conference game (Southland, Big Sky, Summit, Big West) where the home team just got back from a road game on 2 days rest or less and the visitor is on the 2nd game of a road trip. 45-23 (66%) the last 3 seasons. Bet the team with the target.',
@@ -102,7 +102,7 @@ function TargetsByConf({ stats, marks, only }: { stats: Record<string, Stat>; ma
     return <div key={c.conf} className="tc-conf">
       <div className="tc-head"><b>{c.conf}</b><span className={'tc-v ' + v.cls}>{v.txt}</span></div>
       <div className="tc-grid tc-labels"><span>🎯 Target</span><span>3 years</span><span>This season</span><span>Last 14 days</span></div>
-      {c.items.map(it => { const t = stats[it.k]; const wk = last7(marks, it.k); let w = 0, l = 0; for (const m of wk) { if (m.result === 'W') w++; else if (m.result === 'L') l++ }
+      {c.items.map(it => { const t = stats[it.k]; const wk = last14(marks, it.k); let w = 0, l = 0; for (const m of wk) { if (m.result === 'W') w++; else if (m.result === 'L') l++ }
         const iv = verdict(it.base, t);
         return <div key={it.k} className="tc-grid tc-row"><span>{BADGE_INFO[it.k].name.replace(/^Target: /, '')}<i className={'tc-v sm ' + iv.cls}>{iv.txt}</i></span><span>{it.base[0] + it.base[1] ? rec(it.base[0], it.base[1]) : '—'}</span><span className={iv.cls}>{t ? rec(t.w, t.l) : '0-0'}</span><span>{rec(w, l)}</span></div> })}
     </div> })}</div>;
@@ -177,9 +177,9 @@ export default function GmKey() {
         <button className="modal-close" onClick={() => setOpen(false)} aria-label="Close">✕</button>
         <span className="eyebrow">GET MONEY</span>
         <h2>What the symbols mean</h2>
-        <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, trap, police car) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 7 days.</p>
+        <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, trap, police car) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 14 days.</p>
         <h3 className="gk-h3">Badges</h3>
-        <div className="gk-list"><TargetRow stats={stats} marks={marks} />{KIND_ORDER.filter(k => !TARGET_KINDS.includes(k)).map(k => { const wk = last7(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
+        <div className="gk-list"><TargetRow stats={stats} marks={marks} />{KIND_ORDER.filter(k => !TARGET_KINDS.includes(k)).map(k => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
         <p className="gk-note">5+ games together, most money first.</p>
         {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green right now. They’re all still tracked, and one shows up here the day it starts making money.</p>}

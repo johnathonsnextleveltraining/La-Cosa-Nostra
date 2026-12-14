@@ -73,30 +73,8 @@ export function LastNight({ data, sport, den, days }: { data: any; sport: string
   const rows = names.map(n => ({ n, s: summarize(perf.filter((p: any) => p.analyst === n)) })).filter(r => r.s.count).sort((a, b) => b.s.net - a.s.net);
   const crewTot = summarize(perf.filter((p: any) => crew.includes(p.analyst)));
   const lockTot = summarize(lockRows.filter((l: any) => crew.includes(l.analyst)));
-  const [sl, setSl] = useState<{ w: number; l: number; p: number; net: number } | null>(null);
+  // G audit 12/14: removed an unused Shortlist fetch here (its boxes were taken off 11/29) — it ran on every day/sport switch
   const [sheet, setSheet] = useState('');
-  useEffect(() => {
-    let dead = false;
-    (async () => {
-      try {
-        const all: any[] = await api('shortlists');
-        const rowsIn = (all || []).filter((x: any) => span.includes(x.date)); const row = rowsIn[0];
-        const plays = rowsIn.flatMap((r: any) => r.plays || []).filter((x: any) => sport === 'All' || x.sport === sport);
-        const games = !multi && plays.some((x: any) => !x.result) ? await fetchGames(yest) : {};
-        const t = { w: 0, l: 0, p: 0, net: 0 };
-        for (const x of plays) {
-          const mk = /^(over|under)\b/i.test(x.pick) || /\b(over|under)\s+\d/i.test(x.pick) ? 'Total' : /\sML$/i.test(x.pick) ? 'ML' : 'Spread';
-          const pk = mk === 'Total' ? String(x.pick).replace(/^.*?\b(Over|Under)\b/i, '$1') : x.pick;
-          const res = x.result || (/^[12]H /.test(mk) ? '' : evalPick(pk, mk, findGame(games, x.sport, x.matchup)));
-          const o = Number(x.odds) || -110;
-          if (res === 'W') { t.w++; t.net += x.net_cents ?? Math.round(o < 0 ? 20000 * 100 / -o : 20000 * o / 100) }
-          else if (res === 'L') { t.l++; t.net -= 20000 } else if (/^push$/i.test(res)) t.p++;
-        }
-        if (!dead) setSl(row ? t : null);
-      } catch { if (!dead) setSl(null) }
-    })();
-    return () => { dead = true };
-  }, [span.join(','), sport]);
   const rec = (x: any) => x.w + '–' + x.l + ((x.push ?? x.p) ? '–' + (x.push ?? x.p) : '');
   const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
   const wl = (x: any) => x.w > x.l ? 'green' : x.l > x.w ? 'red' : '';
