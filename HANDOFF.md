@@ -359,3 +359,6 @@ From the 14-flag report (research:flag_report_20261214). Boss: "Keep track of th
 - **tmaac** — MAAC vs another conference, total < 150 → Under (54-35 this yr, coin flip long-run). Never 150+. MAAC vs MAAC CUT (Boss 12/13 7:42 PM "fuck that": 53%/52% in 2 of 3 seasons; only March tourney cashed every year 48-24).
 - **tmhf** — MAAC home favorite PK to -3.5 vs ANOTHER conference → 🎯 on the ROAD team (3-yr 15-7, this yr 8-0). Boss: "this is the only one I want a target on" (not -4 to -6.5, not MAAC vs MAAC).
 Morning run: flag these in the 📚 Research flags note. Grade them in the Monday report. BADGE_KV bumped to badges2:20261213c.
+
+## SHORTLIST DOOR CUT (Boss 12/13 7:45 PM, meeting call #1)
+"research and tommy's money Is what makes the fucking short list not you 2 dumbfucks agreeing." The Hova+Nino door is DEAD (was 1-3). Tommy's money is the door; research (🎯 targets / flags) backs and ranks it. Hova and Nino agreeing counts for nothing. A research flag alone (2-7) still needs Tommy's money.
