@@ -402,3 +402,12 @@ A 🎯 target game makes the Hit List (max 5) when EITHER:
 - 🟢 **green bullseye** (x.eye='green'): Tommy (Sharp Syndicate) AND Paulie both picked the 🎯 side. Same-side spreads 279-224 (+$6.1K); same-side CBB totals are 89-94, so be careful there.
 - 🔴 **red bullseye** (x.eye='red'): Paulie picked the 🎯 side and his money % is 0-9 points over his tickets % (his sweet spot: spreads 54-28; when tickets > money he's 28-35).
 Rank greens first, then reds, then by the target's 3-yr %. Art: art/target-green.webp / target-red.webp. "70%+ money" was dropped (heavy money is a coin flip for Paulie).
+
+## 🥩 STEAK REASSIGNED + 🐘 ELEPHANT (Boss 12/13 10:00 PM, "I'll go with your recommendations")
+- Kitchen 1H steak RETIRED (old marks no longer built; Kitchen page now shows 🔥 for "cooking"; Shortlist rows no longer show THE OVEN).
+- 🥩 **steak** = streak predators, FRESH record from 12/14 (STREAK_FROM in adapter): (a) CBB neutral-court DOG that covered its last 2 lined games (3-yr 140-101 every season, this yr 45-20); (b) NBA ROAD FAVORITE that covered its last 2 (3-yr 201-166 every season). Badge on the team to bet, full-game spread.
+- 🐘 **eleph** = CBB favorite of 10+ that covered its last 2 → elephant on the DOG (fav 164-195 over 3 yrs). Lean. Fresh from 12/14.
+- Zebra UNCHANGED (jungle Prey at home → bet road team, 18-11).
+- CBB small dog 0-3.5 off 2+ ATS losses: NOT used (failed backtest 413-411).
+- Morning notes: NBA road favorite off 2+ covers = lean line (rules:streak_badges_20261213).
+- BADGE_KV badges2:20261213g.

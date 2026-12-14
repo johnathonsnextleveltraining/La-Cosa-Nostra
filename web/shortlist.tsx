@@ -27,7 +27,7 @@ function iconsFor(x: any, date: string, kit: any, pp: any, marks?: any) {
   const same = (g: any) => g.sport === x.sport && (g.away + ' at ' + g.home === mu || (sameTeam(team, g.away) || sameTeam(team, g.home)));
   for (const g of (kit?.days || []).find((d: any) => d.date === date)?.games || []) {
     if (!same(g) || g.neutral || !g.play || !sameTeam(team, g.play)) continue;
-    if (g.side === 'away' && g.away_tag === 'oven') out.steak = true;
+    /* Boss 12/13: Kitchen oven steak retired */
     if (g.side === 'home' && g.away_tag === 'freezer') out.ice = true;
   }
   for (const g of (pp?.days || []).find((d: any) => d.date === date)?.games || []) {

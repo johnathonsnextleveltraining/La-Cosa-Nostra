@@ -135,7 +135,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           </div>
           <Cov t={stat[g.sport + ':' + team]} />
           <div className="kj-right">
-            {cooking && <img className="kt-steak-inline" src="art/icon-steak.webp" alt="Cooking: bet this team's first half" title="Cooking: bet this team's first half" />}
+            {cooking && <span className="kt-steak-inline" role="img" aria-label="Cooking: bet this team's first half" title="Cooking: bet this team's first half">🔥</span>}
             {chilled && <img className="kt-steak-inline" src="art/icon-icepick.webp" alt="Ice pick: Freezer team on the road, bet the home team" title="Ice pick: Freezer team on the road, bet the home team" />}
             <strong className="kt-play">{g.play ? '1H ' + g.play : 'PASS'}</strong>
             {r && <span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>}
