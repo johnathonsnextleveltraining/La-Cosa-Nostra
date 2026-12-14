@@ -32,7 +32,8 @@ function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals
 const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 
 type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean; cov6?: number | null; rec6?: string | null };
-type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP };
+// G audit 12/14: play/side/grade come from lcn.build_predator_prey (the team King of the Jungle bets, which side, PASS for home side)
+type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP; play?: string; side?: 'away' | 'home'; grade?: string };
 type Mode = 'pred' | 'prey';
 type Row = { g: G; side: 'away' | 'home'; team: string; opp: string; pp: PP; play: boolean };
 // Boss 12/7: road side only. Predator on the road or Prey at home = the play (APEX PREDATOR, gold lion); Predator at home / Prey on the road = PASS.
@@ -170,7 +171,7 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
             <span className="kj-at">{word}</span>
             <b className="kj-opp"><R t={r.opp} s={r.g.sport} d={day?.date} />{mode === 'prey' && ol && <span className="kj-line"> {ol}</span>}</b>
             <Dots seq={r.pp.last6} mode={mode} />
-            {(() => { const xs = other(day?.date || '', r.g.sport, r.g.eid, String((r.g as any).play || ''), 'King of the Jungle'); return xs.length ? <span className="xlist-warn">⚠️ {xs.map(x => x.list + ' is on ' + shortTeam(x.team)).join(' · ')}: the OTHER side{!r.play ? ' (this one is a pass here)' : ''}</span> : null })()}
+            {(() => { const xs = other(day?.date || '', r.g.sport, r.g.eid, String(r.g.play || ''), 'King of the Jungle'); return xs.length ? <span className="xlist-warn">⚠️ {xs.map(x => x.list + ' is on ' + shortTeam(x.team)).join(' · ')}: the OTHER side{!r.play ? ' (this one is a pass here)' : ''}</span> : null })()}
           </div>
           {/* Boss 12/1: big number = how much they beat (Predator) / miss (Prey) the spread by, avg of the last 6 */}
           {r.pp.cov6 != null && <div className={'kj-cov ' + (Number(r.pp.cov6) > 0 ? 'green' : Number(r.pp.cov6) < 0 ? 'red' : '')}>

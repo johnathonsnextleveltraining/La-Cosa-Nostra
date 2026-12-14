@@ -28,14 +28,17 @@ function load(): Promise<Sides> {
 
 export function useConflicts(revision?: any) {
   const [sides, setSides] = useState<Sides>({});
-  useEffect(() => { let live = true; at = 0; load().then(s => live && setSides(s)).catch(() => { }); return () => { live = false } }, [revision]);
+  useEffect(() => { let live = true; cache = null; load().then(s => live && setSides(s)).catch(() => { }); return () => { live = false } }, [revision]);
   // Lists on the OTHER side of this game from `team`
-  return (date: string, sport: string, eid: any, team: string, mine: string): Side[] => {
+  const other = (date: string, sport: string, eid: any, team: string, mine: string): Side[] => {
     if (!eid || !team) return [];
     const t = norm(team);
     return (sides[k(date, sport, eid)] || []).filter(s => s.list !== mine && norm(s.team) !== t)
       .filter((s, i, a) => a.findIndex(z => z.list === s.list) === i);
   };
+  // G audit 12/14: does `list` also have this exact side? (Stacking Chips may share max 2 games with The Short List)
+  const same = (date: string, sport: string, eid: any, team: string, list: string) => !!eid && !!team && (sides[k(date, sport, eid)] || []).some(s => s.list === list && norm(s.team) === norm(team));
+  return Object.assign(other, { same });
 }
 
 export const shortTeam = (t: string) => String(t || '').split(' ').slice(0, -1).join(' ') || t;

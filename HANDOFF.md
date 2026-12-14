@@ -512,3 +512,5 @@ margin.tsx: failed ESPN fetch no longer cached. logbet: client check risk > 0 an
 "188 picks on tonight's card" -> only live picks (voids/passes excluded), labeled "live picks (crew + Boss)". L&L move label = "in the last 7 days".
 Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30); team-name helper merge (big refactor, risky mid-slate);
   sitdown/unread polling + numbers retry (harmless); live.tsx prefix match (needs BOTH teams to match).
+- 12/14 ~4:55 PM G re-check: all DONE RIGHT except (a) KOTJ type G didn't declare play/side/grade (data had them; flag worked live) -> typed now, no `as any`;
+  (b) Stacking Chips max-2-shared guard now also on the page: "↔ Also on The Short List (n of 2 shared allowed)", red "⛔" if > 2.
