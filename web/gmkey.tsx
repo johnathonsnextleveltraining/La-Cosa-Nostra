@@ -101,7 +101,7 @@ const OTHER: { icon: any; name: string; means: string }[] = [
   { icon: <span className="gk-res"><b className="green">✓</b><b className="red">✕</b><b>∞</b></span>, name: '✓ ✕ ∞', means: 'Cashed, lost, push.' },
   { icon: <span className="gk-emoji">🔒</span>, name: 'Crew Locks tile', means: "Every analyst's locks together: record and money." },
   { icon: <span className="gk-emoji">👑</span>, name: 'King of the Jungle tile', means: 'Predator & Prey plays: record and money.' },
-  { icon: img('art/menu-hitlist.webp'), name: 'The Hit List tile', means: 'Top 5 🎯 targets with major Paulie money: record and money.' },
+  { icon: img('art/menu-target.webp'), name: 'The Hit List tile', means: 'Top 5 🎯 targets with major Paulie money: record and money.' },
   { icon: <span className="gk-emoji">📋</span>, name: 'Shortlist tile', means: "Hova's stacked plays: record and money." },
   { icon: <KitchenAppliances size={22} />, name: 'Kitchen tile', means: 'First-half and totals plays from Cooking in the Kitchen.' },
 ];
