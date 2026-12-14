@@ -1226,10 +1226,25 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .comp2-champ-tap{display:block;margin-top:6px;font-size:11px;color:#d4ac55;font-weight:700}
 .comp2-champ.hm-click{cursor:pointer}
 @media(max-width:600px){.blk-row{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);gap:5px}}
+/* Boss 12/14 2:30 PM: profile pic BIG (as tall as name + tier boxes), Locks/High/Flips boxes smaller beside it */
+.comp2-head{display:flex;gap:12px;align-items:stretch}
+.comp2-pic{position:relative;flex:0 0 auto;width:clamp(120px,30%,180px)}
+.comp2-pic img{width:100%;height:100%;min-height:120px;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid #514a3d;display:block}
+.comp2-pic .comp-rank{position:absolute;top:4px;left:6px;z-index:1;font-family:Georgia,serif;font-size:20px;color:#d4ac55;text-shadow:0 1px 3px #000}
+.comp2-side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.comp2-side .comp2-who{margin-bottom:6px}
+.comp2-side .comp2-money{font-size:20px}
+.comp2-side .comp2-days{margin:0 0 6px 0;height:20px}
+.comp2 .comp2-side .comp-cells{gap:4px}
+.comp2 .comp2-side .comp-cell{padding:4px 2px;border-radius:8px}
+.comp2 .comp2-side .comp-cell small{font-size:8px;letter-spacing:.04em}
+.comp2 .comp2-side .comp-cell strong{font-size:13px}
+.comp2 .comp2-side .comp-cell em{font-size:9px}
+@media(max-width:600px){.comp2-side .comp2-name b{font-size:15px}.comp2-side .comp2-money{font-size:17px}}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=684141f5"></script>
+<script src="app.js?v=6e367b67"></script>
 </body>
 </html>

@@ -58,9 +58,10 @@ export default function Competition({ revision }: { revision?: number }) {
     <div className="comp-list">{rows.map((r, i) => {
       const max = Math.max(1, ...r.days.map((d: any) => Math.abs(Number(d.net))));
       return <div key={r.a} className={'comp-row comp2-row' + (i === 0 && r.net > 0 ? ' leader' : '')}>
+        <div className="comp2-head">
+        <div className="comp2-pic"><span className="comp-rank">{i + 1}</span><img src={'art/comp-' + PIC[r.a] + '.webp?v=' + V} alt={SHORT[r.a] || r.a} /></div>
+        <div className="comp2-side">
         <div className="comp2-who">
-          <span className="comp-rank">{i + 1}</span>
-          <img src={'art/comp-' + PIC[r.a] + '.webp?v=' + V} alt={SHORT[r.a] || r.a} />
           <div className="comp2-name">
             <b>{SHORT[r.a] || r.a}{r.a === champ ? <span className="comp2-crown" title="Reigning champ">👑</span> : null}</b>
             <small>{r.w}–{r.l}{r.pend ? ' · ' + r.pend + ' live' : ''}{i > 0 && lead !== r.net ? ' · ' + usd(r.net - lead).replace('−', '') + ' back' : ''}</small>
@@ -73,6 +74,7 @@ export default function Competition({ revision }: { revision?: number }) {
           <strong className={Number(c.net) > 0 ? 'green' : Number(c.net) < 0 ? 'red' : ''}>{c.w + c.l + c.p ? usd(Number(c.net)) : '$0'}</strong>
           <em>{c.w}–{c.l}{c.p ? '–' + c.p : ''}{c.pending ? ' · ' + c.pending + ' live' : ''}</em>
         </div> })}</div>
+        </div></div>
         <BlkRows cells={blk.filter((x: any) => x.analyst === r.a)} />
       </div> })}</div>
     {blkRows && blkRows.length > 0 && <BlkLegend />}
