@@ -3,6 +3,7 @@
 // solo shots next to every name, Tommy Sharp (Competition #1 winner) is the reigning champ next to the title.
 import { Mg, MgN } from './margin.tsx';
 import { useEffect, useState } from 'react';
+import { BlkRows, BlkBoard, BlkLegend, useBlocks } from './blocks.tsx';
 import { api } from './adapter.ts';
 import { compCrew as crew } from '../src/lib/engine.ts';
 import { R as RT } from './ranks.tsx';
@@ -20,8 +21,10 @@ export default function Competition({ revision }: { revision?: number }) {
   const [res, setRes] = useState<any>(null), [err, setErr] = useState('');
   const [open, setOpen] = useState<{ a: string; t: string } | null>(null), [list, setList] = useState<any[] | null>(null);
   const [di, setDi] = useState(0), [tx, setTx] = useState<number | null>(null);
+  const [hist, setHist] = useState(false);
   useEffect(() => { if (!open || !res) return; let live = true; setList(null); fetch('/api/comp-picks?' + new URLSearchParams({ who: open.a, tier: open.t, start: res.rules?.start || '', end: res.rules?.end || '' }), { cache: 'no-store' }).then(r => r.json()).then(v => { if (!live) return; const a = Array.isArray(v) ? v : []; setList(a); setDi(Math.max(0, new Set(a.map((p: any) => p.date)).size - 1)) }).catch(() => live && setList([])); return () => { live = false } }, [open, res]);
   useEffect(() => { let live = true; api('competition').then(r => { if (live) setRes(r) }).catch(e => setErr(String(e.message || e))); return () => { live = false } }, [revision]);
+  const blkRows = useBlocks(res?.rules?.start, res?.rules?.end, revision);
   if (err) return <div className="alert error">{err}</div>;
   if (!res) return <p className="muted">Loading the scoreboard…</p>;
   const R = res.rules || {};
@@ -38,11 +41,12 @@ export default function Competition({ revision }: { revision?: number }) {
     return { a, c, net, w, l, pend, days: daily(a).filter((d: any) => Number(d.net) !== 0) };
   }).sort((x, y) => y.net - x.net || y.w - x.w);
   const lead = rows[0]?.net || 0;
+  const blk = blkRows || [];
   return <div className="comp comp2">
     <div className="comp2-top">
-      <div className="comp2-champ comp2-champ-wide">
+      <div className="comp2-champ comp2-champ-wide hm-click" role="button" title="See how Competition #1 went down" onClick={() => setHist(true)}>
         <img src={'art/comp-champ.webp?v=' + V} alt={champ + ' walking out of County Jail with the money'} />
-        <div><small>👑 REIGNING CHAMP</small><b>{SHORT[champ] || champ}</b><em>Won Competition #1. Walked out the county with everybody's money.</em></div>
+        <div><small>👑 REIGNING CHAMP</small><b>{SHORT[champ] || champ}</b><em>Won Competition #1. Walked out the county with everybody's money.</em><span className="comp2-champ-tap">Tap to see every pick from Competition #1 ›</span></div>
       </div>
       <div className="comp2-day">
         <b>{dayN === 0 ? 'STARTS ' + (start ? md(start).toUpperCase() : 'TOMORROW') : 'DAY ' + dayN + ' OF ' + total}</b>
@@ -69,7 +73,13 @@ export default function Competition({ revision }: { revision?: number }) {
           <strong className={Number(c.net) > 0 ? 'green' : Number(c.net) < 0 ? 'red' : ''}>{c.w + c.l + c.p ? usd(Number(c.net)) : '$0'}</strong>
           <em>{c.w}–{c.l}{c.p ? '–' + c.p : ''}{c.pending ? ' · ' + c.pending + ' live' : ''}</em>
         </div> })}</div>
+        <BlkRows cells={blk.filter((x: any) => x.analyst === r.a)} />
       </div> })}</div>
+    {blkRows && blkRows.length > 0 && <BlkLegend />}
+    {hist && <div className="gm-sheet-wrap" onClick={() => setHist(false)}><div className="gm-sheet blk-sheet" onClick={e => e.stopPropagation()}>
+      <div className="gm-sheet-head"><img src={'art/comp-champ.webp?v=' + V} alt="" /><div><b>Competition #1</b><small>Dec 2 – Dec 13 · {SHORT[champ] || champ} took it · every graded pick</small></div><button onClick={() => setHist(false)} aria-label="Close">✕</button></div>
+      <BlkBoard from="2026-12-02" to="2026-12-13" pics={PIC} picV={V} />
+    </div></div>}
     {open && <div className="gm-sheet-wrap" onClick={() => setOpen(null)}><div className="gm-sheet" onClick={e => e.stopPropagation()}>
       <div className="gm-sheet-head"><img src={'art/comp-' + PIC[open.a] + '.webp?v=' + V} alt="" /><div><b>{SHORT[open.a] || open.a}</b><small>{(TIERS.find(x => x[0] === open.t) || [])[1]} · {(TIERS.find(x => x[0] === open.t) || [])[2]} a pick · Competition #2</small></div><button onClick={() => setOpen(null)} aria-label="Close">✕</button></div>
       {list == null ? <p className="muted">Pulling the picks…</p> : !list.length ? <p className="muted">No picks in this tier yet.</p> :
