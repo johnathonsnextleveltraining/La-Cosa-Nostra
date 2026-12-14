@@ -452,3 +452,4 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 - 12/14 9:24 AM: + toks Oklahoma State home Over (33-19, 3/3 seasons; 2-5 this yr).
 - 12/14 9:25 AM: + tsjr St. John's road ATS (22-11, 3/3 seasons).
 - 12/14 9:29 AM: KEY: all 🎯 kinds collapsed into ONE row "Trends that follow each conference" (total record+money, 💰 top earner, 🩸 bleeder); tap -> conference buttons -> that conference block + each target explained. TARGET_KINDS = kinds with 🎯 emoji.
+- 12/14 9:40 AM: Hova, G and Nino each MUST pick (any side) on EVERY Big Tony game, same market. Morning run order: Tony's card has to land first (app open) -> Hova adds picks on all Tony games -> G gets the Tony games in Gemini -> Nino told in Sit-Down (posted 'All' 12/14). Data Health check 'Missing picks on Tony games'.
