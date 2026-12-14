@@ -63,7 +63,7 @@ const SL_PCT: Record<string, string> = { '#ffffff': '#e31837', '#dea87b': '#3b24
 const SL_LOGO: Record<string, string> = { CBB: 'art/sl-logo-cbb-v2.webp', CFB: 'art/sl-logo-cfb-v2.webp', NBA: 'art/sl-logo-nba-v2.webp', NFL: 'art/sl-logo-nfl-v2.webp' };
 const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2' };
 const SL_EXTRA = ['#d4a24c', '#4e5f8a', '#7fa43a', '#9c4524', '#d98a2b'];
-function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: Rec; size?: number; label: string; sub?: string; color?: string; logo?: string }) {
+function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo, pctColor }: { r: Rec; size?: number; label: string; sub?: string; color?: string; logo?: string; pctColor?: string }) {
   const R0 = 39, C = 2 * Math.PI * R0, n = r.w + r.l;
   const pct = n ? Math.round(100 * r.w / n) : null;
   const len = pct == null ? 0 : C * pct / 100;
@@ -77,7 +77,7 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: 
       <circle cx="50" cy="50" r="32" fill={color} />
       {logo ? <>
         <image href={logo} x="34" y="25" width="32" height="30" preserveAspectRatio="xMidYMid meet" />
-        <text x="50" y="70.5" textAnchor="middle" className="sl-dn-small" style={{ fontSize: 10.5, fill: SL_PCT[color] }}>{pct == null ? '—' : pct + '%'}</text>
+        <text x="50" y="70.5" textAnchor="middle" className="sl-dn-small" style={{ fontSize: 10.5, fill: pctColor || SL_PCT[color] }}>{pct == null ? '—' : pct + '%'}</text>
       </> : (() => { const fs = recTxt.length <= 4 ? 19 : recTxt.length <= 5 ? 17 : recTxt.length <= 7 ? 14.5 : 12;
         return <><text x="50" y={50 + fs * 0.12} textAnchor="middle" className="sl-dn-big" style={{ fontSize: fs }}>{recTxt}</text>
           <text x="50" y={50 + fs * 0.12 + 12.5} textAnchor="middle" className="sl-dn-small">{pct == null ? 'NO RESULTS' : pct + '%'}</text></> })()}
@@ -86,8 +86,18 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo }: { r: 
     {sub && <small className={tone(r.net)}>{sub}</small>}
   </div>;
 }
+// Boss 12/13 9:07 PM: Hit List circles are by CONFERENCE (his logos). Light centers so the logos read; no glows.
+export const CONF_RING: Record<string, { logo?: string; color: string; pct: string; label: string }> = {
+  ACC: { logo: 'art/conf-acc.webp', color: '#dfe3ea', pct: '#013ca6', label: '#9fb4dc' },
+  'Big Ten': { logo: 'art/conf-b1g.webp', color: '#f4f4f4', pct: '#c5050c', label: '#e07a7e' },
+  SEC: { logo: 'art/conf-sec.webp', color: '#0f2f6b', pct: '#f6c04a', label: '#f6c04a' },
+  Summit: { logo: 'art/conf-summit.webp', color: '#c9d2e3', pct: '#1e3f8f', label: '#9fb4dc' },
+  MAAC: { logo: 'art/conf-maac.webp', color: '#f1e7cf', pct: '#14305e', label: '#e8b84a' },
+};
+const CONF_ORDER = ['ACC', 'Big Ten', 'SEC', 'Summit', 'MAAC'];
 /** Overall record in the middle, every sport placed around it in a circle. */
-function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub: string; bySport: [string, Rec][] }) {
+function DonutWheel({ all, label, sub, bySport, conf }: { all: Rec; label: string; sub: string; bySport: [string, Rec][]; conf?: boolean }) {
+  if (conf) return <ConfWheel all={all} label={label} sub={sub} groups={bySport} />;
   // Boss 12/8: sport rings sit out in the four corners; overall record big in the middle.
   // Boss 12/8 (later): sport rings bigger, pushed away from the middle; CBB top left, NBA bottom right.
   const k = bySport.length, W = 960, H = 1040, cx = W / 2, cy = H / 2, big = 260, small = 300, X = 325, Y = 310;
@@ -101,6 +111,38 @@ function DonutWheel({ all, label, sub, bySport }: { all: Rec; label: string; sub
   </div>;
 }
 
+// Boss 12/13: conference rings sit on a circle around the overall record (works for any number of conferences).
+function ConfWheel({ all, label, sub, groups }: { all: Rec; label: string; sub: string; groups: [string, Rec][] }) {
+  const W = 960, H = 1000, cx = W / 2, cy = H / 2, big = 280, small = 250, RR = 360; const n = Math.max(groups.length, 1);
+  return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
+    <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
+    {groups.map(([cf, rr], i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n, x = cx + RR * Math.cos(a), y = cy + RR * Math.sin(a) * 0.95; const c = CONF_RING[cf] || { color: '#4e5f8a', pct: '#fff', label: '#8fa2d2' };
+      return <div key={cf} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}><Donut r={rr} size={small} label={cf} sub={money(rr.net)} color={c.color} logo={c.logo} pctColor={c.pct} /></div> })}
+  </div>;
+}
+// Boss 12/13 9:07 PM: how much the bet won/lost by (cover margin) under the ✓ / ✕, and Tommy's money % / Paulie's tickets % on our side.
+function splitTeams(mu: string) { const t = String(mu || '').split(/\s+at\s+/); return t.length === 2 ? t : null }
+function marginFor(x: any, date: string, ex: any): number | null {
+  const d = ex?.[date]; if (!d) return null; const t = splitTeams(x.matchup); if (!t) return null;
+  const g = (d.games || []).find((r: any[]) => r[0] === x.sport && sameTeam(r[1], t[0]) && sameTeam(r[2], t[1])); if (!g) return null;
+  const as = Number(g[3]), hs = Number(g[4]); if (isNaN(as) || isNaN(hs)) return null; const pick = String(x.pick || '');
+  const ou = ouOf(pick); if (ou) { const ln = Number((pick.match(/(\d+(?:\.\d+)?)\s*$/) || [])[1]); if (isNaN(ln)) return null; const m = as + hs - ln; return ou === 'over' ? m : -m }
+  const team = teamOf(pick); const home = sameTeam(team, t[1]); if (!home && !sameTeam(team, t[0])) return null;
+  const ln = /\sML$/i.test(pick) || /\sPK$/i.test(pick) ? 0 : Number((pick.match(/([+-]\d+(?:\.\d+)?)\s*$/) || [])[1] || 0);
+  return (home ? hs - as : as - hs) + ln;
+}
+function splitsFor(x: any, date: string, ex: any) {
+  const d = ex?.[date]; if (!d) return null; const pick = String(x.pick || ''), ou = ouOf(pick), team = teamOf(pick);
+  const rows = (d.splits || []).filter((r: any[]) => r[0] === x.sport && r[1] === x.matchup);
+  const mine = (sel: string) => ou ? ouOf(sel) === ou : !!team && sameTeam(teamOf(sel), team);
+  const pickM = ou ? 'Total' : 'Spread';
+  const tom = rows.filter((r: any[]) => r[6] === 'Sharp Syndicate' && (ou ? r[2] === 'Total' : r[2] !== 'Total')).sort((a: any[], b: any[]) => (a[2] === pickM ? 0 : 1) - (b[2] === pickM ? 0 : 1))[0];
+  const pau = rows.find((r: any[]) => r[6] === 'Paulie Publix' && r[2] === pickM) || rows.find((r: any[]) => r[6] === 'Paulie Publix' && (ou ? r[2] === 'Total' : r[2] !== 'Total'));
+  const t = tom ? { pct: mine(tom[3]) ? tom[5] : 100 - tom[5], with: mine(tom[3]), mkt: tom[2] } : null;
+  const pl = pau ? { pct: mine(pau[3]) ? pau[4] : 100 - pau[4], mkt: pau[2] } : null;
+  return t || pl ? { tom: t, pau: pl } : null;
+}
+const fmtM = (m: number) => (m > 0 ? '+' : m < 0 ? '−' : '') + (Math.abs(m) % 1 ? Math.abs(m).toFixed(1) : String(Math.abs(m)));
 const mkt = (pick: string) => /\b(over|under)\b/i.test(pick) ? 'Total' : /\sML$/i.test(pick) ? 'ML' : 'Spread';
 async function liveGrade(rows: any[]) {
   const recent = rows.filter(s => (s.plays || []).some((x: any) => !x.result));
@@ -150,11 +192,12 @@ export function DogRing({ plays, size = 560 }: { plays: { date: string; x: any }
   </div>;
 }
 // Boss 11/28: the same card runs two lists on the Dog Pound page: The Shortlist (op 'shortlists') and Who's in the Dog Pound (op 'dogpounds').
-export default function Shortlist({ revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs Tommy Sharp’s money on it.', empty = 'No shortlist plays' }: { revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
-  const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null), [kit, setKit] = useState<any>(null), [pp, setPp] = useState<any>(null);
+export default function Shortlist({ photo, groupBy = 'sport', revision, sports, op = 'shortlists', title = <>📋 The Shortlist <span>HOVA'S STACKED PLAYS · ALL TIME</span></>, label = 'Shortlist record', note = '$200 a play at the shortlist price. Every play needs Tommy Sharp’s money on it.', empty = 'No shortlist plays' }: { photo?: string; groupBy?: 'sport' | 'conf'; revision: any; sports: string[]; op?: string; title?: any; label?: string; note?: string; empty?: string }) {
+  const [ex, setEx] = useState<any>(null); const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState(''), [marks, setMarks] = useState<any>(null), [kit, setKit] = useState<any>(null), [pp, setPp] = useState<any>(null);
   useEffect(() => { let live = true; api('kitchen').then(v => live && setKit(v)).catch(() => { }); api('predprey').then(v => live && setPp(v)).catch(() => { }); return () => { live = false } }, [revision]);
   useEffect(() => { let live = true; fetch('/api/sl-marks').then(r => r.json()).then(v => live && v && !v.error && setMarks(v)).catch(() => { }); return () => { live = false } }, [revision]);
   const tick = useTick();
+  useEffect(() => { if (!rows) return; let live = true; api('sl_extras', { dates: rows.slice(0, 40).map((r: any) => r.date) }).then(v => live && v && !v.error && setEx(v)).catch(() => { }); return () => { live = false } }, [rows?.length, revision]);
   // Boss 11/24: grade shortlist plays live from ESPN finals; the nightly grader makes them official.
   useEffect(() => { let live = true; api(op).then(async v => { if (!live) return; if (!Array.isArray(v)) { setErr(v?.error || 'Could not load this list'); return } setRows(v); const out = await liveGrade(v); if (live) setRows(out) }).catch(e => live && setErr(String(e))); return () => { live = false } }, [revision, tick, op]);
   const head = <div className="section-title"><h2>{title}</h2></div>;
@@ -165,21 +208,23 @@ export default function Shortlist({ revision, sports, op = 'shortlists', title =
   const all = blank(), bySport: Record<string, Rec> = {};
   // Boss 12/7: Kitchen 1H plays (Oven vs Freezer) keep their own record, out of the full-game Shortlist record
   const h1 = blank();
-  for (const s of days) for (const x of s.plays) { if (x.half) { add(h1, x); continue } add(all, x); add(bySport[x.sport] ||= blank(), x) }
+  for (const s of days) for (const x of s.plays) { if (x.half) { add(h1, x); continue } add(all, x); const gk = groupBy === 'conf' ? String(x.conf || 'Other') : x.sport; add(bySport[gk] ||= blank(), x) }
   const latest = days[0]; const shown = (open && days.some(d => d.date === open)) ? open : latest?.date; // Boss 11/29: a day picked under All Sports may have no plays in the sport filter; fall back to the latest day that does
   const roi = all.risk ? Math.round(1000 * all.net / all.risk) / 10 : null;
   return <>{head}
     <div className="panel sl-panel">
-      {!days.length ? <p className="ndl-note">{empty}{sports.length ? ' for ' + sports.join(' + ') : ''} yet.</p> : <>
-        <DonutWheel all={all} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} bySport={Object.entries(bySport).sort(([a], [b]) => { const o = ['CBB', 'CFB', 'NFL', 'NBA']; return (o.indexOf(a) + 1 || 9) - (o.indexOf(b) + 1 || 9) || a.localeCompare(b) })} />
+      {!days.length ? <>{groupBy === 'conf' && <ConfWheel all={all} label={label} sub="Starts tonight" groups={CONF_ORDER.map(c => [c, blank()] as [string, Rec])} />}<p className="ndl-note">{empty}{sports.length ? ' for ' + sports.join(' + ') : ''} yet.</p></> : <>
+        {(() => { const wheel = <DonutWheel all={all} conf={groupBy === 'conf'} label={label} sub={money(all.net) + (roi != null ? ' · ROI ' + roi + '%' : '') + (all.pend ? ' · ' + all.pend + ' pending' : '')} bySport={groupBy === 'conf' ? [...CONF_ORDER.map(c => [c, bySport[c] || blank()] as [string, Rec]), ...Object.entries(bySport).filter(([k]) => !CONF_ORDER.includes(k))] : Object.entries(bySport).sort(([a], [b]) => { const o = ['CBB', 'CFB', 'NFL', 'NBA']; return (o.indexOf(a) + 1 || 9) - (o.indexOf(b) + 1 || 9) || a.localeCompare(b) })} />;
+          /* Boss 12/13: Nino's square picture on half the screen, the five circles on the other half, before the day's list */
+          return photo ? <div className="sl-top"><img className="sl-top-img" src={photo} alt="Hova and Dr. Nino building the Shortlist while the Boss watches from the door" /><div className="sl-top-wheel">{wheel}</div></div> : wheel })()}
         {(h1.w + h1.l + h1.p + h1.pend) > 0 && <p className="sl-h1">🔥 Kitchen 1H plays (Oven vs Freezer, kept separate): <b className={h1.w > h1.l ? 'green' : h1.l > h1.w ? 'red' : ''}>{h1.w}-{h1.l}{h1.p ? '-' + h1.p : ''}</b> · {money(h1.net)}{h1.pend ? ' · ' + h1.pend + ' pending' : ''}</p>}
         {op === 'dogpounds' && <DogRing plays={days.flatMap(d => d.plays.map(x => ({ date: d.date, x })))} />}
         <div className="sl-days">{days.map(s => { const r = blank(); s.plays.forEach(x => add(r, x)); return <button key={s.date} className={'sl-day' + (shown === s.date ? ' on' : '')} onClick={() => setOpen(s.date)}>
           <span>{day(s.date)}</span><b>{r.w + r.l + r.p ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : 'Live'}</b><small className={tone(r.net)}>{r.w + r.l ? money(r.net) : r.pend + ' pending'}</small></button> })}</div>
         {days.filter(s => s.date === shown).map(s => <div key={s.date} className="sl-plays">
           {s.plays.map((x, i) => { const mk = marksFor(x, s.date, marks), ic = iconsFor(x, s.date, kit, pp, marks); return <div key={i} className={'sl-play ' + (x.result === 'W' ? 'win' : x.result === 'L' ? 'lose' : '')}>
-            <span className={'lg-mark ' + (x.result === 'W' ? 'w' : x.result === 'L' ? 'l' : 'p')}>{x.result === 'W' ? '✓' : x.result === 'L' ? '✕' : /^push$/i.test(x.result || '') ? '∞' : '•'}</span>
-            <div className="sl-main"><b><span className="sl-sport">{x.sport}</span> <R t={x.pick} s={x.sport} /> <em>{x.odds > 0 ? '+' + x.odds : x.odds}</em></b><small>{x.matchup ? <R t={x.matchup} s={x.sport} /> : null}{x.tip_ct ? ' · ' + x.tip_ct : ''}</small>{(ic.steak || ic.ice || ic.gold || ic.bone || mk.lockers.length > 0 || sigs(x).length > 0) && <div className="sl-marks">{sigs(x).length > 0 && <span className="sl-sig" title={sigs(x).join('\n')}>{sigs(x).map((g, k) => <img key={k} src="art/signal-flame.webp" alt="" title={g} />)}<small>{sigs(x).length} signal{sigs(x).length > 1 ? 's' : ''}: {sigs(x).join(' · ')}</small></span>}{ic.gold && <span className="sl-den gold"><img src="art/den-lion-gold.webp" alt="" />APEX PREDATOR</span>}{ic.bone && <span className="sl-den bone"><img src="art/icon-bone.webp" alt="" />FADE THE WORST</span>}{ic.steak && <span className="sl-den steak"><img src="art/icon-steak.webp" alt="" />THE OVEN</span>}{ic.ice && <span className="sl-den ice"><img src="art/icon-icepick.webp" alt="" />THE FREEZER</span>}{mk.lockers.length > 0 && <span className="sl-lock">🔒 {mk.lockers.map(n => <img key={n} src={'art/ndl-' + SQK[n] + '-sq.webp'} alt={SHORTN[n]} title={SHORTN[n] + ' lock'} />)}<small>{mk.lockers.map(n => SHORTN[n]).join(', ')}</small></span>}</div>}{x.final && <small className="sl-final">Final: {x.final}</small>}<p>{x.why}</p></div>
+            <span className="sl-markcol"><span className={'lg-mark ' + (x.result === 'W' ? 'w' : x.result === 'L' ? 'l' : 'p')}>{x.result === 'W' ? '✓' : x.result === 'L' ? '✕' : /^push$/i.test(x.result || '') ? '∞' : '•'}</span>{(() => { const m = x.result ? marginFor(x, s.date, ex) : null; return m == null ? null : <small className={'sl-margin ' + (m > 0 ? 'green' : m < 0 ? 'red' : '')}>{fmtM(m)}</small> })()}</span>
+            <div className="sl-main"><b><span className="sl-sport">{x.sport}</span> <R t={x.pick} s={x.sport} /> <em>{x.odds > 0 ? '+' + x.odds : x.odds}</em></b><small>{x.matchup ? <R t={x.matchup} s={x.sport} /> : null}{x.tip_ct ? ' · ' + x.tip_ct : ''}</small>{(() => { const sp = splitsFor(x, s.date, ex); return sp ? <div className="sl-splits">{sp.tom && <span className="sl-split">💰 Tommy’s money <b>{sp.tom.pct}%</b>{!sp.tom.with ? <i> (he’s on the other side)</i> : sp.tom.mkt === 'ML' ? <i> (moneyline)</i> : null}</span>}{sp.pau && <span className="sl-split">🎟 Paulie’s tickets <b>{sp.pau.pct}%</b></span>}</div> : null })()}{(ic.steak || ic.ice || ic.gold || ic.bone || sigs(x).length > 0) && <div className="sl-marks">{sigs(x).length > 0 && <span className="sl-sig" title={sigs(x).join('\n')}>{sigs(x).map((g, k) => <img key={k} src="art/signal-flame.webp" alt="" title={g} />)}<small>{sigs(x).length} signal{sigs(x).length > 1 ? 's' : ''}: {sigs(x).join(' · ')}</small></span>}{ic.gold && <span className="sl-den gold"><img src="art/den-lion-gold.webp" alt="" />APEX PREDATOR</span>}{ic.bone && <span className="sl-den bone"><img src="art/icon-bone.webp" alt="" />FADE THE WORST</span>}{ic.steak && <span className="sl-den steak"><img src="art/icon-steak.webp" alt="" />THE OVEN</span>}{ic.ice && <span className="sl-den ice"><img src="art/icon-icepick.webp" alt="" />THE FREEZER</span>}{/* Boss 12/13: locks badge removed from the Shortlist */}</div>}{x.final && <small className="sl-final">Final: {x.final}</small>}<p>{x.why}</p></div>
             <strong className={tone(Number(x.net_cents) || 0)}>{x.result ? money(Number(x.net_cents) || 0) : 'Pending'}</strong>
           </div> })}
         </div>)}

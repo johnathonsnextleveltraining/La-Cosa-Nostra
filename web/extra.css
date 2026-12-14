@@ -1026,3 +1026,15 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .tc-v.cool,.tc-row .cool{color:#f1d27a}.tc-v.cool{background:#3a3216}
 .tc-v.against,.tc-row .against{color:#ed8c8c}.tc-v.against{background:#3d1c1c}
 .tc-row .wait{color:#c9ced6}
+
+/* Boss 12/13 9:07 PM: Shortlist top = Nino's square picture (half) + the five circles (half); margin under ✓/✕; Tommy/Paulie splits; crew picture before the Hit List */
+.sl-top{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;margin-bottom:10px}
+.sl-top-img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid #3a3427;display:block}
+.sl-top-wheel .sl-wheel{max-width:100%!important;margin:0 auto}
+@media(max-width:700px){.sl-top{grid-template-columns:1fr}}
+.sl-markcol{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:34px}
+.sl-margin{font-size:11px;font-weight:800;letter-spacing:.02em;color:#a9b1bc}
+.sl-margin.green{color:#7cc9a6}.sl-margin.red{color:#ed8c8c}
+.sl-splits{display:flex;flex-wrap:wrap;gap:6px 14px;margin:5px 0 2px;font-size:12px;color:#c9ced6}
+.sl-split b{color:#f1d27a}.sl-split i{color:#8a929d;font-style:normal}
+.hl-crew{display:block;width:100%;max-width:1100px;margin:26px auto 6px;border-radius:10px;border:1px solid #3a3427}
