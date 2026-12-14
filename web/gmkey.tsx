@@ -48,6 +48,11 @@ const MEANS: Record<Kind, string> = {
   tsecf: 'Target: SEC ranked home favorite (Boss 12/13): a ranked SEC team at home laying 7 to 13.5 against an unranked conference opponent. Bet the home team. 42-20 the last 3 seasons, every season.',
   tacc: 'Target: ACC top 10 (Boss 12/13): a top-10 ACC team against an unranked ACC opponent. Bet the top-10 team against the spread. 43-29 the last 3 seasons, every season.',
   tsecm: 'Target: SEC March Over (Boss 12/13): any SEC conference game in March, the SEC tournament included, goes on the Over. 76-35 the last 3 seasons, every season.',
+  talab: 'Target: Alabama road Over (Boss 12/13): whenever Alabama plays on the road (not a neutral court), bet the Over. 23-7 the last 3 seasons, every season.',
+  ttex: 'Target: Texas road Over (Boss 12/13): whenever Texas plays on the road (not a neutral court), bet the Over. 20-9 the last 3 seasons, every season.',
+  tsec79: 'Target: SEC ranked favorite 7-9.5 (Boss 12/13): a ranked SEC team laying 7 to 9.5 against an unranked SEC team, home or away. Bet the favorite. 26-13 the last 3 seasons, every season.',
+  tbhd10: 'Target: Big Ten home dog 10+ (Boss 12/13): any Big Ten team at home getting 10 or more points from a conference opponent. Bet the home dog. 16-3 the last 3 seasons, every season.',
+  till: 'Target: Illinois road Over (Boss 12/13): whenever Illinois plays on the road (not a neutral court), bet the Over. 22-9 the last 3 seasons, every season.',
   bso: 'Big South Over (Boss 12/10, tracking): any Big South non-conference game goes on the Over. 67-38, it cashed every season, 19-12 this year.',
   bigdog: 'Big dog (Boss 12/10, tracking): a Southland / Big Sky / Summit / Big West team on the road as a 10.5 to 20 point dog in a non-conference game with a total of 140+. 154-101 the last 3 seasons. Only works in those 4 leagues.',
   cop: 'Police car: in each sport + bet type, the crew that lost the most together (ice cold right now: 25% or worse over 8+ games together). Spreads and totals only, no moneylines. If the money bag crew is on the same side, the bag wins. Think twice.',
@@ -57,8 +62,8 @@ const MEANS: Record<Kind, string> = {
 // and which ones are going against the last three years". 3-yr = the research baseline (ATS / O-U vs ESPN close); This season = live badge record.
 const TGT_CONF: { conf: string; items: { k: Kind; base: [number, number] }[] }[] = [
   { conf: 'ACC', items: [{ k: 'tacc', base: [43, 29] }] },
-  { conf: 'Big Ten', items: [{ k: 'tbrr', base: [23, 7] }, { k: 'tbhd', base: [24, 10] }] },
-  { conf: 'SEC', items: [{ k: 'tsecf', base: [42, 20] }, { k: 'tsecm', base: [76, 35] }] },
+  { conf: 'Big Ten', items: [{ k: 'tbrr', base: [23, 7] }, { k: 'tbhd10', base: [16, 3] }, { k: 'tbhd', base: [24, 10] }, { k: 'till', base: [22, 9] }] },
+  { conf: 'SEC', items: [{ k: 'tsecf', base: [42, 20] }, { k: 'tsec79', base: [26, 13] }, { k: 'tsecm', base: [76, 35] }, { k: 'talab', base: [23, 7] }, { k: 'ttex', base: [20, 9] }] },
   { conf: 'MAAC', items: [{ k: 'tmhf', base: [15, 7] }, { k: 'tmaac', base: [148, 146] }] },
   { conf: 'Summit', items: [{ k: 'tsum', base: [69, 44] }] },
   { conf: 'Southland / Big Sky / Summit / Big West', items: [{ k: 'target', base: [45, 23] }] },

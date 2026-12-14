@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261213e';
+const BADGE_KV = 'badges2:20261213f';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -560,6 +560,14 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
           if (g.hc === '7' && hr == null && ar != null && !g.neutral && g.sp >= 7) add(g.d, 'CBB', g.home, 'tbhd');
           if (g.hc === '23' && hr != null && ar == null && !g.neutral && g.sp <= -7 && g.sp >= -13.5) add(g.d, 'CBB', g.home, 'tsecf');
           if (g.hc === '2' && (hr == null) !== (ar == null)) { if (hr != null && hr <= 10) add(g.d, 'CBB', g.home, 'tacc'); if (ar != null && ar <= 10) add(g.d, 'CBB', g.away, 'tacc') } }
+        // Boss 12/13 8:37 PM more 🎯 (research:power3_20261213 totals_followup_2028):
+        //  talab/ttex/till = Alabama / Texas / Illinois on the ROAD (not neutral, any opponent) -> Over (23-7 / 20-9 / 22-9, every season)
+        //  tsec79 = SEC ranked favorite -7 to -9.5 vs an unranked conference opponent, any site -> ranked favorite (26-13, every season)
+        //  tbhd10 = Big Ten conference HOME dog +10 or more, any ranks, not neutral -> home dog (16-3, every season)
+        if (!g.neutral && tot != null) { const A = nt(g.away); const k = A === nt('Alabama Crimson Tide') ? 'talab' : A === nt('Texas Longhorns') ? 'ttex' : A === nt('Illinois Fighting Illini') ? 'till' : '';
+          if (k) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k, result: r, net: resNet(r) }) } }
+        if (g.hc === '23' && g.ac === '23' && (g.hr == null) !== (g.ar == null)) { if (g.hr != null && g.sp <= -7 && g.sp >= -9.5) add(g.d, 'CBB', g.home, 'tsec79'); if (g.ar != null && g.sp >= 7 && g.sp <= 9.5) add(g.d, 'CBB', g.away, 'tsec79') }
+        if (g.hc === '7' && g.ac === '7' && !g.neutral && g.sp >= 10) add(g.d, 'CBB', g.home, 'tbhd10');
         // Boss 12/13: big dog badge CUT (17-18, 2-7 the last week). Research flag 1 still tracked in the morning notes.
       }
       const H = nt(g.home); if (g.sp == null) continue;
@@ -576,7 +584,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];

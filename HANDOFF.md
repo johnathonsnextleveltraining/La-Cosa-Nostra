@@ -375,3 +375,9 @@ From research:power3_20261213 (ATS / O-U vs ESPN close, conference games only, A
 - **tsecf** SEC ranked HOME fav -7 to -13.5 vs unranked → home team (42-20, every season)
 - **tacc** ACC top-10 vs unranked conference opponent → top-10 team (43-29, every season)
 Plumbing: lcn.ats_games got hrank/arank (AP 1-25, ESPN curatedRank); lcn.load_ats_day stores them; lcn_api2 'ats_final' returns them at index 11/12; adapter reads ESPN curatedRank for tonight. BADGE_KV badges2:20261213e. Spread ones (tbrr/tbhd/tsecf/tacc) can make the Shortlist only through Tommy's money (and never a CBB fav 0-3.5).
+
+## 🎯 MORE TARGETS (Boss 12/13 8:37 PM: "These get targets")
+- **talab / ttex / till** — Alabama / Texas / Illinois on the ROAD (not neutral, any opponent) → Over (23-7 / 20-9 / 22-9, every season). This season: Alabama 0-1 (169 vs 169.5), Texas 0-1, Illinois 2-1.
+- **tsec79** — SEC ranked favorite -7 to -9.5 vs an unranked SEC team, any site → the favorite (26-13, every season)
+- **tbhd10** — Big Ten conference home dog +10 or more, any ranks, not neutral → home dog (16-3, every season). This season 0-1 (Minnesota +10.5 v Illinois).
+Already targeted from the same list: tsecm (SEC March Over), tsecf (SEC ranked home fav 7-13.5), tbrr (Big Ten ranked v ranked road). KEY "Targets by conference" lists all of them. BADGE_KV badges2:20261213f.
