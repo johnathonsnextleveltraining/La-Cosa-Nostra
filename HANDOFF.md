@@ -420,3 +420,7 @@ NBA spreads: Tommy's money clears a Shortlist play ONLY if Paulie is not on the 
 
 ## KITCHEN CLEANED (Boss 12/13 10:34 PM, "say less")
 College Kitchen thrown out (1H 28-31, full 25-34; Freezer list = rearview luck, book prices it). Kitchen page + Get Money tile: NBA only, graded on the FULL-GAME spread (same NBA sides 28-17 full vs 21-24 1H), fresh record from 12/14 (FRESH in kitchen.tsx). Selection still uses the 1H last-10 Oven/Freezer lists from lcn.build_kitchen. 🧊 ice pick badge RETIRED. lcn_api2 'kitchen' finals now include hscore/ascore. The wrong "Freezer · NBA" label on CBB teams is gone with the CBB lists.
+
+## 🐗 WARTHOG (Boss 12/14 7:30 AM: "ride the fucking wave ... teams that don't cover twice get a fucking wart hog")
+CBB team UNDER .500 SU going into the game (4+ games), failed to cover its last 2 lined games, now a DOG → 🐗 on that team (bet it). Record shows the whole season (no fresh start — ride the wave): this season as a dog 109-79 (58%), road dog 70-55; 3-yr road dog 539-465 (54%, every season). Kind 'hog', BADGE_KV badges2:20261214a.
+RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS season and positive long-run, badge it now; don't park it in the notes.
