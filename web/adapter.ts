@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214g';
+const BADGE_KV = 'badges2:20261214h';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -589,6 +589,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if (!g.neutral && g.hc === '49' && g.ac !== '49' && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'tsum', result: r, net: resNet(r) }) }
         if (tot != null && (g.hc === '13') !== (g.ac === '13') && tot < 150) /* Boss 12/13 7:42 PM: "MAAC vs MAAC ... fuck that" -> conference games cut, non-conf under 150 only */ { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tmaac', result: r, net: resNet(r) }) }
         if (!g.neutral && g.hc === '13' && g.ac !== '13' && g.sp <= 0 && g.sp >= -3.5) add(g.d, 'CBB', g.away, 'tmhf');
+        // Boss 12/14 9:14 AM dig (ride the wave): Big East (4) vs a non-conference opponent -> Under (Under every season 37-33, 46-34, 37-34; this season 45-22)
+        if (tot != null && (g.hc === '4') !== (g.ac === '4')) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tbeu', result: r, net: resNet(r) }) }
         // Boss 12/13 8:18 PM 🎯 POWER-3 TARGETS (research:power3_20261213, ATS vs ESPN close, conference games only, AP rank at game time):
         //  tbrr  = Big Ten ranked vs ranked, not neutral -> ROAD team (23-7, every season)
         //  tsecm = SEC conference game in March (incl. SEC tournament) -> Over (76-35, every season)
@@ -625,7 +627,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];

@@ -447,3 +447,4 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 - 12/14 8:56 AM: zebra/trap tag text is just "FADE".
 - 12/14 8:58 AM: police car also gets the FADE tag (the 3 fade badges: zebra, trap, cop).
 - 12/14 9:10 AM: research_ats now has EVERY D1 game (ESPN group 50) for 23-24..26-27 w/ AP ranks; spreads loaded for all games of ever-ranked teams (lcn.load_research_odds_rk). Other new games have no line yet. Trap re-checked on fuller data: fav 374-454, every season. Ranked-team-after-loss-and-drop backtest: no badge (research:ranked_drop_20261214).
+- 12/14 9:20 AM: Big 12 (grp 8) + Big East (grp 4) loaded w/ lines; p3_games_v now has B12/BE. New 🎯 tbeu = Big East vs non-conf -> Under (ride the wave). Rest of B12/BE findings in research:b12_be_20261214 awaiting Boss picks.
