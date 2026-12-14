@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214h';
+const BADGE_KV = 'badges2:20261214i';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -558,6 +558,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const g of games) { if (g.d < STREAK_FROM || g.neutral || g.sp == null || g.sp >= 0) continue;
       // Boss 12/14 8:55 AM: trap sits ON the home favorite (zebra-style), bet the OTHER team. Graded as our bet: the road dog ATS.
       if (wonExactly3(games, g.home, g.d)) { const ka = g.d + '|CBB|' + nt(g.away), kh = g.d + '|CBB|' + nt(g.home); const hz = ats.get(kh) || proxy.get(kh); const r = ats.get(ka) || proxy.get(ka) || (hz === 'W' ? 'L' : hz === 'L' ? 'W' : hz || ''); marks.push({ date: g.d, sport: 'CBB', name: g.home, k: 'trap', result: r, net: resNet(r) }) } }
+    // Boss 12/14 9:23 AM 🎯 tbet: Big East tournament (March, neutral, Big East vs Big East) -> the FAVORITE (16-8)
+    for (const g of games) { if (!g.neutral || g.sp == null || g.sp === 0 || g.hc !== '4' || g.ac !== '4' || g.d.slice(5, 7) !== '03') continue; add(g.d, 'CBB', g.sp < 0 ? g.home : g.away, 'tbet') }
     try { const nba: GG[] = []; const seenN = new Set<string>();
       for (const r of atsRows) { if (r[1] !== 'NBA') continue; const g: GG = { d: String(r[0]), away: r[2], home: r[3], as: num(r[4]), hs: num(r[5]), sp: num(r[6]), tot: num(r[10]), neutral: !!r[7], hc: '', ac: '' }; seenN.add(g.d + '|' + nt(g.home)); nba.push(g) }
       const td3 = today(); const jn = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + td3.replace(/-/g, ''), { cache: 'no-store' })).json();
@@ -591,6 +593,21 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if (!g.neutral && g.hc === '13' && g.ac !== '13' && g.sp <= 0 && g.sp >= -3.5) add(g.d, 'CBB', g.away, 'tmhf');
         // Boss 12/14 9:14 AM dig (ride the wave): Big East (4) vs a non-conference opponent -> Under (Under every season 37-33, 46-34, 37-34; this season 45-22)
         if (tot != null && (g.hc === '4') !== (g.ac === '4')) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tbeu', result: r, net: resNet(r) }) }
+        // Boss 12/14 9:23 AM 🎯 BIG 12 / BIG EAST TARGETS (research:b12_be_20261214, 61%+ over 3 seasons, 61%+ in 2 of 3):
+        //  tisu Iowa State road Under 22-9 | thou Houston home Under 33-17 | twvu West Virginia road Under 19-10 | txav Xavier road Over 22-12
+        //  tcol Colorado on the road -> bet the HOME team 20-11 | tb12f Big 12 conf home fav -4 to -6.5 -> home 32-20
+        //  tb12d Big 12 conf ranked team as a DOG vs unranked -> bet the unranked favorite 17-9 | tbet (below, neutral) Big East tourney favorite 16-8
+        { const ha = nt(g.home), aa = nt(g.away); const ou = (side: 'Over' | 'Under', k: string) => { if (tot == null) return; const r = ouRes(side); marks.push({ date: g.d, sport: 'CBB', name: side + ' ' + tot, k, result: r, net: resNet(r) }) };
+          if (aa === 'iowastatecyclones') ou('Under', 'tisu');
+          if (ha === 'houstoncougars') ou('Under', 'thou');
+          if (aa === 'westvirginiamountaineers') ou('Under', 'twvu');
+          if (aa === 'xaviermusketeers') ou('Over', 'txav');
+          if (aa === 'coloradobuffaloes') add(g.d, 'CBB', g.home, 'tcol');
+          if (g.hc === '8' && g.ac === '8') {
+            if (g.sp <= -4 && g.sp >= -6.5) add(g.d, 'CBB', g.home, 'tb12f');
+            const hr = g.hr ?? null, ar = g.ar ?? null;
+            if (hr != null && ar == null && g.sp > 0) add(g.d, 'CBB', g.away, 'tb12d');
+            if (ar != null && hr == null && g.sp < 0) add(g.d, 'CBB', g.home, 'tb12d') } }
         // Boss 12/13 8:18 PM 🎯 POWER-3 TARGETS (research:power3_20261213, ATS vs ESPN close, conference games only, AP rank at game time):
         //  tbrr  = Big Ten ranked vs ranked, not neutral -> ROAD team (23-7, every season)
         //  tsecm = SEC conference game in March (incl. SEC tournament) -> Over (76-35, every season)
@@ -627,7 +644,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];

@@ -7,7 +7,7 @@
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
 
-export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu';
+export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu' | 'tisu' | 'thou' | 'twvu' | 'txav' | 'tcol' | 'tb12f' | 'tb12d' | 'tbet';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
@@ -43,12 +43,20 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   talab: { emoji: '🎯', name: 'Target: Alabama road Over', title: '🎯 Target: Alabama on the road: bet the Over (23-7 over 3 seasons, every season)' },
   ttex: { emoji: '🎯', name: 'Target: Texas road Over', title: '🎯 Target: Texas on the road: bet the Over (20-9 over 3 seasons, every season)' },
   tsec79: { emoji: '🎯', name: 'Target: SEC ranked fav 7-9.5', title: '🎯 Target: SEC ranked favorite laying 7 to 9.5 vs an unranked conference team: bet this favorite (26-13, every season)' },
+  tisu: { emoji: '🎯', name: 'Target: Iowa State road Under', title: '🎯 Iowa State on the road: bet the Under (22-9 over 3 seasons)' },
+  thou: { emoji: '🎯', name: 'Target: Houston home Under', title: '🎯 Houston at home: bet the Under (33-17 over 3 seasons)' },
+  twvu: { emoji: '🎯', name: 'Target: West Virginia road Under', title: '🎯 West Virginia on the road: bet the Under (19-10 over 3 seasons)' },
+  txav: { emoji: '🎯', name: 'Target: Xavier road Over', title: '🎯 Xavier on the road: bet the Over (22-12 over 3 seasons)' },
+  tcol: { emoji: '🎯', name: 'Target: Colorado road fade', title: '🎯 Colorado on the road: bet this home team (20-11 over 3 seasons)' },
+  tb12f: { emoji: '🎯', name: 'Target: Big 12 home fav 4-6.5', title: '🎯 Big 12 conference home favorite -4 to -6.5: bet this home team (32-20 over 3 seasons)' },
+  tb12d: { emoji: '🎯', name: 'Target: Big 12 ranked dog fade', title: '🎯 Big 12 conference game, a ranked team getting points from an unranked team: bet this unranked favorite (17-9 over 3 seasons)' },
+  tbet: { emoji: '🎯', name: 'Target: Big East tourney favorite', title: '🎯 Big East tournament: bet this favorite (16-8 over 3 seasons)' },
   tbeu: { emoji: '🎯', name: 'Target: Big East non-conf Under', title: '🎯 Target: Big East team vs a non-conference opponent: bet the Under (Under every season, 120-101 over 3 seasons; 45-22 this season)' },
   tbhd10: { emoji: '🎯', name: 'Target: Big Ten home dog 10+', title: '🎯 Target: Big Ten home dog getting 10 or more in a conference game: bet this home dog (16-3, every season)' },
   till: { emoji: '🎯', name: 'Target: Illinois road Over', title: '🎯 Target: Illinois on the road: bet the Over (22-9 over 3 seasons, every season)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'alt', 'maac', 'bso', 'cop'];
+export const KIND_ORDER: Kind[] = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'alt', 'maac', 'bso', 'cop'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges
