@@ -444,3 +444,4 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 - 12/14 8:44 AM backtest: home favs on SU win streaks / road favs on SU losing streaks (CBB 3.5 seasons, NBA 3+ seasons) are coin flips EXCEPT CBB home fav that won EXACTLY 3 straight: covers 327-405 (44.7%), loses every season (this yr 40-58). Ride the wave -> new 🪤 Trap House badge (kind trap) on the road dog, fresh from STREAK_FROM. NBA road fav lost 3+ 59-45 noted only (small). BADGE_KV badges2:20261214f.
 
 - 12/14 8:55 AM: trap moved ONTO the home favorite (zebra-style), graded as the road dog ATS; icon art/icon-trap.webp (Boss mousetrap pic). Zebra + trap show a red "BET THE OTHER TEAM" tag right after the badge everywhere R renders (ranks.tsx .gb-other). BADGE_KV badges2:20261214g.
+- 12/14 8:56 AM: zebra/trap tag text is just "FADE".
