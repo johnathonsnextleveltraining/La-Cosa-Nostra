@@ -379,7 +379,7 @@ async function route(input: any, init: any, url: string): Promise<Response> {
     if (u.pathname === '/api/comp-picks') { /* Boss 12/14 5:33 PM: too slow -> no whole-book reload, the server sends just this analyst's tier rows */ const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const rows: any[] = (await api('comp_tier_rows', { who, tier, from: a, to: b === '9999' ? null : b })) || []; return json(rows.map(toPick).map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; return json((cache!.picks as any[]).filter(p => p.date === d).map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/badges-test') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const q = Object.fromEntries(u.searchParams); return json(await badgesAll({ minN: q.minN ? +q.minN : undefined, bagRate: q.rate ? +q.rate : undefined, bagRoi: q.roi ? +q.roi : undefined, noML: q.noml !== '0', win: q.win ? +q.win : undefined, mode: q.mode, copN: q.copN ? +q.copN : undefined, copRate: q.copRate ? +q.copRate : undefined, cut: q.cut ? q.cut !== '0' : undefined } as any)) }
-    if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) { const k0: any = badgeMemo ? null : await kvGet(BADGE_KV); if (k0 && k0.rev === rev && k0.day === today()) { badgeMemo = { rev, at: Date.now(), v: k0.v }; return json(k0.v) } await loadAll(rev) } if (!badgeMemo) { const k: any = await kvGet(BADGE_KV); if (k && k.rev === rev && k.day === today()) badgeMemo = { rev, at: Date.now(), v: k.v } } if (!badgeMemo || badgeMemo.rev !== rev || Date.now() - badgeMemo.at > 30 * 60e3) { badgeMemo = { rev, at: Date.now(), v: await badgesAll() }; kvSet(BADGE_KV, { rev, day: today(), v: badgeMemo.v }) } return json(badgeMemo.v) }
+    if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) { const k0: any = badgeMemo ? null : await kvGet(BADGE_KV); if (k0 && k0.rev === rev && k0.day === today()) { badgeMemo = { rev, at: Date.now(), v: k0.v }; return json(k0.v) } await loadAll(rev) } if (!badgeMemo) { const k: any = await kvGet(BADGE_KV); if (k && k.rev === rev && k.day === today()) badgeMemo = { rev, at: Date.now(), v: k.v } } if (!badgeMemo || badgeMemo.rev !== rev || Date.now() - badgeMemo.at > 30 * 60e3) { badgeMemo = { rev, at: Date.now(), v: await (badgeRun && badgeRun.rev === rev ? badgeRun.p : (badgeRun = { rev, p: badgesAll().finally(() => setTimeout(() => { badgeRun = null }, 0)) }).p) }; kvSet(BADGE_KV, { rev, day: today(), v: badgeMemo.v }) } return json(badgeMemo.v) }
     // Boss 12/10: the app was waiting ~8s on the badge math every open. Serve the last saved badges instantly; badges.ts refreshes in the background.
     if (u.pathname === '/api/badges-cached') { const v = badgeMemo?.v || (await kvGet(BADGE_KV))?.v; return json(v || { marks: [] }) }
     if (u.pathname === '/api/sl-marks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(slMarks()) }
@@ -413,7 +413,8 @@ function slMarks() {
 let badgeMemo: { rev: number; at: number; v: any } | null = null;
 const BADGE_RISK = 20000, BADGE_WIN = Math.round(20000 * 100 / 110);
 const L0 = (): [string, number, number] | null => null;
-async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number; noML?: boolean } = {}) { const T0 = performance.now();
+let badgeRun: { rev: number; p: Promise<any> } | null = null;
+async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number; noML?: boolean } = {}) { const T0 = performance.now(); (window as any).__ck = [];
   // Boss 12/9: "the money bag needs to be in the green or what's the point" + no moneylines. Audit over the last 45 days (no ML):
   //   30d/8+ games 245-241 -$3,773 · 60d/15+ 271-261 -$2,969 · 90d/20+ 278-254 -$140 · 90d/25+ games/60%+ 212-189 +$802 (picked) · 90d/30+/62%+ 131-115 +$815
   // Police car (worst crew, 25% or worse) uses the same 90-day window, 8+ games.
@@ -435,15 +436,18 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // the crew's own pick on that team is only the fallback now (it left games ungraded when nobody on the crew was on that team).
   const ats = new Map<string, string>(); const atsM = new Map<string, number>(); /* Boss 12/14: cover margin under every ✓/✕ */
   let atsRows: any[] = [];
+  (window as any).__ck?.push(['bA1', Math.round(performance.now() - T0)]);
   try { const rows: any[] = await api('ats_final', { from: offset(today(), -60) }); atsRows = rows || []; for (const [d, sp, aw, hm, as_, hs, hsp] of rows || []) { if (hsp == null || hsp === '') continue; const m = (Number(hs) - Number(as_)) + Number(hsp); const h = m > 0 ? 'W' : m < 0 ? 'L' : 'Push', a = m > 0 ? 'L' : m < 0 ? 'W' : 'Push'; ats.set(d + '|' + sp + '|' + nt(hm), h); ats.set(d + '|' + sp + '|' + nt(aw), a); atsM.set(d + '|' + sp + '|' + nt(hm), m); atsM.set(d + '|' + sp + '|' + nt(aw), -m) } } catch { }
   // team's own spread for a date (finals from ats_final, tonight from ESPN) -- used by the bone leak cut
   const lineMap = new Map<string, number>();
   for (const [d, sp, aw, hm, , , hsp] of atsRows) { if (hsp == null || hsp === '') continue; lineMap.set(d + '|' + sp + '|' + nt(hm), Number(hsp)); lineMap.set(d + '|' + sp + '|' + nt(aw), -Number(hsp)) }
+  (window as any).__ck?.push(['bA2', Math.round(performance.now() - T0)]);
   try { const td0 = today().replace(/-/g, ''); for (const [sp, path] of [['CBB', 'basketball/mens-college-basketball'], ['NBA', 'basketball/nba']]) { const j = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/' + path + '/scoreboard?' + (sp === 'CBB' ? 'groups=50&' : '') + 'limit=400&dates=' + td0, { cache: 'no-store' })).json();
     for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); const o = c?.odds?.[0]; if (!h || !a || o?.spread == null) continue; const dd = today(); if (!lineMap.has(dd + '|' + sp + '|' + nt(h.team.displayName))) { lineMap.set(dd + '|' + sp + '|' + nt(h.team.displayName), Number(o.spread)); lineMap.set(dd + '|' + sp + '|' + nt(a.team.displayName), -Number(o.spread)) } } } } catch { }
   const lineFor = (d: string, sp: string, team: string) => { const v = lineMap.get(d + '|' + sp + '|' + nt(team)); return v == null || isNaN(v) ? null : v };
   const add = (date: string, sport: string, name: string, k: string, result?: string | null) => { if (!date || !name || /^no\s/i.test(name)) return; const key = date + '|' + sport + '|' + nt(name); const r = result || ats.get(key) || proxy.get(key) || ''; marks.push({ date, sport, name, k, result: r, net: resNet(r) }) };
   // King of the Jungle
+  (window as any).__ck?.push(['bA3', Math.round(performance.now() - T0)]);
   try { const pp: any = await api('predprey'); const fin: Record<string, any> = {}; for (const f of pp?.recent || []) fin[f.sport + ':' + f.eid] = f;
     const awayCover = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!f || f.hscore == null || f.home_spread == null) return null; const m = -((Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread)); return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
     for (const d of pp?.days || []) for (const g of d.games || []) { if (g.neutral) continue;
@@ -454,6 +458,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       // (Only exception to the badge-on-the-team-you-bet rule.) Graded as our bet: the road team against the spread.
       if (g.home_pp?.tag === 'Prey') { const hz = ats.get(d.date + '|' + g.sport + '|' + nt(g.home)); const r = awayCover(g) || (hz === 'W' ? 'L' : hz === 'L' ? 'W' : hz || ''); marks.push({ date: d.date, sport: g.sport, name: g.home, k: 'zebra', result: r, net: r === 'W' ? BADGE_WIN : r === 'L' ? -BADGE_RISK : 0 }) } } } catch { }
   // Kitchen first half
+  (window as any).__ck?.push(['bA4', Math.round(performance.now() - T0)]);
   try { const kt: any = await api('kitchen'); const fin: Record<string, any> = {}; for (const f of kt?.finals || []) fin[f.sport + ':' + f.eid] = f;
     const h1 = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!g.side || !f || f.h_h1 == null || f.a_h1 == null || f.home_spread == null) return null; const hm = (Number(f.h_h1) - Number(f.a_h1)) + Number(f.home_spread) * 0.5; const m = g.side === 'home' ? hm : -hm; return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
     for (const d of kt?.days || []) for (const g of d.games || []) { if (g.neutral || !g.side) continue;
@@ -463,6 +468,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Lions Den worst team at home -> bone on the road team
   // Boss 12/9: WHITE LION reassigned = old Den CBB road lanes that paid (11/8-12/9): road team vs a Best Home team 44-18 (71%),
   // Worst Away team on the road 41-19 (68%). White lion on the ROAD team. (Best Away was 32-30 = coin flip, left out; other sports flat.)
+  (window as any).__ck?.push(['bA5', Math.round(performance.now() - T0)]);
   try { const m = slMarks(); for (const [d, rows] of Object.entries<any>(m.den || {})) for (const r of rows || []) {
     // Boss 12/10 "cut the leaks": no bone on a CBB dog getting 13+ (7-14) or on an NBA favorite (12-12)
     if (r[1] === 'Worst Home' && r[3]) { const ln = lineFor(d, r[0], r[3]); if (ln != null && ((r[0] === 'CBB' && ln >= 13) || (r[0] === 'NBA' && ln < 0) || ((r[0] === 'CBB' || r[0] === 'CFB') && ln <= 0))) continue; add(d, r[0], r[3], 'bone') } // Boss 12/13: CBB/CFB bone only on a road team getting points (road dog 31-14, road fav 7-7, 2-6 since 12/6)
@@ -471,8 +477,10 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     if (r[0] === 'CBB' && r[1] === 'Best Home' && r[3] && !smallFav(r[3])) add(d, r[0], r[3], 'wlion');
     if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2] && !smallFav(r[2])) add(d, r[0], r[2], 'wlion'); } } catch { }
   // Shortlist
+  (window as any).__ck?.push(['bA6', Math.round(performance.now() - T0)]);
   try { const sl: any = await api('shortlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'short', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch { }
   // Money bag / police car: crews that agree, judged on their last 30 days together in that sport + bet type (like Hot in the Kitchen)
+  (window as any).__ck?.push(['bA7', Math.round(performance.now() - T0)]);
   try {
     const MKS = ['Spread', 'Total', 'ML']; const td = today(); const from = offset(td, -45);
     const laneOf = (p: any) => { const l = ndlLane(p); return l ? l.replace(/ \((home|road)\)/, '') : null };
@@ -519,6 +527,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   //           (45-23, 66%; 52/67/81% by season) -> 🎯 on the HOME team.
   //  tfade  = UTRGV at home as a 0-6.5 fav (5-12) / right after covering (4-10) / total under 145 (2-8);
   //           Northern Colorado at home vs a lined non-conference team (0-8) / laying 7+ (5-11) / right after a 10+ win (2-10) -> 🎯 on the ROAD team.
+  (window as any).__ck?.push(['bA8', Math.round(performance.now() - T0)]);
   try {
     const SMALL = new Set(['25', '5', '49', '9']);
     const ALT = new Set(['Montana State Bobcats', 'Weber State Wildcats', 'Idaho State Bengals', 'Northern Colorado Bears', 'Northern Arizona Lumberjacks', 'Denver Pioneers', 'Southern Utah Thunderbirds', 'Utah Valley Wolverines', 'Air Force Falcons', 'Wyoming Cowboys', 'New Mexico Lobos', 'Colorado Buffaloes', 'Colorado State Rams', 'Utah State Aggies', 'BYU Cougars', 'Utah Utes', 'Montana Grizzlies'].map(nt));
@@ -648,6 +657,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   } catch { }
   // Boss 12/14 5:18 PM: 🎯 Paulie sweet spot = 70-74% of the tickets on his side (CBB/CFB all bets, NBA spreads/totals; NFL + NBA ML cut, exactly 75% cut).
   // All-time 78-45 at the cut. Display badge only: it feeds Big Tony server-side (lcn.tony_fill step 0, after the badges), not as a badge lock.
+  (window as any).__ck?.push(['bA9', Math.round(performance.now() - T0)]);
   try { const rows: any[] = await api('paulie_band', { from: offset(today(), -400) });
     for (const x of rows || []) { const sel = String(x.sel || ''); const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
       if (x.market === 'Total') { const nm = sel.replace(/\s+[-+]\d{3,}.*$/, '').trim(); marks.push({ date: x.date, sport: x.sport, name: nm, game: x.matchup, k: 'tpaul', result: r, net: resNet(r), bp: x.bp }) }
@@ -668,6 +678,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   for (const ms of byTeam.values()) { const ks = [...new Set(ms.map(m => m.k))]; if (ks.length < 2) continue; ks.sort((a, b) => PRI.indexOf(a) - PRI.indexOf(b)); const lead = ms.find(m => m.k === ks.find(k => ms.some(x => x.k === k && x.result))) || ms[0]; bump(ks.join('+'), lead.result, lead.net) }
   // Boss 12/14 9:33 AM 🐻 BIG TONY'S CARD: white lions, warthogs, tigers, and 🎯 targets whose tracked money is positive.
   // Pregame games only, spreads/totals, -110 at $200. Both sides of one game badged = no play. First price logged is his price.
+  (window as any).__ck?.push(['bA10', Math.round(performance.now() - T0)]);
   try { const td = today(); const TGT = ['tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tfade'];
     const ok = (k: string) => k === 'wlion' || k === 'hog' || k === 'steak' || (TGT.includes(k) && (stats[k]?.net || 0) > 0);
     const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger' };
