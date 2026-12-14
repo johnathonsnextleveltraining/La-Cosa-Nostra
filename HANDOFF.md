@@ -417,3 +417,6 @@ Rank greens first, then reds, then by the target's 3-yr %. Art: art/target-green
 
 ## NBA SPLIT RULE (Boss 12/13 10:13 PM, after the Kings +3.5 leak)
 NBA spreads: Tommy's money clears a Shortlist play ONLY if Paulie is not on the other side (same side, or no Paulie spread pick = OK; Tommy vs Paulie split = OFF). CBB unchanged (Tommy wins CBB spread splits 50-42). Why: NBA spread splits Paulie 46-38; Tommy NBA vs Paulie 81-114.
+
+## KITCHEN CLEANED (Boss 12/13 10:34 PM, "say less")
+College Kitchen thrown out (1H 28-31, full 25-34; Freezer list = rearview luck, book prices it). Kitchen page + Get Money tile: NBA only, graded on the FULL-GAME spread (same NBA sides 28-17 full vs 21-24 1H), fresh record from 12/14 (FRESH in kitchen.tsx). Selection still uses the 1H last-10 Oven/Freezer lists from lcn.build_kitchen. 🧊 ice pick badge RETIRED. lcn_api2 'kitchen' finals now include hscore/ascore. The wrong "Freezer · NBA" label on CBB teams is gone with the CBB lists.

@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261213g';
+const BADGE_KV = 'badges2:20261213h';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -451,7 +451,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const d of kt?.days || []) for (const g of d.games || []) { if (g.neutral || !g.side) continue;
       // Boss 12/13 10:00 PM: the Kitchen 1H steak is RETIRED ("that 1H steak is raw and ain't getting no traction"). The steak now = streak predators (see below).
       // Boss 12/10: the NBA ice pick (home side) went 0-5: "if shit is 0-5 that's a sign to go the other way" -> in the NBA the ice pick sits on the ROAD team
-      if (g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) { const r0 = h1(g) || ''; const flip = g.sport === 'NBA'; const r = flip ? (r0 === 'W' ? 'L' : r0 === 'L' ? 'W' : r0) : r0; marks.push({ date: d.date, sport: g.sport, name: flip ? g.away : g.home, k: 'icepick', result: r, net: resNet(r) }) } } } catch { }
+      if (false && g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) { /* Boss 12/13 10:34 PM: ice pick RETIRED with the 1H Kitchen */ const r0 = h1(g) || ''; const flip = g.sport === 'NBA'; const r = flip ? (r0 === 'W' ? 'L' : r0 === 'L' ? 'W' : r0) : r0; marks.push({ date: d.date, sport: g.sport, name: flip ? g.away : g.home, k: 'icepick', result: r, net: resNet(r) }) } } } catch { }
   // Lions Den worst team at home -> bone on the road team
   // Boss 12/9: WHITE LION reassigned = old Den CBB road lanes that paid (11/8-12/9): road team vs a Best Home team 44-18 (71%),
   // Worst Away team on the road 41-19 (68%). White lion on the ROAD team. (Best Away was 32-30 = coin flip, left out; other sports flat.)

@@ -44,7 +44,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   till: { emoji: '🎯', name: 'Target: Illinois road Over', title: '🎯 Target: Illinois on the road: bet the Over (22-9 over 3 seasons, every season)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'cop'];
+export const KIND_ORDER: Kind[] = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'bone', 'steak', 'alt', 'maac', 'bso', 'cop'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges

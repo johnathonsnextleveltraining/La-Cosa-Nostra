@@ -8,7 +8,9 @@ import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
 import { DayStrip, SportTag } from './daystrip.tsx';
 
-const SPORTS = ['CBB', 'NBA'];
+// Boss 12/13 10:34 PM kitchen clean: college Kitchen thrown out (1H 28-31, full 25-34). NBA only, FULL-GAME spreads, fresh record from 12/14.
+const SPORTS = ['NBA'];
+const FRESH = '2026-12-14';
 const RISK = 20000, WIN = Math.round(20000 * 100 / 110);
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
@@ -28,8 +30,8 @@ type G = { sport: string; eid: string; start: string; away: string; home: string
 // did the side we played cover the 1H number (half the full spread)?
 function graded(g: G, finals: Record<string, any>) {
   const f = finals[g.sport + ':' + g.eid];
-  if (!g.side || !f || f.h_h1 == null || f.a_h1 == null || f.home_spread == null) return null;
-  const hm = (Number(f.h_h1) - Number(f.a_h1)) + Number(f.home_spread) * 0.5;
+  if (!g.side || !f || f.hscore == null || f.ascore == null || f.home_spread == null) return null;
+  const hm = (Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread);  // Boss 12/13: full-game spread now
   const m = g.side === 'home' ? hm : -hm;
   return m > 0 ? 'W' : m < 0 ? 'L' : 'P';
 }
@@ -56,7 +58,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   if (err) return <div className="alert error" role="alert">The Kitchen didn’t load: {err}</div>;
   if (!res) return <div className="empty"><h2>Preheating…</h2></div>;
 
-  const days: any[] = res.days || [];
+  const days: any[] = (res.days || []).filter((d: any) => String(d.date) >= FRESH);
   const latest = days[0];
   const day = days.find(d => d.date === sel) || days[0];
   const sps = SPORTS.filter(s => sport === 'All' || s === sport);
@@ -100,7 +102,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
         <span className="sl-sport kj-box-tag">{sp}</span>
         <b className={n ? (t.w > t.l ? 'green' : t.l > t.w ? 'red' : '') : ''}>{n ? Math.round(100 * t.w / n) + '%' : '—'}</b>
         <em className={tone(t.net)}>{n ? usd(t.net) : t.pend ? t.pend + ' live' : t.up ? t.up + ' on deck' : 'no plays'}</em>
-        {n > 0 && <span>1H {t.w}-{t.l}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
+        {n > 0 && <span>{t.w}-{t.l}{t.pend ? ' · ' + t.pend + ' left' : ''}</span>}
       </div> })}
     </div>
 
@@ -133,7 +135,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           <div className="kj-right">
             {cooking && <span className="kt-steak-inline" role="img" aria-label="Cooking: bet this team's first half" title="Cooking: bet this team's first half">🔥</span>}
             {chilled && <img className="kt-steak-inline" src="art/icon-icepick.webp" alt="Ice pick: Freezer team on the road, bet the home team" title="Ice pick: Freezer team on the road, bet the home team" />}
-            <strong className="kt-play">{g.play ? '1H ' + g.play : 'PASS'}</strong>
+            <strong className="kt-play">{g.play ? g.play + ' (full game)' : 'PASS'}</strong>
             {r && <span className={'kj-res ' + (r === 'W' ? 'green' : r === 'L' ? 'red' : '')}>{r === 'W' ? '✓ CASHED' : r === 'L' ? '✕ LOST' : 'PUSH'}</span>}
           </div>
         </div>;
@@ -157,7 +159,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
         {!list.length && <p className="den-empty">Not enough games yet.</p>}
       </div>
     </section> })}
-    <p className="kt-note">1H number = half the closing full-game spread. Oven teams drop out after 3 straight first-half losses; Freezer teams after 3 straight first-half covers.</p>
+    <p className="kt-note">NBA only. Teams make the Oven / Freezer off their first-half cover record (last 10), but we bet the FULL-GAME spread: the same NBA sides went 28-17 full game vs 21-24 in the first half. Fresh record from Dec 14; the college Kitchen is retired.</p>
     </>}
   </div>;
 }
@@ -171,7 +173,7 @@ export function useKitchenRecord(day: string | string[], sport: string, revision
     if (!res) return null;
     const want = new Set(Array.isArray(day) ? day : [day]);
     const finals: Record<string, any> = {}; for (const f of res.finals || []) finals[f.sport + ':' + f.eid] = f;
-    const gs: G[] = (res.days || []).filter((x: any) => want.has(x.date)).flatMap((x: any) => x.games || []).filter((g: G) => g.side && (sport === 'All' || g.sport === sport));
+    const gs: G[] = (res.days || []).filter((x: any) => want.has(x.date) && String(x.date) >= FRESH).flatMap((x: any) => x.games || []).filter((g: G) => g.side && SPORTS.includes(g.sport) && (sport === 'All' || g.sport === sport));
     if (!gs.length) return null;
     const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
     for (const g of gs) {
