@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214j';
+const BADGE_KV = 'badges2:20261214k';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -604,6 +604,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
           if (aa === 'xaviermusketeers') ou('Over', 'txav');
           if (ha === 'oklahomastatecowboys') ou('Over', 'toks'); // Boss 12/14 9:24 AM: OK State home Over 33-19, over 61% all 3 seasons
           if (aa === 'coloradobuffaloes') add(g.d, 'CBB', g.home, 'tcol');
+          if (aa === 'stjohnsredstorm') add(g.d, 'CBB', g.away, 'tsjr'); // Boss 12/14 9:25 AM: St. John's road ATS 22-11, over 61% all 3 seasons
           if (g.hc === '8' && g.ac === '8') {
             if (g.sp <= -4 && g.sp >= -6.5) add(g.d, 'CBB', g.home, 'tb12f');
             const hr = g.hr ?? null, ar = g.ar ?? null;
@@ -645,7 +646,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
