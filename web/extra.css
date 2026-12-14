@@ -1039,3 +1039,4 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .sl-split b{color:#f1d27a}.sl-split i{color:#8a929d;font-style:normal}
 .hl-crew{display:block;width:100%;max-width:1100px;margin:26px auto 6px;border-radius:10px;border:1px solid #3a3427}
 @media(min-width:1001px){.sl-wheel.sl-wheel-conf{max-width:min(820px,92vh)!important}}
+.sl-eye{width:20px;height:20px;vertical-align:-4px;margin-right:6px}

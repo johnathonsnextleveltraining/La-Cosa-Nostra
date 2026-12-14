@@ -396,3 +396,9 @@ Already targeted from the same list: tsecm (SEC March Over), tsecf (SEC ranked h
 5. Orange-jumpsuit crew (art/yard-crew.webp) between the Shortlist and the Hit List.
 6. Hit List uses the same running calendar boxes.
 7. Hit List circles are by CONFERENCE (groupBy="conf", plays need x.conf = 'ACC'|'Big Ten'|'SEC'|'Summit'|'MAAC'). Logos from Boss: art/conf-*.webp. Still missing logos: Southland, Big Sky, Big West (tired-legs target, UTRGV/N Colorado fade).
+
+## HIT LIST QUALIFIERS (Boss 12/13 9:37 PM) — red vs green bullseye
+A 🎯 target game makes the Hit List (max 5) when EITHER:
+- 🟢 **green bullseye** (x.eye='green'): Tommy (Sharp Syndicate) AND Paulie both picked the 🎯 side. Same-side spreads 279-224 (+$6.1K); same-side CBB totals are 89-94, so be careful there.
+- 🔴 **red bullseye** (x.eye='red'): Paulie picked the 🎯 side and his money % is 0-9 points over his tickets % (his sweet spot: spreads 54-28; when tickets > money he's 28-35).
+Rank greens first, then reds, then by the target's 3-yr %. Art: art/target-green.webp / target-red.webp. "70%+ money" was dropped (heavy money is a coin flip for Paulie).
