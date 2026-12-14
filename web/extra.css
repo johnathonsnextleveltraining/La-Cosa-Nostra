@@ -1147,3 +1147,10 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .comp2 .comp2-side .comp-cell strong{font-size:13px}
 .comp2 .comp2-side .comp-cell em{font-size:9px}
 @media(max-width:600px){.comp2-side .comp2-name b{font-size:15px}.comp2-side .comp2-money{font-size:17px}}
+/* Boss 12/14 2:38 PM: Locks / High / Coin boxes bigger — fill the space next to the big pic */
+.comp2 .comp2-side .comp-cells{flex:1;gap:6px;align-items:stretch}
+.comp2 .comp2-side .comp-cell{padding:10px 4px;border-radius:10px;justify-content:center}
+.comp2 .comp2-side .comp-cell small{font-size:11px;letter-spacing:.06em}
+.comp2 .comp2-side .comp-cell strong{font-size:20px}
+.comp2 .comp2-side .comp-cell em{font-size:12px}
+@media(max-width:600px){.comp2 .comp2-side .comp-cell{padding:8px 2px}.comp2 .comp2-side .comp-cell small{font-size:9px}.comp2 .comp2-side .comp-cell strong{font-size:16px}.comp2 .comp2-side .comp-cell em{font-size:10px}}
