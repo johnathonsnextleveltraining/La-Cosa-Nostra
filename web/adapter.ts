@@ -92,7 +92,7 @@ async function loadSettings() {
     const { keys, ...rest } = v; return { ...rest, snaps };
   } catch { return api('settings') }
 }
-async function loadAllOnce(revision: number) {
+async function loadAllOnce(revision: number) { const T0 = performance.now();
   const [sig, locks, settings, saved] = await Promise.all([api('sig'), api('locks'), loadSettings(), kvGet('picks')]);
   let rows: any[];
   if (saved && saved.since && Array.isArray(saved.rows)) {
@@ -103,7 +103,7 @@ async function loadAllOnce(revision: number) {
     if (rows.length !== Number(sig.count) || fresh.length >= 5000) rows = await fullPicks(Number(sig.count));
   } else rows = await fullPicks(Number(sig.count));
   kvSet('picks', { since: sig.now, rows });
-  cache = { revision, picks: rows.map(toPick), locks, settings };
+  cache = { revision, picks: rows.map(toPick), locks, settings }; ((window as any).__rt ||= []).push(['loadAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
 }
 // Boss 11/17: every page grades games the moment ESPN calls them final (✓/✕), not at the 1:30 AM grader.
 // Unofficial overlay only: the nightly grader still writes the official result into the book.
@@ -356,9 +356,13 @@ async function state() {
 
 const json = (v: any, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
 const realFetch = window.fetch.bind(window);
+// 12/14 speed check: every /api route's time is kept in window.__rt (last 200)
 (window as any).fetch = async (input: any, init?: any) => {
   const url = typeof input === 'string' ? input : input.url;
   if (!url.startsWith('/api/')) return realFetch(input, init);
+  const t0 = performance.now(); try { return await route(input, init, url) } finally { const R = ((window as any).__rt ||= []); R.push([url.split('?')[0], Math.round(t0 / 1000), Math.round(performance.now() - t0)]); if (R.length > 200) R.shift() }
+};
+async function route(input: any, init: any, url: string): Promise<Response> {
   const u = new URL(url, 'https://lcn.local');
   try {
     if (u.pathname === '/api/state') return json(await state());
@@ -386,7 +390,7 @@ const realFetch = window.fetch.bind(window);
     if (u.pathname === '/api/manage') return json({ error: 'Changes go through Hova now. Post it in The Sit-Down.' }, 403);
     return json({ error: 'Not available in this version.' }, 404);
   } catch (e: any) { return json({ error: String(e && e.message || e) }, 503) }
-};
+}
 
 // Boss 11/24: shortlist plays show the Lions Den lion and who has the play locked.
 function slMarks() {
@@ -409,7 +413,7 @@ function slMarks() {
 let badgeMemo: { rev: number; at: number; v: any } | null = null;
 const BADGE_RISK = 20000, BADGE_WIN = Math.round(20000 * 100 / 110);
 const L0 = (): [string, number, number] | null => null;
-async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number; noML?: boolean } = {}) {
+async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number; noML?: boolean } = {}) { const T0 = performance.now();
   // Boss 12/9: "the money bag needs to be in the green or what's the point" + no moneylines. Audit over the last 45 days (no ML):
   //   30d/8+ games 245-241 -$3,773 · 60d/15+ 271-261 -$2,969 · 90d/20+ 278-254 -$140 · 90d/25+ games/60%+ 212-189 +$802 (picked) · 90d/30+/62%+ 131-115 +$815
   // Police car (worst crew, 25% or worse) uses the same 90-day window, 8+ games.
@@ -682,5 +686,6 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       fetch(SB + '/rest/v1/rpc/lcn_tony', { method: 'POST', cache: 'no-store', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: getPass(), d: td, plays: out }) })
         .then(r => r.ok && (() => { try { sessionStorage.setItem('tony-sent', sk) } catch { } })()).catch(() => { }) } } catch { }
   for (const m of final) { const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null && !/^(Over|Under) /.test(m.name)) m.mg = ['zebra', 'trap', 'cop'].includes(m.k) ? -v : v }
+  ((window as any).__rt ||= []).push(['badgesAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
   return { marks: final, stats };
 }
