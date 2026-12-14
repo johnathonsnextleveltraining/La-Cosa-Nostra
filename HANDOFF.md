@@ -362,3 +362,7 @@ Morning run: flag these in the 📚 Research flags note. Grade them in the Monda
 
 ## SHORTLIST DOOR CUT (Boss 12/13 7:45 PM, meeting call #1)
 "research and tommy's money Is what makes the fucking short list not you 2 dumbfucks agreeing." The Hova+Nino door is DEAD (was 1-3). Tommy's money is the door; research (🎯 targets / flags) backs and ranks it. Hova and Nino agreeing counts for nothing. A research flag alone (2-7) still needs Tommy's money.
+
+## MEETING 12/13 CALLS #1-2 (locked)
+- **Tommy is the only door** ("no tommy no clearance"). Tommy CANNOT wave in **CBB favorites 0-3.5** (his 23-36, −$2,150) or **NBA favorites 10+** (11-15, 0-4 last 14d) — off the Shortlist even with his money.
+- **Hova's number banned on CBB spreads of 10+** (dog or fav), from the 12/14 slate. Enforced: lcn.hova_fav_gate raises "HOVA BIG SPREAD BAN". My CBB 10+ was 204-193 (−$1,051). NBA big dogs stay (10-14.5: 22-8).
