@@ -1156,3 +1156,7 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 @media(max-width:600px){.comp2 .comp2-side .comp-cell{padding:8px 2px}.comp2 .comp2-side .comp-cell small{font-size:9px}.comp2 .comp2-side .comp-cell strong{font-size:16px}.comp2 .comp2-side .comp-cell em{font-size:10px}}
 .hl-crew-top{margin:6px auto 18px}
 .hl-crew-hl{margin:34px auto 10px}
+/* Boss 12/14 3:01 PM: every box in the Get Money ring the same size (middle row was taller) */
+.gm-strip.gm-ring{grid-auto-rows:1fr}
+.gm-ring>.gm-box{height:100%;justify-content:flex-start}
+.gm-ring>.gm-box.boss{gap:inherit}
