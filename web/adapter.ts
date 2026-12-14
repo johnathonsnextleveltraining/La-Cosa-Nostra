@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261213d';
+const BADGE_KV = 'badges2:20261213e';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -514,14 +514,15 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   try {
     const SMALL = new Set(['25', '5', '49', '9']);
     const ALT = new Set(['Montana State Bobcats', 'Weber State Wildcats', 'Idaho State Bengals', 'Northern Colorado Bears', 'Northern Arizona Lumberjacks', 'Denver Pioneers', 'Southern Utah Thunderbirds', 'Utah Valley Wolverines', 'Air Force Falcons', 'Wyoming Cowboys', 'New Mexico Lobos', 'Colorado Buffaloes', 'Colorado State Rams', 'Utah State Aggies', 'BYU Cougars', 'Utah Utes', 'Montana Grizzlies'].map(nt));
-    type GG = { d: string; away: string; home: string; as: number | null; hs: number | null; sp: number | null; tot: number | null; neutral: boolean; hc: string; ac: string };
+    type GG = { d: string; away: string; home: string; as: number | null; hs: number | null; sp: number | null; tot: number | null; neutral: boolean; hc: string; ac: string; hr?: number | null; ar?: number | null };
     const games: GG[] = []; const seenG = new Set<string>();
     const num = (x: any) => x == null || x === '' || isNaN(Number(x)) ? null : Number(x);
-    for (const r of atsRows) { if (r[1] !== 'CBB') continue; const g: GG = { d: String(r[0]), away: r[2], home: r[3], as: num(r[4]), hs: num(r[5]), sp: num(r[6]), tot: num(r[10]), neutral: !!r[7], hc: String(r[8] ?? ''), ac: String(r[9] ?? '') }; seenG.add(g.d + '|' + nt(g.home)); games.push(g) }
+    for (const r of atsRows) { if (r[1] !== 'CBB') continue; const g: GG = { d: String(r[0]), away: r[2], home: r[3], as: num(r[4]), hs: num(r[5]), sp: num(r[6]), tot: num(r[10]), neutral: !!r[7], hc: String(r[8] ?? ''), ac: String(r[9] ?? ''), hr: num(r[11]), ar: num(r[12]) }; seenG.add(g.d + '|' + nt(g.home)); games.push(g) }
     // tonight's slate straight from ESPN (lines + conferences) so the 🎯 shows before tip
+    const rk = (x: any) => { const v = Number(x?.curatedRank?.current); return v >= 1 && v <= 25 ? v : null };
     try { const td2 = today(); const j = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=' + td2.replace(/-/g, ''), { cache: 'no-store' })).json();
       for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; if (seenG.has(td2 + '|' + nt(h.team.displayName))) continue;
-        const o = c.odds?.[0]; games.push({ d: td2, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(o?.spread), tot: num(o?.overUnder), neutral: !!c.neutralSite, hc: String(h.team.conferenceId ?? ''), ac: String(a.team.conferenceId ?? '') }) } } catch { }
+        const o = c.odds?.[0]; games.push({ d: td2, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(o?.spread), tot: num(o?.overUnder), neutral: !!c.neutralSite, hc: String(h.team.conferenceId ?? ''), ac: String(a.team.conferenceId ?? ''), hr: rk(h), ar: rk(a) }) } } catch { }
     games.sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
     const byT = new Map<string, GG[]>(); for (const g of games) for (const t of [g.home, g.away]) { const k = nt(t); const a = byT.get(k) || []; a.push(g); byT.set(k, a) }
     const prevOf = (team: string, d: string) => { const a = byT.get(nt(team)) || []; let p: GG | null = null; for (const g of a) { if (g.d >= d) break; p = g } return p };
@@ -547,6 +548,18 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if (!g.neutral && g.hc === '49' && g.ac !== '49' && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'tsum', result: r, net: resNet(r) }) }
         if (tot != null && (g.hc === '13') !== (g.ac === '13') && tot < 150) /* Boss 12/13 7:42 PM: "MAAC vs MAAC ... fuck that" -> conference games cut, non-conf under 150 only */ { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tmaac', result: r, net: resNet(r) }) }
         if (!g.neutral && g.hc === '13' && g.ac !== '13' && g.sp <= 0 && g.sp >= -3.5) add(g.d, 'CBB', g.away, 'tmhf');
+        // Boss 12/13 8:18 PM 🎯 POWER-3 TARGETS (research:power3_20261213, ATS vs ESPN close, conference games only, AP rank at game time):
+        //  tbrr  = Big Ten ranked vs ranked, not neutral -> ROAD team (23-7, every season)
+        //  tsecm = SEC conference game in March (incl. SEC tournament) -> Over (76-35, every season)
+        //  tbhd  = Big Ten unranked HOME dog vs a ranked team laying 7+ -> HOME team (24-10)
+        //  tsecf = SEC ranked HOME favorite -7 to -13.5 vs an unranked team -> HOME team (42-20, every season)
+        //  tacc  = ACC top-10 team vs an unranked conference opponent -> top-10 team (43-29, every season)
+        if (g.hc === g.ac) { const hr = g.hr ?? null, ar = g.ar ?? null;
+          if (g.hc === '7' && hr != null && ar != null && !g.neutral) add(g.d, 'CBB', g.away, 'tbrr');
+          if (g.hc === '23' && tot != null && g.d.slice(5, 7) === '03') { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'tsecm', result: r, net: resNet(r) }) }
+          if (g.hc === '7' && hr == null && ar != null && !g.neutral && g.sp >= 7) add(g.d, 'CBB', g.home, 'tbhd');
+          if (g.hc === '23' && hr != null && ar == null && !g.neutral && g.sp <= -7 && g.sp >= -13.5) add(g.d, 'CBB', g.home, 'tsecf');
+          if (g.hc === '2' && (hr == null) !== (ar == null)) { if (hr != null && hr <= 10) add(g.d, 'CBB', g.home, 'tacc'); if (ar != null && ar <= 10) add(g.d, 'CBB', g.away, 'tacc') } }
         // Boss 12/13: big dog badge CUT (17-18, 2-7 the last week). Research flag 1 still tracked in the morning notes.
       }
       const H = nt(g.home); if (g.sp == null) continue;
@@ -563,7 +576,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'target', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];

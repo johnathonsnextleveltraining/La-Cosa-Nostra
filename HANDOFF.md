@@ -366,3 +366,12 @@ Morning run: flag these in the 📚 Research flags note. Grade them in the Monda
 ## MEETING 12/13 CALLS #1-2 (locked)
 - **Tommy is the only door** ("no tommy no clearance"). Tommy CANNOT wave in **CBB favorites 0-3.5** (his 23-36, −$2,150) or **NBA favorites 10+** (11-15, 0-4 last 14d) — off the Shortlist even with his money.
 - **Hova's number banned on CBB spreads of 10+** (dog or fav), from the 12/14 slate. Enforced: lcn.hova_fav_gate raises "HOVA BIG SPREAD BAN". My CBB 10+ was 204-193 (−$1,051). NBA big dogs stay (10-14.5: 22-8).
+
+## 🎯 POWER-3 TARGETS (Boss 12/13 8:18 PM: "I need these games with targets")
+From research:power3_20261213 (ATS / O-U vs ESPN close, conference games only, AP rank at game time). Badges, all 🎯, each its own record:
+- **tbrr** Big Ten ranked vs ranked, not neutral → ROAD team (23-7, every season)
+- **tsecm** SEC conference game in March incl. SEC tourney → Over (76-35, every season)
+- **tbhd** Big Ten unranked HOME dog +7 or more vs a ranked team → home team (24-10). This season 0-2 so far (Minnesota +10.5 v Illinois, Penn St +7.5 v Nebraska, both 12/8).
+- **tsecf** SEC ranked HOME fav -7 to -13.5 vs unranked → home team (42-20, every season)
+- **tacc** ACC top-10 vs unranked conference opponent → top-10 team (43-29, every season)
+Plumbing: lcn.ats_games got hrank/arank (AP 1-25, ESPN curatedRank); lcn.load_ats_day stores them; lcn_api2 'ats_final' returns them at index 11/12; adapter reads ESPN curatedRank for tonight. BADGE_KV badges2:20261213e. Spread ones (tbrr/tbhd/tsecf/tacc) can make the Shortlist only through Tommy's money (and never a CBB fav 0-3.5).

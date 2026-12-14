@@ -7,7 +7,7 @@
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
 
-export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf';
+export type Kind = 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
@@ -30,9 +30,15 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   tsum: { emoji: '🎯', name: 'Target: Summit home Over', title: '🎯 Target: Summit team at HOME vs a non-conference opponent: bet the Over (69-44 over 3 seasons, 25-7 this year). Dies when Summit play starts 1/7' },
   tmaac: { emoji: '🎯', name: 'Target: MAAC Under', title: '🎯 Target: MAAC vs a team from another conference, total under 150: bet the Under (54-35 this year)' },
   tmhf: { emoji: '🎯', name: 'Target: MAAC home fav fade', title: '🎯 Target: MAAC home favorite pick-em to -3.5 vs a team from another conference: bet this road team (15-7 over 3 seasons, 8-0 this year)' },
+  // Boss 12/13 8:18 PM: Power-3 targets (ACC / Big Ten / SEC conference games, ATS vs the closing line)
+  tbrr: { emoji: '🎯', name: 'Target: Big Ten ranked vs ranked road', title: '🎯 Target: Big Ten ranked vs ranked: bet this ROAD team (23-7 over 3 seasons, every season)' },
+  tbhd: { emoji: '🎯', name: 'Target: Big Ten home dog vs ranked', title: '🎯 Target: unranked Big Ten home dog vs a ranked team laying 7+: bet this home team (24-10)' },
+  tsecf: { emoji: '🎯', name: 'Target: SEC ranked home fav', title: '🎯 Target: SEC ranked home favorite -7 to -13.5 vs an unranked team: bet this home team (42-20, every season)' },
+  tacc: { emoji: '🎯', name: 'Target: ACC top 10', title: '🎯 Target: ACC top-10 team vs an unranked conference opponent: bet this team (43-29, every season)' },
+  tsecm: { emoji: '🎯', name: 'Target: SEC March Over', title: '🎯 Target: SEC conference game in March (SEC tournament too): bet the Over (76-35, every season)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'cop'];
+export const KIND_ORDER: Kind[] = ['short', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'target', 'tfade', 'lion', 'wlion', 'zebra', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'cop'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges
