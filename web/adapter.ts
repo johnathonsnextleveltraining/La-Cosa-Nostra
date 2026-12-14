@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214a';
+const BADGE_KV = 'badges2:20261214b';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -532,9 +532,15 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const coveredLast2 = (list: GG[], team: string, d: string) => { const a = list.filter(g => g.d < d && g.sp != null && g.hs != null && g.as != null && (nt(g.home) === nt(team) || nt(g.away) === nt(team))); if (a.length < 2) return false;
       const cov = (g: GG) => { const home = nt(g.home) === nt(team); const m = (home ? (g.hs as number) - (g.as as number) : (g.as as number) - (g.hs as number)) + (home ? (g.sp as number) : -(g.sp as number)); return m > 0 };
       return cov(a[a.length - 1]) && cov(a[a.length - 2]) };
+    const coveredLast3 = (list: GG[], team: string, d: string) => { const a = list.filter(g => g.d < d && g.sp != null && g.hs != null && g.as != null && (nt(g.home) === nt(team) || nt(g.away) === nt(team))); if (a.length < 3) return false;
+      const cov = (g: GG) => { const home = nt(g.home) === nt(team); return (home ? (g.hs as number) - (g.as as number) + (g.sp as number) : (g.as as number) - (g.hs as number) - (g.sp as number)) };
+      return cov(a[a.length - 1]) > 0 && cov(a[a.length - 2]) > 0 && cov(a[a.length - 3]) > 0 };
+    const suAbove = (list: GG[], team: string, d: string) => { let w = 0, n = 0; for (const g of list) { if (g.d >= d || g.hs == null || g.as == null) continue; const home = nt(g.home) === nt(team); if (!home && nt(g.away) !== nt(team)) continue; n++; if ((home ? g.hs - g.as : g.as - g.hs) > 0) w++ } return n >= 4 && w / n > 0.5 };
     for (const g of games) { if (g.d < STREAK_FROM || g.sp == null || g.sp === 0) continue;
       const fav = g.sp < 0 ? g.home : g.away, dog = g.sp < 0 ? g.away : g.home;
       if (g.neutral && coveredLast2(games, dog, g.d)) add(g.d, 'CBB', dog, 'steak');
+      // Boss 12/14 7:34 AM (ride the wave): CBB team ABOVE .500 that covered its last 3, now a ROAD FAVORITE -> steak (3-yr 125-97 every season, this yr 18-10)
+      if (!g.neutral && g.sp > 0 && coveredLast3(games, g.away, g.d) && suAbove(games, g.away, g.d)) add(g.d, 'CBB', g.away, 'steak');
       if (Math.abs(g.sp) >= 10 && coveredLast2(games, fav, g.d)) add(g.d, 'CBB', dog, 'eleph') }
     // Boss 12/14 7:30 AM 🐗 WARTHOG ("ride the wave"): a CBB team UNDER .500 (going into the game, 4+ games) that failed to cover its last 2 lined games,
     // now getting points -> warthog on that team (bet it). This season dogs 109-79 (58%); road dog 70-55; 3-yr road dog 539-465 (54%, every season).

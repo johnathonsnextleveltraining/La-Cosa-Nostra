@@ -424,3 +424,4 @@ College Kitchen thrown out (1H 28-31, full 25-34; Freezer list = rearview luck, 
 ## 🐗 WARTHOG (Boss 12/14 7:30 AM: "ride the fucking wave ... teams that don't cover twice get a fucking wart hog")
 CBB team UNDER .500 SU going into the game (4+ games), failed to cover its last 2 lined games, now a DOG → 🐗 on that team (bet it). Record shows the whole season (no fresh start — ride the wave): this season as a dog 109-79 (58%), road dog 70-55; 3-yr road dog 539-465 (54%, every season). Kind 'hog', BADGE_KV badges2:20261214a.
 RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS season and positive long-run, badge it now; don't park it in the notes.
+- 12/14 7:34 AM (ride the wave): steak also = CBB team ABOVE .500 (going in) that covered its last 3, now a ROAD FAVORITE (3-yr 125-97 every season, this yr 18-10). BADGE_KV badges2:20261214b.
