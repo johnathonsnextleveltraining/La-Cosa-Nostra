@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214d';
+const BADGE_KV = 'badges2:20261214e';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -590,7 +590,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if (g.hc === g.ac) { const hr = g.hr ?? null, ar = g.ar ?? null;
           if (g.hc === '7' && hr != null && ar != null && !g.neutral) add(g.d, 'CBB', g.away, 'tbrr');
           if (g.hc === '23' && tot != null && g.d.slice(5, 7) === '03') { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'tsecm', result: r, net: resNet(r) }) }
-          if (g.hc === '7' && hr == null && ar != null && !g.neutral && g.sp >= 7) add(g.d, 'CBB', g.home, 'tbhd');
+          if (g.hc === '7' && hr == null && ar != null && !g.neutral && g.sp >= 7) add(g.d, 'CBB', g.away, 'tbhd');  // Boss 12/14 8:11 AM: INVERTED (home dog started 0-3) -> bet the ranked ROAD favorite until the inverted record loses money
           if (g.hc === '23' && hr != null && ar == null && !g.neutral && g.sp <= -7 && g.sp >= -13.5) add(g.d, 'CBB', g.home, 'tsecf');
           if (g.hc === '2' && (hr == null) !== (ar == null)) { if (hr != null && hr <= 10) add(g.d, 'CBB', g.home, 'tacc'); if (ar != null && ar <= 10) add(g.d, 'CBB', g.away, 'tacc') } }
         // Boss 12/13 8:37 PM more 🎯 (research:power3_20261213 totals_followup_2028):

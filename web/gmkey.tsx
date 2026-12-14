@@ -46,7 +46,7 @@ const MEANS: Record<Kind, string> = {
   tmaac: 'Target: MAAC Under (Boss 12/13): a MAAC team vs a team from another conference with the total under 150, bet the Under. 54-35 this year (coin flip long-run, so it is riding this year). MAAC vs MAAC games do NOT get a target.',
   tmhf: 'Target: MAAC home favorite fade (Boss 12/13): a MAAC team at home laying pick-em to 3.5 against a team from another conference. Bet the road team with the target. 15-7 the last 3 seasons, 8-0 this year. MAAC vs MAAC games do not count.',
   tbrr: 'Target: Big Ten ranked vs ranked (Boss 12/13): when two ranked Big Ten teams play on a home court, bet the ROAD team against the spread. 23-7 the last 3 seasons, it cashed every season.',
-  tbhd: 'Target: Big Ten home dog (Boss 12/13): an unranked Big Ten team at home getting 7 or more from a ranked conference opponent. Bet the home team. 24-10 the last 3 seasons.',
+  tbhd: 'Target INVERTED (Boss 12/14): when a ranked Big Ten team is a 7+ point road favorite at an unranked conference opponent, bet the RANKED ROAD FAVORITE. The original home-dog version (24-10 over 3 seasons) started 0-3 this season, so we ride the flip until it loses money, then flip back.',
   tsecf: 'Target: SEC ranked home favorite (Boss 12/13): a ranked SEC team at home laying 7 to 13.5 against an unranked conference opponent. Bet the home team. 42-20 the last 3 seasons, every season.',
   tacc: 'Target: ACC top 10 (Boss 12/13): a top-10 ACC team against an unranked ACC opponent. Bet the top-10 team against the spread. 43-29 the last 3 seasons, every season.',
   tsecm: 'Target: SEC March Over (Boss 12/13): any SEC conference game in March, the SEC tournament included, goes on the Over. 76-35 the last 3 seasons, every season.',
@@ -64,7 +64,7 @@ const MEANS: Record<Kind, string> = {
 // and which ones are going against the last three years". 3-yr = the research baseline (ATS / O-U vs ESPN close); This season = live badge record.
 const TGT_CONF: { conf: string; items: { k: Kind; base: [number, number] }[] }[] = [
   { conf: 'ACC', items: [{ k: 'tacc', base: [43, 29] }] },
-  { conf: 'Big Ten', items: [{ k: 'tbrr', base: [23, 7] }, { k: 'tbhd10', base: [16, 3] }, { k: 'tbhd', base: [24, 10] }, { k: 'till', base: [22, 9] }] },
+  { conf: 'Big Ten', items: [{ k: 'tbrr', base: [23, 7] }, { k: 'tbhd10', base: [16, 3] }, { k: 'tbhd', base: [10, 24] }, { k: 'till', base: [22, 9] }] },
   { conf: 'SEC', items: [{ k: 'tsecf', base: [42, 20] }, { k: 'tsec79', base: [26, 13] }, { k: 'tsecm', base: [76, 35] }, { k: 'talab', base: [23, 7] }, { k: 'ttex', base: [20, 9] }] },
   { conf: 'MAAC', items: [{ k: 'tmhf', base: [15, 7] }, { k: 'tmaac', base: [148, 146] }] },
   { conf: 'Summit', items: [{ k: 'tsum', base: [69, 44] }] },

@@ -35,7 +35,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   tmhf: { emoji: '🎯', name: 'Target: MAAC home fav fade', title: '🎯 Target: MAAC home favorite pick-em to -3.5 vs a team from another conference: bet this road team (15-7 over 3 seasons, 8-0 this year)' },
   // Boss 12/13 8:18 PM: Power-3 targets (ACC / Big Ten / SEC conference games, ATS vs the closing line)
   tbrr: { emoji: '🎯', name: 'Target: Big Ten ranked vs ranked road', title: '🎯 Target: Big Ten ranked vs ranked: bet this ROAD team (23-7 over 3 seasons, every season)' },
-  tbhd: { emoji: '🎯', name: 'Target: Big Ten home dog vs ranked', title: '🎯 Target: unranked Big Ten home dog vs a ranked team laying 7+: bet this home team (24-10)' },
+  tbhd: { emoji: '🎯', name: 'Target: Big Ten ranked road fav (inverted)', title: '🎯 Target INVERTED (Boss 12/14): ranked Big Ten road favorite laying 7+ at an unranked home dog. Bet this road favorite. The home-dog version started 0-3, so we flip it until the flip loses money' },
   tsecf: { emoji: '🎯', name: 'Target: SEC ranked home fav', title: '🎯 Target: SEC ranked home favorite -7 to -13.5 vs an unranked team: bet this home team (42-20, every season)' },
   tacc: { emoji: '🎯', name: 'Target: ACC top 10', title: '🎯 Target: ACC top-10 team vs an unranked conference opponent: bet this team (43-29, every season)' },
   tsecm: { emoji: '🎯', name: 'Target: SEC March Over', title: '🎯 Target: SEC conference game in March (SEC tournament too): bet the Over (76-35, every season)' },
