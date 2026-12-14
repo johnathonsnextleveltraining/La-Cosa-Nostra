@@ -14,7 +14,7 @@ const SHORT: Record<string, string> = { 'Hova Da God': 'Hova Da God', 'Nino Brow
 const PIC: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Big Tony': 'tony' };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 const md = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const V = '20261214e';
+const V = '20261214f';
 
 export default function Competition({ revision }: { revision?: number }) {
   const [res, setRes] = useState<any>(null), [err, setErr] = useState('');
@@ -86,14 +86,14 @@ export default function Competition({ revision }: { revision?: number }) {
 
 // Boss 12/14 12:00 PM: the badges that still have to prove themselves, in a line next to THE COMPETITION title.
 // Tap the line = the Badge Competition (fresh from 12/14, money only). Tap a badge = its games, with the won/lost-by margin.
-const BADGE_KINDS = ['steak', 'hog', 'trap', 'cop', 'zebra', 'wlion'] as const;
+const BADGE_KINDS = ['steak', 'hog', 'trap', 'cop', 'zebra', 'wlion', 'eleph'] as const; // Boss 12/14 12:40: 7th = the elephant
 const BADGE_FROM = '2026-12-14';
 const FADE_K = ['zebra', 'trap', 'cop'];
 function BIcon({ k, size = 28 }: { k: string; size?: number }) {
   const b: any = (BADGE_INFO as any)[k] || {};
   return b.img ? <img className="bc-ic" src={b.img} alt={b.name} title={b.name} style={{ width: size, height: size }} /> : <span className="bc-ic bc-emoji" role="img" aria-label={b.name} title={b.name} style={{ fontSize: size * 0.8 }}>{b.emoji}</span>;
 }
-const BNAME: Record<string, string> = { steak: 'Tiger', hog: 'Pumba', trap: 'Trap', cop: 'Police car', zebra: 'Zebra', wlion: 'White lion' };
+const BNAME: Record<string, string> = { steak: 'Tiger', hog: 'Pumba', trap: 'Trap', cop: 'Police car', zebra: 'Zebra', wlion: 'White lion', eleph: 'Elephant' };
 export function BadgeRow() {
   const [open, setOpen] = useState(false), [marks, setMarks] = useState<any[] | null>(null), [pick, setPick] = useState<string | null>(null);
   useEffect(() => { if (!open || marks) return; fetch('/api/badges-all', { cache: 'no-store' }).then(r => r.json()).then(v => setMarks(v?.marks || [])).catch(() => setMarks([])) }, [open]);
