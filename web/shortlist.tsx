@@ -197,7 +197,7 @@ export default function Shortlist({ photo, groupBy = 'sport', revision, sports, 
   useEffect(() => { let live = true; api('kitchen').then(v => live && setKit(v)).catch(() => { }); api('predprey').then(v => live && setPp(v)).catch(() => { }); return () => { live = false } }, [revision]);
   useEffect(() => { let live = true; fetch('/api/sl-marks').then(r => r.json()).then(v => live && v && !v.error && setMarks(v)).catch(() => { }); return () => { live = false } }, [revision]);
   const tick = useTick();
-  useEffect(() => { if (!rows) return; let live = true; api('sl_extras', { dates: rows.slice(0, 40).map((r: any) => r.date) }).then(v => live && v && !v.error && setEx(v)).catch(() => { }); return () => { live = false } }, [rows?.length, revision]);
+  useEffect(() => { if (!rows) return; let live = true; api('sl_extras', { dates: rows.slice(0, 40).map((r: any) => r.date) }).then(v => { (window as any).__slx = v; if (live && v && !v.error) setEx(v) }).catch(() => { }); return () => { live = false } }, [rows?.length, revision]);
   // Boss 11/24: grade shortlist plays live from ESPN finals; the nightly grader makes them official.
   useEffect(() => { let live = true; api(op).then(async v => { if (!live) return; if (!Array.isArray(v)) { setErr(v?.error || 'Could not load this list'); return } setRows(v); const out = await liveGrade(v); if (live) setRows(out) }).catch(e => live && setErr(String(e))); return () => { live = false } }, [revision, tick, op]);
   const head = <div className="section-title"><h2>{title}</h2></div>;
