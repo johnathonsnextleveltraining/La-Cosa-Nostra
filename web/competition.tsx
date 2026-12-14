@@ -32,7 +32,7 @@ export default function Competition({ revision }: { revision?: number }) {
     const c = Object.fromEntries(TIERS.map(([t]) => [t, cell(a, t)])) as any;
     const net = TIERS.reduce((s, [t]) => s + Number(c[t].net || 0), 0);
     const w = TIERS.reduce((s, [t]) => s + c[t].w, 0), l = TIERS.reduce((s, [t]) => s + c[t].l, 0), pend = TIERS.reduce((s, [t]) => s + c[t].pending, 0);
-    return { a, c, net, w, l, pend, days: daily(a) };
+    return { a, c, net, w, l, pend, days: daily(a).filter((d: any) => Number(d.net) !== 0) };
   }).sort((x, y) => y.net - x.net || y.w - x.w);
   const lead = rows[0]?.net || 0;
   return <div className="comp comp2">
@@ -48,7 +48,6 @@ export default function Competition({ revision }: { revision?: number }) {
       </div>
     </div>
     <div className="comp-targets">{TIERS.map(([t, name, amt, n]) => <div key={t} className={'comp-t ' + t}><small>{name}</small><b>{amt}</b><span>{n} a day</span></div>)}</div>
-    <p className="comp2-rule">20 picks a day. <b>Only the money counts.</b></p>
     <div className="comp-list">{rows.map((r, i) => {
       const max = Math.max(1, ...r.days.map((d: any) => Math.abs(Number(d.net))));
       return <div key={r.a} className={'comp-row comp2-row' + (i === 0 && r.net > 0 ? ' leader' : '')}>
