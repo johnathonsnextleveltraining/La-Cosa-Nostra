@@ -438,3 +438,5 @@ RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS se
 ## 12/14 8:11 AM
 - 🎯 **tbhd INVERTED**: Big Ten unranked home dog +7 vs ranked → now the 🎯 sits on the RANKED ROAD FAVORITE (home-dog version started 0-3). Boss: "invert it until we lose money on it" → when the inverted record's money goes negative, flip it back to the home dog. Check in the Monday report.
 - 🐗💰 **TOMMY & PUMBA** (Boss's name): a 🐗 warthog team with Tommy's (Sharp Syndicate) money on the same side = automatic **#1 on the Shortlist** (backtest 20-6, 77%; + Paulie too 5-0). Tag the play's signals with "Tommy & Pumba". Spread only, all other Shortlist rules still apply (Tommy is the door, NBA split rule, no CBB fav 0-3.5 — warthogs are dogs anyway).
+
+- 12/14 8:33 AM: Get Money has a 🐗 Pumba box (warthog badge record for the date strip) between White Lion and King of the Jungle; tap = last 7 days of warthog games. 6 boxes: one row desktop, 3x2 on phone.
