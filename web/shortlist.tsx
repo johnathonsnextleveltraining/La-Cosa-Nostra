@@ -63,7 +63,7 @@ const SL_PCT: Record<string, string> = { '#ffffff': '#e31837', '#dea87b': '#3b24
 const SL_LOGO: Record<string, string> = { CBB: 'art/sl-logo-cbb-v2.webp', CFB: 'art/sl-logo-cfb-v2.webp', NBA: 'art/sl-logo-nba-v2.webp', NFL: 'art/sl-logo-nfl-v2.webp' };
 const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2' };
 const SL_EXTRA = ['#d4a24c', '#4e5f8a', '#7fa43a', '#9c4524', '#d98a2b'];
-function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo, pctColor }: { r: Rec; size?: number; label: string; sub?: string; color?: string; logo?: string; pctColor?: string }) {
+function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo, pctColor, labelColor }: { r: Rec; size?: number; label: string; sub?: string; color?: string; logo?: string; pctColor?: string; labelColor?: string }) {
   const R0 = 39, C = 2 * Math.PI * R0, n = r.w + r.l;
   const pct = n ? Math.round(100 * r.w / n) : null;
   const len = pct == null ? 0 : C * pct / 100;
@@ -82,7 +82,7 @@ function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo, pctColo
         return <><text x="50" y={50 + fs * 0.12} textAnchor="middle" className="sl-dn-big" style={{ fontSize: fs }}>{recTxt}</text>
           <text x="50" y={50 + fs * 0.12 + 12.5} textAnchor="middle" className="sl-dn-small">{pct == null ? 'NO RESULTS' : pct + '%'}</text></> })()}
     </svg>
-    <b style={{ color: SL_LABEL[color] || color }}>{label}</b>
+    <b style={{ color: labelColor || SL_LABEL[color] || color }}>{label}</b>
     {sub && <small className={tone(r.net)}>{sub}</small>}
   </div>;
 }
@@ -113,11 +113,11 @@ function DonutWheel({ all, label, sub, bySport, conf }: { all: Rec; label: strin
 
 // Boss 12/13: conference rings sit on a circle around the overall record (works for any number of conferences).
 function ConfWheel({ all, label, sub, groups }: { all: Rec; label: string; sub: string; groups: [string, Rec][] }) {
-  const W = 960, H = 1000, cx = W / 2, cy = H / 2, big = 280, small = 250, RR = 360; const n = Math.max(groups.length, 1);
-  return <div className="sl-wheel" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
+  const W = 1000, H = 1120, cx = W / 2, cy = H / 2 + 20, big = 270, small = 230, RR = 380; const n = Math.max(groups.length, 1);
+  return <div className="sl-wheel sl-wheel-conf" style={{ maxWidth: W, aspectRatio: W + ' / ' + H }}>
     <div className="sl-wheel-c" style={{ left: (100 * cx / W) + '%', top: (100 * cy / H) + '%', width: (100 * big / W) + '%' }}><Donut r={all} size={big} label={label} sub={sub} color={SL_COLORS.ALL} /></div>
-    {groups.map(([cf, rr], i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n, x = cx + RR * Math.cos(a), y = cy + RR * Math.sin(a) * 0.95; const c = CONF_RING[cf] || { color: '#4e5f8a', pct: '#fff', label: '#8fa2d2' };
-      return <div key={cf} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}><Donut r={rr} size={small} label={cf} sub={money(rr.net)} color={c.color} logo={c.logo} pctColor={c.pct} /></div> })}
+    {groups.map(([cf, rr], i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n, x = cx + RR * Math.cos(a), y = cy + RR * Math.sin(a) * 1.02; const c = CONF_RING[cf] || { color: '#4e5f8a', pct: '#fff', label: '#8fa2d2' };
+      return <div key={cf} className="sl-wheel-s" style={{ left: (100 * x / W) + '%', top: (100 * y / H) + '%', width: (100 * small / W) + '%' }}><Donut r={rr} size={small} label={cf} sub={money(rr.net)} color={c.color} logo={c.logo} pctColor={c.pct} labelColor={(c as any).label} /></div> })}
   </div>;
 }
 // Boss 12/13 9:07 PM: how much the bet won/lost by (cover margin) under the ✓ / ✕, and Tommy's money % / Paulie's tickets % on our side.
