@@ -9,6 +9,26 @@ import { useBadgeMarks } from './badges.ts';
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 type Rec = { w: number; l: number; p: number; net: number | null; pending?: number };
 
+// Boss 12/13 10:42 PM: tap the White Lion box -> its last 7 days of games
+const nt2 = (t: string) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function WlionGames({ marks, onClose }: { marks: any[]; onClose: () => void }) {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const from = shift(today, -6);
+  const [ats, setAts] = useState<any[] | null>(null);
+  useEffect(() => { let live = true; api('ats_final', { from: shift(today, -8) }).then((r: any) => live && setAts(Array.isArray(r) ? r : [])).catch(() => live && setAts([])); return () => { live = false } }, []);
+  const seen = new Set<string>();
+  const rows = (marks || []).filter((m: any) => m.k === 'wlion' && m.date >= from && m.date <= today).filter((m: any) => { const id = m.date + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true }).sort((a: any, b: any) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  const t = { w: 0, l: 0, net: 0 }; for (const m of rows) { if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; t.net += Number(m.net) || 0 }
+  const md = (d: string) => +d.slice(5, 7) + '/' + +d.slice(8, 10);
+  const game = (m: any) => (ats || []).find((r: any[]) => r[0] === m.date && r[1] === m.sport && (nt2(r[2]) === nt2(m.name) || nt2(r[3]) === nt2(m.name)));
+  return <div className="modal-backdrop" onClick={onClose}><div className="modal gk-modal" role="dialog" aria-label="White Lion last 7 days" onClick={e => e.stopPropagation()}>
+    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
+    <span className="eyebrow">GET MONEY</span><h2>White Lion · last 7 days</h2>
+    <p className="gk-note"><b className={t.w > t.l ? 'green' : t.l > t.w ? 'red' : ''}>{t.w}-{t.l}</b> · {usd(t.net)} at $200 a play. The lion sits on the road team you bet.</p>
+    {!rows.length ? <p className="gk-games-none">No white lion games the last 7 days.</p> : <div className="gk-games wl-games">{rows.map((m: any, i: number) => { const g: any = game(m); const away = g && nt2(g[2]) === nt2(m.name); const opp = g ? (away ? '@ ' + g[3] : 'vs ' + g[2]) : ''; const ln = g && g[6] != null && g[6] !== '' ? (away ? -Number(g[6]) : Number(g[6])) : null; const fin = g && g[4] != null ? (away ? g[4] + '-' + g[5] : g[5] + '-' + g[4]) : '';
+      return <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt"><b>{m.name}{ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''}</b>{opp ? <small> {opp}{fin ? ' · ' + fin : ''}</small> : null}</span><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><span className={'gk-gn ' + ((m.net || 0) > 0 ? 'green' : (m.net || 0) < 0 ? 'red' : '')}>{m.result ? usd(Number(m.net) || 0) : 'Pending'}</span></div> })}</div>}
+  </div></div>;
+}
 function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; go?: () => void }) {
   const tone = r && r.net != null ? (r.net > 0 ? 'green' : r.net < 0 ? 'red' : '') : '';
   return <div className={'gm-tile' + (go ? ' gm-tile-go' : '')} role={go ? 'button' : undefined} tabIndex={go ? 0 : undefined} onClick={go}>
@@ -43,7 +63,7 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   // Boss 12/7: Kitchen box next to the Shortlist (first-half plays)
   const kitRec: Rec | null = useKitchenRecord(days, sport, data?.revision);
   // Boss 12/13 10:40 PM: White Lion box (badge record for the days on the strip)
-  const marks = useBadgeMarks();
+  const marks = useBadgeMarks(); const [wlOpen, setWlOpen] = useState(false);
   const wl = ((): Rec | null => { const ms = (marks || []).filter((m: any) => m.k === 'wlion' && inRange(m.date) && (sport === 'All' || m.sport === sport)); if (!ms.length) return null;
     const out: Rec = { w: 0, l: 0, p: 0, net: 0, pending: 0 }; const seen = new Set<string>();
     for (const m of ms) { const id = m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); if (m.result === 'W') out.w++; else if (m.result === 'L') out.l++; else if (m.result === 'Push') out.p++; else { out.pending!++; continue } out.net! += Number(m.net) || 0 }
@@ -52,8 +72,8 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
     {/* Boss 12/13 10:40 PM: Crew Locks box removed ("yall shit is worthless at this point"); White Lion box added */}
     <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={onOpen && (() => onOpen('The Hit List', 'the-shortlist'))} />
     <Tile icon={icons.dog} name="The Hit List" r={fromList(lists.dog)} go={onOpen && (() => onOpen('The Hit List'))} />
-    <Tile icon={<img src="art/den-lion.webp" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />} name="White Lion" r={wl} />
+    <Tile icon={<img src="art/den-lion.webp" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />} name="White Lion" r={wl} go={() => setWlOpen(true)} />
     <Tile icon={icons.den} name="King of the Jungle" r={denRec} go={onOpen && (() => onOpen('King of the Jungle'))} />
     <Tile icon={<KitchenAppliances size={30} />} name="The Kitchen" r={kitRec} go={onOpen && (() => onOpen('Cooking in the Kitchen'))} />
-  </div></>;
+  </div>{wlOpen && <WlionGames marks={marks} onClose={() => setWlOpen(false)} />}</>;
 }

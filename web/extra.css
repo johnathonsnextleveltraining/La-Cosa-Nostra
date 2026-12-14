@@ -1040,3 +1040,4 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .hl-crew{display:block;width:100%;max-width:1100px;margin:26px auto 6px;border-radius:10px;border:1px solid #3a3427}
 @media(min-width:1001px){.sl-wheel.sl-wheel-conf{max-width:min(820px,92vh)!important}}
 .sl-eye{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.wl-games .gk-game{grid-template-columns:38px 36px 1fr 18px 70px;padding:4px 0;border-bottom:1px solid #1d2229}.wl-games .gk-gt small{color:#8a93a0}
