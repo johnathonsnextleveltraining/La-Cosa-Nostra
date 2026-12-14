@@ -525,3 +525,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
   MORNING RUN: after the splits pull + lanes, call lcn.tony_fill(today) AGAIN so the split fill lands. Tested by rebuilding 12/14's 76ers/Steelers (rolled back).
 - lcn.build_sp_picks: both abbreviations must match; one-abbreviation match only if exactly one game fits (12/12 LOU/ORU was a real cross-match); counts real inserts.
 - OPEN: Boss hasn't said if Hova can lock CBB totals. CFB shortlist gate vs written CFB rule left as is (bowls only).
+- 12/14 5:01 PM Boss: King of the Jungle records split — boxes + day strip follow the PREDATOR/PREY switch; table = Predator/Prey that day + Predator/Prey all time (no combined column).

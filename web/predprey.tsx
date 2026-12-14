@@ -106,11 +106,11 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
   const day = days.find(d => d.date === sel) || days[0];
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const dayWord = !day ? '' : day.date === today ? 'TONIGHT' : md(day.date).toUpperCase();
-  const strip = days.map(d => { const r = recOf(d.games || [], ['pred', 'prey'], sport, finals); return { date: d.date, ...r } });
+  // Boss 12/14 5:01 PM: Predators and Prey get SEPARATE records — the strip and boxes follow the PREDATOR / PREY switch, never lumped together
+  const strip = days.map(d => { const r = recOf(d.games || [], [mode], sport, finals); return { date: d.date, ...r } });
   const rows = rowsFor(day?.games || [], mode, sport);
   const all = rowsFor(day?.games || [], mode, 'All');
-  // Boss 11/30: the trophy boxes show Predator + Prey together for the night (same as Get Money): record, win %, money
-  const box = (sp: string) => recOf(day?.games || [], ['pred', 'prey'], sp, finals);
+  const box = (sp: string) => recOf(day?.games || [], [mode], sp, finals);
 
   return <div className={'kj ' + mode}>
     <div className="kj-switches">
@@ -142,11 +142,13 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
       const allDays = days.filter(d => !day || d.date <= day.date);
       const row = (sp: string) => {
         const pr = recOf(g, ['pred'], sp, finals), py = recOf(g, ['prey'], sp, finals);
-        const at = allDays.reduce((t, d) => add(t, recOf(d.games || [], ['pred', 'prey'], sp, finals)), { w: 0, l: 0, p: 0, pend: 0, net: 0 } as Rc);
-        return <tr key={sp} className={sport === sp ? 'sel' : ''}><th>{sp === 'All' ? 'ALL' : sp}</th><RecCell r={pr} /><RecCell r={py} /><RecCell r={add(pr, py)} /><RecCell r={{ ...at, pend: 0 }} /></tr>;
+        const z = { w: 0, l: 0, p: 0, pend: 0, net: 0 } as Rc;
+        const atPr = allDays.reduce((t, d) => add(t, recOf(d.games || [], ['pred'], sp, finals)), { ...z });
+        const atPy = allDays.reduce((t, d) => add(t, recOf(d.games || [], ['prey'], sp, finals)), { ...z });
+        return <tr key={sp} className={sport === sp ? 'sel' : ''}><th>{sp === 'All' ? 'ALL' : sp}</th><RecCell r={pr} /><RecCell r={py} /><RecCell r={{ ...atPr, pend: 0 }} /><RecCell r={{ ...atPy, pend: 0 }} /></tr>;
       };
       return <table className="kj-recs">
-        <thead><tr><th></th><th>PREDATOR</th><th>PREY</th><th>{day && day.date === today ? 'TONIGHT' : 'THAT DAY'}</th><th>ALL TIME</th></tr></thead>
+        <thead><tr><th></th><th>PREDATOR<br /><small>{day && day.date === today ? 'TONIGHT' : 'THAT DAY'}</small></th><th>PREY<br /><small>{day && day.date === today ? 'TONIGHT' : 'THAT DAY'}</small></th><th>PREDATOR<br /><small>ALL TIME</small></th><th>PREY<br /><small>ALL TIME</small></th></tr></thead>
         <tbody>{[...SPORTS, 'All'].map(row)}</tbody>
       </table>;
     })()}
