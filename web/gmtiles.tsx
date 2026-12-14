@@ -80,7 +80,7 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
     <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={onOpen && (() => onOpen('The Hit List', 'the-shortlist'))} />
     <Tile icon={icons.dog} name="The Hit List" r={fromList(lists.dog)} go={onOpen && (() => onOpen('The Hit List'))} />
     <Tile icon={<img src="art/den-lion.webp" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />} name="White Lion" r={wl} go={() => setWlOpen(true)} />
-    <Tile icon={<span style={{ fontSize: 30, lineHeight: 1 }}>🐗</span>} name="Pumba" r={pb} go={() => setPbOpen(true)} />
+    <Tile icon={<img src="art/icon-pumba.webp" alt="" style={{ width: 36, height: 36, objectFit: 'contain' }} />} name="Pumba" r={pb} go={() => setPbOpen(true)} />
     <Tile icon={icons.den} name="King of the Jungle" r={denRec} go={onOpen && (() => onOpen('King of the Jungle'))} />
     <Tile icon={<KitchenAppliances size={30} />} name="The Kitchen" r={kitRec} go={onOpen && (() => onOpen('Cooking in the Kitchen'))} />
   </div>{wlOpen && <WlionGames marks={marks} onClose={() => setWlOpen(false)} />}{pbOpen && <WlionGames marks={marks} k="hog" title="Pumba" note="The warthog sits on the dog you bet." onClose={() => setPbOpen(false)} />}</>;
