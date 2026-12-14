@@ -419,6 +419,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Boss 12/9 "cut out the fucking leaks": bag deep dive (45 days, 335 games) = Unders 39-51 -$3,110, CFB 37-43 -$1,865. No bag on Unders or CFB. With cuts: 103-75 (58%) +$3,720.
   const leak = (g: any) => CUT && (g.lane === 'Under' || g.sport === 'CFB');
   const all = cache!.picks as any[]; const marks: any[] = [];
+  const tonyGames: { sport: string; away: string; home: string; sp: number | null; tot: number | null; pre: boolean }[] = []; // Boss 12/14: Big Tony's card
   const nt = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
   const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
   const resNet = (r: string) => r === 'W' ? BADGE_WIN : r === 'L' ? -BADGE_RISK : 0;
@@ -521,7 +522,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     // tonight's slate straight from ESPN (lines + conferences) so the 🎯 shows before tip
     const rk = (x: any) => { const v = Number(x?.curatedRank?.current); return v >= 1 && v <= 25 ? v : null };
     try { const td2 = today(); const j = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=' + td2.replace(/-/g, ''), { cache: 'no-store' })).json();
-      for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; if (seenG.has(td2 + '|' + nt(h.team.displayName))) continue;
+      for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; tonyGames.push({ sport: 'CBB', away: a.team.displayName, home: h.team.displayName, sp: num(c.odds?.[0]?.spread), tot: num(c.odds?.[0]?.overUnder), pre: e.status?.type?.state === 'pre' }); if (seenG.has(td2 + '|' + nt(h.team.displayName))) continue;
         const o = c.odds?.[0]; games.push({ d: td2, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(o?.spread), tot: num(o?.overUnder), neutral: !!c.neutralSite, hc: String(h.team.conferenceId ?? ''), ac: String(a.team.conferenceId ?? ''), hr: rk(h), ar: rk(a) }) } } catch { }
     games.sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
     // Boss 12/13 10:00 PM 🥩 STEAK = ATS Killers, fresh record from 12/14 (research:after_2ats_wins_20261213):
@@ -563,7 +564,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     try { const nba: GG[] = []; const seenN = new Set<string>();
       for (const r of atsRows) { if (r[1] !== 'NBA') continue; const g: GG = { d: String(r[0]), away: r[2], home: r[3], as: num(r[4]), hs: num(r[5]), sp: num(r[6]), tot: num(r[10]), neutral: !!r[7], hc: '', ac: '' }; seenN.add(g.d + '|' + nt(g.home)); nba.push(g) }
       const td3 = today(); const jn = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + td3.replace(/-/g, ''), { cache: 'no-store' })).json();
-      for (const e of jn.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a || seenN.has(td3 + '|' + nt(h.team.displayName))) continue;
+      for (const e of jn.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; tonyGames.push({ sport: 'NBA', away: a.team.displayName, home: h.team.displayName, sp: num(c.odds?.[0]?.spread), tot: num(c.odds?.[0]?.overUnder), pre: e.status?.type?.state === 'pre' }); if (seenN.has(td3 + '|' + nt(h.team.displayName))) continue;
         nba.push({ d: td3, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(c.odds?.[0]?.spread), tot: num(c.odds?.[0]?.overUnder), neutral: !!c.neutralSite, hc: '', ac: '' }) }
       nba.sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
       for (const g of nba) { if (g.d < STREAK_FROM || g.sp == null || g.neutral) continue; if (g.sp > 0 && coveredLast2(nba, g.away, g.d)) add(g.d, 'NBA', g.away, 'steak') } } catch { }
@@ -581,23 +582,23 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         const tot = g.tot; const fin = g.hs != null && g.as != null; const pts = fin ? (g.hs as number) + (g.as as number) : null;
         const ouRes = (side: 'Over' | 'Under') => pts == null || tot == null ? '' : pts === tot ? 'Push' : (pts > tot) === (side === 'Over') ? 'W' : 'L';
         if (ALT.has(nt(g.home)) && !ALT.has(nt(g.away)) && g.sp < 0) add(g.d, 'CBB', g.home, 'alt');
-        if ((g.hc === '13' || g.ac === '13') && tot != null && tot < 150) { /* Boss 12/13: MAAC Under only on totals under 150 (26-15; 150+ was 6-10) */ const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'maac', result: r, net: resNet(r) }) }
+        if ((g.hc === '13' || g.ac === '13') && tot != null && tot < 150) { /* Boss 12/13: MAAC Under only on totals under 150 (26-15; 150+ was 6-10) */ const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'maac', result: r, net: resNet(r) }) }
         if (g.hc === '13' && g.sp < 0) add(g.d, 'CBB', g.away, 'maac');
-        if ((g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'bso', result: r, net: resNet(r) }) }
+        if ((g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, game: g.away + ' at ' + g.home, k: 'bso', result: r, net: resNet(r) }) }
         // Boss 12/13 meeting 🎯 TARGETS (flag report research:flag_report_20261214):
         //  tsum  = Summit (49) team at HOME vs a non-conference visitor, not neutral -> Over (home 69-44 / 25-7; road was a coin flip)
         //  tmaac = MAAC vs another conference -> Under only when the total is under 150 (MAAC vs MAAC cut 12/13 7:42 PM: 52-53% in 2 of 3 seasons)
         //  tmhf  = MAAC home favorite pick-em to -3.5 vs another conference -> 🎯 on the ROAD team (15-7 / 8-0)
-        if (!g.neutral && g.hc === '49' && g.ac !== '49' && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'tsum', result: r, net: resNet(r) }) }
-        if (tot != null && (g.hc === '13') !== (g.ac === '13') && tot < 150) /* Boss 12/13 7:42 PM: "MAAC vs MAAC ... fuck that" -> conference games cut, non-conf under 150 only */ { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tmaac', result: r, net: resNet(r) }) }
+        if (!g.neutral && g.hc === '49' && g.ac !== '49' && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, game: g.away + ' at ' + g.home, k: 'tsum', result: r, net: resNet(r) }) }
+        if (tot != null && (g.hc === '13') !== (g.ac === '13') && tot < 150) /* Boss 12/13 7:42 PM: "MAAC vs MAAC ... fuck that" -> conference games cut, non-conf under 150 only */ { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'tmaac', result: r, net: resNet(r) }) }
         if (!g.neutral && g.hc === '13' && g.ac !== '13' && g.sp <= 0 && g.sp >= -3.5) add(g.d, 'CBB', g.away, 'tmhf');
         // Boss 12/14 9:14 AM dig (ride the wave): Big East (4) vs a non-conference opponent -> Under (Under every season 37-33, 46-34, 37-34; this season 45-22)
-        if (tot != null && (g.hc === '4') !== (g.ac === '4')) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, k: 'tbeu', result: r, net: resNet(r) }) }
+        if (tot != null && (g.hc === '4') !== (g.ac === '4')) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'tbeu', result: r, net: resNet(r) }) }
         // Boss 12/14 9:23 AM 🎯 BIG 12 / BIG EAST TARGETS (research:b12_be_20261214, 61%+ over 3 seasons, 61%+ in 2 of 3):
         //  tisu Iowa State road Under 22-9 | thou Houston home Under 33-17 | twvu West Virginia road Under 19-10 | txav Xavier road Over 22-12
         //  tcol Colorado on the road -> bet the HOME team 20-11 | tb12f Big 12 conf home fav -4 to -6.5 -> home 32-20
         //  tb12d Big 12 conf ranked team as a DOG vs unranked -> bet the unranked favorite 17-9 | tbet (below, neutral) Big East tourney favorite 16-8
-        { const ha = nt(g.home), aa = nt(g.away); const ou = (side: 'Over' | 'Under', k: string) => { if (tot == null) return; const r = ouRes(side); marks.push({ date: g.d, sport: 'CBB', name: side + ' ' + tot, k, result: r, net: resNet(r) }) };
+        { const ha = nt(g.home), aa = nt(g.away); const ou = (side: 'Over' | 'Under', k: string) => { if (tot == null) return; const r = ouRes(side); marks.push({ date: g.d, sport: 'CBB', name: side + ' ' + tot, game: g.away + ' at ' + g.home, k, result: r, net: resNet(r) }) };
           if (aa === 'iowastatecyclones') ou('Under', 'tisu');
           if (ha === 'houstoncougars') ou('Under', 'thou');
           if (aa === 'westvirginiamountaineers') ou('Under', 'twvu');
@@ -618,7 +619,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         //  tacc  = ACC top-10 team vs an unranked conference opponent -> top-10 team (43-29, every season)
         if (g.hc === g.ac) { const hr = g.hr ?? null, ar = g.ar ?? null;
           if (g.hc === '7' && hr != null && ar != null && !g.neutral) add(g.d, 'CBB', g.away, 'tbrr');
-          if (g.hc === '23' && tot != null && g.d.slice(5, 7) === '03') { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k: 'tsecm', result: r, net: resNet(r) }) }
+          if (g.hc === '23' && tot != null && g.d.slice(5, 7) === '03') { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, game: g.away + ' at ' + g.home, k: 'tsecm', result: r, net: resNet(r) }) }
           if (g.hc === '7' && hr == null && ar != null && !g.neutral && g.sp >= 7) add(g.d, 'CBB', g.away, 'tbhd');  // Boss 12/14 8:11 AM: INVERTED (home dog started 0-3) -> bet the ranked ROAD favorite until the inverted record loses money
           if (g.hc === '23' && hr != null && ar == null && !g.neutral && g.sp <= -7 && g.sp >= -13.5) add(g.d, 'CBB', g.home, 'tsecf');
           if (g.hc === '2' && (hr == null) !== (ar == null)) { if (hr != null && hr <= 10) add(g.d, 'CBB', g.home, 'tacc'); if (ar != null && ar <= 10) add(g.d, 'CBB', g.away, 'tacc') } }
@@ -627,7 +628,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         //  tsec79 = SEC ranked favorite -7 to -9.5 vs an unranked conference opponent, any site -> ranked favorite (26-13, every season)
         //  tbhd10 = Big Ten conference HOME dog +10 or more, any ranks, not neutral -> home dog (16-3, every season)
         if (!g.neutral && tot != null) { const A = nt(g.away); const k = A === nt('Alabama Crimson Tide') ? 'talab' : A === nt('Texas Longhorns') ? 'ttex' : A === nt('Illinois Fighting Illini') ? 'till' : '';
-          if (k) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, k, result: r, net: resNet(r) }) } }
+          if (k) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, game: g.away + ' at ' + g.home, k, result: r, net: resNet(r) }) } }
         if (g.hc === '23' && g.ac === '23' && (g.hr == null) !== (g.ar == null)) { if (g.hr != null && g.sp <= -7 && g.sp >= -9.5) add(g.d, 'CBB', g.home, 'tsec79'); if (g.ar != null && g.sp >= 7 && g.sp <= 9.5) add(g.d, 'CBB', g.away, 'tsec79') }
         if (g.hc === '7' && g.ac === '7' && !g.neutral && g.sp >= 10) add(g.d, 'CBB', g.home, 'tbhd10');
         // Boss 12/13: big dog badge CUT (17-18, 2-7 the last week). Research flag 1 still tracked in the morning notes.
@@ -652,5 +653,24 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
   for (const m of marks) { const id = m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k; if (seen.has(id)) continue; seen.add(id); final.push(m); bump(m.k, m.result, m.net); const tk = m.date + '|' + m.sport + '|' + nt(m.name); const a = byTeam.get(tk) || []; a.push(m); byTeam.set(tk, a) }
   for (const ms of byTeam.values()) { const ks = [...new Set(ms.map(m => m.k))]; if (ks.length < 2) continue; ks.sort((a, b) => PRI.indexOf(a) - PRI.indexOf(b)); const lead = ms.find(m => m.k === ks.find(k => ms.some(x => x.k === k && x.result))) || ms[0]; bump(ks.join('+'), lead.result, lead.net) }
+  // Boss 12/14 9:33 AM 🐻 BIG TONY'S CARD: white lions, warthogs, tigers, and 🎯 targets whose tracked money is positive.
+  // Pregame games only, spreads/totals, -110 at $200. Both sides of one game badged = no play. First price logged is his price.
+  try { const td = today(); const TGT = ['tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tfade'];
+    const ok = (k: string) => k === 'wlion' || k === 'hog' || k === 'steak' || (TGT.includes(k) && (stats[k]?.net || 0) > 0);
+    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger' };
+    const plays = new Map<string, any>();
+    for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
+      let g: any, market = 'Spread', sel = '';
+      if (/^(Over|Under) /.test(m.name)) { if (!m.game) continue; g = tonyGames.find(x => x.sport === m.sport && x.away + ' at ' + x.home === m.game); if (!g || g.tot == null) continue; market = 'Total'; sel = m.name.split(' ')[0] + ' ' + g.tot }
+      else { g = tonyGames.find(x => x.sport === m.sport && (nt(x.home) === nt(m.name) || nt(x.away) === nt(m.name))); if (!g || g.sp == null) continue; const home = nt(g.home) === nt(m.name); const ln = home ? g.sp : -g.sp; sel = (home ? g.home : g.away) + ' ' + (ln > 0 ? '+' : '') + ln }
+      if (!g.pre) continue;
+      const key = m.sport + '|' + g.away + ' at ' + g.home + '|' + market; const why = NAME[m.k] || ('target ' + m.k);
+      const cur = plays.get(key); if (!cur) plays.set(key, { sport: m.sport, matchup: g.away + ' at ' + g.home, market, selection: sel, kinds: [m.k], why: [why] });
+      else if (cur.selection === sel) { if (!cur.kinds.includes(m.k)) { cur.kinds.push(m.k); cur.why.push(why) } } else cur.conflict = true }
+    const out = [...plays.values()].filter(p => !p.conflict).map(p => ({ ...p, why: p.why.join(' + ') }));
+    const sk = 'tony:' + td + ':' + out.map(p => p.matchup + p.market).sort().join(',');
+    if (out.length && getPass() && (() => { try { return sessionStorage.getItem('tony-sent') !== sk } catch { return true } })()) {
+      fetch(SB + '/rest/v1/rpc/lcn_tony', { method: 'POST', cache: 'no-store', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: getPass(), d: td, plays: out }) })
+        .then(r => r.ok && (() => { try { sessionStorage.setItem('tony-sent', sk) } catch { } })()).catch(() => { }) } } catch { }
   return { marks: final, stats };
 }
