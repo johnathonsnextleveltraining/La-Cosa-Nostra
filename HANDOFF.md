@@ -426,3 +426,4 @@ CBB team UNDER .500 SU going into the game (4+ games), failed to cover its last 
 RIDE THE WAVE (rules:ride_the_wave_20261210) applies: when a spot is hot THIS season and positive long-run, badge it now; don't park it in the notes.
 - 12/14 7:34 AM (ride the wave): steak also = CBB team ABOVE .500 (going in) that covered its last 3, now a ROAD FAVORITE (3-yr 125-97 every season, this yr 18-10). BADGE_KV badges2:20261214b.
 - 12/14 7:41 AM: "steak is dead" — all three streak-predator spots (CBB neutral dog off 2 covers, CBB winning road fav off 3 covers, NBA road fav off 2 covers) now show the 🐯 TIGER (art/icon-tiger.webp, Boss's tiger head). Internal kind key is still 'steak' so the record carries; display name "Tiger: streak predator". BADGE_KV badges2:20261214c.
+- 12/14 7:43 AM: the tiger badge is named "Tiger: ATS Killer" (never "streak predator"/steak). BADGE_KV badges2:20261214d.
