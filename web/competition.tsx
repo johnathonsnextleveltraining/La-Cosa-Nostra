@@ -37,10 +37,6 @@ export default function Competition({ revision }: { revision?: number }) {
   const lead = rows[0]?.net || 0;
   return <div className="comp comp2">
     <div className="comp2-top">
-      <div className="comp2-champ">
-        <img src={'art/comp-champ.webp?v=' + V} alt={champ + ', the reigning champ'} />
-        <div><small>👑 REIGNING CHAMP</small><b>{SHORT[champ] || champ}</b><em>Won Competition #1</em></div>
-      </div>
       <div className="comp2-day">
         <b>{dayN === 0 ? 'STARTS ' + (start ? md(start).toUpperCase() : 'TOMORROW') : 'DAY ' + dayN + ' OF ' + total}</b>
         <small>Competition #2 · {start && end ? md(start) + ' – ' + md(end) : ''}</small>
