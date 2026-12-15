@@ -437,13 +437,13 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   const ats = new Map<string, string>(); const atsM = new Map<string, number>(); /* Boss 12/14: cover margin under every ✓/✕ */
   let atsRows: any[] = [];
   (window as any).__ck?.push(['bA1', Math.round(performance.now() - T0)]);
-  try { const rows: any[] = await api('ats_final', { from: offset(today(), -60) }); atsRows = rows || []; for (const [d, sp, aw, hm, as_, hs, hsp] of rows || []) { if (hsp == null || hsp === '') continue; const m = (Number(hs) - Number(as_)) + Number(hsp); const h = m > 0 ? 'W' : m < 0 ? 'L' : 'Push', a = m > 0 ? 'L' : m < 0 ? 'W' : 'Push'; ats.set(d + '|' + sp + '|' + nt(hm), h); ats.set(d + '|' + sp + '|' + nt(aw), a); atsM.set(d + '|' + sp + '|' + nt(hm), m); atsM.set(d + '|' + sp + '|' + nt(aw), -m) } } catch { }
+  try { const rows: any[] = await api('ats_final', { from: offset(today(), -60) }); atsRows = rows || []; for (const [d, sp, aw, hm, as_, hs, hsp] of rows || []) { if (hsp == null || hsp === '') continue; const m = (Number(hs) - Number(as_)) + Number(hsp); const h = m > 0 ? 'W' : m < 0 ? 'L' : 'Push', a = m > 0 ? 'L' : m < 0 ? 'W' : 'Push'; ats.set(d + '|' + sp + '|' + nt(hm), h); ats.set(d + '|' + sp + '|' + nt(aw), a); atsM.set(d + '|' + sp + '|' + nt(hm), m); atsM.set(d + '|' + sp + '|' + nt(aw), -m) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // team's own spread for a date (finals from ats_final, tonight from ESPN) -- used by the bone leak cut
   const lineMap = new Map<string, number>();
   for (const [d, sp, aw, hm, , , hsp] of atsRows) { if (hsp == null || hsp === '') continue; lineMap.set(d + '|' + sp + '|' + nt(hm), Number(hsp)); lineMap.set(d + '|' + sp + '|' + nt(aw), -Number(hsp)) }
   (window as any).__ck?.push(['bA2', Math.round(performance.now() - T0)]);
   try { const td0 = today().replace(/-/g, ''); for (const [sp, path] of [['CBB', 'basketball/mens-college-basketball'], ['NBA', 'basketball/nba']]) { const j = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/' + path + '/scoreboard?' + (sp === 'CBB' ? 'groups=50&' : '') + 'limit=400&dates=' + td0, { cache: 'no-store' })).json();
-    for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); const o = c?.odds?.[0]; if (!h || !a || o?.spread == null) continue; const dd = today(); if (!lineMap.has(dd + '|' + sp + '|' + nt(h.team.displayName))) { lineMap.set(dd + '|' + sp + '|' + nt(h.team.displayName), Number(o.spread)); lineMap.set(dd + '|' + sp + '|' + nt(a.team.displayName), -Number(o.spread)) } } } } catch { }
+    for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); const o = c?.odds?.[0]; if (!h || !a || o?.spread == null) continue; const dd = today(); if (!lineMap.has(dd + '|' + sp + '|' + nt(h.team.displayName))) { lineMap.set(dd + '|' + sp + '|' + nt(h.team.displayName), Number(o.spread)); lineMap.set(dd + '|' + sp + '|' + nt(a.team.displayName), -Number(o.spread)) } } } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/14 7:52 PM: ESPN drops the line once a game tips, so a cut white lion (small road fav) popped back up mid-game.
   // Fallback = the crew's own spread on that team that day (first one logged), so the line never goes missing.
   for (const p of all) { if (p.market !== 'Spread' || p.date < offset(today(), -60)) continue; const m = String(p.pick).match(/^(.*?)\s*([+-]\d+(\.\d+)?)\s*$/); if (!m) continue; const k = p.date + '|' + p.sport + '|' + nt(m[1]); if (!lineMap.has(k)) lineMap.set(k, Number(m[2])); const [aw, hm] = String(p.matchup).split(' at '); const other = hm && nt(aw) === nt(m[1]) ? hm : hm && nt(hm) === nt(m[1]) ? aw : ''; if (other) { const k2 = p.date + '|' + p.sport + '|' + nt(other); if (!lineMap.has(k2)) lineMap.set(k2, -Number(m[2])) } }
@@ -459,7 +459,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       if (g.away_pp?.tag === 'Predator') add(d.date, g.sport, g.away, 'lion', awayCover(g));
       // Boss 12/9: "we are looking to kill the zebra not be the zebra" — the zebra sits ON the Prey (home team). Bet the OTHER team.
       // (Only exception to the badge-on-the-team-you-bet rule.) Graded as our bet: the road team against the spread.
-      if (g.home_pp?.tag === 'Prey') { const hz = ats.get(d.date + '|' + g.sport + '|' + nt(g.home)); const r = awayCover(g) || (hz === 'W' ? 'L' : hz === 'L' ? 'W' : hz || ''); marks.push({ date: d.date, sport: g.sport, name: g.home, k: 'zebra', result: r, net: r === 'W' ? BADGE_WIN : r === 'L' ? -BADGE_RISK : 0 }) } } } catch { }
+      if (g.home_pp?.tag === 'Prey') { const hz = ats.get(d.date + '|' + g.sport + '|' + nt(g.home)); const r = awayCover(g) || (hz === 'W' ? 'L' : hz === 'L' ? 'W' : hz || ''); marks.push({ date: d.date, sport: g.sport, name: g.home, k: 'zebra', result: r, net: r === 'W' ? BADGE_WIN : r === 'L' ? -BADGE_RISK : 0 }) } } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Kitchen first half
   (window as any).__ck?.push(['bA4', Math.round(performance.now() - T0)]);
   try { const kt: any = await api('kitchen'); const fin: Record<string, any> = {}; for (const f of kt?.finals || []) fin[f.sport + ':' + f.eid] = f;
@@ -467,7 +467,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const d of kt?.days || []) for (const g of d.games || []) { if (g.neutral || !g.side) continue;
       // Boss 12/13 10:00 PM: the Kitchen 1H steak is RETIRED ("that 1H steak is raw and ain't getting no traction"). The steak now = ATS Killers (see below).
       // Boss 12/10: the NBA ice pick (home side) went 0-5: "if shit is 0-5 that's a sign to go the other way" -> in the NBA the ice pick sits on the ROAD team
-      if (false && g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) { /* Boss 12/13 10:34 PM: ice pick RETIRED with the 1H Kitchen */ const r0 = h1(g) || ''; const flip = g.sport === 'NBA'; const r = flip ? (r0 === 'W' ? 'L' : r0 === 'L' ? 'W' : r0) : r0; marks.push({ date: d.date, sport: g.sport, name: flip ? g.away : g.home, k: 'icepick', result: r, net: resNet(r) }) } } } catch { }
+      if (false && g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) { /* Boss 12/13 10:34 PM: ice pick RETIRED with the 1H Kitchen */ const r0 = h1(g) || ''; const flip = g.sport === 'NBA'; const r = flip ? (r0 === 'W' ? 'L' : r0 === 'L' ? 'W' : r0) : r0; marks.push({ date: d.date, sport: g.sport, name: flip ? g.away : g.home, k: 'icepick', result: r, net: resNet(r) }) } } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Lions Den worst team at home -> bone on the road team
   // Boss 12/9: WHITE LION reassigned = old Den CBB road lanes that paid (11/8-12/9): road team vs a Best Home team 44-18 (71%),
   // Worst Away team on the road 41-19 (68%). White lion on the ROAD team. (Best Away was 32-30 = coin flip, left out; other sports flat.)
@@ -478,10 +478,10 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     // Boss 12/13: no white lion when the road team is a small favorite (0 to 3.5): 6-7
     const smallFav = (tm: string) => { const ln = lineFor(d, r[0], tm); return ln != null && ln < 0 && ln >= -3.5 };
     if (r[0] === 'CBB' && r[1] === 'Best Home' && r[3] && !smallFav(r[3])) add(d, r[0], r[3], 'wlion');
-    if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2] && !smallFav(r[2])) add(d, r[0], r[2], 'wlion'); } } catch { }
+    if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2] && !smallFav(r[2])) add(d, r[0], r[2], 'wlion'); } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Shortlist
   (window as any).__ck?.push(['bA6', Math.round(performance.now() - T0)]);
-  try { const sl: any = await api('shortlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'short', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch { }
+  try { const sl: any = await api('shortlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'short', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Money bag / police car: crews that agree, judged on their last 30 days together in that sport + bet type (like Hot in the Kitchen)
   (window as any).__ck?.push(['bA7', Math.round(performance.now() - T0)]);
   try {
@@ -524,7 +524,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if (L.best && has(L.best[0]) && !leak(g)) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], crewN: L.best[2], market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
         if (L.worst && has(L.worst[0]) && !(NO_ML && g.market === 'ML')) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
     }
-  } catch { }
+  } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/9 🎯 ATTACK badges, from Hova's 3-season small-conference ATS research (ESPN closing lines, lcn.research_ats):
   //  target = Southland/Big Sky/Summit/Big West CONFERENCE game, home team just back from a road game on <=2 days rest, visitor on its 2nd straight road game
   //           (45-23, 66%; 52/67/81% by season) -> 🎯 on the HOME team.
@@ -542,7 +542,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const rk = (x: any) => { const v = Number(x?.curatedRank?.current); return v >= 1 && v <= 25 ? v : null };
     try { const td2 = today(); const j = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=' + td2.replace(/-/g, ''), { cache: 'no-store' })).json();
       for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; tonyGames.push({ sport: 'CBB', away: a.team.displayName, home: h.team.displayName, sp: num(c.odds?.[0]?.spread), tot: num(c.odds?.[0]?.overUnder), pre: e.status?.type?.state === 'pre' }); if (seenG.has(td2 + '|' + nt(h.team.displayName))) continue;
-        const o = c.odds?.[0]; games.push({ d: td2, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(o?.spread), tot: num(o?.overUnder), neutral: !!c.neutralSite, hc: String(h.team.conferenceId ?? ''), ac: String(a.team.conferenceId ?? ''), hr: rk(h), ar: rk(a) }) } } catch { }
+        const o = c.odds?.[0]; games.push({ d: td2, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(o?.spread), tot: num(o?.overUnder), neutral: !!c.neutralSite, hc: String(h.team.conferenceId ?? ''), ac: String(a.team.conferenceId ?? ''), hr: rk(h), ar: rk(a) }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
     games.sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
     // Boss 12/13 10:00 PM 🥩 STEAK = ATS Killers, fresh record from 12/14 (research:after_2ats_wins_20261213):
     //  CBB neutral-court DOG that covered its last 2 lined games -> steak on that dog (3-yr 140-101, every season; this yr 45-20)
@@ -586,7 +586,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       for (const e of jn.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; tonyGames.push({ sport: 'NBA', away: a.team.displayName, home: h.team.displayName, sp: num(c.odds?.[0]?.spread), tot: num(c.odds?.[0]?.overUnder), pre: e.status?.type?.state === 'pre' }); if (seenN.has(td3 + '|' + nt(h.team.displayName))) continue;
         nba.push({ d: td3, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(c.odds?.[0]?.spread), tot: num(c.odds?.[0]?.overUnder), neutral: !!c.neutralSite, hc: '', ac: '' }) }
       nba.sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
-      for (const g of nba) { if (g.d < STREAK_FROM || g.sp == null || g.neutral) continue; if (g.sp > 0 && coveredLast2(nba, g.away, g.d)) add(g.d, 'NBA', g.away, 'steak') } } catch { }
+      for (const g of nba) { if (g.d < STREAK_FROM || g.sp == null || g.neutral) continue; if (g.sp > 0 && coveredLast2(nba, g.away, g.d)) add(g.d, 'NBA', g.away, 'steak') } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
     const byT = new Map<string, GG[]>(); for (const g of games) for (const t of [g.home, g.away]) { const k = nt(t); const a = byT.get(k) || []; a.push(g); byT.set(k, a) }
     const prevOf = (team: string, d: string) => { const a = byT.get(nt(team)) || []; let p: GG | null = null; for (const g of a) { if (g.d >= d) break; p = g } return p };
     const days = (a: string, b: string) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
@@ -657,14 +657,14 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         if ((g.sp <= -0.5 && g.sp >= -6.5) || (p && coveredFor(p, g.home) === true) || (g.tot != null && g.tot < 145)) add(g.d, 'CBB', g.away, 'tfade') }
       if (H === nt('Northern Colorado Bears')) { const p = prevOf(g.home, g.d); const pm = p ? marginFor(p, g.home) : null;
         if (g.hc !== g.ac || g.sp <= -7 || (pm != null && pm >= 10)) add(g.d, 'CBB', g.away, 'tfade') } }
-  } catch { }
+  } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/14 5:18 PM: 🎯 Paulie sweet spot = 70-74% of the tickets on his side (CBB/CFB all bets, NBA spreads/totals; NFL + NBA ML cut, exactly 75% cut).
   // All-time 78-45 at the cut. Display badge only: it feeds Big Tony server-side (lcn.tony_fill step 0, after the badges), not as a badge lock.
   (window as any).__ck?.push(['bA9', Math.round(performance.now() - T0)]);
   try { const rows: any[] = await api('paulie_band', { from: offset(today(), -400) });
     for (const x of rows || []) { const sel = String(x.sel || ''); const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
       if (x.market === 'Total') { const nm = sel.replace(/\s+[-+]\d{3,}.*$/, '').trim(); marks.push({ date: x.date, sport: x.sport, name: nm, game: x.matchup, k: 'tpaul', result: r, net: resNet(r), bp: x.bp }) }
-      else { const nm = sel.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); marks.push({ date: x.date, sport: x.sport, name: nm, k: 'tpaul', result: r, net: resNet(r), bp: x.bp }) } } } catch { }
+      else { const nm = sel.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); marks.push({ date: x.date, sport: x.sport, name: nm, k: 'tpaul', result: r, net: resNet(r), bp: x.bp }) } } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/9: "if the police show up and you holding the money bag everyone going to jail" — the police car trumps the money bag
   // on the same side, every time, unless that side is a Shortlist play (then both stay up and Hova re-checks the Shortlist play).
   { const side = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name); const cops = new Set(marks.filter(m => m.k === 'cop').map(side)), shorts = new Set(marks.filter(m => m.k === 'short').map(side));
@@ -698,7 +698,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const sk = 'tony:' + td + ':' + out.map(p => p.matchup + p.market).sort().join(',');
     if (out.length && getPass() && (() => { try { return sessionStorage.getItem('tony-sent') !== sk } catch { return true } })()) {
       fetch(SB + '/rest/v1/rpc/lcn_tony', { method: 'POST', cache: 'no-store', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: getPass(), d: td, plays: out }) })
-        .then(r => r.ok && (() => { try { sessionStorage.setItem('tony-sent', sk) } catch { } })()).catch(() => { }) } } catch { }
+        .then(r => r.ok && (() => { try { sessionStorage.setItem('tony-sent', sk) } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) } })()).catch(() => { }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   for (const m of final) { const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null && !/^(Over|Under) /.test(m.name)) m.mg = ['zebra', 'trap', 'cop'].includes(m.k) ? -v : v }
   ((window as any).__rt ||= []).push(['badgesAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
   return { marks: final, stats };
