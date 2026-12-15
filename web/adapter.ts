@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214q';
+const BADGE_KV = 'badges2:20261214r';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -446,7 +446,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const e of j.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); const o = c?.odds?.[0]; if (!h || !a || o?.spread == null) continue; const dd = today(); if (!lineMap.has(dd + '|' + sp + '|' + nt(h.team.displayName))) { lineMap.set(dd + '|' + sp + '|' + nt(h.team.displayName), Number(o.spread)); lineMap.set(dd + '|' + sp + '|' + nt(a.team.displayName), -Number(o.spread)) } } } } catch { }
   // Boss 12/14 7:52 PM: ESPN drops the line once a game tips, so a cut white lion (small road fav) popped back up mid-game.
   // Fallback = the crew's own spread on that team that day (first one logged), so the line never goes missing.
-  for (const p of all) { if (p.market !== 'Spread' || p.date < offset(today(), -60)) continue; const m = String(p.pick).match(/^(.*?)\s*([+-]\d+(\.\d+)?)\s*$/); if (!m) continue; const k = p.date + '|' + p.sport + '|' + nt(m[1]); if (!lineMap.has(k)) lineMap.set(k, Number(m[2])) }
+  for (const p of all) { if (p.market !== 'Spread' || p.date < offset(today(), -60)) continue; const m = String(p.pick).match(/^(.*?)\s*([+-]\d+(\.\d+)?)\s*$/); if (!m) continue; const k = p.date + '|' + p.sport + '|' + nt(m[1]); if (!lineMap.has(k)) lineMap.set(k, Number(m[2])); const [aw, hm] = String(p.matchup).split(' at '); const other = hm && nt(aw) === nt(m[1]) ? hm : hm && nt(hm) === nt(m[1]) ? aw : ''; if (other) { const k2 = p.date + '|' + p.sport + '|' + nt(other); if (!lineMap.has(k2)) lineMap.set(k2, -Number(m[2])) } }
   const lineFor = (d: string, sp: string, team: string) => { const v = lineMap.get(d + '|' + sp + '|' + nt(team)); return v == null || isNaN(v) ? null : v };
   const add = (date: string, sport: string, name: string, k: string, result?: string | null) => { if (!date || !name || /^no\s/i.test(name)) return; const key = date + '|' + sport + '|' + nt(name); const r = result || ats.get(key) || proxy.get(key) || ''; marks.push({ date, sport, name, k, result: r, net: resNet(r) }) };
   // King of the Jungle
