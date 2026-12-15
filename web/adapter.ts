@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261215e';
+const BADGE_KV = 'badges2:20261215f';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -671,6 +671,10 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const x of rows || []) { const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
       const net = r === 'W' ? (x.bet === 'ML' ? Math.round(BADGE_RISK * Number(x.odds) / 100) : BADGE_WIN) : r === 'L' ? -BADGE_RISK : 0;
       marks.push({ date: x.date, sport: x.sport, name: x.team, k: 'shep', result: r, net, odds: Number(x.odds), bet: x.bet, mg: x.mg }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+  // Boss 12/15 4:50 PM: 🧑‍⚖️ ref crew = NBA totals off the referee assignments (lcn.ref_marks: graded off research_nba closing totals; tonight from refs:<date>).
+  try { const rows: any[] = await api('ref_marks', { from: offset(today(), -400) });
+    for (const x of rows || []) { if (x.total == null || !x.call) continue; const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
+      marks.push({ date: x.date, sport: 'NBA', name: x.call + ' ' + x.total, game: x.matchup, k: 'whistle', result: r, net: resNet(r), mg: x.mg }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/9: "if the police show up and you holding the money bag everyone going to jail" — the police car trumps the money bag
   // on the same side, every time, unless that side is a Shortlist play (then both stay up and Hova re-checks the Shortlist play).
   { const side = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name); const cops = new Set(marks.filter(m => m.k === 'cop').map(side)), shorts = new Set(marks.filter(m => m.k === 'short').map(side));
@@ -682,7 +686,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   { const NOT = new Set(['bag', 'bagb', 'short', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if (m.k === 'bag' && others.has(sideK(m))) m.k = 'bagb' }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
@@ -700,7 +704,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     (window as any).__tonyRank = Object.entries(u14).sort((a, b) => b[1] - a[1]);
     const FADE = new Set(['zebra', 'trap', 'cop']); const DISPLAY = new Set(['alt', 'bso', 'toks']);
     const ok = (k: string) => !DISPLAY.has(k) && (u14[k] || 0) > 0;
-    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', short: 'Short List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
+    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
     const plays = new Map<string, any>();
     for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
       let g: any, market = 'Spread', sel = '';
