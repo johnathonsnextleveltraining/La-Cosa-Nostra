@@ -21,19 +21,43 @@ const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round
 type Tok = { s: string; big: boolean };
 const parse = (s: string): Tok[] => { const o: Tok[] = []; for (const c of s || '') { if (c === '!' || c === '~') { if (o.length) o[o.length - 1].big = true } else o.push({ s: c, big: false }) } return o };
 
-export function Blk({ t, s, win, big }: { t: string; s: string; win: boolean; big: boolean }) {
-  const c = COL[s] || COL.c;
-  const p: any = !win ? { fill: big ? GRAY : 'none', stroke: c.base, strokeOpacity: 0.6, strokeWidth: 1.1 }
-    : big ? { fill: c.neon, stroke: c.hi, strokeWidth: 1.1 } : { fill: c.base };
-  if (t === 'high') return <svg width="15" height="9" viewBox="0 0 15 9"><rect x="0.6" y="0.6" width="13.8" height="7.8" rx="1" {...p} /></svg>;
-  if (t === 'coin') return <svg width="11" height="11" viewBox="0 0 11 11"><circle cx="5.5" cy="5.5" r="4.9" {...p} /></svg>;
-  return <svg width="11" height="11" viewBox="0 0 11 11"><polygon points="2.9,0.7 8.1,0.7 10.6,5.5 8.1,10.3 2.9,10.3 0.4,5.5" {...p} /></svg>;
+// Boss 12/15 3:38 AM: poker-chip pieces (v5 mockup). Win = sport color + WHITE stripes/spots, won by 10+ = fluorescent + BLACK stripes/spots,
+// lost by 10+ = gray chip with the sport-color rim, regular loss = empty outline on the felt. Thick cartoon outline, no glow.
+const SHP: Record<string, { w: number; h: number; d: (o: number) => any }> = {
+  lock: { w: 11, h: 11, d: (o: number) => ({ tag: 'polygon', points: [[2.9, .7], [8.1, .7], [10.6, 5.5], [8.1, 10.3], [2.9, 10.3], [.4, 5.5]].map(([x, y]) => x + ',' + (y + o)).join(' ') }) },
+  high: { w: 15, h: 9, d: (o: number) => ({ tag: 'rect', x: .6, y: .6 + o, width: 13.8, height: 7.8, rx: 1.2 }) },
+  coin: { w: 11, h: 11, d: (o: number) => ({ tag: 'circle', cx: 5.5, cy: 5.5 + o, r: 4.9 }) },
+};
+const shade = (hex: string, f: number) => { const n = parseInt(hex.slice(1), 16); const m = (x: number) => Math.max(0, Math.min(255, Math.round(f < 0 ? x * (1 + f) : x + (255 - x) * f))); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(m).map(x => x.toString(16).padStart(2, '0')).join('') };
+let chipId = 0;
+const El = ({ g, ...p }: any) => { const { tag, ...a } = g; const T: any = tag; return <T {...a} {...p} /> };
+export function Blk({ t, s, win, big, k = 1.7 }: { t: string; s: string; win: boolean; big: boolean; k?: number }) {
+  const c = COL[s] || COL.c, S = SHP[t] || SHP.lock, D = 4, W = S.w + 1.4, H = S.h + D + 1.4, cx = S.w / 2, cy = S.h / 2;
+  const per = t === 'high' ? 2.2 : 1.7, ink = '#050608';
+  const sc = (f: number, dy = 0) => `translate(0,${dy}) translate(${cx},${cy}) scale(${f}) translate(${-cx},${-cy})`;
+  const box = { viewBox: `-0.7 -0.7 ${W} ${H}`, width: W * k, height: H * k };
+  if (!win && !big) return <svg {...box}>
+    <El g={S.d(D / 2)} fill="#07090b" stroke="#000" strokeWidth={1.6} />
+    <El g={S.d(D / 2)} fill="none" stroke={c.base} strokeWidth={1} />
+    <El g={S.d(0)} transform={sc(.72, D / 2)} fill="none" stroke={c.base} strokeOpacity={.35} strokeWidth={.9} strokeDasharray={`.9 ${per}`} />
+  </svg>;
+  const top = !win ? GRAY : big ? c.neon : c.base, side = !win ? '#3b4046' : shade(top, -.45), acc = win && big ? ink : '#f2efe6';
+  const id = 'chip' + (chipId++), stripes: any[] = []; for (let x = -1; x < S.w + 2; x += per * 2.7) stripes.push(<rect key={x} x={x} y={0} width={per * 1.05} height={S.h + D} fill={acc} />);
+  return <svg {...box}>
+    <defs><clipPath id={id}>{[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => <El key={i} g={S.d(D * i / 8)} />)}</clipPath></defs>
+    <El g={S.d(D)} fill={ink} stroke={ink} strokeWidth={1.5} />
+    {[8, 7, 6, 5, 4, 3, 2, 1].map(i => <El key={i} g={S.d(D * i / 8)} fill={side} />)}
+    <g clipPath={`url(#${id})`}>{stripes}</g>
+    <El g={S.d(0)} fill={top} stroke={ink} strokeWidth={1.4} />
+    <El g={S.d(0)} transform={sc(.84)} fill="none" stroke={acc} strokeWidth={1.5} strokeDasharray={`${per * .55} ${per}`} />
+    <El g={S.d(0)} transform={sc(.56)} fill={shade(top, big && win ? .25 : -.15)} stroke={ink} strokeOpacity={.6} strokeWidth={.45} />
+  </svg>;
 }
 
 export function BlkLegend() {
   return <div className="blk-leg">
     {[['c', 'CBB'], ['n', 'NBA'], ['f', 'NFL'], ['t', 'CFB']].map(([k, n]) => <i key={k}><Blk t="coin" s={k} win={false} big /><Blk t="coin" s={k} win={false} big={false} /><Blk t="coin" s={k} win big={false} /><Blk t="coin" s={k} win big /> {n}</i>)}
-    <span>gray = lost by 10+ · hollow = loss · solid = win · fluorescent = won by 10+</span>
+    <span>chip = win · fluorescent chip with black = won by 10+ · empty outline = loss · gray chip = lost by 10+</span>
     <i><Blk t="lock" s="c" win big={false} /> lock</i><i><Blk t="high" s="c" win big={false} /> high</i><i><Blk t="coin" s="c" win big={false} /> coin</i>
   </div>;
 }

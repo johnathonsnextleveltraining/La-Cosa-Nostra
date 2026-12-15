@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Competition blocks: flat vs 3D</title>
+<style>
+body{margin:0;background:#0b0d10;color:#f1ece0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:18px}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:.5px}
+p.sub{color:#9aa0a8;font-size:13px;margin:0 0 16px}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.card{border:1px solid #2a3035;border-radius:12px;background:#12151a;padding:12px}
+.card h2{font-size:13px;color:#a48d5d;letter-spacing:1.5px;margin:0 0 10px;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid #1d2227}
+.l{display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:3px}
+.w{display:flex;flex-wrap:wrap;gap:3px}
+.c{text-align:center;font-size:11px;color:#9aa0a8;line-height:1.35}
+.c b{display:block;color:#f1ece0;font-size:13px}
+.green{color:#4ade80}.red{color:#f87171}
+svg{display:block;flex:0 0 auto}
+.zoom{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;margin-top:6px}
+.zoom figure{margin:0;text-align:center;font-size:11px;color:#9aa0a8}
+.zoom figcaption{margin-top:6px}
+.leg{font-size:12px;color:#9aa0a8;margin-top:10px;line-height:1.6}
+</style></head><body>
+<h1>Competition board: flat vs 3D</h1>
+<p class="sub">Same shapes, same colors, no glow. Hexagon = lock · rectangle = high · circle = coin flip. Left side of each row = losses, right side = wins.</p>
+<div class="wrap">
+  <div class="card"><h2>Now (flat)</h2><div id="flat"></div></div>
+  <div class="card"><h2>v5: white = win · black = won by 10+</h2><div id="d3"></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Up close (3D, 4× size)</h2><div class="zoom" id="zoom"></div>
+<div class="leg">Solid chip = win · fluorescent chip = won by 10+ · empty outline = loss · gray chip = lost by 10+.<br>Gold CBB · Blue NBA · Green NFL · Turquoise CFB.</div></div>
+<script>
+const COL={n:{base:'#2563a8',neon:'#29b6ff',hi:'#c9f0ff'},f:{base:'#2b7a3f',neon:'#39ff14',hi:'#d8ffcc'},c:{base:'#a8841f',neon:'#ffd60a',hi:'#fff4b8'},t:{base:'#1f8a80',neon:'#00ffd5',hi:'#c8fff5'}};
+const GRAY='#6b7178';
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f)));return '#'+[m(r),m(g),m(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const SH={ // shape paths in a 0..W x 0..H box
+ lock:{w:11,h:11,d:(o)=>`<polygon points="${[[2.9,.7],[8.1,.7],[10.6,5.5],[8.1,10.3],[2.9,10.3],[.4,5.5]].map(([x,y])=>x+','+(y+o)).join(' ')}"`},
+ high:{w:15,h:9,d:(o)=>`<rect x="0.6" y="${.6+o}" width="13.8" height="7.8" rx="1.2"`},
+ coin:{w:11,h:11,d:(o)=>`<circle cx="5.5" cy="${5.5+o}" r="4.9"`}};
+let gid=0;
+function flat(t,s,win,big,k=1){const c=COL[s],S=SH[t];const p=!win?`fill="${big?GRAY:'none'}" stroke="${c.base}" stroke-opacity=".6" stroke-width="1.1"`:big?`fill="${c.neon}" stroke="${c.hi}" stroke-width="1.1"`:`fill="${c.base}"`;
+ return `<svg width="${S.w*k}" height="${S.h*k}" viewBox="0 0 ${S.w} ${S.h}">${S.d(0)} ${p}/></svg>`}
+function d3(t,s,win,big,k=1){const c=COL[s],S=SH[t],D=4,id='g'+(gid++);const W=S.w+1.4,H=S.h+D+1.4;
+ const cx=S.w/2, cy=S.h/2;
+ const at=(dy,a,sc=1)=>`<g transform="translate(0,${dy}) translate(${cx},${cy}) scale(${sc}) translate(${-cx},${-cy})">${S.d(0)} ${a}/></g>`;
+ const vb=`viewBox="-0.7 -0.7 ${W} ${H}" width="${W*k}" height="${H*k}"`;
+ const per=t==='high'?2.2:1.7; // spacing of the white edge spots
+ if(!win&&!big){ // loss = empty chip outline left on the felt
+  return `<svg ${vb}>${at(D/2,`fill="#07090b" stroke="#000" stroke-width="1.6"`)}${at(D/2,`fill="none" stroke="${c.base}" stroke-width="1"`)}${at(D/2,`fill="none" stroke="${c.base}" stroke-opacity=".35" stroke-width=".9" stroke-dasharray=".9 ${per}"`,.72)}</svg>`}
+ const top=!win?GRAY:big?c.neon:c.base;
+ const side=!win?'#3b4046':shade(top,-.45);
+ const ink='#050608'; const acc=(win&&big)?'#050608':'#f2efe6'; // Boss 12/15: regular win = white + color, won by 10+ = black + color
+ let o=`<svg ${vb}><defs><clipPath id="${id}">`;
+ for(let i=0;i<=8;i++) o+=`${S.d(D*i/8)}/>`;
+ o+=`</clipPath></defs>`;
+ o+=at(D,`fill="${ink}" stroke="${ink}" stroke-width="1.5"`);                 // outline of the stack bottom
+ for(let i=8;i>=1;i--) o+=at(D*i/8,`fill="${side}"`);                          // chip edge wall
+ // white edge stripes on the wall (like the side of a casino chip)
+ o+=`<g clip-path="url(#${id})">`; for(let x=-1;x<S.w+2;x+=per*2.7) o+=`<rect x="${x}" y="0" width="${per*1.05}" height="${S.h+D}" fill="${acc}"/>`; o+=`</g>`;
+ o+=at(D*.5,`fill="none" stroke="${ink}" stroke-opacity=".55" stroke-width=".35"`);  // seam line = two chips stacked
+ o+=at(0,`fill="${top}" stroke="${ink}" stroke-width="1.4"`);                   // top face, thick cartoon outline
+ o+=at(0,`fill="none" stroke="${acc}" stroke-width="1.5" stroke-dasharray="${per*.55} ${per}"`,.84); // white spots around the rim
+ o+=at(0,`fill="${shade(top,big?.25:-.15)}" stroke="${ink}" stroke-opacity=".6" stroke-width=".45"`,.56); // inner center ring
+ o+=at(0,`fill="none" stroke="${(win&&big)?'#000':'#fff'}" stroke-opacity=".35" stroke-width=".4"`,.48);
+ 
+ return o+`</svg>`}
+// sample rows (Tommy-like): ls/ws strings, ! = won by 10+, ~ = lost by 10+
+const rows=[['lock','🔒 Locks','4–2','+$390','c~nf','ncn!t'],['high','High','9–6','+$540','nc~ftc~','cn!nftc!nfc'],['coin','Coin flips','8–8','−$40','ncn~ftcfc','ncfn!tcnc']];
+function parse(x){const o=[];for(const ch of x){if(ch==='!'||ch==='~'){o[o.length-1].big=true}else o.push({s:ch,big:false})}return o}
+function board(fn,k){return rows.map(([t,n,r,m,ls,ws])=>`<div class="row"><div class="l">${parse(ls).map(x=>fn(t,x.s,false,x.big,k)).join('')}</div><div class="c">${n}<b>${r}</b><span class="${m[0]==='+'?'green':'red'}">${m}</span></div><div class="w">${parse(ws).map(x=>fn(t,x.s,true,x.big,k)).join('')}</div></div>`).join('')}
+document.getElementById('flat').innerHTML=board(flat,1.6);
+document.getElementById('d3').innerHTML=board(d3,2.4);
+const z=[];for(const t of ['lock','high','coin'])for(const [w,b,lab] of [[true,false,'win'],[true,true,'won by 10+'],[false,false,'loss'],[false,true,'lost by 10+']])z.push(`<figure>${d3(t,t==='lock'?'c':t==='high'?'n':'f',w,b,4)}<figcaption>${t==='lock'?'Lock':t==='high'?'High':'Coin'} · ${lab}</figcaption></figure>`);
+document.getElementById('zoom').innerHTML=z.join('');
+</script></body></html>

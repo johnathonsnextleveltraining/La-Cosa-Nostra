@@ -1116,8 +1116,8 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 /* Boss 12/14 2:23 PM: shape-block board (hexagon locks, rectangle high, circle coin). No glows. */
 .blk-rows{margin-top:8px}
 .blk-row{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;border-top:1px solid #1d2227}
-.blk-l{display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:2px}
-.blk-w{display:flex;flex-wrap:wrap;gap:2px}
+.blk-l{display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:3px;align-items:flex-end}
+.blk-w{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}
 .blk-l svg,.blk-w svg{flex:0 0 auto;display:block}
 .blk-c{text-align:center;font-size:11px;color:#9aa0a8;line-height:1.35}
 .blk-c b{display:block;color:#f1ece0;font-size:13px;font-weight:600}
