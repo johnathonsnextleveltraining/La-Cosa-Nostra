@@ -171,7 +171,9 @@ function GameCard({ x }: { x: any }) {
     </div>
     {!open && <button className="gm-more" onClick={() => setOpen(true)}>{sides.length} picks{boss ? ' · 👑 BOSS on it' : ''}{up || dn ? ' · ' + up + ' cashing · ' + dn + ' losing' : ''} ▾</button>}
     {open && <div className="gm-sides">{sides.map(sd => <div key={sd.market + sd.pick} className={'gm-side ' + (sd.s === 'W' || sd.s === 'up' ? 'win' : sd.s === 'L' || sd.s === 'down' ? 'lose' : '')}>
-      <span className="gm-mark">{STATUS[sd.s] || '•'}</span>
+      {/* Boss 12/14 8:50 PM (repeat): every ✓ / ✕ on a final shows how much it won or lost by, right under it */}
+      {(() => { const fin = sd.s === 'W' || sd.s === 'L' || sd.s === 'Push'; const mg = fin && !sd.leg ? pickMargin(sd.pick, sd.market, g || null) : null; const t = mg == null ? '' : (mg > 0 ? '+' : mg < 0 ? '−' : '') + (Math.abs(mg) % 1 ? Math.abs(mg).toFixed(1) : String(Math.abs(mg)));
+        return <span className={'gm-mark' + (t ? ' gm-mark-col' : '')}>{STATUS[sd.s] || '•'}{t && <small className={'gm-by ' + (mg! > 0 ? 'green' : mg! < 0 ? 'red' : '')}>{t}</small>}</span> })()}
       <div className="gm-pick"><b><R t={sd.pick} s={x.sport} d={x.rows[0]?.p?.date}/></b> <small>{sd.leg ? sd.leg + '-leg ticket · ' : oddsText(sd.odds) + ' · '}{sd.market === 'ML' ? 'Moneyline' : sd.market}</small></div>
       <div className="gm-who">{sd.who.map((n: string) => n === 'Johnny Biz' ? <span key={n} className="gm-boss"><DenCrown size={22}/><small>BOSS</small></span> : <img key={n} src={pic(n)} alt={SHORT[n]} title={SHORT[n]} />)}</div>
     </div>)}</div>}
