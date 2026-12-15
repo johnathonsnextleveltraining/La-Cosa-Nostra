@@ -7,6 +7,7 @@ import { usePredPreyRecord } from './predprey.tsx';
 import { useKitchenRecord, KitchenAppliances } from './kitchen.tsx';
 import { useBadgeMarks } from './badges.ts';
 import { R } from './ranks.tsx';
+import { Opp } from './opp.tsx';
 
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 type Rec = { w: number; l: number; p: number; net: number | null; pending?: number };
@@ -45,7 +46,7 @@ function GamesPop({ title, rows, days, onClose }: { title: string; rows: GRow[];
     <p className="gk-note"><b className={t.w > t.l ? 'green' : t.l > t.w ? 'red' : ''}>{t.w}-{t.l}</b>{list.length - t.w - t.l > 0 ? ' · ' + (list.length - t.w - t.l) + ' still to play or live' : ''}</p>
     {!list.length ? <p className="gk-games-none">No {title} games {days.length > 1 ? 'the last 7 days' : 'on ' + when}.</p> :
       <div className="gk-games wl-games">{list.map((r, i) => <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(r.date)}</span><span className="gk-gs">{r.sport}</span>
-        <span className="gk-gt"><b><R t={r.pick} s={r.sport} d={r.date} /></b>{r.matchup ? <small> <R t={r.matchup} s={r.sport} d={r.date} /></small> : null}{r.note ? <small className="gp-note"> · {r.note}</small> : null}</span>
+        <span className="gk-gt gp-two"><b><R t={r.pick} s={r.sport} d={r.date} /></b><Opp pick={r.pick} matchup={r.matchup} sport={r.sport} date={r.date} />{r.note ? <small className="gp-note">{r.note}</small> : null}</span>
         <span className="mg-col"><span className={'gk-gr ' + (r.result === 'W' ? 'green' : r.result === 'L' ? 'red' : '')}>{r.result === 'W' ? '✓' : r.result === 'L' ? '✕' : /push/i.test(r.result || '') ? '∞' : '•'}</span>
           {r.by != null ? <MgN m={r.by} result={r.result} /> : r.matchup ? <Mg pick={r.pick} market={r.market} sport={r.sport} matchup={r.matchup} date={r.date} result={r.result} /> : null}</span></div>)}</div>}
   </div></div>;

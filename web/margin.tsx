@@ -18,7 +18,7 @@ function gamesFor(date: string): Promise<Record<string, Game>> {
   return p;
 }
 const done = new Map<string, Record<string, Game>>();
-function useGames(date: string) {
+export function useGames(date: string) {
   const [, set] = useState(0);
   useEffect(() => { if (!date) return; let live = true; const f = () => live && set(x => x + 1); subs.add(f); gamesFor(date).then(g => { done.set(date, g); f() }); return () => { live = false; subs.delete(f) } }, [date]);
   return date ? done.get(date) : undefined;
