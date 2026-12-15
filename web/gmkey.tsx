@@ -6,6 +6,8 @@ import { KitchenAppliances } from './kitchen.tsx';
 import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, type Kind, type Stat, type Mark } from './badges.ts';
 
 const img = (src: string) => <img src={src} alt="" />;
+// Boss 12/15 9:17 AM: killed badges come OFF the key completely (altitude, Big South Over, Oklahoma State home Over)
+export const DEAD = new Set<string>(['alt', 'bso', 'toks']);
 const icon = (k: Kind) => { const b = BADGE_INFO[k]; return b.img ? <img key={k} src={b.img} alt="" /> : <span key={k} className="gk-emoji">{b.emoji}</span> };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 function Rec({ t }: { t?: Stat }) {
@@ -81,7 +83,7 @@ const TGT_CONF: { conf: string; items: { k: Kind; base: [number, number] }[] }[]
   { conf: 'ACC', items: [{ k: 'tacc', base: [43, 29] }] },
   { conf: 'Big Ten', items: [{ k: 'tbrr', base: [23, 7] }, { k: 'tbhd10', base: [16, 3] }, { k: 'tbhd', base: [10, 24] }, { k: 'till', base: [22, 9] }] },
   { conf: 'SEC', items: [{ k: 'tsecf', base: [42, 20] }, { k: 'tsec79', base: [26, 13] }, { k: 'tsecm', base: [76, 35] }, { k: 'talab', base: [23, 7] }, { k: 'ttex', base: [20, 9] }] },
-  { conf: 'Big 12', items: [{ k: 'tisu', base: [22, 9] }, { k: 'thou', base: [33, 17] }, { k: 'twvu', base: [19, 10] }, { k: 'toks', base: [33, 19] }, { k: 'tcol', base: [20, 11] }, { k: 'tb12f', base: [32, 20] }, { k: 'tb12d', base: [17, 9] }] },
+  { conf: 'Big 12', items: [{ k: 'tisu', base: [22, 9] }, { k: 'thou', base: [33, 17] }, { k: 'twvu', base: [19, 10] }, { k: 'tcol', base: [20, 11] }, { k: 'tb12f', base: [32, 20] }, { k: 'tb12d', base: [17, 9] }] },
   { conf: 'Big East', items: [{ k: 'tbeu', base: [120, 101] }, { k: 'txav', base: [22, 12] }, { k: 'tsjr', base: [22, 11] }, { k: 'tbet', base: [16, 8] }] },
   { conf: 'MAAC', items: [{ k: 'tmhf', base: [15, 7] }, { k: 'tmaac', base: [148, 146] }] },
   { conf: 'Summit', items: [{ k: 'tsum', base: [69, 44] }] },
@@ -113,7 +115,7 @@ function TargetsByConf({ stats, marks, only }: { stats: Record<string, Stat>; ma
 
 // Boss 12/14 9:29 AM: ONE target row in the KEY ("Trends that follow each conference"): all targets' record + money,
 // the target making the most money and the one bleeding. Tap it -> pick a conference -> that conference's targets.
-export const TARGET_KINDS: Kind[] = KIND_ORDER.filter(k => BADGE_INFO[k]?.emoji === '🎯');
+export const TARGET_KINDS: Kind[] = KIND_ORDER.filter(k => BADGE_INFO[k]?.emoji === '🎯' && !DEAD.has(k));
 const sumStats = (stats: Record<string, Stat>, ks: Kind[]): Stat => ks.reduce((a, k) => { const t = stats[k]; if (t) { a.w += t.w; a.l += t.l; a.p += t.p; a.net += t.net; a.n += t.n } return a }, { w: 0, l: 0, p: 0, net: 0, n: 0 } as Stat);
 function TargetRow({ stats, marks }: { stats: Record<string, Stat>; marks: Mark[] }) {
   const [open, setOpen] = useState(false); const [conf, setConf] = useState<string | null>(null);
@@ -168,7 +170,7 @@ export default function GmKey() {
   const stats = useBadgeStats();
   const marks = useBadgeMarks(); const [pick, setPick] = useState<Kind | null>(null);
   // Boss 12/9: combos that win together AND are in the green up top (most money first, Boss 12/9); the rest below
-  const all = Object.entries(stats).filter(([k]) => k.includes('+') && stats[k].w + stats[k].l > 0);
+  const all = Object.entries(stats).filter(([k]) => k.includes('+') && stats[k].w + stats[k].l > 0 && !k.split('+').some(x => DEAD.has(x)));
   const pct = (t: Stat) => t.w / Math.max(1, t.w + t.l);
   // Boss 12/9: 5+ games together to make the key (1-0 flukes stay tracked, show up once they earn it)
   const green = all.filter(([, t]) => t.net > 0 && t.w + t.l >= 5).sort(([, a], [, b]) => b.net - a.net || pct(b) - pct(a));
@@ -182,7 +184,7 @@ export default function GmKey() {
         <h2>What the symbols mean</h2>
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, trap, police car) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 14 days.</p>
         <h3 className="gk-h3">Badges</h3>
-        <div className="gk-list"><TargetRow stats={stats} marks={marks} />{KIND_ORDER.filter(k => !TARGET_KINDS.includes(k)).map(k => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
+        <div className="gk-list"><TargetRow stats={stats} marks={marks} />{KIND_ORDER.filter(k => !TARGET_KINDS.includes(k) && !DEAD.has(k)).map(k => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
         <p className="gk-note">5+ games together, most money first.</p>
         {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green right now. They’re all still tracked, and one shows up here the day it starts making money.</p>}
