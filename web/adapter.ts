@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261215f';
+const BADGE_KV = 'badges2:20261215g';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -672,7 +672,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       const net = r === 'W' ? (x.bet === 'ML' ? Math.round(BADGE_RISK * Number(x.odds) / 100) : BADGE_WIN) : r === 'L' ? -BADGE_RISK : 0;
       marks.push({ date: x.date, sport: x.sport, name: x.team, k: 'shep', result: r, net, odds: Number(x.odds), bet: x.bet, mg: x.mg }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/15 4:50 PM: 🧑‍⚖️ ref crew = NBA totals off the referee assignments (lcn.ref_marks: graded off research_nba closing totals; tonight from refs:<date>).
-  try { const rows: any[] = await api('ref_marks', { from: offset(today(), -400) });
+  try { const rows: any[] = await api('ref_marks', { from: '2026-10-01' }) /* this season only: earlier seasons picked the refs (in-sample) */;
     for (const x of rows || []) { if (x.total == null || !x.call) continue; const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
       marks.push({ date: x.date, sport: 'NBA', name: x.call + ' ' + x.total, game: x.matchup, k: 'whistle', result: r, net: resNet(r), mg: x.mg }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/9: "if the police show up and you holding the money bag everyone going to jail" — the police car trumps the money bag
