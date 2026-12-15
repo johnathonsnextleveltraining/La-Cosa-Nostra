@@ -81,7 +81,7 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   return <><div className="gm-tiles-label">{days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     {/* Boss 12/13 10:40 PM: Crew Locks box removed ("yall shit is worthless at this point"); White Lion box added */}
     <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={onOpen && (() => onOpen('The Hit List', 'the-shortlist'))} />
-    <Tile icon={<span style={{ fontSize: 26, lineHeight: 1 }}>💰</span>} name="Stacking Chips" r={fromList(lists.chips)} go={onOpen && (() => onOpen('The Hit List', 'stacking-chips'))} />
+    <Tile icon={<img src="art/icon-chips.webp?v=1" alt="" style={{ width: 40, height: 40, objectFit: "contain" }} />} name="Stacking Chips" r={fromList(lists.chips)} go={onOpen && (() => onOpen('The Hit List', 'stacking-chips'))} />
     <Tile icon={icons.dog} name="The Hit List" r={fromList(lists.dog)} go={onOpen && (() => onOpen('The Hit List'))} />
     <Tile icon={<img src="art/den-lion.webp" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />} name="White Lion" r={wl} go={() => setWlOpen(true)} />
     <Tile icon={<img src="art/icon-pumba.webp?v=2" alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} />} name="Pumba" r={pb} go={() => setPbOpen(true)} />
