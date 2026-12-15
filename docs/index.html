@@ -1137,8 +1137,9 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .wl-games .gk-game{grid-template-columns:38px 36px 1fr 18px 70px;padding:4px 0;border-bottom:1px solid #1d2229}.wl-games .gk-gt small{color:#8a93a0}
 
 /* Boss 12/14: 6 Get Money boxes (Pumba added) - one row desktop, 3x2 phone */
-.gm-tiles{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-@media (max-width:640px){.gm-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.gm-tiles{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+@media (max-width:1000px){.gm-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (max-width:640px){.gm-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}.gm-tile-name{font-size:9px!important}}
 
 /* Boss 12/14: zebra + trap say it out loud */
 .gb-other{display:inline-block;margin-left:4px;padding:0 5px;border:1px solid #c0392b;border-radius:6px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ff6b5b;vertical-align:middle;white-space:nowrap;line-height:15px}
@@ -1267,6 +1268,6 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=ff56da6f"></script>
+<script src="app.js?v=b9f10f5f"></script>
 </body>
 </html>
