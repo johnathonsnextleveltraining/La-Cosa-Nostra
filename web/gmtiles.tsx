@@ -47,7 +47,7 @@ function GamesPop({ title, rows, days, onClose }: { title: string; rows: GRow[];
       <div className="gk-games wl-games">{list.map((r, i) => <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(r.date)}</span><span className="gk-gs">{r.sport}</span>
         <span className="gk-gt"><b><R t={r.pick} s={r.sport} d={r.date} /></b>{r.matchup ? <small> <R t={r.matchup} s={r.sport} d={r.date} /></small> : null}{r.note ? <small className="gp-note"> · {r.note}</small> : null}</span>
         <span className="mg-col"><span className={'gk-gr ' + (r.result === 'W' ? 'green' : r.result === 'L' ? 'red' : '')}>{r.result === 'W' ? '✓' : r.result === 'L' ? '✕' : /push/i.test(r.result || '') ? '∞' : '•'}</span>
-          {r.by != null ? <MgN m={r.by} result={r.result} /> : r.matchup ? <Mg pick={r.pick} market={r.market || (/^(Over|Under) /.test(r.pick) ? 'Total' : 'Spread')} sport={r.sport} matchup={r.matchup} date={r.date} result={r.result} /> : null}</span></div>)}</div>}
+          {r.by != null ? <MgN m={r.by} result={r.result} /> : r.matchup ? <Mg pick={r.pick} market={r.market} sport={r.sport} matchup={r.matchup} date={r.date} result={r.result} /> : null}</span></div>)}</div>}
   </div></div>;
 }
 function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; go?: () => void }) {
