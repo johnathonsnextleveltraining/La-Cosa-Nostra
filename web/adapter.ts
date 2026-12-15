@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261215d';
+const BADGE_KV = 'badges2:20261215e';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -692,25 +692,35 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Pregame games only, spreads/totals, -110 at $200. Both sides of one game badged = no play. First price logged is his price.
   (window as any).__ck?.push(['bA10', Math.round(performance.now() - T0)]);
   try { const td = today(); const TGT = ['tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tfade'];
-    const ok = (k: string) => k === 'wlion' || k === 'hog' || k === 'steak' || k === 'shep' || (TGT.includes(k) && (stats[k]?.net || 0) > 0);
-    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd' };
+    // Boss 12/15 11:37 AM: "the badges that have made the most money the last 14 days are the badges or lists that tony follows."
+    // Ride the wave: every badge/list is ranked by its money over the last 14 finished days (units, 1u = one $200 bet). In the green = Tony follows it,
+    // biggest earner first (locks, then high, then coin). In the red = off his card. Fills (Kitchen, King of the Jungle, splits) only take empty seats.
+    void TGT; const F14 = offset(td, -14); const u14: Record<string, number> = {};
+    for (const m of final) if (m.result && m.date >= F14 && m.date < td) u14[m.k] = (u14[m.k] || 0) + (Number(m.net) || 0) / BADGE_RISK;
+    (window as any).__tonyRank = Object.entries(u14).sort((a, b) => b[1] - a[1]);
+    const FADE = new Set(['zebra', 'trap', 'cop']); const DISPLAY = new Set(['alt', 'bso', 'toks']);
+    const ok = (k: string) => !DISPLAY.has(k) && (u14[k] || 0) > 0;
+    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', short: 'Short List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
     const plays = new Map<string, any>();
     for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
       let g: any, market = 'Spread', sel = '';
       let odds: number | undefined;
       if (m.k === 'shep' && m.sport === 'NBA') { g = tonyGames.find(x => x.sport === m.sport && (nt(x.home) === nt(m.name) || nt(x.away) === nt(m.name))); if (!g) continue; market = 'ML'; sel = (nt(g.home) === nt(m.name) ? g.home : g.away) + ' ML'; odds = m.odds }
       else if (/^(Over|Under) /.test(m.name)) { if (!m.game) continue; g = tonyGames.find(x => x.sport === m.sport && x.away + ' at ' + x.home === m.game); if (!g || g.tot == null) continue; market = 'Total'; sel = m.name.split(' ')[0] + ' ' + g.tot }
-      else { g = tonyGames.find(x => x.sport === m.sport && (nt(x.home) === nt(m.name) || nt(x.away) === nt(m.name))); if (!g || g.sp == null) continue; const home = nt(g.home) === nt(m.name); const ln = home ? g.sp : -g.sp; sel = (home ? g.home : g.away) + ' ' + (ln > 0 ? '+' : '') + ln }
+      else { g = tonyGames.find(x => x.sport === m.sport && (nt(x.home) === nt(m.name) || nt(x.away) === nt(m.name))); if (!g || g.sp == null) continue; const home = (nt(g.home) === nt(m.name)) !== FADE.has(m.k); const ln = home ? g.sp : -g.sp; sel = (home ? g.home : g.away) + ' ' + (ln > 0 ? '+' : '') + ln }
       if (!g.pre) continue;
-      const key = m.sport + '|' + g.away + ' at ' + g.home + '|' + market; const why = NAME[m.k] || ('target ' + m.k);
-      const cur = plays.get(key); if (!cur) plays.set(key, { sport: m.sport, matchup: g.away + ' at ' + g.home, market, selection: sel, kinds: [m.k], why: [why], ...(odds != null ? { odds } : {}) });
-      else if (cur.selection === sel) { if (!cur.kinds.includes(m.k)) { cur.kinds.push(m.k); cur.why.push(why) } } else cur.conflict = true }
+      const key = m.sport + '|' + g.away + ' at ' + g.home + '|' + market; const why = (NAME[m.k] || ('target ' + m.k)) + ' (' + ((u14[m.k] || 0) >= 0 ? '+' : '') + (u14[m.k] || 0).toFixed(1) + 'u last 14)';
+      // Boss 12/15: badges on BOTH sides of one game -> the side whose badge made more money the last 14 days wins (no more "no play")
+      const rk = u14[m.k] || 0; const fresh = { sport: m.sport, matchup: g.away + ' at ' + g.home, market, selection: sel, kinds: [m.k], why: [why], best: rk, ...(odds != null ? { odds } : {}) };
+      const cur = plays.get(key); if (!cur) plays.set(key, fresh);
+      else if (cur.selection === sel) { if (!cur.kinds.includes(m.k)) { cur.kinds.push(m.k); cur.why.push(why); cur.best = Math.max(cur.best, rk) } }
+      else if (rk > cur.best) plays.set(key, fresh) }
     // Boss 12/15 9:12 AM: money bag on the same side as another badge = BABY BLUE bag (20-7, +$2,182, 74%) -> Tony's play moves up a tier (lcn.tony_lion_locks).
     for (const m of final) { if (m.k !== 'bagb' || m.date !== td) continue; const tot = /^(Over|Under) /.test(m.name);
       for (const p of plays.values()) { const hit = tot ? p.market === 'Total' && p.matchup === m.matchup && p.selection.startsWith(m.name.split(' ')[0]) : p.market === 'Spread' && nt(p.selection.replace(/\s*[+-]?\d+(\.\d+)?\s*$/, '')) === nt(m.name);
         if (hit && !p.kinds.includes('bagb')) { p.kinds.push('bagb'); p.why.push('money bag') } } }
-    const out = [...plays.values()].filter(p => !p.conflict).map(p => ({ ...p, why: p.why.join(' + ') }));
-    const sk = 'tony:' + td + ':' + out.map(p => p.matchup + p.market + p.kinds.join('+')).sort().join(',');
+    const out = [...plays.values()].map(({ best, ...p }: any) => ({ ...p, why: p.why.join(' + '), rank: Math.round(Math.max(...p.kinds.map((k: string) => u14[k] || 0)) * 100) / 100 }));
+    const sk = 'tony:' + td + ':' + out.map(p => p.matchup + p.market + p.kinds.join('+') + p.rank).sort().join(',');
     if (out.length && getPass() && (() => { try { return sessionStorage.getItem('tony-sent') !== sk } catch { return true } })()) {
       fetch(SB + '/rest/v1/rpc/lcn_tony', { method: 'POST', cache: 'no-store', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: getPass(), d: td, plays: out }) })
         .then(r => r.ok && (() => { try { sessionStorage.setItem('tony-sent', sk) } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) } })()).catch(() => { }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
