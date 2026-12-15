@@ -214,7 +214,12 @@ export function usePredPreyRecord(day: string | string[], sport: string, revisio
     const ds = (res.days || []).filter((x: any) => want.has(x.date)); if (!ds.length) return null;
     const rs = ds.flatMap((d: any) => [...rowsFor(d.games || [], 'pred', sport, d.date).filter(r => r.play).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport, d.date).filter(r => r.play).map(r => ['prey', r] as const)]);
     if (!rs.length) return null;
-    const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
+    const t: any = { w: 0, l: 0, p: 0, net: 0, pending: 0, games: [] as any[] };
+    // Boss 12/15 10:30 AM: Get Money tile taps open the games themselves (not the page)
+    for (const [m, r] of rs) { const bs: 'away' | 'home' = m === 'pred' ? r.side : (r.side === 'away' ? 'home' : 'away'); const f = finals[r.g.sport + ':' + r.g.eid];
+      const hsl = f?.home_spread != null ? Number(f.home_spread) : (r.g as any).hsl != null ? Number((r.g as any).hsl) : null; const ln = hsl == null ? null : bs === 'home' ? hsl : -hsl;
+      const b0 = betResult(covered(r.g, r.side, finals), m); const by = coverBy(r.g, bs, finals);
+      t.games.push({ date: ds.find((d: any) => (d.games || []).includes(r.g))?.date, sport: r.g.sport, pick: (bs === 'home' ? r.g.home : r.g.away) + (ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''), matchup: r.g.away + ' at ' + r.g.home, result: b0 === 'P' ? 'Push' : b0 || '', by, note: m === 'pred' ? 'Predator' : 'Prey fade', start: r.g.start }) }
     for (const [m, r] of rs) {
       const b = betResult(covered(r.g, r.side, finals), m);
       if (b === 'W') { t.w++; t.net += WIN } else if (b === 'L') { t.l++; t.net -= RISK } else if (b === 'P') t.p++;

@@ -6,6 +6,7 @@ import { api } from './adapter.ts';
 import { usePredPreyRecord } from './predprey.tsx';
 import { useKitchenRecord, KitchenAppliances } from './kitchen.tsx';
 import { useBadgeMarks } from './badges.ts';
+import { R } from './ranks.tsx';
 
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 type Rec = { w: number; l: number; p: number; net: number | null; pending?: number };
@@ -30,6 +31,25 @@ function WlionGames({ marks, onClose, k = 'wlion', title = 'White Lion', note = 
       return <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{m.sport}</span><span className="gk-gt"><b>{m.name}{ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''}</b>{opp ? <small> {opp}{fin ? ' · ' + fin : ''}</small> : null}</span><span className="mg-col"><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><MgN m={m.mg} result={m.result} /></span><span className={'gk-gn ' + ((m.net || 0) > 0 ? 'green' : (m.net || 0) < 0 ? 'red' : '')}>{m.result ? usd(Number(m.net) || 0) : 'Pending'}</span></div> })}</div>}
   </div></div>;
 }
+// Boss 12/15 10:30 AM: "instead of going to the page when I click on the short list just give me its games. Same thing for all the other badges or lists on Get Money."
+// One pop-up for every tile: the games behind that box for the day(s) on the date strip, ✓/✕ with the margin under it, badges next to the team.
+type GRow = { date: string; sport: string; pick: string; matchup?: string; result?: string; by?: number | null; note?: string; market?: string };
+function GamesPop({ title, rows, days, onClose }: { title: string; rows: GRow[]; days: string[]; onClose: () => void }) {
+  const md = (d: string) => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
+  const list = [...rows].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const t = { w: 0, l: 0 }; for (const r of list) { if (r.result === 'W') t.w++; else if (r.result === 'L') t.l++ }
+  const when = days.length > 1 ? 'last 7 days' : md(days[0]);
+  return <div className="modal-backdrop" onClick={onClose}><div className="modal gk-modal" role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
+    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
+    <span className="eyebrow">GET MONEY</span><h2>{title} · {when}</h2>
+    <p className="gk-note"><b className={t.w > t.l ? 'green' : t.l > t.w ? 'red' : ''}>{t.w}-{t.l}</b>{list.length - t.w - t.l > 0 ? ' · ' + (list.length - t.w - t.l) + ' still to play or live' : ''}</p>
+    {!list.length ? <p className="gk-games-none">No {title} games {days.length > 1 ? 'the last 7 days' : 'on ' + when}.</p> :
+      <div className="gk-games wl-games">{list.map((r, i) => <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(r.date)}</span><span className="gk-gs">{r.sport}</span>
+        <span className="gk-gt"><b><R t={r.pick} s={r.sport} d={r.date} /></b>{r.matchup ? <small> <R t={r.matchup} s={r.sport} d={r.date} /></small> : null}{r.note ? <small className="gp-note"> · {r.note}</small> : null}</span>
+        <span className="mg-col"><span className={'gk-gr ' + (r.result === 'W' ? 'green' : r.result === 'L' ? 'red' : '')}>{r.result === 'W' ? '✓' : r.result === 'L' ? '✕' : /push/i.test(r.result || '') ? '∞' : '•'}</span>
+          {r.by != null ? <MgN m={r.by} result={r.result} /> : r.matchup ? <Mg pick={r.pick} market={r.market || (/^(Over|Under) /.test(r.pick) ? 'Total' : 'Spread')} sport={r.sport} matchup={r.matchup} date={r.date} result={r.result} /> : null}</span></div>)}</div>}
+  </div></div>;
+}
 function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; go?: () => void }) {
   const tone = r && r.net != null ? (r.net > 0 ? 'green' : r.net < 0 ? 'red' : '') : '';
   return <div className={'gm-tile' + (go ? ' gm-tile-go' : '')} role={go ? 'button' : undefined} tabIndex={go ? 0 : undefined} onClick={go}>
@@ -46,6 +66,10 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   const [lists, setLists] = useState<{ dog: any[]; short: any[]; chips: any[] }>({ dog: [], short: [], chips: [] });
   useEffect(() => { let live = true; Promise.all([api('hitlists'), api('shortlists'), api('chips')]).then(([d, s, c]) => { if (live) setLists({ dog: Array.isArray(d) ? d : [], short: Array.isArray(s) ? s : [], chips: (Array.isArray(c) ? c : []).filter((x: any) => String(x.date) >= '2026-12-14').map((x: any) => ({ ...x, plays: (x.plays || []).slice(0, 4) })) }) }).catch(() => {}); return () => { live = false } }, [data?.revision, days.join(',')]);
   const keep = (x: any) => sport === 'All' || x.sport === sport;
+  const [pop, setPop] = useState<null | { title: string; rows: GRow[] }>(null);
+  const listRows = (rows: any[]): GRow[] => rows.filter(x => inRange(x.date)).flatMap(x => (x.plays || []).map((p: any) => ({ date: x.date, sport: p.sport, pick: p.pick, matchup: p.matchup, result: /void/i.test(p.result || '') ? '' : (p.result || ''), note: (p.signals || []).join(' · ') }))).filter(keep);
+  const badgeRows = (k: string): GRow[] => { const seen = new Set<string>(); return (marks || []).filter((m: any) => m.k === k && inRange(m.date) && (sport === 'All' || m.sport === sport)).filter((m: any) => { const id = m.date + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true })
+    .map((m: any) => ({ date: m.date, sport: m.sport, pick: m.name, matchup: m.game || m.matchup, result: m.result || '', by: m.mg ?? null })) };
   const fromList = (rows: any[]): Rec | null => {
     const ps = rows.filter(x => inRange(x.date)).flatMap(x => x.plays || []).filter(keep); if (!ps.length) return null;
     const out: Rec = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
@@ -80,13 +104,13 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
     return out })();
   return <><div className="gm-tiles-label">{days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     {/* Boss 12/13 10:40 PM: Crew Locks box removed ("yall shit is worthless at this point"); White Lion box added */}
-    <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={onOpen && (() => onOpen('The Hit List', 'the-shortlist'))} />
-    <Tile icon={<img src="art/icon-chips.webp?v=1" alt="" style={{ width: 40, height: 40, objectFit: "contain" }} />} name="Stacking Chips" r={fromList(lists.chips)} go={onOpen && (() => onOpen('The Hit List', 'stacking-chips'))} />
-    <Tile icon={icons.dog} name="The Hit List" r={fromList(lists.dog)} go={onOpen && (() => onOpen('The Hit List'))} />
-    <Tile icon={<img src="art/den-lion.webp" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />} name="White Lion" r={wl} go={() => setWlOpen(true)} />
-    <Tile icon={<img src="art/icon-pumba.webp?v=2" alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} />} name="Pumba" r={pb} go={() => setPbOpen(true)} />
-    <Tile icon={<img src="art/icon-tiger.webp" alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} />} name="Tiger" r={tg} go={() => setTgOpen(true)} />
-    <Tile icon={icons.den} name="King of the Jungle" r={denRec} go={onOpen && (() => onOpen('King of the Jungle'))} />
-    <Tile icon={<KitchenAppliances size={30} />} name="The Kitchen" r={kitRec} go={onOpen && (() => onOpen('Cooking in the Kitchen'))} />
-  </div>{wlOpen && <WlionGames marks={marks} onClose={() => setWlOpen(false)} />}{pbOpen && <WlionGames marks={marks} k="hog" title="Pumba" note="The warthog sits on the dog you bet." onClose={() => setPbOpen(false)} />}{tgOpen && <WlionGames marks={marks} k="steak" title="Tiger" note="The tiger sits on the team you bet." onClose={() => setTgOpen(false)} />}</>;
+    <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={() => setPop({ title: 'Shortlist', rows: listRows(lists.short) })} />
+    <Tile icon={<img src="art/icon-chips.webp?v=1" alt="" style={{ width: 40, height: 40, objectFit: "contain" }} />} name="Stacking Chips" r={fromList(lists.chips)} go={() => setPop({ title: 'Stacking Chips', rows: listRows(lists.chips) })} />
+    <Tile icon={icons.dog} name="The Hit List" r={fromList(lists.dog)} go={() => setPop({ title: 'The Hit List', rows: listRows(lists.dog) })} />
+    <Tile icon={<img src="art/den-lion.webp" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />} name="White Lion" r={wl} go={() => setPop({ title: 'White Lion', rows: badgeRows('wlion') })} />
+    <Tile icon={<img src="art/icon-pumba.webp?v=2" alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} />} name="Pumba" r={pb} go={() => setPop({ title: 'Pumba', rows: badgeRows('hog') })} />
+    <Tile icon={<img src="art/icon-tiger.webp" alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} />} name="Tiger" r={tg} go={() => setPop({ title: 'Tiger', rows: badgeRows('steak') })} />
+    <Tile icon={icons.den} name="King of the Jungle" r={denRec} go={() => setPop({ title: 'King of the Jungle', rows: ((denRec as any)?.games || []) })} />
+    <Tile icon={<KitchenAppliances size={30} />} name="The Kitchen" r={kitRec} go={() => setPop({ title: 'The Kitchen', rows: ((kitRec as any)?.games || []) })} />
+  </div>{pop && <GamesPop title={pop.title} rows={pop.rows} days={days} onClose={() => setPop(null)} />}{wlOpen && <WlionGames marks={marks} onClose={() => setWlOpen(false)} />}{pbOpen && <WlionGames marks={marks} k="hog" title="Pumba" note="The warthog sits on the dog you bet." onClose={() => setPbOpen(false)} />}{tgOpen && <WlionGames marks={marks} k="steak" title="Tiger" note="The tiger sits on the team you bet." onClose={() => setTgOpen(false)} />}</>;
 }

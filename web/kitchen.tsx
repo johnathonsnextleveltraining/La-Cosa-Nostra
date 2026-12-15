@@ -179,7 +179,11 @@ export function useKitchenRecord(day: string | string[], sport: string, revision
     const finals: Record<string, any> = {}; for (const f of res.finals || []) finals[f.sport + ':' + f.eid] = f;
     const gs: G[] = (res.days || []).filter((x: any) => want.has(x.date) && String(x.date) >= FRESH).flatMap((x: any) => x.games || []).filter((g: G) => g.side && SPORTS.includes(g.sport) && (sport === 'All' || g.sport === sport));
     if (!gs.length) return null;
-    const t = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
+    const t: any = { w: 0, l: 0, p: 0, net: 0, pending: 0, games: [] as any[] };
+    // Boss 12/15 10:30 AM: Get Money tile taps open the games themselves (not the page)
+    for (const g of gs) { const f = finals[g.sport + ':' + g.eid]; const hsl = f?.home_spread != null ? Number(f.home_spread) : null; const ln = hsl == null || !g.side ? null : g.side === 'home' ? hsl : -hsl;
+      const r0 = graded(g, finals); const by = f && f.hscore != null && hsl != null && g.side ? ((Number(f.hscore) - Number(f.ascore)) + hsl) * (g.side === 'home' ? 1 : -1) : null;
+      t.games.push({ date: (res.days || []).find((x: any) => (x.games || []).includes(g))?.date, sport: g.sport, pick: (g.play || (g.side === 'home' ? g.home : g.away)) + (ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''), matchup: g.away + ' at ' + g.home, result: r0 === 'P' ? 'Push' : r0 || '', by, note: g.why, start: (g as any).start }) }
     for (const g of gs) {
       const r = graded(g, finals);
       if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++;
