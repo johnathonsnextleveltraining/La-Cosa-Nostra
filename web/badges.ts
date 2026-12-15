@@ -25,7 +25,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   bagb: { img: 'art/open-money-bag-blue.webp', name: 'Money bag + badge', title: 'Baby-blue money bag: a proven crew is on the same side as another badge (20-7, 74% before 12/15). Bet this side. Moves Big Tony\'s play up a tier' },
   bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'Money bag: proven crew on this side (30+ games together, 60%+, in the green, whole book; spreads/totals)' },
   target: { emoji: '🎯', name: 'Attack: tired legs', title: '🎯 Attack: home team back from a road game on short rest vs a visitor on the 2nd game of a road trip. Bet this home team' },
-  tpaul: { emoji: '🎯', name: 'Target: Paulie sweet spot', title: "🎯 Target: Uncle Paulie's side with 70-74% of the tickets (CBB/CFB any bet, NBA spreads/totals; no NFL, no NBA ML). 78-45 all time. Bet this side. Feeds Big Tony after the badges" },
+  tpaul: { emoji: '🔥', name: 'Paulie sweet spot', title: "🔥 Paulie sweet spot: Uncle Paulie's side with 70-74% of the tickets (CBB/CFB any bet, NBA spreads/totals; no NFL, no NBA ML). 78-45 all time. Bet this side. Feeds Big Tony after the badges" },
   tfade: { emoji: '🎯', name: 'Attack: home fade', title: '🎯 Attack: UTRGV / Northern Colorado home fade spot. Bet this road team' },
   // Boss 12/10 research badges (tracking; not Shortlist/locks until Boss votes at the Monday meeting)
   alt: { emoji: '⛰️', name: 'Altitude', title: '⛰️ Altitude: mountain home favorite vs a sea-level visitor (135-106 over 3 seasons). Bet this home team' },

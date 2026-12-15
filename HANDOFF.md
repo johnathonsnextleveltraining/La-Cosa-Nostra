@@ -549,3 +549,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/15 9:02 AM (Boss, badge review): KILLED alt, bso, toks from 12/15 (g.d < '2026-12-15' guards in badgesAll; gmkey text says KILLED). Police car to be tweaked into something different (pending Boss pick). BADGE_KV badges2:20261215a.
 - 12/15 9:12 AM (Boss): baby-blue money bag 'bagb' = bag on the same side as another non-fade badge (own record; art/open-money-bag-blue.webp). Tony: lcn_tony now refreshes a badge play's badges (upsert), lcn.tony_lion_locks bumps a play with 'bagb' up one tier before the 5/8/7 split. BADGE_KV badges2:20261215b.
 - 12/15 9:17 AM: KEY (web/gmkey.tsx DEAD set) drops alt, bso, toks completely (rows, target table, combos).
+- 12/15 9:21 AM: Paulie sweet spot (tpaul) icon 🎯 -> 🔥 (Boss: every other 🎯 is college). Out of the 🎯 target table, shows in the main KEY list.
