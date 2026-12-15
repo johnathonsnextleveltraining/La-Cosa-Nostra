@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261214t';
+const BADGE_KV = 'badges2:20261215a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -600,10 +600,11 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       if (g.sp != null) {
         const tot = g.tot; const fin = g.hs != null && g.as != null; const pts = fin ? (g.hs as number) + (g.as as number) : null;
         const ouRes = (side: 'Over' | 'Under') => pts == null || tot == null ? '' : pts === tot ? 'Push' : (pts > tot) === (side === 'Over') ? 'W' : 'L';
-        if (ALT.has(nt(g.home)) && !ALT.has(nt(g.away)) && g.sp < 0) add(g.d, 'CBB', g.home, 'alt');
+        // Boss 12/15 9:02 AM: KILLED ⛰️ altitude, 🔥 Big South Over, 🎯 Oklahoma State home Over (history kept, nothing from 12/15 on)
+        if (g.d < '2026-12-15' && ALT.has(nt(g.home)) && !ALT.has(nt(g.away)) && g.sp < 0) add(g.d, 'CBB', g.home, 'alt');
         if ((g.hc === '13' || g.ac === '13') && tot != null && tot < 150) { /* Boss 12/13: MAAC Under only on totals under 150 (26-15; 150+ was 6-10) */ const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'maac', result: r, net: resNet(r) }) }
         if (g.hc === '13' && g.sp < 0) add(g.d, 'CBB', g.away, 'maac');
-        if ((g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, game: g.away + ' at ' + g.home, k: 'bso', result: r, net: resNet(r) }) }
+        if (g.d < '2026-12-15' && (g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, game: g.away + ' at ' + g.home, k: 'bso', result: r, net: resNet(r) }) }
         // Boss 12/13 meeting 🎯 TARGETS (flag report research:flag_report_20261214):
         //  tsum  = Summit (49) team at HOME vs a non-conference visitor, not neutral -> Over (home 69-44 / 25-7; road was a coin flip)
         //  tmaac = MAAC vs another conference -> Under only when the total is under 150 (MAAC vs MAAC cut 12/13 7:42 PM: 52-53% in 2 of 3 seasons)
@@ -622,7 +623,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
           if (ha === 'houstoncougars') ou('Under', 'thou');
           if (aa === 'westvirginiamountaineers') ou('Under', 'twvu');
           if (aa === 'xaviermusketeers') ou('Over', 'txav');
-          if (ha === 'oklahomastatecowboys') ou('Over', 'toks'); // Boss 12/14 9:24 AM: OK State home Over 33-19, over 61% all 3 seasons
+          if (g.d < '2026-12-15' && ha === 'oklahomastatecowboys') ou('Over', 'toks'); // Boss 12/14 9:24 AM: OK State home Over 33-19, over 61% all 3 seasons
           if (aa === 'coloradobuffaloes') add(g.d, 'CBB', g.home, 'tcol');
           if (aa === 'stjohnsredstorm') add(g.d, 'CBB', g.away, 'tsjr'); // Boss 12/14 9:25 AM: St. John's road ATS 22-11, over 61% all 3 seasons
           if (g.hc === '8' && g.ac === '8') {
