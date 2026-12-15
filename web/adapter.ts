@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261215b';
+const BADGE_KV = 'badges2:20261215c';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -666,6 +666,11 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const x of rows || []) { const sel = String(x.sel || ''); const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
       if (x.market === 'Total') { const nm = sel.replace(/\s+[-+]\d{3,}.*$/, '').trim(); marks.push({ date: x.date, sport: x.sport, name: nm, game: x.matchup, k: 'tpaul', result: r, net: resNet(r), bp: x.bp }) }
       else { const nm = sel.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); marks.push({ date: x.date, sport: x.sport, name: nm, k: 'tpaul', result: r, net: resNet(r), bp: x.bp }) } } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+  // Boss 12/15 11:14 AM: German shepherd = Tommy on a moneyline DOG in CBB/NBA. Record = the bet Tony makes (CBB spread / NBA moneyline), graded server-side.
+  try { const rows: any[] = await api('tommy_mldog', { from: offset(today(), -400) });
+    for (const x of rows || []) { const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
+      const net = r === 'W' ? (x.bet === 'ML' ? Math.round(BADGE_RISK * Number(x.odds) / 100) : BADGE_WIN) : r === 'L' ? -BADGE_RISK : 0;
+      marks.push({ date: x.date, sport: x.sport, name: x.team, k: 'shep', result: r, net, odds: Number(x.odds), bet: x.bet, mg: x.mg }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/9: "if the police show up and you holding the money bag everyone going to jail" — the police car trumps the money bag
   // on the same side, every time, unless that side is a Shortlist play (then both stay up and Hova re-checks the Shortlist play).
   { const side = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name); const cops = new Set(marks.filter(m => m.k === 'cop').map(side)), shorts = new Set(marks.filter(m => m.k === 'short').map(side));
@@ -677,7 +682,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   { const NOT = new Set(['bag', 'bagb', 'short', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if (m.k === 'bag' && others.has(sideK(m))) m.k = 'bagb' }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
@@ -687,16 +692,18 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Pregame games only, spreads/totals, -110 at $200. Both sides of one game badged = no play. First price logged is his price.
   (window as any).__ck?.push(['bA10', Math.round(performance.now() - T0)]);
   try { const td = today(); const TGT = ['tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tfade'];
-    const ok = (k: string) => k === 'wlion' || k === 'hog' || k === 'steak' || (TGT.includes(k) && (stats[k]?.net || 0) > 0);
-    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger' };
+    const ok = (k: string) => k === 'wlion' || k === 'hog' || k === 'steak' || k === 'shep' || (TGT.includes(k) && (stats[k]?.net || 0) > 0);
+    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd' };
     const plays = new Map<string, any>();
     for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
       let g: any, market = 'Spread', sel = '';
-      if (/^(Over|Under) /.test(m.name)) { if (!m.game) continue; g = tonyGames.find(x => x.sport === m.sport && x.away + ' at ' + x.home === m.game); if (!g || g.tot == null) continue; market = 'Total'; sel = m.name.split(' ')[0] + ' ' + g.tot }
+      let odds: number | undefined;
+      if (m.k === 'shep' && m.sport === 'NBA') { g = tonyGames.find(x => x.sport === m.sport && (nt(x.home) === nt(m.name) || nt(x.away) === nt(m.name))); if (!g) continue; market = 'ML'; sel = (nt(g.home) === nt(m.name) ? g.home : g.away) + ' ML'; odds = m.odds }
+      else if (/^(Over|Under) /.test(m.name)) { if (!m.game) continue; g = tonyGames.find(x => x.sport === m.sport && x.away + ' at ' + x.home === m.game); if (!g || g.tot == null) continue; market = 'Total'; sel = m.name.split(' ')[0] + ' ' + g.tot }
       else { g = tonyGames.find(x => x.sport === m.sport && (nt(x.home) === nt(m.name) || nt(x.away) === nt(m.name))); if (!g || g.sp == null) continue; const home = nt(g.home) === nt(m.name); const ln = home ? g.sp : -g.sp; sel = (home ? g.home : g.away) + ' ' + (ln > 0 ? '+' : '') + ln }
       if (!g.pre) continue;
       const key = m.sport + '|' + g.away + ' at ' + g.home + '|' + market; const why = NAME[m.k] || ('target ' + m.k);
-      const cur = plays.get(key); if (!cur) plays.set(key, { sport: m.sport, matchup: g.away + ' at ' + g.home, market, selection: sel, kinds: [m.k], why: [why] });
+      const cur = plays.get(key); if (!cur) plays.set(key, { sport: m.sport, matchup: g.away + ' at ' + g.home, market, selection: sel, kinds: [m.k], why: [why], ...(odds != null ? { odds } : {}) });
       else if (cur.selection === sel) { if (!cur.kinds.includes(m.k)) { cur.kinds.push(m.k); cur.why.push(why) } } else cur.conflict = true }
     // Boss 12/15 9:12 AM: money bag on the same side as another badge = BABY BLUE bag (20-7, +$2,182, 74%) -> Tony's play moves up a tier (lcn.tony_lion_locks).
     for (const m of final) { if (m.k !== 'bagb' || m.date !== td) continue; const tot = /^(Over|Under) /.test(m.name);
@@ -707,7 +714,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     if (out.length && getPass() && (() => { try { return sessionStorage.getItem('tony-sent') !== sk } catch { return true } })()) {
       fetch(SB + '/rest/v1/rpc/lcn_tony', { method: 'POST', cache: 'no-store', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: getPass(), d: td, plays: out }) })
         .then(r => r.ok && (() => { try { sessionStorage.setItem('tony-sent', sk) } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) } })()).catch(() => { }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
-  for (const m of final) { const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null && !/^(Over|Under) /.test(m.name)) m.mg = ['zebra', 'trap', 'cop'].includes(m.k) ? -v : v }
+  for (const m of final) { if (m.k === 'shep' && m.mg != null) continue; const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null && !/^(Over|Under) /.test(m.name)) m.mg = ['zebra', 'trap', 'cop'].includes(m.k) ? -v : v }
   ((window as any).__rt ||= []).push(['badgesAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
   return { marks: final, stats };
 }
