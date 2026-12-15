@@ -539,3 +539,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - gmkey: group "Crew: Uncle Paulie" base 78-45. BADGE_KV badges2:20261214p.
 - 12/14 5:33 PM: /api/comp-picks now uses op comp_tier_rows (server filters analyst+tier+dates); no loadAll of the whole book per click.
 - 12/14 6:01 PM: hova_fav_gate now blocks (from 12/15) any Hova home-favorite spread vs a road team under .500 (lcn.team_wl from ats_games, 5+ games). Boss: Lakers -7.5 vs 8-18 Pels broke the 12/7 rule; pick stays ('live with it'). Tested: Lakers -7.5 blocked, Pels -3 vs winning Lakers allowed. Also comp-picks speed + badgesAll single-run (window.__rt / __ck timing logs).
+- 12/14 7:52 PM: lineFor falls back to crew spread picks (ESPN drops odds after tip -> cut white lions reappeared mid-game: Charleston, Towson).
