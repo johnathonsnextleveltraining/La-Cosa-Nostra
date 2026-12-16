@@ -29,7 +29,7 @@ function WlionGames({ marks, onClose, k = 'wlion', title = 'White Lion', note = 
     <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
     <span className="eyebrow">GET MONEY</span><h2>{title} · last 7 days</h2>
     <p className="gk-note"><b className={t.w > t.l ? 'green' : t.l > t.w ? 'red' : ''}>{t.w}-{t.l}</b> · {usd(t.net)} at $200 a play. {note}</p>
-    {!rows.length ? <p className="gk-games-none">No {title.toLowerCase()} games the last 7 days.</p> : <div className="gk-games wl-games">{rows.map((m: any, i: number) => { const g: any = game(m); const away = g && nt2(g[2]) === nt2(m.name); const opp = g ? (away ? '@ ' + g[3] : 'vs ' + g[2]) : ''; const ln = g && g[6] != null && g[6] !== '' ? (away ? -Number(g[6]) : Number(g[6])) : null; const fin = g && g[4] != null ? (away ? g[4] + '-' + g[5] : g[5] + '-' + g[4]) : '';
+    {!rows.length ? <p className="gk-games-none">No {title.toLowerCase()} games the last 7 days.</p> : <div className="gk-games wl-games">{rows.map((m: any, i: number) => { const g: any = game(m); const away = g && nt2(g[2]) === nt2(m.name); const opp = g ? (away ? '@ ' + g[3] : 'vs ' + g[2]) : ''; const ln = g && g[6] != null && g[6] !== '' ? (away ? -Number(g[6]) : Number(g[6])) : (m.ln ?? null); const fin = g && g[4] != null ? (away ? g[4] + '-' + g[5] : g[5] + '-' + g[4]) : '';
       return <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{sportE(m.sport)}<Tip pick={m.name} sport={m.sport} date={m.date} /></span><span className="gk-gt"><b>{m.name}{ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''}</b>{opp ? <small> {opp}{fin ? ' · ' + fin : ''}</small> : null}</span><span className="mg-col"><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><MgN m={m.mg} result={m.result} /></span><span className={'gk-gn ' + ((m.net || 0) > 0 ? 'green' : (m.net || 0) < 0 ? 'red' : '')}>{m.result ? usd(Number(m.net) || 0) : 'Pending'}</span></div> })}</div>}
   </div></div>;
 }
@@ -62,6 +62,8 @@ function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; g
   </div>;
 }
 
+// Boss 12/16 4:24 PM: spread at the end of the team to bet (NBA shepherd = moneyline bet, shows ML + price)
+const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' ? (m.odds ? ' ML ' + (m.odds > 0 ? '+' : '') + m.odds : ' ML') : m.ln == null || /^(Over|Under) /.test(m.name) ? '' : ' ' + (m.ln > 0 ? '+' : m.ln === 0 ? '' : '') + (m.ln === 0 ? 'PK' : m.ln);
 const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10) };
 export default function GmTiles({ data, sport, days, den, icons, onOpen }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any }; onOpen?: (page: string, anchor?: string) => void }) {
   const inRange = (d: string) => days.includes(d);
@@ -71,7 +73,7 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   const [pop, setPop] = useState<null | { title: string; rows: GRow[] }>(null);
   const listRows = (rows: any[]): GRow[] => rows.filter(x => inRange(x.date)).flatMap(x => (x.plays || []).map((p: any) => ({ date: x.date, sport: p.sport, pick: p.pick, matchup: p.matchup, result: /void/i.test(p.result || '') ? '' : (p.result || ''), note: (p.signals || []).join(' · ') }))).filter(keep);
   const badgeRows = (k: string): GRow[] => { const seen = new Set<string>(); return (marks || []).filter((m: any) => m.k === k && inRange(m.date) && (sport === 'All' || m.sport === sport)).filter((m: any) => { const id = m.date + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true })
-    .map((m: any) => ({ date: m.date, sport: m.sport, pick: m.name, matchup: m.game || m.matchup, result: m.result || '', by: m.mg ?? null })) };
+    .map((m: any) => ({ date: m.date, sport: m.sport, pick: m.name + lnTxt(m), matchup: m.game || m.matchup, result: m.result || '', by: m.mg ?? null })) };
   const fromList = (rows: any[]): Rec | null => {
     const ps = rows.filter(x => inRange(x.date)).flatMap(x => x.plays || []).filter(keep); if (!ps.length) return null;
     const out: Rec = { w: 0, l: 0, p: 0, net: 0, pending: 0 };
