@@ -59,7 +59,9 @@ const morning = (n: string) => 'art/morning-' + art[n] + '.webp';
 // Sun County Blues · Mon mugshots · Tue mafia · Wed the vault · Thu morning suits · Fri Paid in Full · Sat Numbers Don't Lie. (No 'lounge' set: it has a glow ring.)
 // Boss 12/14 3:20 PM: LAST 7 DAYS = orange jumpsuits (solo cuts from the yard-crew pic). Big Tony isn't in that pic yet -> his mugshot.
 const YARD: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Vinny Rithmm': 'vinny', 'Johnny Biz': 'johnny', 'Big Tony': 'tony' };
-const yard = (n: string) => YARD[n] ? 'art/yard-' + YARD[n] + '.webp?v=20261214i' : pic(n);
+// Boss 12/15 7:52 PM: Last 7 Days = Nino's new "Mafia" portraits (fresh out of jail, just hit a lick). Vinny keeps his yard pic.
+const MAFIA7 = new Set(['hova', 'nino', 'g', 'sharps', 'paulie', 'johnny', 'tony']);
+const yard = (n: string) => YARD[n] ? (MAFIA7.has(YARD[n]) ? 'art/mafia7-' + YARD[n] + '.webp?v=1' : 'art/yard-' + YARD[n] + '.webp?v=20261214i') : pic(n);
 const THEME = ['comp', 'jail', 'mafia', 'vault', 'morning', 'pif', 'ndl'];
 const themed = (n: string, date: string) => {
   const t = THEME[new Date(date + 'T12:00:00Z').getUTCDay()];
