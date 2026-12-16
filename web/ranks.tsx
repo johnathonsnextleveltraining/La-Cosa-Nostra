@@ -46,6 +46,6 @@ export function R({ t, s, d, no }: { t: any; s?: string; d?: string; no?: string
     const hit = pool.find(r => r.name.toLowerCase() === p.toLowerCase());
     const bs = badgesFor(d, s, p).filter(b => !no?.includes(b.k));
     const tl = bs.length ? tommyLeak(d, s, p) : '';
-    return <Fragment key={i}>{hit && <span className="rk">#{hit.rank}</span>}{tl ? <span className="tleak" title={tl}>{p}</span> : p}{bs.map(b => b.img ? <img key={b.k} className={'gb gb-' + b.k} src={b.img} alt={b.title} title={b.title} /> : <span key={b.k} className={'gb gb-emoji gb-' + b.k} role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>)}{bs.some(b => b.k === 'zebra' || b.k === 'trap' || b.k === 'cop') && <span className="gb-other">FADE</span>}</Fragment>;
+    return <Fragment key={i}>{hit && <span className="rk">#{hit.rank}</span>}{p}{bs.map(b => b.img ? <img key={b.k} className={'gb gb-' + b.k} src={b.img} alt={b.title} title={b.title} /> : <span key={b.k} className={'gb gb-emoji gb-' + b.k} role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>)}{tl && <svg className="gb gb-tflag" viewBox="0 0 16 16" role="img" aria-label={tl}><title>{tl}</title><rect x="2" y="1" width="1.6" height="14" rx=".8" fill="#cfd6de"/><path d="M3.6 1.6h9.6l-2.4 3.4 2.4 3.4H3.6z" fill="#2fbf5b"/></svg>}{bs.some(b => b.k === 'zebra' || b.k === 'trap' || b.k === 'cop') && <span className="gb-other">FADE</span>}</Fragment>;
   })}</>;
 }
