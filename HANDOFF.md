@@ -599,3 +599,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/16 3:38 PM BOSS asked what the 🐗 warthog winners have in common. Rebuilt hog this season from lcn.ats_games (CBB, under .500 w/ 4+ GP, missed last 2 covers, dog): 86-64. 3-yr research_ats same rule: 1176-1089.
   HOLDS BOTH: missed its last cover by 5+ -> season 63-38, 3-yr 795-708 (52.9%). Missed by <5 -> 23-26, 3-yr 381-381 (dead). Road dog 3-yr 757-660 (season 50-44).
   SEASON ONLY (not backed 3-yr): Dec 52-24 vs Nov 34-40; conf games 14-3; opp under .500 27-13; team .250-.399 35-18; spread 15-19.5 1-10 (3-yr 105-94 = noise). No badge change made; asked Boss about cutting the miss-by-under-5 hogs.
+- 12/16 4:03 PM BOSS YES: 🐗 warthog from 12/17 only goes on a team that missed its LAST cover by 5+ (missedLast2 in adapter.ts, date-gated so past records don't change). BADGE_KV badges2:20261216b. Changes which games Tony bets first (hog is #1 in his order).
