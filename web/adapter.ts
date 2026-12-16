@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261215h';
+const BADGE_KV = 'badges2:20261216a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -484,6 +484,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   try { const sl: any = await api('shortlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'short', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/15 9:28 PM: Stacking Chips gets its own icon next to its games (like the Short List)
   try { const sl: any = await api('chips'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'chips', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+  // Boss 12/15 10:16 PM: Hit List plays feed Big Tony after the shepherd
+  try { const sl: any = await api('hitlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'hit', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Money bag / police car: crews that agree, judged on their last 30 days together in that sport + bet type (like Hot in the Kitchen)
   (window as any).__ck?.push(['bA7', Math.round(performance.now() - T0)]);
   try {
@@ -685,7 +687,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
-  { const NOT = new Set(['bag', 'bagb', 'short', 'chips', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
+  { const NOT = new Set(['bag', 'bagb', 'short', 'chips', 'hit', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if (m.k === 'bag' && others.has(sideK(m))) m.k = 'bagb' }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
   const PRI = ['short', 'chips', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
@@ -705,8 +707,12 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const m of final) if (m.result && m.date >= F14 && m.date < td) u14[m.k] = (u14[m.k] || 0) + (Number(m.net) || 0) / BADGE_RISK;
     (window as any).__tonyRank = Object.entries(u14).sort((a, b) => b[1] - a[1]);
     const FADE = new Set(['zebra', 'trap', 'cop']); const DISPLAY = new Set(['alt', 'bso', 'toks']);
-    const ok = (k: string) => !DISPLAY.has(k) && (u14[k] || 0) > 0;
-    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
+    // Boss 12/15 10:15 PM: Tony's order is SET: Pumba (warthog) -> White Lion -> Short List -> Stacking Chips -> Blue Flame -> German Shepherd,
+    // and if that still doesn't fill the card, the Hit List (10:16 PM). Those always feed him in that order; anything else only while it's green the last 14 days, after them, by its money.
+    const ORDER = ['hog', 'wlion', 'short', 'chips', 'tpaul', 'shep', 'hit'];
+    const score = (k: string) => ORDER.includes(k) ? 1000 - ORDER.indexOf(k) * 100 : (u14[k] || 0);
+    const ok = (k: string) => !DISPLAY.has(k) && (ORDER.includes(k) || (u14[k] || 0) > 0);
+    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', hit: 'Hit List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
     const plays = new Map<string, any>();
     for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
       let g: any, market = 'Spread', sel = '';
@@ -717,7 +723,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       if (!g.pre) continue;
       const key = m.sport + '|' + g.away + ' at ' + g.home + '|' + market; const why = (NAME[m.k] || ('target ' + m.k)) + ' (' + ((u14[m.k] || 0) >= 0 ? '+' : '') + (u14[m.k] || 0).toFixed(1) + 'u last 14)';
       // Boss 12/15: badges on BOTH sides of one game -> the side whose badge made more money the last 14 days wins (no more "no play")
-      const rk = u14[m.k] || 0; const fresh = { sport: m.sport, matchup: g.away + ' at ' + g.home, market, selection: sel, kinds: [m.k], why: [why], best: rk, ...(odds != null ? { odds } : {}) };
+      const rk = score(m.k); const fresh = { sport: m.sport, matchup: g.away + ' at ' + g.home, market, selection: sel, kinds: [m.k], why: [why], best: rk, ...(odds != null ? { odds } : {}) };
       const cur = plays.get(key); if (!cur) plays.set(key, fresh);
       else if (cur.selection === sel) { if (!cur.kinds.includes(m.k)) { cur.kinds.push(m.k); cur.why.push(why); cur.best = Math.max(cur.best, rk) } }
       else if (rk > cur.best) plays.set(key, fresh) }
@@ -725,7 +731,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const m of final) { if (m.k !== 'bagb' || m.date !== td) continue; const tot = /^(Over|Under) /.test(m.name);
       for (const p of plays.values()) { const hit = tot ? p.market === 'Total' && p.matchup === m.matchup && p.selection.startsWith(m.name.split(' ')[0]) : p.market === 'Spread' && nt(p.selection.replace(/\s*[+-]?\d+(\.\d+)?\s*$/, '')) === nt(m.name);
         if (hit && !p.kinds.includes('bagb')) { p.kinds.push('bagb'); p.why.push('money bag') } } }
-    const out = [...plays.values()].map(({ best, ...p }: any) => ({ ...p, why: p.why.join(' + '), rank: Math.round(Math.max(...p.kinds.map((k: string) => u14[k] || 0)) * 100) / 100 }));
+    const out = [...plays.values()].map(({ best, ...p }: any) => ({ ...p, why: p.why.join(' + '), rank: Math.round(Math.max(...p.kinds.map((k: string) => score(k))) * 100) / 100 }));
     const sk = 'tony:' + td + ':' + out.map(p => p.matchup + p.market + p.kinds.join('+') + p.rank).sort().join(',');
     if (out.length && getPass() && (() => { try { return sessionStorage.getItem('tony-sent') !== sk } catch { return true } })()) {
       fetch(SB + '/rest/v1/rpc/lcn_tony', { method: 'POST', cache: 'no-store', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: getPass(), d: td, plays: out }) })
