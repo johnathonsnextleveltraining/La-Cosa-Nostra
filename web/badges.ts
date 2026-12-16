@@ -102,7 +102,7 @@ async function load() {
   else await new Promise(r => setTimeout(r, 0));
   await new Promise(r => setTimeout(r, 2500)); // let the screen paint before the heavy math
   try { apply(await fetch('/api/badges-all').then(x => x.json())) } catch { }
-  // Boss 12/16 4:37 PM: Tommy's leak lanes. No badge of its own -- a badge team with Tommy on the OTHER side in a lane where he bleeds money turns yellow.
+  // Boss 12/16 4:37 PM: Tommy's leak lanes. No badge of its own -- a badge team with Tommy on the OTHER side in a lane where he bleeds money turns GREEN (bet it).
   try { const { api } = await import('./adapter.ts'); const from = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10); const rows: any[] = await api('tommy_leaks', { from }); const m: Record<string, string> = {}; for (const r of Array.isArray(rows) ? rows : []) { if (r.market === 'Total') continue; m[r.date + '|' + r.sport + '|' + normTeam(r.against)] = 'Tommy sucks here: he is on ' + r.tommy + ' — ' + r.lane + ' ' + r.rec + ' (' + (r.net < 0 ? '−$' : '$') + Math.abs(r.net).toLocaleString('en-US') + ')' } leaks = m } catch { }
   loaded = Date.now();
   subs.forEach(f => f());
