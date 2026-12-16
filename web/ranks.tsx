@@ -1,7 +1,7 @@
 // Boss 11/19: Top 25 college teams show their rank in bright yellow next to the name, everywhere.
 // Ranks come from ESPN's AP poll (college hoops + college football), refreshed hourly, cached on the device.
 import { useEffect, useState, Fragment } from 'react';
-import { useBadgeMap, badgesFor, badgeNames } from './badges.ts';
+import { useBadgeMap, badgesFor, badgeNames, tommyLeak } from './badges.ts';
 
 type Ranked = { name: string; rank: number; sport: 'CBB' | 'CFB' };
 const URLS: Record<string, string> = {
@@ -45,6 +45,7 @@ export function R({ t, s, d, no }: { t: any; s?: string; d?: string; no?: string
     if (i % 2 === 0) return <Fragment key={i}>{p}</Fragment>;
     const hit = pool.find(r => r.name.toLowerCase() === p.toLowerCase());
     const bs = badgesFor(d, s, p).filter(b => !no?.includes(b.k));
-    return <Fragment key={i}>{hit && <span className="rk">#{hit.rank}</span>}{p}{bs.map(b => b.img ? <img key={b.k} className={'gb gb-' + b.k} src={b.img} alt={b.title} title={b.title} /> : <span key={b.k} className={'gb gb-emoji gb-' + b.k} role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>)}{bs.some(b => b.k === 'zebra' || b.k === 'trap' || b.k === 'cop') && <span className="gb-other">FADE</span>}</Fragment>;
+    const tl = bs.length ? tommyLeak(d, s, p) : '';
+    return <Fragment key={i}>{hit && <span className="rk">#{hit.rank}</span>}{tl ? <span className="tleak" title={tl}>{p}</span> : p}{bs.map(b => b.img ? <img key={b.k} className={'gb gb-' + b.k} src={b.img} alt={b.title} title={b.title} /> : <span key={b.k} className={'gb gb-emoji gb-' + b.k} role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>)}{bs.some(b => b.k === 'zebra' || b.k === 'trap' || b.k === 'cop') && <span className="gb-other">FADE</span>}</Fragment>;
   })}</>;
 }
