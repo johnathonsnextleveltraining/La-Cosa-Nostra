@@ -1,3 +1,4 @@
+import { sportE } from './sportemoji.ts';
 import { Opp } from './opp.tsx';
 import { R } from './ranks.tsx';
 // "Get Money" (Boss 11/17): live sweat board for every game on tonight's card.
@@ -163,7 +164,7 @@ function GameCard({ x }: { x: any }) {
   const boss = x.rows.some((r: any) => r.p.analyst === 'Johnny Biz');
   return <section className={'gm-game ' + (g?.state === 'in' ? 'live' + (boss ? ' gm-mine' : '') : g?.state === 'post' ? 'final' : '')}>
     <div className="gm-head" role="button" tabIndex={0} onClick={() => setOpen(!open)}>
-      <small>{x.sport}</small>
+      <small>{sportE(x.sport)}</small>
       {g?.state === 'in' ? <span className="gm-state"><span className="live-dot">LIVE</span> {g.detail}</span> : g?.state === 'post' ? <span className="gm-state">FINAL</span> : <span className="gm-state">{g?.start ? timeText(g.start) : 'Time TBD'}</span>}
     </div>
     <div className="gm-score" role="button" tabIndex={0} onClick={() => setOpen(!open)}>
@@ -203,7 +204,7 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
     mine.map((r: any) => { const n = r.w + r.l, has = n >= 5; return <div key={r.id} className={'gm-sheet-row ' + (r.st === 'W' || r.st === 'up' ? 'win' : r.st === 'L' || r.st === 'down' ? 'lose' : '')}>
       {(() => { const G = games || pastG; const g = G && !/^[12]H /.test(r.market) ? findGame(G, r.sport, r.matchup) : null; const mg = pickMargin(r.pick, r.market, g); const t = mg == null ? '' : (mg > 0 ? '+' : mg < 0 ? '−' : '') + String(Math.abs(mg)); /* Boss 12/11: points won/lost by under the ✓ / ✕ */
         return <span className="gm-mark gm-mark-col">{STATUS[r.st] || '•'}{t && <small className={'gm-by ' + (mg! > 0 ? 'green' : mg! < 0 ? 'red' : '')}>{t}</small>}</span> })()}
-      <div className="gm-sheet-pick"><b><R t={r.pick} s={r.sport} d={r.date || date} /></b> <small>{oddsText(r.odds)} · {r.sport}</small><Opp className="gm-sheet-opp" pick={r.pick} matchup={r.matchup} sport={r.sport} date={r.date || date} />
+      <div className="gm-sheet-pick"><b><R t={r.pick} s={r.sport} d={r.date || date} /></b> <small>{oddsText(r.odds)} · {sportE(r.sport)}</small><Opp className="gm-sheet-opp" pick={r.pick} matchup={r.matchup} sport={r.sport} date={r.date || date} />
         <div className="gm-sheet-agree">{r.others.length ? r.others.map((x: string) => x === 'Johnny Biz' ? <span key={x} className="gm-boss gm-sheet-boss"><DenCrown size={20} /><small>BOSS</small></span> : <img key={x} src={pic(x)} alt={SHORT[x]} title={SHORT[x]} />) : null}<em>{(r.solo ? 'Riding solo · ' : '') + (has ? r.w + '–' + r.l + (r.solo ? '' : ' together') + ' · ' + laneTxt(r) + ' · 60 days' : 'under 5 games in ' + laneTxt(r))}</em></div>
       </div>
       {has ? <div className="gm-sheet-rate">{/* Boss 12/9: silver crown killed — the money bag badge does that job now */}<strong className={r.w > r.l ? 'green' : r.l > r.w ? 'red' : ''}>{Math.round(100 * r.w / n)}%</strong><small className={r.net > 0 ? 'green' : r.net < 0 ? 'red' : ''}>{money(r.net)}</small></div> : <div />}

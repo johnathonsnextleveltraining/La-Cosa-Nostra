@@ -582,3 +582,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
   lcn.load_ref_assignments(d) parses official.nba.com/referee-assignments -> settings refs:<date> (NOTE Postgres regex: a greedy quantifier first makes (.*?) greedy — keep '<td>(.*?)</td>').
   lcn.load_research_nba_days now runs to yesterday (was hard-coded 12/9). lcn.ref_daily() = days + games + crews; cron lcn_ref_daily_am 14:20 UTC, lcn_ref_daily_late 17:10 UTC.
   lcn.ref_marks(from) / op ref_marks -> client marks k 'whistle' (totals). Season: Under calls 40-33, Over 3-1; last 14 5-8 / 3-0 (starts COLD -> not on Tony's card until it's in the green). 3 seasons: Under 457-340, 2+ Over 31-12.
+- 12/15 6:53 PM (Boss): Get Money shows 🏀 after CBB/NBA and 🏈 after NFL/CFB (web/sportemoji.ts sportE): game cards, analyst pop-up, tile pop-ups, and the sport tabs (Get Money page only).

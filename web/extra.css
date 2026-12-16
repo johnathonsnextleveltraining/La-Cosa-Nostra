@@ -1180,3 +1180,5 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .opp,.gm-sheet-pick .opp{color:#a7aeb7;font-size:11.5px;font-weight:500;margin-top:3px;text-shadow:none}.opp em{color:#8b939d;font-weight:500}
 /* Boss 12/15: 10 Get Money tiles = 2 rows of 5 everywhere */
 .gm-tiles{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+/* Boss 12/15: sport label + 🏀/🏈 needs a wider column in the Get Money pop-ups */
+.gk-game{grid-template-columns:38px 56px 1fr 18px 64px!important}.wl-games .gk-game{grid-template-columns:38px 56px 1fr 18px 70px!important}.gk-gs{white-space:nowrap}
