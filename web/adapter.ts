@@ -16,7 +16,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261215g';
+const BADGE_KV = 'badges2:20261215h';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -482,6 +482,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Shortlist
   (window as any).__ck?.push(['bA6', Math.round(performance.now() - T0)]);
   try { const sl: any = await api('shortlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'short', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+  // Boss 12/15 9:28 PM: Stacking Chips gets its own icon next to its games (like the Short List)
+  try { const sl: any = await api('chips'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'chips', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Money bag / police car: crews that agree, judged on their last 30 days together in that sport + bet type (like Hot in the Kitchen)
   (window as any).__ck?.push(['bA7', Math.round(performance.now() - T0)]);
   try {
@@ -683,10 +685,10 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
-  { const NOT = new Set(['bag', 'bagb', 'short', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
+  { const NOT = new Set(['bag', 'bagb', 'short', 'chips', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if (m.k === 'bag' && others.has(sideK(m))) m.k = 'bagb' }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'chips', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
@@ -704,7 +706,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     (window as any).__tonyRank = Object.entries(u14).sort((a, b) => b[1] - a[1]);
     const FADE = new Set(['zebra', 'trap', 'cop']); const DISPLAY = new Set(['alt', 'bso', 'toks']);
     const ok = (k: string) => !DISPLAY.has(k) && (u14[k] || 0) > 0;
-    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
+    const NAME: Record<string, string> = { wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
     const plays = new Map<string, any>();
     for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
       let g: any, market = 'Spread', sel = '';
