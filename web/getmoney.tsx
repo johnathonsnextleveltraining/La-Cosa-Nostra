@@ -63,7 +63,11 @@ const YARD: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nin
 const MAFIA7 = new Set(['hova', 'nino', 'g', 'sharps', 'paulie', 'johnny', 'tony']);
 const yard = (n: string) => YARD[n] ? (MAFIA7.has(YARD[n]) ? 'art/mafia7-' + YARD[n] + '.webp?v=1' : 'art/yard-' + YARD[n] + '.webp?v=20261214i') : pic(n);
 const THEME = ['comp', 'jail', 'mafia', 'vault', 'morning', 'pif', 'ndl'];
+// Boss 12/15 8:24 PM: Tuesday is the day the crew gets its ass kicked (-$23K) -> Tuesdays = Nino's orange-jumpsuit lineup (today and past Tuesdays).
+const ORANGE = (n: string) => YARD[n] && YARD[n] !== 'vinny' ? 'art/orange-' + YARD[n] + '.webp?v=1' : null;
+const isTue = (date: string) => new Date(date + 'T12:00:00Z').getUTCDay() === 2;
 const themed = (n: string, date: string) => {
+  if (isTue(date) && ORANGE(n)) return ORANGE(n) as string;
   const t = THEME[new Date(date + 'T12:00:00Z').getUTCDay()];
   if (t === 'comp') return 'art/comp-' + (n === 'Johnny Biz' ? 'boss' : n === 'Big Tony' ? 'tony' : art[n]) + '.webp?v=20261214f';
   return 'art/' + t + '-' + art[n] + (t === 'jail' && n === 'Nino Brown' ? '-diesel' : '') + '.webp';
@@ -142,7 +146,7 @@ function Tonight({ data, sport }: { data: any; sport: string }) {
       <button onClick={reload}>{stamp ? 'Updated ' + new Date(stamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : 'Loading scores…'} ↻</button>
     </div>
     <Ring items={strip} box={(x, cls) => x ? <div key={x.n} role="button" tabIndex={0} onClick={() => setSheet(x.n)} className={'gm-box gm-tap ' + cls + (x.n === 'Johnny Biz' ? ' boss' : '')}>
-      <img src={x.n === 'Johnny Biz' ? BOSSPIC : pic(x.n)} alt="" />
+      <img src={isTue(data.date) && ORANGE(x.n) ? ORANGE(x.n) as string : x.n === 'Johnny Biz' ? BOSSPIC : pic(x.n)} alt="" />
       <span>{SHORT[x.n]}</span>
       <b>{x.w}–{x.l}{x.push ? '–' + x.push : ''}</b>
       <strong className={x.net > 0 ? 'green' : x.net < 0 ? 'red' : ''}>{money(x.net)}</strong>
