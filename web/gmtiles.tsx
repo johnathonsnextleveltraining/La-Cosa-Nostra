@@ -8,7 +8,7 @@ import { usePredPreyRecord } from './predprey.tsx';
 import { useKitchenRecord, KitchenAppliances } from './kitchen.tsx';
 import { useBadgeMarks } from './badges.ts';
 import { R } from './ranks.tsx';
-import { Opp } from './opp.tsx';
+import { Opp, Tip } from './opp.tsx';
 
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 type Rec = { w: number; l: number; p: number; net: number | null; pending?: number };
@@ -30,7 +30,7 @@ function WlionGames({ marks, onClose, k = 'wlion', title = 'White Lion', note = 
     <span className="eyebrow">GET MONEY</span><h2>{title} · last 7 days</h2>
     <p className="gk-note"><b className={t.w > t.l ? 'green' : t.l > t.w ? 'red' : ''}>{t.w}-{t.l}</b> · {usd(t.net)} at $200 a play. {note}</p>
     {!rows.length ? <p className="gk-games-none">No {title.toLowerCase()} games the last 7 days.</p> : <div className="gk-games wl-games">{rows.map((m: any, i: number) => { const g: any = game(m); const away = g && nt2(g[2]) === nt2(m.name); const opp = g ? (away ? '@ ' + g[3] : 'vs ' + g[2]) : ''; const ln = g && g[6] != null && g[6] !== '' ? (away ? -Number(g[6]) : Number(g[6])) : null; const fin = g && g[4] != null ? (away ? g[4] + '-' + g[5] : g[5] + '-' + g[4]) : '';
-      return <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{sportE(m.sport)}</span><span className="gk-gt"><b>{m.name}{ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''}</b>{opp ? <small> {opp}{fin ? ' · ' + fin : ''}</small> : null}</span><span className="mg-col"><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><MgN m={m.mg} result={m.result} /></span><span className={'gk-gn ' + ((m.net || 0) > 0 ? 'green' : (m.net || 0) < 0 ? 'red' : '')}>{m.result ? usd(Number(m.net) || 0) : 'Pending'}</span></div> })}</div>}
+      return <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(m.date)}</span><span className="gk-gs">{sportE(m.sport)}<Tip pick={m.name} sport={m.sport} date={m.date} /></span><span className="gk-gt"><b>{m.name}{ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''}</b>{opp ? <small> {opp}{fin ? ' · ' + fin : ''}</small> : null}</span><span className="mg-col"><span className={'gk-gr ' + (m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : '')}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : m.result === 'Push' ? '∞' : '•'}</span><MgN m={m.mg} result={m.result} /></span><span className={'gk-gn ' + ((m.net || 0) > 0 ? 'green' : (m.net || 0) < 0 ? 'red' : '')}>{m.result ? usd(Number(m.net) || 0) : 'Pending'}</span></div> })}</div>}
   </div></div>;
 }
 // Boss 12/15 10:30 AM: "instead of going to the page when I click on the short list just give me its games. Same thing for all the other badges or lists on Get Money."
@@ -46,7 +46,7 @@ function GamesPop({ title, rows, days, onClose }: { title: string; rows: GRow[];
     <span className="eyebrow">GET MONEY</span><h2>{title} · {when}</h2>
     <p className="gk-note"><b className={t.w > t.l ? 'green' : t.l > t.w ? 'red' : ''}>{t.w}-{t.l}</b>{list.length - t.w - t.l > 0 ? ' · ' + (list.length - t.w - t.l) + ' still to play or live' : ''}</p>
     {!list.length ? <p className="gk-games-none">No {title} games {days.length > 1 ? 'the last 7 days' : 'on ' + when}.</p> :
-      <div className="gk-games wl-games">{list.map((r, i) => <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(r.date)}</span><span className="gk-gs">{sportE(r.sport)}</span>
+      <div className="gk-games wl-games">{list.map((r, i) => <div key={i} className="gk-game wl-game"><span className="gk-gd">{md(r.date)}</span><span className="gk-gs">{sportE(r.sport)}<Tip pick={r.pick} matchup={r.matchup} sport={r.sport} date={r.date} /></span>
         <span className="gk-gt gp-two"><b><R t={r.pick} s={r.sport} d={r.date} /></b><Opp pick={r.pick} matchup={r.matchup} sport={r.sport} date={r.date} />{r.note ? <small className="gp-note">{r.note}</small> : null}</span>
         <span className="mg-col"><span className={'gk-gr ' + (r.result === 'W' ? 'green' : r.result === 'L' ? 'red' : '')}>{r.result === 'W' ? '✓' : r.result === 'L' ? '✕' : /push/i.test(r.result || '') ? '∞' : '•'}</span>
           {r.by != null ? <MgN m={r.by} result={r.result} /> : r.matchup ? <Mg pick={r.pick} market={r.market} sport={r.sport} matchup={r.matchup} date={r.date} result={r.result} /> : null}</span></div>)}</div>}
