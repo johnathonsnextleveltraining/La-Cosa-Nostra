@@ -2,6 +2,7 @@
 // Boss 12/16 9:18 PM: "whenever I pick the oven, it looks like you're opening the oven door to show me the picks, and the freezer looks like you're opening up the freezer."
 // Same rules as kitchen.tsx: NBA only, teams make it off their last 10 first halves, the bet is the FULL-GAME spread, record fresh from 12/14.
 // A game with an Oven team against a Freezer team shows in both and counts for both. No glows.
+import HotCold from './hotcold.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './adapter.ts';
 import { useBadgeMap } from './badges.ts';
@@ -103,13 +104,13 @@ export default function Kitchen2({ revision }: { revision?: number }) {
         <span><span>{date === today ? 'Tonight' : md(date)}</span><strong>{n(b) ? rc(b) : c ? c + (c === 1 ? ' game' : ' games') : 'Empty'}</strong>{n(b) ? <b><em className={tone(net(b))}>{usd(net(b))}</em></b> : null}</span></span>
       <span className="kt2-go">{on ? 'Shut it' : 'Open it'}</span></span></button> };
   const Menu = ({ m }: { m: Mode }) => { const xs: T[] = [...(days[0].sports?.NBA?.[m] || [])].sort((a, b) => m === 'oven' ? b.cov - a.cov : a.cov - b.cov);
-    return <div><h2 className="gmx-h">{m === 'oven' ? 'Who’s hot' : 'Who’s cold'}</h2><p className="jg-note">{m === 'oven' ? 'Best' : 'Worst'} first-half teams over their last 10 games.</p>
+    return <div><h2 className="gmx-h"><HotCold kind={m === 'oven' ? 'hot' : 'cold'}>{m === 'oven' ? 'Who’s Hot' : 'Who’s Cold'}</HotCold></h2><p className="jg-note">{m === 'oven' ? 'Best' : 'Worst'} first-half teams over their last 10 games.</p>
       <ol className={'kt2-menu ' + m}>{xs.map(t => <li key={t.team}><b>{t.team}</b><Dots seq={t.seq} /><span>{t.w}–{t.l}{t.p ? '–' + t.p : ''}</span><em>{t.cov > 0 ? '+' : '−'}{num(t.cov)}</em></li>)}</ol></div> };
   return <section className="slips gmx jg kt2">
     <h2 className="jg-title">Cooking in the Kitchen</h2>
     <div className="jg-face"><Corner m="oven" /><strong className="jg-big">OR</strong><Corner m="freezer" /></div>
     <div className="slp-days jg-days" role="group" aria-label="Pick a day">{days.map(d => <button key={d.date} type="button" aria-pressed={date === d.date} onClick={() => setSel(d.date)}>{d.date === today ? 'Tonight' : md(d.date)}{(['oven', 'freezer'] as Mode[]).map(m => { const r = recOn([d], m); return <span key={m}>{nm(m).slice(4)} <strong>{n(r) ? rc(r) : '–'}</strong></span> })}</button>)}</div>
-    <div className="k3-head"><h2 className="gmx-h">{nm(mode)} <span>{date === today ? 'Tonight' : md(date)} {n(tr) ? rc(tr) + ', ' + usd(net(tr)) : list.length + (list.length === 1 ? ' game' : ' games')}</span></h2><p className="jg-note">{mode === 'oven' ? 'Hot first-half teams. Bet them on the full-game spread.' : 'Ice-cold first-half teams. Bet against them on the full-game spread.'}</p></div>
+    <div className="k3-head"><h2 className="gmx-h"><HotCold key={mode} kind={mode === 'oven' ? 'hot' : 'cold'}>{nm(mode)}</HotCold> <span>{date === today ? 'Tonight' : md(date)} {n(tr) ? rc(tr) + ', ' + usd(net(tr)) : list.length + (list.length === 1 ? ' game' : ' games')}</span></h2><p className="jg-note">{mode === 'oven' ? 'Hot first-half teams. Bet them on the full-game spread.' : 'Ice-cold first-half teams. Bet against them on the full-game spread.'}</p></div>
     <div ref={stage} className={'k3 ' + mode + (open ? ' open' : '') + (inside ? ' in' : '')}>
       <div className="k3-film"><Film mode={mode} open={open} onSettled={setInside} />{!open && <button type="button" className="k3-tap" aria-label={'Open ' + nm(mode)} onClick={() => show(mode)}><span>Open it</span></button>}</div>
       {inside && <div className="k3-racks" id="kitchen-door">{list.length ? Array.from({ length: Math.ceil(list.length / cols) }, (_, r) => <div className="k3-bay" key={r} style={{ gridTemplateColumns: 'repeat(' + cols + ',minmax(0,1fr))', animationDelay: Math.min(r, 3) * 90 + 'ms' }}>{list.slice(r * cols, r * cols + cols).map(g => <Plate key={g.eid} g={g} mode={mode} date={date} game={findGame(games, g.sport, g.away + ' at ' + g.home) as Game | null} line={lineOf(g, g.side || (tagOf(g, 'away') === mode ? 'away' : 'home'))} stat={stat} picks={picksOn(g)} warn={warn(g)} />)}</div>) : <div className="k3-bay"><p className="ko-empty">{mode === 'oven' ? 'Nothing in the Oven ' : 'Nothing in the Freezer '}{when}.</p></div>}</div>}

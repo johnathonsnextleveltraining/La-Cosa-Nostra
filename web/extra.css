@@ -1310,3 +1310,5 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 @media(max-width:600px){.k3{--w:177.8cqw}.k3-film{aspect-ratio:1}.k3-bay{padding-left:14px;padding-right:14px}.k3-tap span{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.k3-bay{animation:none}}
 @media(max-width:600px){.kt2 .jg-vs .kt2-dots i{width:10px;height:10px}.kt2 .jg-vs .kt2-dots{gap:1px}.kt2 .jg-vs{gap:8px}}
+.hc{position:relative;display:inline-block;isolation:isolate;margin:40px 0 0;line-height:1.1}.hc.cold{margin:8px 0 26px}.gmx-h .hc>span{position:relative;display:inline-block;font:400 46px/1.1 'Saira Stencil One',Barlow,sans-serif;white-space:nowrap;margin:0;padding:0;letter-spacing:0}.gmx-h .hc.hot>span{color:#e3211b}.gmx-h .hc.cold>span{color:#3d94ee}.hc canvas{position:absolute;left:-14px;top:-46px;max-width:none;pointer-events:none}.hc.hot canvas{z-index:-1}.hc.cold canvas{z-index:1}
+@media(max-width:600px){.gmx-h .hc>span{font-size:40px}}
