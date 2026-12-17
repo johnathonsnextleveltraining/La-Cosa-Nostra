@@ -1,5 +1,6 @@
 // Boss 12/9: KEY button next to the Get Money bookie picture — every symbol, what it means, and (for the badges) how it cashes:
 // winning % + money at $200 a play, for each badge and for every combination of badges that has landed on the same team the same day.
+import { FlagKey } from './flags.tsx';
 import { Mg, MgN } from './margin.tsx';
 import { useState } from 'react';
 import { KitchenAppliances } from './kitchen.tsx';
@@ -186,6 +187,7 @@ export default function GmKey() {
         <h2>What the symbols mean</h2>
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, trap, police car) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 14 days.</p>
         <h3 className="gk-h3">Badges</h3>
+        <FlagKey />
         <div className="gk-list"><TargetRow stats={stats} marks={marks} />{KIND_ORDER.filter(k => !TARGET_KINDS.includes(k) && !DEAD.has(k)).map(k => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
         <p className="gk-note">5+ games together, most money first.</p>

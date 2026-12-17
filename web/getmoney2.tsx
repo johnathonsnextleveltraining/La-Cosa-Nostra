@@ -9,9 +9,9 @@ import { useBadgeMap, badgesFor, badgesReady } from './badges.ts';
 import { useLiveData, findGame, evalPick, evalH1, pickMargin, type Game } from './live.tsx';
 import { teamOf, ouOf } from './shortlist.tsx';
 import { CREW, Team, Lock, Scoreboard, minus, num } from './slips.tsx';
-import { AnalystSheet, DenCrown, BOSSPIC, SHORT, pic, money, winOf, riskOf, oddsText, timeText, legsOf, yard, themed, ORANGE, isTue, gmDays, gmSpan } from './getmoney.tsx';
+import { AnalystSheet, BOSSPIC, SHORT, pic, money, winOf, riskOf, oddsText, timeText, legsOf, yard, themed, ORANGE, isTue, gmDays, gmSpan } from './getmoney.tsx';
 import GmKey from './gmkey.tsx';
-import { FlagCtx, FlagIcons, FlagKey, FlagWho, useFlagBook, useFlags } from './flags.tsx';
+import { FlagCtx, FlagIcons, FlagWho, useFlagBook, useFlags } from './flags.tsx';
 
 const BOSS = 'Johnny Biz', MK = ['Spread', 'Total', 'ML'];
 const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
@@ -158,8 +158,8 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
         {past.d !== view ? <p className="slp-none">Pulling the picks…</p> : his.length ? <div className="gmx-pgrid">{his.map(r => <PastSlip key={r.p.id} r={r} rows={all} date={view} who={who} />)}</div> : <p className="slp-none">{who === BOSS ? 'You had no bets' : 'No picks'}{sport === 'All' ? '' : ' in ' + sport} this day.</p>}</div>}
       <h2 className="gmx-h">Lists and badges</h2>{tiles(span)}
       {!week && list.length > 0 && <><button type="button" className="gmx-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? 'Hide the board' : 'See every other game, ' + list.length + ' on the board'}</button></>}</>}
-    {live && <><h2 className="gmx-h"><DenCrown size={34} /> Your bets</h2><FlagKey />
-      {mine.length ? <div className="slp-grid">{mine.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} rows={all.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">{live ? 'No tickets in yet tonight.' : 'You had no bets this day.'}</p>}</>}
+    {live && <>{/* Boss 12/17 6:59 AM: no "Your bets" title, no flag legend here; the flag records live in the KEY */}
+      {mine.length ? <div className="slp-grid gmx-first">{mine.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} rows={all.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">{live ? 'No tickets in yet tonight.' : 'You had no bets this day.'}</p>}</>}
     {live && <div className="gmx-two"><div><h2 className="gmx-h">The crew</h2>
       {seats('gmx-ring')}</div>
       <div><h2 className="gmx-h">Lists and badges</h2>{tiles(span)}</div></div>}
