@@ -40,7 +40,7 @@ const When = ({ sport, g }: { sport: string; g: Game | null }) => <div className
 
 /** Boss 12/16 7:59 PM: no more "See the crew's picks" button. Who's on his side, VS, who's on the other side. Totals get their own line. */
 function Versus({ others, ends, flip, totalFirst, under, line, isLock, board }: { board?: boolean; line: string; others: Row[]; ends: string[]; flip: boolean; totalFirst: boolean; under: boolean; isLock: (x: Row) => boolean }) {
-  const side = (f: (x: Row) => boolean) => CREW.filter(([a]) => others.some(x => x.p.analyst === a && f(x))).map(([a, label, f2]) => <span key={f2}><img src={'art/face-' + f2 + '.webp'} alt={label} title={label} />{others.some(x => x.p.analyst === a && f(x) && isLock(x)) && <Lock />}</span>);
+  const side = (f: (x: Row) => boolean) => CREW.filter(([a]) => others.some(x => x.p.analyst === a && f(x))).map(([a, label, f2]) => <span key={f2}><img src={'art/face-' + f2 + '.webp?v=2'} alt={label} title={label} />{others.some(x => x.p.analyst === a && f(x) && isLock(x)) && <Lock />}</span>);
   const team = (t: string) => side(x => MK.includes(x.p.market) && !ouOf(x.p.pick) && sameTeam(teamOf(x.p.pick), t)), tot = (o: string) => side(x => x.p.market === 'Total' && ouOf(x.p.pick) === o);
   // Boss 12/16 8:00 PM: his lion and his line are on his side, and his side is ALWAYS on the left
   const lion = <span key="boss" className="gmx-lion"><img src="art/ndl-johnny-sq.webp" alt="You" title="You" /></span>;

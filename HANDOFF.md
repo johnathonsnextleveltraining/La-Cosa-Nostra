@@ -627,3 +627,5 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Slip colors: cream = Short List, baby blue = Stacking Chips, army green = Hit List, BLACK = none of them. No gray/white slips. Charcoal only while the lists load.
 - Every game on the board: crew faces VS crew faces, with each side's number and ▲/▼ or ✓/✕ margin. No "picks" buttons.
 - `web/badges.ts`: only ONE badge load can run at a time now.
+
+- 12/16 8:20 PM: `art/face-hova.webp` recut from `mafia7-hova.webp` (top 412x412) so the whole head shows; face images carry `?v=2`.
