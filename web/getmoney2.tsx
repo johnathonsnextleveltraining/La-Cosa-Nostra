@@ -80,7 +80,7 @@ const Crown = () => <svg aria-hidden="true" viewBox="0 0 24 18" width="30"><path
 /** Any other game on the board. */
 function GameSlip({ x, date, locks }: { locks: Set<string>; x: { sport: string; matchup: string; g: Game | null; rows: Row[] }; date: string }) {
   useBadgeMap(); const g = x.g, ends = x.matchup.split(/\s+at\s+/), on = g && g.state !== 'pre';
-  const T = (name: string, pts: number, win: boolean) => <div className={'gmx-t' + (on && !win ? ' off' : '')}><span><Team name={name} sport={x.sport} date={date} /></span>{on && <strong>{pts}</strong>}</div>;
+  const T = (name: string, pts: number, win: boolean) => <div className={'gmx-t' + (on && !win ? ' off' : '')}>{/* Boss 12/16 8:22 PM: score sits LEFT of the team name */on && <strong>{pts}</strong>}<span><Team name={name} sport={x.sport} date={date} /></span></div>;
   return <article className={'slp' + paperOf(date, x.sport, ends)}>
     <div className="gmx-gh"><When sport={x.sport} g={on ? null : g} />{g?.state === 'in' ? <b className="gmx-live">{g.detail}</b> : g?.state === 'post' ? <b>Final</b> : null}</div>
     {T(ends[0], g?.as || 0, !on || g!.as >= g!.hs)}{T(ends[1] || '', g?.hs || 0, !on || g!.hs >= g!.as)}

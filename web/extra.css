@@ -1263,3 +1263,5 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .slp.wait{--p:#1b2027;--i:#fff;--s:#d5d3cc;--b:#30363f;--d:#4a4f57}.slips .slp.wait,.slips .slp.wait .slp-team,.slips .slp.wait .slp-num,.slips .slp.wait .slp-line span,.slips .slp.wait .slp-mine,.slips .slp.wait b,.slips .slp.wait strong,.slips .slp.wait em{color:#fff}
 .slp.dark .gmx-pick:not(.up):not(.down):not(.w):not(.l),.slp.wait .gmx-pick:not(.up):not(.down):not(.w):not(.l){background:#20252c}.slp.dark .gmx-live,.slp.wait .gmx-live{background:#2b313a}.slips .slp.dark .gmx-t.off,.slips .slp.dark .gmx-t.off strong{color:#aeb2b8}
 .gmx-chip{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:3px;background:#2b313a;color:#fff;font-size:16px;font-weight:700}.gmx-chip.up{background:#1d5230}.gmx-chip.down{background:#6b1830}.gmx{margin-top:18px}
+/* Boss 12/16 8:22 PM: score left of the team name on the board */
+.gmx-t{justify-content:flex-start;gap:12px}.gmx-t strong{flex:none;min-width:54px;text-align:left}.gmx-t>span{min-width:0}

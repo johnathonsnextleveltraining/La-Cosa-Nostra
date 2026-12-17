@@ -629,3 +629,5 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - `web/badges.ts`: only ONE badge load can run at a time now.
 
 - 12/16 8:20 PM: `art/face-hova.webp` recut from `mafia7-hova.webp` (top 412x412) so the whole head shows; face images carry `?v=2`.
+
+- 12/16 8:22 PM: Get Money board shows the score to the LEFT of each team name.
