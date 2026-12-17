@@ -131,6 +131,8 @@ function ensure() {
   if (!loading || Date.now() - loaded > EVERY) { loading = load(); }
 }
 // Boss 12/9: ONE refresh timer for the whole app (it used to be one per team name on screen = hundreds of reloads).
+/** True once the lists and badges have loaded the first time. */
+export const badgesReady = () => loaded > 0;
 export function useBadgeMap() {
   const [, set] = useState(0);
   useEffect(() => { ensure(); const f = () => set(x => x + 1); subs.add(f); if (!timer) { timer = setInterval(() => { if (subs.size && document.visibilityState === 'visible') loading = load() }, EVERY); onFinals(() => { settle(); subs.forEach(f => f()) }) } return () => { subs.delete(f) } }, []);
