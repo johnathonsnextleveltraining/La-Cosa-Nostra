@@ -1,4 +1,4 @@
-// Numbers Don't Lie, cut down (MOCKUP for Boss 12/17 6:13 AM: "more concise and to the point... everywhere and nowhere at the same time"; not live).
+// Numbers Don't Lie, cut down (LIVE 12/17, Boss 7:01 AM; asked 6:13 AM: "more concise and to the point... everywhere and nowhere at the same time").
 // Two answers: who to ride or leave alone (with tonight's games), and who's making money. He cut the bet-type grid and the agree strip 6:29 AM; agreement moved to Get Money as flags. The old page had 16 sections. No glows.
 import { useEffect, useState } from 'react';
 import { topSpots, CREW6, type Book, type Play, type Rec, type Spot } from './ndlbook.ts';
@@ -31,7 +31,7 @@ function Plays({ ps, games }: { ps: Play[]; games: Record<string, Game> }) {
     const on = g && g.state !== 'pre';
     return <li key={i}><div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[p.sport]}</span><span className={'slp-tag ' + p.sport}>{p.sport}</span><b>{g?.state === 'in' ? g.detail : g?.state === 'post' ? 'Final' : g?.start ? timeText(g.start) : 'Time not posted'}</b></div>
       <div className="nd-game"><div>{ou ? <><b className="nd-team"><Team name={(ou === 'over' ? 'Over ' : 'Under ') + line} sport={p.sport} date={p.date} /></b><small><Team name={ends[0] || ''} sport={p.sport} date={p.date} /> at <Team name={ends[1] || ''} sport={p.sport} date={p.date} /></small></>
-        : <><b className="nd-team"><Team name={team} sport={p.sport} date={p.date} /></b><small>{road ? 'at ' : 'vs '}<Team name={opp || ''} sport={p.sport} date={p.date} fadeOnly /></small></>}
+        : <><b className="nd-team"><Team name={team} sport={p.sport} date={p.date} />{p.result && <> {minus(line)}</>}</b><small>{road ? 'at ' : 'vs '}<Team name={opp || ''} sport={p.sport} date={p.date} fadeOnly /></small></>}
         {on && <small className="nd-score">{g!.awayAbbr} {g!.as}, {g!.homeAbbr} {g!.hs}</small>}</div>
       <span className="nd-ln">{p.result ? <><strong>{p.result === 'W' ? '✓' : p.result === 'L' ? '✕' : '∞'}</strong><small>{p.result === 'Push' ? 'Push' : (p.result === 'W' ? 'Won' : 'Lost') + (m == null ? '' : ' by ' + Math.abs(m))}</small></> : <>{!ou && <strong>{minus(line)}</strong>}<small>{price(p.odds)}</small></>}</span></div></li> })}</ul>;
 }

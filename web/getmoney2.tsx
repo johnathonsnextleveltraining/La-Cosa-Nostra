@@ -144,7 +144,7 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
         <img src={face(n)} alt="" onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = n === BOSS ? BOSSPIC : pic(n) }} />
         <b>{n === BOSS ? 'Boss' : SHORT[n]}</b><span className={'gmx-net ' + (t.net > 0 ? 'up' : t.net < 0 ? 'down' : '')}><strong>{rc(t)}</strong>{money(t.net)}</span>
         {live && <small>{t.up || t.down ? <>{t.up}▲ {t.down}▼ live</> : t.left ? t.left + ' to go' : 'done'}&nbsp;</small>}</button> })}</div>;
-  const flags = useFlagBook(live ? view : whole ? view : '', data.revision);
+  const flags = useFlagBook(live || whole ? view : today, data.revision) /* a past day with the board shut shows no flags, so the KEY gets today's records */;
   return <FlagCtx.Provider value={flags}><section className="slips gmx">
     <div className="gmx-head"><div><h2>Get Money</h2><p>{live ? 'Scores and badges update every 2 minutes.' : week ? 'The last 7 days.' : dl(view) + '.'} <GmKey /></p></div>
       <div className="slp-recs"><div><span>{live ? 'Your night' : week ? 'Last 7 days' : 'Your day'}</span><strong>{rc(me)}</strong><b><em className={tone(me.net)}>{money(me.net)}</em></b></div>
