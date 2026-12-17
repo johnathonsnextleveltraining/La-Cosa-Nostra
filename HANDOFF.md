@@ -641,4 +641,11 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 ## 12/16 ~9 PM — King of the Jungle mockup (branch `jungle-slips`, NOT live)
 - `web/jungle2.tsx` + `web/preview-jg.tsx`. Orange = bet the Predator, violet = fade the Prey, black = pass. Bet team always left. Records never lumped.
 - To go live it needs a read-only `jungle_record` op (all-time + last 14 by sport): the live page's "ALL TIME" only adds up the last 8 days the `predprey` op returns.
-- BUG FOUND: `hova:espn:2026-12-16` had a line for only 27 of 67 games and nothing refills it, so `pp_regrade` left 9 of 11 games "waiting on the line". The crew's own cards had lines for two that qualify (UT Martin +8.5, Ohio -4.5). Fix idea: fall back to the crew's logged pregame spread. Waiting on Boss.
+- The missing lines it turned up are fixed, see the wiped-lines note.
+- Passes are filled out like the plays (Boss 8:56 PM) but never count in the record.
+## 12/16 ~8:55 PM — Wiped pregame lines: FIXED 8:56 PM (Boss said yes)
+- Boss: "We got the lines at 6 in the morning, and we got them at 10." He was right. Something re-ran `lcn.build_espn_snapshot('2026-12-16')` around 6:30 PM while 35 games were live. ESPN drops odds at tip, so it overwrote `hova:espn:2026-12-16` with blanks (67 games, 27 lines left). `pp_regrade` then flipped King of the Jungle plays to "waiting on the line".
+- Live now (migration `espn_snapshot_keep_pregame_lines`): `build_espn_snapshot` is safe to re-run any time, games going or not.
+- Fix (tested and rolled back on 12/15: old code 39 lines -> 0, new code 39 -> 39): merge with the saved snapshot so a started game keeps its last pregame line and a blank never replaces a line.
+- 12/16 8:58 PM (Boss: "everybody's record has to count"): refilled the 7 wiped King of the Jungle lines (UT Martin/Ohio = crew's logged morning number, the other 5 = DraftKings pregame close from ESPN) and ran `pp_regrade`. Plays: UT Martin +8.5 L, Old Dominion +2.5 L, Ohio -4.5 W. The other wiped non-jungle lines are still blank.
+- King of the Jungle page now settles tonight's finals off ESPN right away, same as Get Money.

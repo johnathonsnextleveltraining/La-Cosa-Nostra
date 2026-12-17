@@ -9,7 +9,8 @@ import { useLiveData, findGame, evalPick, pickMargin, type Game } from './live.t
 import { rowsFor, recOf, coverBy, covered, betResult, lineFor, tip, usd, md, WIN, RISK, type G, type Mode, type PP } from './predprey.tsx';
 import { SPORT_EMOJI } from './sportemoji.ts';
 import { Box } from './getmoney2.tsx';
-import { Team, minus, num } from './slips.tsx';
+import { useFinals, withLive } from './livefinals.ts';
+import { Scoreboard, Team, minus, num } from './slips.tsx';
 
 const SPORTS = ['CBB', 'NBA', 'CFB', 'NFL'];
 const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
@@ -29,19 +30,20 @@ function Side({ name, sport, date, pp, role, bet }: { name: string; sport: strin
   </div>;
 }
 
-function Hunt({ g, mode, date, game, lines, finals, warn }: { g: G; mode: Mode; date: string; game: Game | null; lines: any; finals: any; warn: string }) {
+function Hunt({ g, mode, date, game, lines, finals, warn, pass }: { pass?: boolean; g: G; mode: Mode; date: string; game: Game | null; lines: any; finals: any; warn: string }) {
   useBadgeMap();
   const side = (g.side || 'away') as 'away' | 'home', opp = side === 'away' ? 'home' : 'away', team = g[side], foe = g[opp];
   const f = finals[g.sport + ':' + g.eid], bl = g.bet_line != null ? (Number(g.bet_line) > 0 ? '+' : '') + g.bet_line : '', ln = (f?.home_spread != null ? lineFor(g, side, {}, finals) : bl) || lineFor(g, side, lines, finals);
   const p = { pick: team + (ln && ln !== 'PK' ? ' ' + ln : ln === 'PK' ? ' +0' : ''), market: 'Spread' };
   const s = ln ? evalPick(p.pick, 'Spread', game) : '', role = (w: 'away' | 'home') => String(g[(w + '_pp') as 'away_pp' | 'home_pp']?.tag || '');
-  return <article className={'slp ' + (mode === 'pred' ? 'pred' : 'prey')}>
+  return <article className={'slp ' + (pass ? 'dark' : mode === 'pred' ? 'pred' : 'prey')}>
     <div className="slp-top"><div><div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[g.sport] || '🏀'}</span><span className={'slp-tag ' + g.sport}>{g.sport}</span><b>{tip(g.start)}</b></div>
-      <p className="jg-call">{mode === 'pred' ? 'Bet the Predator' : 'Fade the Prey'}</p></div>
-      <div className="slp-line"><span className="slp-num">{minus(ln) || '–'}</span><span>{ln ? '−110' : 'No line yet'}</span></div></div>
-    <Box p={p} g={game} s={s} team={team} cash={s === 'W' ? usd(WIN) : s === 'L' ? usd(-RISK) : ''} />
+      <p className="jg-call">{pass ? (mode === 'pred' ? 'Passed on the Predator' : 'Passed on the Prey') : mode === 'pred' ? 'Bet the Predator' : 'Fade the Prey'}</p></div>
+      <div className="slp-line"><span className="slp-num">{minus(ln) || '–'}</span><span>{ln ? '−110' : 'No line'}</span></div></div>
+    <Box p={p} g={game} s={s} team={team} cash={pass ? 'No bet' : s === 'W' ? usd(WIN) : s === 'L' ? usd(-RISK) : ''} />
+    {!ln && game && game.state !== 'pre' && <div className="slp-res p"><span>No line, no bet</span><Scoreboard g={game} team={team} /></div>}
     <div className="jg-vs"><Side name={team} sport={g.sport} date={date} pp={g[(side + '_pp') as 'away_pp']} role={role(side)} bet /><strong>VS</strong><Side name={foe} sport={g.sport} date={date} pp={g[(opp + '_pp') as 'away_pp']} role={role(opp)} /></div>
-    {g.rule_1215 && <p className="jg-why">{g.rule_1215}.</p>}
+    {g.rule_1215 && <p className="jg-why">{pass ? (g.rule_1215 === 'waiting on the line' ? 'The books never put a line on this one.' : g.rule_1215.startsWith('home side') ? (mode === 'pred' ? 'The Predator is at home. You only bet them on the road.' : 'The Prey is on the road. You only fade them at home.') : g.rule_1215 + '.') : g.rule_1215 + '.'}</p>}
     {warn && <p className="slp-warn">⚠️ {warn}</p>}
   </article>;
 }
@@ -50,7 +52,9 @@ export default function Jungle2({ sport, setSport, revision }: { sport: string; 
   const [res, setRes] = useState<any>(null), [hist, setHist] = useState<any[] | null>(null), [sel, setSel] = useState(''), [err, setErr] = useState('');
   const other = useConflicts(revision);
   useEffect(() => { let on = true; api('predprey').then(r => on && setRes(r)).catch(e => on && setErr(String(e?.message || e))); api('jungle_record').then(r => on && Array.isArray(r) && setHist(r)).catch(() => { }); return () => { on = false } }, [revision]);
-  const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.recent || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
+  const beat = useFinals();
+  const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.recent || []) o[f.sport + ':' + f.eid] = f;
+    return withLive(o, (res?.days || []).slice(0, 2), g => { const v = res?.lines?.[g.sport + ':' + g.eid]?.hsl ?? (g.bet_line == null ? null : g.side === 'home' ? g.bet_line : -g.bet_line); return v == null || v === '' ? null : Number(v) }) }, [res, beat]);
   const days: { date: string; games: G[] }[] = res?.days || [], today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const day = days.find(d => d.date === sel) || days[0], date = day?.date || today, live = date === today;
   const { games } = useLiveData(date, live ? 120000 : 3600000);
@@ -62,6 +66,7 @@ export default function Jungle2({ sport, setSport, revision }: { sport: string; 
   const plays = { pred: rowsFor(g0, 'pred', 'All', date).filter(r => r.play).map(r => r.g), prey: rowsFor(g0, 'prey', 'All', date).filter(r => r.play).map(r => r.g) };
   plays.prey = plays.prey.filter(g => !plays.pred.includes(g));
   const on = new Set([...plays.pred, ...plays.prey]), pass = g0.filter(g => !on.has(g)).sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  const skip: R3 = { w: 0, l: 0, p: 0 }; for (const g of pass) { const c = covered(g, g.side || 'away', finals); if (c === 'W') skip.w++; else if (c === 'L') skip.l++; else if (c === 'P') skip.p++ }
   const dayRec = (d: { date: string; games: G[] }, m: Mode) => { const r = recOf(d.games || [], [m], sport, finals, d.date); if (d.date === today) for (const g of rowsFor(d.games || [], m, sport, d.date).filter(x => x.play).map(x => x.g)) { if (betResult(covered(g, g.side!, finals), 'pred')) continue; const s = evalPick(g[g.side!] + ' ' + (Number(g.bet_line) > 0 ? '+' : '') + g.bet_line, 'Spread', gameOf(g)); if (s === 'W') { r.w++; r.pend-- } else if (s === 'L') { r.l++; r.pend-- } } return r };
   const warn = (g: G) => { const xs = other(date, g.sport, g.eid, g[g.side || 'away'], 'King of the Jungle'); return xs.length ? xs.map(x => x.list + ' is on ' + shortTeam(x.team)).join(', ') + ': the other side' : '' };
   const H = (m: Mode, sp: string) => (hist || []).find(x => x.md === m && x.sp === sp);
@@ -77,9 +82,10 @@ export default function Jungle2({ sport, setSport, revision }: { sport: string; 
     <div className="gmx-tabs" role="group" aria-label="Choose sport">{['All', ...SPORTS].map(s => <button key={s} type="button" aria-pressed={sport === s} onClick={() => setSport(s)}>{s === 'All' ? 'All sports' : SPORT_EMOJI[s] + ' ' + s}</button>)}</div>
     <Grid m="pred" title="Predators on the hunt" note="Best teams against the spread. Bet them on the road, only when they’re getting points." empty={'No Predators to bet ' + when + '.'} />
     <Grid m="prey" title="Prey on the menu" note="Worst teams against the spread. Fade them at home, only when they’re favored or getting 6.5 or less." empty={'No Prey to fade ' + when + '.'} />
-    {pass.length > 0 && <><h2 className="gmx-h">Let them walk <span>{pass.length} {pass.length === 1 ? 'pass' : 'passes'}</span></h2>
-      <div className="slp-grid">{pass.map(g => { const t = (w: 'away' | 'home') => { const pp = g[(w + '_pp') as 'away_pp'], tag = pp?.tag; return <div className="jg-pt"><span><Team name={g[w]} sport={g.sport} date={date} /></span>{tag && <span className={'jg-role ' + tag.toLowerCase()}>{tag}, {minus(pp?.ats || '')}</span>}</div> };
-        return <article key={g.sport + g.eid} className="slp dark"><div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[g.sport]}</span><span className={'slp-tag ' + g.sport}>{g.sport}</span><b>{tip(g.start)}</b></div>{t('away')}{t('home')}{g.rule_1215 && <p className="jg-why">{g.rule_1215 === 'waiting on the line' ? 'No line came in, so no bet.' : g.rule_1215.replace('home side / road Prey: pass', 'Wrong side of the rule: Predator at home or Prey on the road.')}</p>}</article> })}</div></>}
+    {/* Boss 12/16 8:56 PM: "I want the shit filled out the same way the other shit is filled out." Passes are full slips, they just never count. */}
+    {pass.length > 0 && <><h2 className="gmx-h">The passes <span>{pass.length} {pass.length === 1 ? 'game' : 'games'}</span></h2>
+      <p className="jg-note">A Predator or a Prey is playing, but the spot doesn’t fit your rule, so it doesn’t count.{n(skip) ? ' If you’d bet them anyway: ' + rc(skip) + ', ' + usd(net(skip)) + '.' : ''}</p>
+      <div className="slp-grid">{pass.map(g => <Hunt key={g.sport + g.eid} pass g={g} mode={[g.away_pp?.tag, g.home_pp?.tag].includes('Predator') ? 'pred' : 'prey'} date={date} game={gameOf(g)} lines={res.lines || {}} finals={finals} warn="" />)}</div></>}
     <h2 className="gmx-h">Who eats where</h2>
     <table className="jg-table"><thead><tr><th rowSpan={2}>Sport</th><th colSpan={2}>Predators</th><th colSpan={2}>Prey</th></tr><tr><th>Since Nov 30</th><th>Last 14 days</th><th>Since Nov 30</th><th>Last 14 days</th></tr></thead>
       <tbody>{SPORTS.map(s => <tr key={s}><th>{SPORT_EMOJI[s]} {s}</th>{(['pred', 'prey'] as Mode[]).flatMap(m => { const h = H(m, s); return [[h?.w, h?.l, h?.p], [h?.w14, h?.l14, h?.p14]].map(([w, l, p], i) => { const r = { w: w || 0, l: l || 0, p: p || 0 }; return <td key={m + i}>{n(r) ? <><b>{rc(r)}</b><em className={tone(Math.round(net(r) / 100))}>{Math.round(net(r) / 100) ? usd(net(r)) : 'Even'}</em></> : '–'}</td> }) })}</tr>)}</tbody></table>
