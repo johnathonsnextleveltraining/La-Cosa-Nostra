@@ -38,6 +38,14 @@ export function Team({ name, sport, date, skip, fadeOnly }: { name: string; spor
 
 export const Lock = () => <svg className="slp-lock" role="img" aria-label="locked it" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#12161c" /><path d="M7 9V7.2a3 3 0 0 1 6 0V9" fill="none" stroke="#e3b55c" strokeWidth="1.7" /><rect x="5.6" y="9" width="8.8" height="6.2" rx="1" fill="#e3b55c" /></svg>;
 
+/** Boss 12/16 8:24 PM: "make it look like a scoreboard" (scores ran together as one line of text). Team you bet is on the left. */
+export function Scoreboard({ g, team }: { g: Game; team?: string }) {
+  const a = [g.awayAbbr, g.as, g.away], h = [g.homeAbbr, g.hs, g.home], flip = !!team && sameTeam(String(g.home), team);
+  return <div className="slp-sb" role="img" aria-label={g.awayAbbr + ' ' + g.as + ', ' + g.homeAbbr + ' ' + g.hs + ', ' + (g.state === 'post' ? 'final' : g.detail)}>
+    {(flip ? [h, a] : [a, h]).map(([n, s], i) => <div key={i} className="slp-sbt"><span>{n}</span><strong>{s}</strong></div>)}
+    <div className="slp-sbc">{g.state === 'post' ? 'Final' : g.detail}</div></div>;
+}
+
 function Slip({ x, date, g, ex, crew, skip, children }: { x: any; date: string; g: Game | null; ex: any; crew: CrewRow[]; skip: string; children?: any }) {
   const pick = String(x.pick || ''), mk = marketOf(pick), ou = ouOf(pick), team = teamOf(pick), mu = String(x.matchup || '');
   const ends = mu.split(/\s+at\s+/), road = !!team && ends.length === 2 && sameTeam(team, ends[0]), opp = team && ends.length === 2 ? (road ? ends[1] : ends[0]) : '';
@@ -85,8 +93,8 @@ function Slip({ x, date, g, ex, crew, skip, children }: { x: any; date: string; 
       </div>
       <div className="slp-line"><span className="slp-num">{minus(line)}</span><span>{x.odds == null ? '' : Number(x.odds) > 0 ? '+' + Number(x.odds) : minus(x.odds)}</span></div>
     </div>
-    {res ? <div className={'slp-res ' + (res === 'W' ? 'w' : res === 'L' ? 'l' : 'p')}><span>{res === 'W' ? '✓' : res === 'L' ? '✕' : '∞'}</span><span>{/^push$/i.test(res) ? 'Push' : (res === 'W' ? 'Won' : 'Lost') + (m == null ? '' : ' by ' + num(m))}{final && <small>Final {final}</small>}</span><span>{money(Number(x.net_cents) || 0)}</span></div>
-      : live ? <div className={'slp-res live ' + (m != null && m > 0 ? 'up' : m != null && m < 0 ? 'down' : '')}><span>{score}<small>{g!.detail}</small></span>{/* Boss 12/16 7:41 PM: arrows, no words. Forest green box + up = covering, burgundy box + down = not, arrow and text white */ m != null && <span className="slp-arrow" aria-label={m === 0 ? 'Dead even' : (m > 0 ? 'Covering by ' : 'Not covering by ') + num(m)}>{m !== 0 && <svg aria-hidden="true" viewBox="0 0 20 22"><path d={m > 0 ? 'M10 1 19 11h-5.5v10h-7V11H1z' : 'M10 21 1 11h5.5V1h7v10H19z'} fill="currentColor" /></svg>}{num(m)}</span>}</div> : null}
+    {res ? <div className={'slp-res ' + (res === 'W' ? 'w' : res === 'L' ? 'l' : 'p')}><span>{res === 'W' ? '✓' : res === 'L' ? '✕' : '∞'}</span><span>{/^push$/i.test(res) ? 'Push' : (res === 'W' ? 'Won' : 'Lost') + (m == null ? '' : ' by ' + num(m))}{final && !score && <small>Final {final}</small>}</span><span>{money(Number(x.net_cents) || 0)}</span>{score && <Scoreboard g={g!} team={team} />}</div>
+      : live ? <div className={'slp-res live ' + (m != null && m > 0 ? 'up' : m != null && m < 0 ? 'down' : '')}><Scoreboard g={g!} team={team} />{/* Boss 12/16 7:41 PM: arrows, no words. Forest green box + up = covering, burgundy box + down = not, arrow and text white */ m != null && <span className="slp-arrow" aria-label={m === 0 ? 'Dead even' : (m > 0 ? 'Covering by ' : 'Not covering by ') + num(m)}>{m !== 0 && <svg aria-hidden="true" viewBox="0 0 20 22"><path d={m > 0 ? 'M10 1 19 11h-5.5v10h-7V11H1z' : 'M10 21 1 11h5.5V1h7v10H19z'} fill="currentColor" /></svg>}{num(m)}</span>}</div> : null}
     {faces.length > 0 && <div className="slp-crew">{faces.map(f => <span key={f.f}><img src={'art/face-' + f.f + '.webp?v=2'} alt={f.label} title={f.label + (f.lock ? ' (lock)' : '')} />{f.lock && <Lock />}</span>)}</div>}
     {tm && <><div className="slp-money"><span>Tommy’s {tm.mkt === 'ML' && mk !== 'ML' ? 'moneyline ' : ''}money {tm.pct}%</span>{tix != null && <span>Tickets {tix}%</span>}</div>
       <div className="slp-bar"><i style={{ width: tm.pct + '%' }} />{tix != null && <u style={{ left: Math.min(99, tix) + '%' }} />}</div></>}

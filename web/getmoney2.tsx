@@ -8,7 +8,7 @@ import { SPORT_EMOJI } from './sportemoji.ts';
 import { useBadgeMap, badgesFor, badgesReady } from './badges.ts';
 import { useLiveData, findGame, evalPick, evalH1, pickMargin, type Game } from './live.tsx';
 import { teamOf, ouOf } from './shortlist.tsx';
-import { CREW, Team, Lock, minus, num } from './slips.tsx';
+import { CREW, Team, Lock, Scoreboard, minus, num } from './slips.tsx';
 import { AnalystSheet, DenCrown, BOSSPIC, SHORT, pic, money, winOf, riskOf, oddsText, timeText, legsOf, yard, themed, ORANGE, isTue, gmDays, gmSpan } from './getmoney.tsx';
 import GmKey from './gmkey.tsx';
 
@@ -19,14 +19,14 @@ const FACE: Record<string, string> = Object.fromEntries(CREW.map(([a, , f]) => [
 const lineOf = (p: any) => /^(.* )?ML\b/i.test(p.pick) || p.market === 'ML' ? 'ML' : (String(p.pick).replace(/\s*\(.*\)$/, '').match(/([+-]?\d+(?:\.\d+)?)\s*$/) || [])[1] || '';
 
 /** Arrow box (live) or check / X box (final) for one pick. */
-function Box({ p, g, s, cash, small }: { p: any; g: Game | null; s: string; cash?: string; small?: any }) {
+function Box({ p, g, s, cash, team }: { p: any; g: Game | null; s: string; cash?: string; team?: string }) {
   const half = /^[12]H /.test(p.market), m = half ? null : pickMargin(p.pick, p.market, g), fin = ['W', 'L', 'Push'].includes(s);
   const cls = fin ? (s === 'W' ? 'w' : s === 'L' ? 'l' : 'p') : 'live ' + (s === 'up' ? 'up' : s === 'down' ? 'down' : '');
   const score = g && g.state !== 'pre' ? g.awayAbbr + ' ' + g.as + ', ' + g.homeAbbr + ' ' + g.hs : '';
   if (!fin && g?.state !== 'in') return null;
   return <div className={'slp-res ' + cls}>
-    {fin ? <><span>{s === 'W' ? '✓' : s === 'L' ? '✕' : '∞'}</span><span>{s === 'Push' ? 'Push' : (s === 'W' ? 'Won' : 'Lost') + (m == null ? '' : ' by ' + num(m))}{score && <small>Final {score}</small>}</span>{cash && <span>{cash}</span>}</>
-      : <><span>{score}<small>{g!.detail}{small}</small></span><span className="slp-arrow">{(s === 'up' || s === 'down') && <svg aria-hidden="true" viewBox="0 0 20 22"><path d={s === 'up' ? 'M10 1 19 11h-5.5v10h-7V11H1z' : 'M10 21 1 11h5.5V1h7v10H19z'} fill="currentColor" /></svg>}{m != null ? num(m) : ''}</span></>}
+    {fin ? <><span>{s === 'W' ? '✓' : s === 'L' ? '✕' : '∞'}</span><span>{s === 'Push' ? 'Push' : (s === 'W' ? 'Won' : 'Lost') + (m == null ? '' : ' by ' + num(m))}</span>{cash && <span>{cash}</span>}{score && <Scoreboard g={g!} team={team} />}</>
+      : <><Scoreboard g={g!} team={team} /><span className="slp-arrow">{(s === 'up' || s === 'down') && <svg aria-hidden="true" viewBox="0 0 20 22"><path d={s === 'up' ? 'M10 1 19 11h-5.5v10h-7V11H1z' : 'M10 21 1 11h5.5V1h7v10H19z'} fill="currentColor" /></svg>}{m != null ? num(m) : ''}</span></>}
   </div>;
 }
 
@@ -70,7 +70,7 @@ function Mine({ r, rows, date, locks }: { r: Row; rows: Row[]; date: string; loc
       <p className="slp-team" role="heading" aria-level={3}><Team name={ou ? (ou === 'over' ? 'Over' : 'Under') : team} sport={p.sport} date={date} /></p>
       <div className="slp-game">{opp ? <>{road ? 'at ' : 'vs '}<Team name={opp} sport={p.sport} date={date} fadeOnly /></> : p.matchup}{half ? ', ' + (half === '1H' ? 'first' : 'second') + ' half' : ''}</div></div>
       <div className="slp-line"><span className="slp-num">{minus(line)}</span><span>{minus(oddsText(p.odds))}</span></div></div>
-    <Box p={p} g={g} s={s} cash={money(p.net ?? (s === 'W' ? winOf(p) : s === 'L' ? -riskOf(p) : 0))} />
+    <Box p={p} g={g} s={s} team={team} cash={money(p.net ?? (s === 'W' ? winOf(p) : s === 'L' ? -riskOf(p) : 0))} />
     <Versus others={others} ends={ends} flip={!ou && !road} totalFirst={!!ou} under={ou === 'under'} line={minus(line)} isLock={x => locks.has([date, x.p.matchup, x.p.market, x.p.pick, x.p.analyst].join('|'))} />
     <div className="slp-mine"><Crown />{p.leg ? 'Part of a ' + p.leg + '-leg ticket' : money(riskOf(p)).slice(1) + ' to win ' + money(winOf(p)).slice(1)}</div>
   </article>;
@@ -80,7 +80,7 @@ const Crown = () => <svg aria-hidden="true" viewBox="0 0 24 18" width="30"><path
 /** Any other game on the board. */
 function GameSlip({ x, date, locks }: { locks: Set<string>; x: { sport: string; matchup: string; g: Game | null; rows: Row[] }; date: string }) {
   useBadgeMap(); const g = x.g, ends = x.matchup.split(/\s+at\s+/), on = g && g.state !== 'pre';
-  const T = (name: string, pts: number, win: boolean) => <div className={'gmx-t' + (on && !win ? ' off' : '')}>{/* Boss 12/16 8:22 PM: score sits LEFT of the team name */on && <strong>{pts}</strong>}<span><Team name={name} sport={x.sport} date={date} /></span></div>;
+  const T = (name: string, pts: number, win: boolean) => <div className={'gmx-t' + (on && !win ? ' off' : '')}><span><Team name={name} sport={x.sport} date={date} /></span>{on && <strong>{pts}</strong>}</div>;
   return <article className={'slp' + paperOf(date, x.sport, ends)}>
     <div className="gmx-gh"><When sport={x.sport} g={on ? null : g} />{g?.state === 'in' ? <b className="gmx-live">{g.detail}</b> : g?.state === 'post' ? <b>Final</b> : null}</div>
     {T(ends[0], g?.as || 0, !on || g!.as >= g!.hs)}{T(ends[1] || '', g?.hs || 0, !on || g!.hs >= g!.as)}

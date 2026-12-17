@@ -630,4 +630,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 
 - 12/16 8:20 PM: `art/face-hova.webp` recut from `mafia7-hova.webp` (top 412x412) so the whole head shows; face images carry `?v=2`.
 
-- 12/16 8:22 PM: Get Money board shows the score to the LEFT of each team name.
+- 12/16 8:24 PM: live/final banner on the slips (Short List, Stacking Chips, Get Money) is a scoreboard: two dark panels, gold numbers, the team he bet on the left. (Score-left-of-name on the board was tried at 8:22 and undone, he said forget it.)
