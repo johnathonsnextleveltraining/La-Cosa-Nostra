@@ -55,7 +55,7 @@ function Plate({ g, mode, date, game, line, stat, picks, warn }: { g: G; mode: M
 
 // Boss 12/16 9:26 PM: the drawn doors looked like "an upside down notepad". These are filmed: a 3D stove and a 3D freezer (art-source/kitchen-3d), 20 frames each, shut to open.
 const LAST = 19, reel: Partial<Record<Mode, Promise<HTMLImageElement[]>>> = {};
-const pic = (m: Mode, f: string) => 'art/k3-' + m + '-' + f + '.webp?v=1';
+const pic = (m: Mode, f: string) => 'art/k3-' + m + '-' + f + '.webp?v=2';
 const load = (src: string) => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => i) };
 const film = (m: Mode) => reel[m] ||= Promise.all([load(pic(m, 'shut')), ...Array.from({ length: LAST - 1 }, (_, i) => load(pic(m, String(i + 1).padStart(2, '0')))), load(pic(m, 'open'))]);
 function Film({ mode, open, onSettled }: { mode: Mode; open: boolean; onSettled: (open: boolean) => void }) {
@@ -98,7 +98,7 @@ export default function Kitchen2({ revision }: { revision?: number }) {
   const warn = (g: G) => { if (!g.side) return ''; const xs = clash(date, g.sport, g.eid, g[g.side], 'Cooking in the Kitchen'); return xs.length ? xs.map(x => x.list + ' is on ' + shortTeam(x.team)).join(', ') + ': the other side' : '' };
   const when = date === today ? 'tonight' : 'that day', nm = (m: Mode) => m === 'oven' ? 'The Oven' : 'The Freezer', tr = recOn([day], mode);
   const Corner = ({ m }: { m: Mode }) => { const a = recOn(days, m), b = recOn([day], m), on = open && mode === m, c = nba(day).filter(g => inMode(g, m)).length;
-    return <button type="button" className={'jg-corner kt2-corner ' + m} aria-expanded={on} aria-controls="kitchen-door" onClick={() => show(m)}><img src={'art/kitchen-' + m + '.webp?v=1'} alt={m === 'oven' ? 'Johnny Biz working the stove' : 'Uncle Paulie laid up on top of the freezer'} /><span className="kt2-in"><strong className="kt2-nm">{nm(m)}</strong>
+    return <button type="button" className={'jg-corner kt2-corner ' + m} aria-expanded={on} aria-controls="kitchen-door" onClick={() => show(m)}><img src={'art/kitchen-' + m + '.webp?v=2'} alt={m === 'oven' ? 'Johnny Biz working the stove' : 'Uncle Paulie laid up on top of the freezer'} /><span className="kt2-in"><strong className="kt2-nm">{nm(m)}</strong>
       <span className="jg-recs"><span><span>Since December 14</span><strong>{n(a) ? rc(a) : 'No plays'}</strong>{n(a) ? <b><em className={tone(net(a))}>{usd(net(a))}</em> at {Math.round(100 * a.w / n(a))}%</b> : null}</span>
         <span><span>{date === today ? 'Tonight' : md(date)}</span><strong>{n(b) ? rc(b) : c ? c + (c === 1 ? ' game' : ' games') : 'Empty'}</strong>{n(b) ? <b><em className={tone(net(b))}>{usd(net(b))}</em></b> : null}</span></span>
       <span className="kt2-go">{on ? 'Shut it' : 'Open it'}</span></span></button> };
