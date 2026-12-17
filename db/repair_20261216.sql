@@ -1,0 +1,10 @@
+create temp table was on commit drop as select id from lcn.picks where slate_date='2026-12-16' and raw->>'voided_at' like '2026-12-17T08:00:00%' and result='Void' and status='Void (no grade)';
+update lcn.locks set result=null, net_cents=null where slate_date='2026-12-16' and result='Void' and pick_id in (select id from was);
+update lcn.picks set result=null, status=null, net_cents=null, raw=raw-'void_why'-'voided_at' where id in (select id from was);
+select lcn.load_ats_day(s,'2026-12-16') from unnest(array['CBB','NBA','CFB','NFL']) s;
+select lcn.attach_ats_lines();
+select lcn.load_h1_day(s,'2026-12-16') from unnest(array['CBB','NBA']) s;
+update lcn.settings s set value=jsonb_set(s.value,'{games}',(select jsonb_agg(case when x ? 'orig_side' and x->>'void' like 'no action%' then (x-'orig_side'-'void')||jsonb_build_object('side',x->>'orig_side') else x end order by o) from jsonb_array_elements(s.value->'games') with ordinality t(x,o))) where s.key='kitchen:2026-12-16';
+select lcn.grade_slate('2026-12-16');
+select lcn.grade_lists('2026-12-16');
+delete from lcn.alerts where kind='final' and slate_date='2026-12-16' and created_at=now();

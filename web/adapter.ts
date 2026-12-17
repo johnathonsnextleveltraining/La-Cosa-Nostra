@@ -116,8 +116,12 @@ const MK: Record<string, string> = { Spread: 'Spread', Total: 'Total', ML: 'ML' 
 function net(risk: number | null, odds: number | null, r: string) { try { return risk && odds ? settlement(Math.round(risk), Math.round(odds), r) : null } catch { return null } }
 async function provisional(picks: any[], locks: any[]) {
   const from = offset(today(), -1);
-  const open = picks.filter(p => !p.result && p.date >= from && MK[p.market]);
-  const openLocks = locks.filter(l => !l.result && String(l.date || '') >= from);
+  // Boss 12/17 2:21 AM: Get Money lost last night's stats after midnight. The 2 AM cleanup had stamped real picks "Void (no grade)" while the
+  // grader was down. A nightly void is not a real void: if ESPN has the final, it gets graded here. (A pass or a true void keeps its own status.)
+  const ghost = (p: any) => p.result === 'Void' && p.status === 'Void (no grade)' && p.date >= from;
+  const ghosts = new Set(picks.filter(ghost).map(p => p.id)), shut = (l: any) => l.result && !(l.result === 'Void' && ghosts.has(l.pickId));
+  const open = picks.filter(p => (!p.result || ghost(p)) && p.date >= from && MK[p.market]);
+  const openLocks = locks.filter(l => !shut(l) && String(l.date || '') >= from);
   const dates = [...new Set([...open.map(p => p.date), ...openLocks.map(l => l.date)])];
   if (!dates.length) return { picks, locks };
   const byDate: Record<string, any> = {}; await Promise.all(dates.map(async d => { byDate[d] = await finals(d) }));
@@ -125,10 +129,10 @@ async function provisional(picks: any[], locks: any[]) {
   for (const p of open) {
     const r = evalPick(p.pick, p.market, findGame(byDate[p.date], p.sport, p.matchup)); if (!['W', 'L', 'Push'].includes(r)) continue;
     const risk = p.risk ?? (p.analyst !== 'Johnny Biz' ? 20000 : null);
-    done.set(p.id, { ...p, result: r, net: net(risk, p.odds, r) ?? (r === 'L' && risk ? -risk : r === 'Push' ? 0 : null), unofficial: true });
+    done.set(p.id, { ...p, result: r, status: ghost(p) ? 'Final' : p.status, net: (r === 'W' ? p.toWin : null) ?? net(risk, p.odds, r) ?? (r === 'L' && risk ? -risk : r === 'Push' ? 0 : null), unofficial: true });
   }
   const outLocks = locks.map(l => {
-    if (l.result || String(l.date || '') < from) return l;
+    if (shut(l) || String(l.date || '') < from) return l;
     const t = lockTerms(l); const r = evalPick(t.pick, t.market, findGame(byDate[l.date] || {}, t.sport, t.matchup)); if (!['W', 'L', 'Push'].includes(r)) return l;
     const risk = Number(l.risk ?? l.frozen?.risk ?? 20000), odds = Number(l.frozen?.odds ?? (String(l.card).split('\n')[0].match(/([+-]\d{3,})\s*$/) || [])[1]);
     return { ...l, result: r, net: net(risk, isNaN(odds) ? null : odds, r) ?? (r === 'L' ? -risk : 0), unofficial: true };
@@ -377,7 +381,7 @@ async function route(input: any, init: any, url: string): Promise<Response> {
     // Boss 11/26: one day's picks for the Get Money analyst sheet (last night view)
     // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (tier = $ risk: 300 lock / 200 high / 100 coin)
     if (u.pathname === '/api/comp-picks') { /* Boss 12/14 5:33 PM: too slow -> no whole-book reload, the server sends just this analyst's tier rows */ const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const rows: any[] = (await api('comp_tier_rows', { who, tier, from: a, to: b === '9999' ? null : b })) || []; return json(rows.map(toPick).map(({ raw, ...p }: any) => p)) }
-    if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; return json((cache!.picks as any[]).filter(p => p.date === d).map(({ raw, ...p }: any) => p)) }
+    if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; const { picks: day } = await provisional((cache!.picks as any[]).filter(p => p.date === d), []).catch(() => ({ picks: (cache!.picks as any[]).filter(p => p.date === d) })); return json(day.map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/badges-test') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const q = Object.fromEntries(u.searchParams); return json(await badgesAll({ minN: q.minN ? +q.minN : undefined, bagRate: q.rate ? +q.rate : undefined, bagRoi: q.roi ? +q.roi : undefined, noML: q.noml !== '0', win: q.win ? +q.win : undefined, mode: q.mode, copN: q.copN ? +q.copN : undefined, copRate: q.copRate ? +q.copRate : undefined, cut: q.cut ? q.cut !== '0' : undefined } as any)) }
     if (u.pathname === '/api/badges-all') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) { const k0: any = badgeMemo ? null : await kvGet(BADGE_KV); if (k0 && k0.rev === rev && k0.day === today()) { badgeMemo = { rev, at: Date.now(), v: k0.v }; return json(k0.v) } await loadAll(rev) } if (!badgeMemo) { const k: any = await kvGet(BADGE_KV); if (k && k.rev === rev && k.day === today()) badgeMemo = { rev, at: Date.now(), v: k.v } } if (!badgeMemo || badgeMemo.rev !== rev || Date.now() - badgeMemo.at > 30 * 60e3) { badgeMemo = { rev, at: Date.now(), v: await (badgeRun && badgeRun.rev === rev ? badgeRun.p : (badgeRun = { rev, p: badgesAll().finally(() => setTimeout(() => { badgeRun = null }, 0)) }).p) }; kvSet(BADGE_KV, { rev, day: today(), v: badgeMemo.v }) } return json(badgeMemo.v) }
     // Boss 12/10: the app was waiting ~8s on the badge math every open. Serve the last saved badges instantly; badges.ts refreshes in the background.
