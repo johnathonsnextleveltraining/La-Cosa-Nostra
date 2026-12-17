@@ -631,3 +631,5 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/16 8:20 PM: `art/face-hova.webp` recut from `mafia7-hova.webp` (top 412x412) so the whole head shows; face images carry `?v=2`.
 
 - 12/16 8:24 PM: live/final banner on the slips (Short List, Stacking Chips, Get Money) is a scoreboard: two dark panels, gold numbers, the team he bet on the left. (Score-left-of-name on the board was tried at 8:22 and undone, he said forget it.)
+
+- 12/16 8:29 PM: scoreboard boxes bigger and show real names (`boardName()` in web/live.tsx): pro nickname, college school, long directions shortened (W. Kentucky).
