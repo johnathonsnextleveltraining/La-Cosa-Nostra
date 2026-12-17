@@ -1,6 +1,6 @@
 // Green flag / red flag on every bet in Get Money (Boss 12/17 6:29 AM). The math is flagBook in ndlbook.ts.
 import { createContext, useContext, useEffect, useState } from 'react';
-import { flagKey, type FlagBook, type Rec } from './ndlbook.ts';
+import { flagKey, type Flag, type FlagBook, type Rec } from './ndlbook.ts';
 import { useFinals } from './livefinals.ts';
 
 const NAME: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Paulie', 'Big Tony': 'Big Tony' };
@@ -10,13 +10,19 @@ export function useFlagBook(date: string, revision: any): FlagBook | null {
   useEffect(() => { if (!/^\d{4}-/.test(date)) return; let on = true; fetch('/api/flags?date=' + date).then(r => r.json()).then(v => on && v?.flags && set({ d: date, v })).catch(() => { }); return () => { on = false } }, [date, revision, beat]);
   return b && b.d === date ? b.v : null;
 }
-export const FlagIcon = ({ good }: { good: boolean }) => <svg className="fl-ic" aria-hidden="true" viewBox="0 0 24 28"><path d="M3 1h2.6v26H3z" fill="currentColor" /><path d="M5.6 3.2c4-2 6.800 1.600 10.600.800 2-.4 4-1.100 5.800-2.100v13c-2 1.100-4 1.800-6 2.100-3.800.6-6.400-2.600-10.400-.8z" fill={good ? '#43b05c' : '#e8452f'} stroke="currentColor" strokeWidth="1.4" /></svg>;
-/** The flag for one side of a game. bets = [market, side] pairs to check. */
-export function FlagFor({ sport, matchup, bets }: { sport: string; matchup: string; bets: [string, string][] }) {
-  const b = useContext(FlagCtx); if (!b) return null;
-  return <>{bets.map(([m, s]) => { const f = b.flags[flagKey(sport, matchup, m, s)]; if (!f) return null; const p = Math.round(100 * (f.good ? f.w : f.l) / (f.w + f.l));
-    return <span key={m} className={'fl ' + (f.good ? 'go' : 'no')}><span className="fl-top"><FlagIcon good={f.good} /><b>{f.good ? 'Win' : 'Lose'} {p}%{m === 'ML' ? ' on the ML' : ''}</b></span><small>{f.names.map(n => NAME[n]).join(' + ')}, <span className="fl-nw">{f.w}–{f.l}</span></small></span> })}</>;
+// Boss 12/17 6:58 AM: a pennant on a gray pole, next to the time. Drawn here (his sample was a stock picture). Shading only, no glow.
+export const FlagIcon = ({ good }: { good: boolean }) => { const id = good ? 'flg' : 'flr', [a, b, c] = good ? ['#0f7d36', '#97cc2b', '#0b8a3b'] : ['#a5120f', '#ff6a3c', '#b81712'];
+  return <svg className="fl-ic" role="img" aria-label={good ? 'Green flag' : 'Red flag'} viewBox="0 0 40 46"><defs><linearGradient id={id}><stop offset="0" stopColor={a} /><stop offset=".36" stopColor={b} /><stop offset=".8" stopColor={c} /></linearGradient></defs><path d="M4.500 4.500C13 .8 18.500 4 24 8c5 3.500 9 4.800 15 5.500-5.500 2.500-9 6.500-14.500 9.200C17.500 26 12 21.800 4.500 25z" fill={'url(#' + id + ')'} /><path d="M1.500 2h3v42h-3z" fill="#8b9199" /></svg> };
+type On = { f: Flag; on: string; his: boolean };
+/** Every flag on a game. his = [market, side] of the Boss's own bet, so his flag comes first and reads without a team name. */
+export function useFlags(sport: string, matchup: string, his?: [string, string]): On[] {
+  const b = useContext(FlagCtx); if (!b) return []; const ends = matchup.split(/\s+at\s+/), out: On[] = [];
+  for (const [m, s, on] of [...ends.flatMap(t => [['Spread', t, t], ['ML', t, t + ' ML']]), ['Total', 'over', 'the Over'], ['Total', 'under', 'the Under']]) { const k = flagKey(sport, matchup, m, s), f = b.flags[k]; if (f) out.push({ f, on, his: !!his && flagKey(sport, matchup, his[0], his[1]) === k }) }
+  return out.sort((x, y) => Number(y.his) - Number(x.his));
 }
+export const FlagIcons = ({ on }: { on: On[] }) => <>{on.map((x, i) => <FlagIcon key={i} good={x.f.good} />)}</>;
+/** Under the ball and the time: which analysts, their record together and win %. */
+export const FlagWho = ({ on }: { on: On[] }) => on.length ? <div className="fl-who">{on.map(({ f, on: w, his }, i) => <p key={i}>{on.length > 1 && <FlagIcon good={f.good} />}<span><b>{f.names.map(n => NAME[n]).join(' + ')}</b> <strong>{f.w}–{f.l}, {Math.round(100 * f.w / (f.w + f.l))}%</strong>{!his && <small>on {w}</small>}</span></p>)}</div> : null;
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 export function FlagKey() {
   const b = useContext(FlagCtx); if (!b) return null; const r = (x: Rec) => <><strong>{x.w}–{x.l}</strong> {usd(x.net)}</>;
