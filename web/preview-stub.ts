@@ -1,5 +1,5 @@
 // freeze the clock on the night of the snapshot and answer every call from the saved copy
-const RealDate = Date, T0 = RealDate.parse('2026-12-17T01:46:00Z'), start = RealDate.now();
+const RealDate = Date, T0 = RealDate.parse((window as any).NIGHT || '2026-12-17T01:46:00Z'), start = RealDate.now();
 class D extends RealDate { constructor(...a: any[]) { if (a.length) super(...(a as [any])); else super(T0 + RealDate.now() - start) } static now() { return T0 + RealDate.now() - start } }
 (window as any).Date = D;
 const real = window.fetch.bind(window); let fx: Promise<any> | null = null;
