@@ -139,6 +139,8 @@ async function provisional(picks: any[], locks: any[]) {
   });
   return { picks: done.size ? picks.map(p => done.get(p.id) || p) : picks, locks: outLocks };
 }
+// Boss 12/17 audit: everything that counts W/L reads picks from here, so last night settles off ESPN finals even before the book grades it.
+async function graded(): Promise<any[]> { return (await provisional(cache!.picks, []).catch(() => ({ picks: cache!.picks }))).picks }
 // Boss 11/19 Ledger rebuild: filtered locally from the cached book (fast, works with live ✓/✕).
 let research: { at: number; rows: any[] } | null = null;
 async function researchRows() {
@@ -234,8 +236,8 @@ async function numbers(q: Record<string, string>) {
 }
 // Boss 11/26: per sport x bet type, the crew (solo, duo, trio or 4) with the best / worst win % over a running 30 days,
 // min 5 decisions, and only groups that have a pick together on the chosen day. Boss's own bets never count.
-function kitchenFor(d: string) {
-  const MKS = ['Spread', 'Total', 'ML'], all = cache!.picks as any[];
+function kitchenFor(d: string, all: any[]) {
+  const MKS = ['Spread', 'Total', 'ML'];
   const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
   const key = (p: any) => p.date + '|' + String(p.matchup).toLowerCase() + '|' + p.market + '|' + sideOf(p);
   const laneOf = (p: any) => { const l = ndlLane(p); return l ? l.replace(/ \((home|road)\)/, '') : null };
@@ -259,8 +261,8 @@ function kitchenFor(d: string) {
   }
   return { date: d, ready: day.length > 0, cells };
 }
-function sheetFor(d: string, who: string) {
-  const MKS = ['Spread', 'Total', 'ML'], all = cache!.picks as any[];
+function sheetFor(d: string, who: string, all: any[]) {
+  const MKS = ['Spread', 'Total', 'ML'];
   const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
   const key = (p: any) => p.date + '|' + String(p.matchup).toLowerCase() + '|' + p.market + '|' + sideOf(p);
   const laneOf = (p: any) => { const l = ndlLane(p); return l ? l.replace(/ \((home|road)\)/, '') : null };
@@ -373,11 +375,11 @@ async function route(input: any, init: any, url: string): Promise<Response> {
     if (u.pathname === '/api/revision') return json({ ...(await api('revision')), date: today() });
     if (u.pathname === '/api/export') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const cols = ['date', 'analyst', 'sport', 'market', 'matchup', 'pick', 'odds', 'risk', 'result', 'net']; const esc = (x: any) => { const t = x == null ? '' : String(x); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t }; const body = [cols.join(',')].concat(cache!.picks.map((p: any) => cols.map(c => esc(c === 'risk' || c === 'net' ? (p[c] == null ? '' : p[c] / 100) : p[c])).join(','))).join('\n'); return new Response(body, { headers: { 'content-type': 'text/csv' } }) }
     if (u.pathname === '/api/backup') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return new Response(JSON.stringify({ exported: new Date().toISOString(), revision: rev, picks: cache!.picks, locks: cache!.locks, settings: cache!.settings }), { headers: { 'content-type': 'application/json' } }) }
-    if (u.pathname === '/api/together') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const names = (u.searchParams.get('names') || '').split('|').filter(Boolean), sp = u.searchParams.get('sport'), mk = u.searchParams.get('market'); const side = (x: any) => String(x.pick || '').toLowerCase().replace(/[^a-z]/g, ''); const by = new Map<string, any[]>(); for (const x of cache!.picks as any[]) { if (!names.includes(x.analyst) || x.sport !== sp || x.market !== mk || !['W', 'L', 'Push'].includes(x.result)) continue; const k = x.date + '|' + x.matchup + '|' + side(x); const a = by.get(k) || []; a.push(x); by.set(k, a) } const games = [...by.values()].filter(a => names.every(n => a.some(x => x.analyst === n))).map(a => a[0]).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 10); return json(games) }
+    if (u.pathname === '/api/together') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const names = (u.searchParams.get('names') || '').split('|').filter(Boolean), sp = u.searchParams.get('sport'), mk = u.searchParams.get('market'); const side = (x: any) => String(x.pick || '').toLowerCase().replace(/[^a-z]/g, ''); const by = new Map<string, any[]>(); for (const x of await graded()) { if (!names.includes(x.analyst) || x.sport !== sp || x.market !== mk || !['W', 'L', 'Push'].includes(x.result)) continue; const k = x.date + '|' + x.matchup + '|' + side(x); const a = by.get(k) || []; a.push(x); by.set(k, a) } const games = [...by.values()].filter(a => names.every(n => a.some(x => x.analyst === n))).map(a => a[0]).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 10); return json(games) }
     // Boss 11/26: Hot in the Kitchen / Cold in the Freezer (Numbers Don't Lie)
-    if (u.pathname === '/api/kitchen') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(kitchenFor(u.searchParams.get('day') === 'yesterday' ? offset(today(), -1) : today())) }
+    if (u.pathname === '/api/kitchen') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(kitchenFor(u.searchParams.get('day') === 'yesterday' ? offset(today(), -1) : today(), await graded())) }
     // Boss 11/26: Get Money analyst sheet — their picks, who agrees, and how that crew hits in that Hot Box lane (60 days)
-    if (u.pathname === '/api/sheet') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(sheetFor(u.searchParams.get('date') || '', u.searchParams.get('who') || '')) }
+    if (u.pathname === '/api/sheet') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(sheetFor(u.searchParams.get('date') || '', u.searchParams.get('who') || '', await graded())) }
     // Boss 11/26: one day's picks for the Get Money analyst sheet (last night view)
     // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (tier = $ risk: 300 lock / 200 high / 100 coin)
     if (u.pathname === '/api/comp-picks') { /* Boss 12/14 5:33 PM: too slow -> no whole-book reload, the server sends just this analyst's tier rows */ const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const rows: any[] = (await api('comp_tier_rows', { who, tier, from: a, to: b === '9999' ? null : b })) || []; return json(rows.map(toPick).map(({ raw, ...p }: any) => p)) }
@@ -390,7 +392,7 @@ async function route(input: any, init: any, url: string): Promise<Response> {
     // Boss 12/16 7:29 PM: slip pages show WHO is on each play (faces). Last few weeks of crew + Boss picks, with the lock flag.
     if (u.pathname === '/api/sl-crew') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const from = u.searchParams.get('from') || offset(today(), -15);
       const lk = new Set((cache!.locks as any[]).filter(l => String(l.date || '') >= from).map(l => l.pickId || l.pick_id || l.frozen?.id).filter(Boolean));
-      return json((cache!.picks as any[]).filter(p => p.date >= from && ['Spread', 'ML', 'Total'].includes(p.market) && !/^void/i.test(p.result) && !/^(void|pass)/i.test(p.status)).map(p => [p.date, p.sport, p.matchup, p.market, p.pick, p.analyst, lk.has(p.id)])) }
+      return json((await graded()).filter(p => p.date >= from && ['Spread', 'ML', 'Total'].includes(p.market) && !/^void/i.test(p.result) && !/^(void|pass)/i.test(p.status)).map(p => [p.date, p.sport, p.matchup, p.market, p.pick, p.analyst, lk.has(p.id)])) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
     if (u.pathname === '/api/ndl') return json(await numbers2(Object.fromEntries(u.searchParams)));
     if (u.pathname === '/api/numbers') return json(await numbers(Object.fromEntries(u.searchParams)));
@@ -432,7 +434,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   const WIN_D = (opt as any).win ?? 400, MIN_N = opt.minN ?? 30, BAG_RATE = opt.bagRate ?? 0.60, BAG_ROI = opt.bagRoi ?? 0, NO_ML = opt.noML ?? true, COP_N = (opt as any).copN ?? 8, COP_RATE = (opt as any).copRate ?? 0.25, CUT = (opt as any).cut ?? true; void BAG_ROI;
   // Boss 12/9 "cut out the fucking leaks": bag deep dive (45 days, 335 games) = Unders 39-51 -$3,110, CFB 37-43 -$1,865. No bag on Unders or CFB. With cuts: 103-75 (58%) +$3,720.
   const leak = (g: any) => CUT && (g.lane === 'Under' || g.sport === 'CFB');
-  const all = cache!.picks as any[]; const marks: any[] = [];
+  const all = await graded(); const marks: any[] = [];
   const tonyGames: { sport: string; away: string; home: string; sp: number | null; tot: number | null; pre: boolean }[] = []; // Boss 12/14: Big Tony's card
   const nt = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
   const sideOf = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
@@ -455,6 +457,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Boss 12/14 7:52 PM: ESPN drops the line once a game tips, so a cut white lion (small road fav) popped back up mid-game.
   // Fallback = the crew's own spread on that team that day (first one logged), so the line never goes missing.
   for (const p of all) { if (p.market !== 'Spread' || p.date < offset(today(), -60)) continue; const m = String(p.pick).match(/^(.*?)\s*([+-]\d+(\.\d+)?)\s*$/); if (!m) continue; const k = p.date + '|' + p.sport + '|' + nt(m[1]); if (!lineMap.has(k)) lineMap.set(k, Number(m[2])); const [aw, hm] = String(p.matchup).split(' at '); const other = hm && nt(aw) === nt(m[1]) ? hm : hm && nt(hm) === nt(m[1]) ? aw : ''; if (other) { const k2 = p.date + '|' + p.sport + '|' + nt(other); if (!lineMap.has(k2)) lineMap.set(k2, -Number(m[2])) } }
+  // Boss 12/17 audit: no crew pick on the game (West Georgia) = the morning line the app already has, so the badge doesn't drop off from the final until the 12:30 AM line capture.
+  try { const pp: any = await api('predprey'); for (const d of pp?.days || []) for (const g of d.games || []) { const h = pp.lines?.[g.sport + ':' + g.eid]?.hsl; if (h == null || h === '' || isNaN(Number(h))) continue; const k = d.date + '|' + g.sport + '|'; if (!lineMap.has(k + nt(g.home)) && !lineMap.has(k + nt(g.away))) { lineMap.set(k + nt(g.home), Number(h)); lineMap.set(k + nt(g.away), -Number(h)) } } } catch { }
   const lineFor = (d: string, sp: string, team: string) => { const v = lineMap.get(d + '|' + sp + '|' + nt(team)); return v == null || isNaN(v) ? null : v };
   const add = (date: string, sport: string, name: string, k: string, result?: string | null) => { if (!date || !name || /^no\s/i.test(name)) return; const key = date + '|' + sport + '|' + nt(name); const r = result || ats.get(key) || proxy.get(key) || ''; marks.push({ date, sport, name, k, result: r, net: resNet(r) }) };
   // King of the Jungle

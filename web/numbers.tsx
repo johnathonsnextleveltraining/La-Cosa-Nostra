@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { art } from '../src/lib/engine';
 import { R } from './ranks.tsx';
 import { useTick } from './live.tsx';
+import { useFinals } from './livefinals.ts';
 
 const SHORT: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Big Tony': 'Big Tony', 'Johnny Biz': 'Johnny Biz' };
 const pic = (n: string) => 'art/jail-' + art[n] + (n === 'Nino Brown' ? '-diesel' : '') + '.webp';
@@ -152,7 +153,8 @@ export default function Numbers({ revision, footer }: { sport?: string; revision
 // Running 30 days, min 5 decisions, only crews with a pick together on the chosen day. Tap a box for that crew's games.
 function Kitchen({ kind, sports, revision }: { kind: 'hot' | 'cold'; sports: string[]; revision: any }) {
   const [day, setDay] = useState<'today' | 'yesterday'>('today'), [k, setK] = useState<any>(null), [open, setOpen] = useState<any>(null);
-  useEffect(() => { let live = true; setK(null); fetch('/api/kitchen?day=' + day, { cache: 'no-store' }).then(r => r.json()).then(v => live && setK(v && Array.isArray(v.cells) ? v : { cells: [], ready: false })).catch(() => live && setK({ cells: [], ready: false })); return () => { live = false } }, [day, revision]);
+  const beat = useFinals(); // settles with the scores, every 2 minutes
+  useEffect(() => { let live = true; fetch('/api/kitchen?day=' + day, { cache: 'no-store' }).then(r => r.json()).then(v => live && setK(v && Array.isArray(v.cells) ? v : { cells: [], ready: false })).catch(() => live && setK({ cells: [], ready: false })); return () => { live = false } }, [day, revision, beat]);
   const hot = kind === 'hot', rowsSports = ['NBA', 'NFL', 'CBB', 'CFB'].filter(s => (!sports.length || sports.includes(s)) && (k?.cells || []).some((c: any) => c.sport === s && c[kind]));
   const cell = (s: string, l: string) => (k?.cells || []).find((c: any) => c.sport === s && c.lane === l)?.[kind];
   return <>
