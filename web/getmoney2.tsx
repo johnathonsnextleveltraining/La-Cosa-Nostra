@@ -1,6 +1,6 @@
-// Get Money in the paper-slip look (mockup for Boss, 12/16). Same data as getmoney.tsx, new layout:
+// Get Money in the paper-slip look (live 12/16 8:15 PM). Same data as getmoney.tsx, new layout:
 // his own tickets first, then the crew in their fixed seats next to the lists + badges, then every other game.
-// Paper color = the list a game is on: cream = Short List, baby blue = Stacking Chips, gray = neither. No glows.
+// Paper color = the list a game is on: cream = Short List, baby blue = Stacking Chips, army green = Hit List, BLACK = none of them (Boss: "I don't want this white shit. I want the black shit"). No glows.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { crew, offset, summarize } from '../src/lib/engine';
 import { sameTeam } from '../src/lib/den-lines';
@@ -31,31 +31,24 @@ function Box({ p, g, s, cash, small }: { p: any; g: Game | null; s: string; cash
 }
 
 type Row = { p: any; g: Game | null; s: string };
-/** Every pick on a game, one colored row per side. */
-function Picks({ rows }: { rows: Row[] }) {
-  const by = new Map<string, Row & { who: string[] }>();
-  for (const r of rows) { const k = r.p.market + '|' + String(r.p.pick).toLowerCase(); const v = by.get(k) || { ...r, who: [] }; if (!v.who.includes(r.p.analyst)) v.who.push(r.p.analyst); by.set(k, v) }
-  const list = [...by.values()].sort((a, b) => MK.indexOf(a.p.market) - MK.indexOf(b.p.market) || b.who.length - a.who.length);
-  return <div className="gmx-picks">{list.map((r, i) => { const m = /^[12]H /.test(r.p.market) ? null : pickMargin(r.p.pick, r.p.market, r.g), fin = ['W', 'L', 'Push'].includes(r.s);
-    return <div key={i} className={'gmx-pick ' + (r.s === 'W' ? 'w' : r.s === 'L' ? 'l' : r.s === 'up' ? 'up' : r.s === 'down' ? 'down' : '')}>
-      {r.s && <span className="gmx-st">{fin ? (r.s === 'W' ? '✓' : r.s === 'L' ? '✕' : '∞') : r.s === 'up' ? '▲' : r.s === 'down' ? '▼' : '='}{m != null && <small>{num(m)}</small>}</span>}
-      <span className="gmx-pk"><b>{minus(r.p.pick)}</b><small>{minus(oddsText(r.p.odds))}</small></span>
-      <span className="gmx-who">{r.who.map(n => n === BOSS ? <DenCrown key={n} size={24} /> : FACE[n] ? <img key={n} src={'art/face-' + FACE[n] + '.webp'} alt={SHORT[n]} title={SHORT[n]} /> : null)}</span></div> })}</div>;
-}
-const paperOf = (date: string, sport: string, teams: string[]) => { const ks = teams.flatMap(t => badgesFor(date, sport, t).map(b => b.k)); return ks.includes('short') ? '' : ks.includes('chips') ? ' blue' : ' plain' };
+const paperOf = (date: string, sport: string, teams: string[]) => { if (!badgesReady()) return ' wait'; const ks = teams.flatMap(t => badgesFor(date, sport, t).map(b => b.k as string)); return ks.includes('short') ? '' : ks.includes('chips') ? ' blue' : ks.includes('hit') ? ' hunt' : ' dark' };
 // Boss 12/16 8:01 PM: his own bet on neither the Short List, Stacking Chips nor the Hit List = BLACK slip, white letters ("I went dark").
 // His SIDE has to be the one on the list; betting against a list play is dark too.
-// Until the lists load nobody knows which color it is, so the slip waits in gray instead of flashing black (Boss 12/16 8:06 PM: "you made everything black").
-const minePaper = (date: string, sport: string, name: string) => { if (!badgesReady()) return ' plain'; const ks = badgesFor(date, sport, name).map(b => b.k as string); return ks.includes('short') ? '' : ks.includes('chips') ? ' blue' : ks.includes('hit') ? ' plain' : ' dark' };
+// Until the lists load nobody knows which color it is, so the slip waits in charcoal instead of flashing black (Boss 12/16 8:06 PM: "you made everything black").
+const minePaper = (date: string, sport: string, name: string) => { if (!badgesReady()) return ' wait'; const ks = badgesFor(date, sport, name).map(b => b.k as string); return ks.includes('short') ? '' : ks.includes('chips') ? ' blue' : ks.includes('hit') ? ' hunt' : ' dark' };
 const When = ({ sport, g }: { sport: string; g: Game | null }) => <div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[sport] || '🏀'}</span><span className={'slp-tag ' + sport}>{sport}</span>{g?.start && <b>{timeText(g.start)}</b>}</div>;
 
 /** Boss 12/16 7:59 PM: no more "See the crew's picks" button. Who's on his side, VS, who's on the other side. Totals get their own line. */
-function Versus({ others, ends, flip, totalFirst, under, line, isLock }: { line: string; others: Row[]; ends: string[]; flip: boolean; totalFirst: boolean; under: boolean; isLock: (x: Row) => boolean }) {
+function Versus({ others, ends, flip, totalFirst, under, line, isLock, board }: { board?: boolean; line: string; others: Row[]; ends: string[]; flip: boolean; totalFirst: boolean; under: boolean; isLock: (x: Row) => boolean }) {
   const side = (f: (x: Row) => boolean) => CREW.filter(([a]) => others.some(x => x.p.analyst === a && f(x))).map(([a, label, f2]) => <span key={f2}><img src={'art/face-' + f2 + '.webp'} alt={label} title={label} />{others.some(x => x.p.analyst === a && f(x) && isLock(x)) && <Lock />}</span>);
   const team = (t: string) => side(x => MK.includes(x.p.market) && !ouOf(x.p.pick) && sameTeam(teamOf(x.p.pick), t)), tot = (o: string) => side(x => x.p.market === 'Total' && ouOf(x.p.pick) === o);
   // Boss 12/16 8:00 PM: his lion and his line are on his side, and his side is ALWAYS on the left
   const lion = <span key="boss" className="gmx-lion"><img src="art/ndl-johnny-sq.webp" alt="You" title="You" /></span>;
-  const row = (k: string, A: [string, any[]], B: [string, any[]], his: boolean) => { if (his) A = [A[0] + ' ' + line, [lion, ...A[1]]]; return A[1].length + B[1].length ? <div className="gmx-vs" key={k}>{[A, B].map(([n, fs], i) => <div key={i} style={{ order: i * 2 }}><b>{n}</b><div className="slp-crew">{fs.length ? fs : <em>Nobody</em>}</div></div>)}<strong>VS</strong></div> : null };
+  // Boss 12/16 8:08 PM: the rest of the board reads the same way. Each side also shows the crew's number and how it's doing (✓/✕ with the margin once it's final).
+  const info = (f: (x: Row) => boolean): [string, any] => { if (!board) return ['', null]; const xs = others.filter(f), c: Record<string, Row[]> = {}; for (const x of xs) (c[lineOf(x.p)] ||= []).push(x); const top = Object.values(c).sort((a, b) => Number(a[0].p.market === 'ML') - Number(b[0].p.market === 'ML') || b.length - a.length)[0]?.[0]; if (!top) return ['', null];
+    const s = top.s, m = pickMargin(top.p.pick, top.p.market, top.g), good = s === 'W' || s === 'up', bad = s === 'L' || s === 'down'; return [' ' + minus(lineOf(top.p)), s ? <span className={'gmx-chip ' + (good ? 'up' : bad ? 'down' : '')}>{s === 'W' ? '✓' : s === 'L' ? '✕' : s === 'up' ? '▲' : s === 'down' ? '▼' : '='}{m == null ? '' : ' ' + num(m)}</span> : null] };
+  const isT = (t: string) => (x: Row) => MK.includes(x.p.market) && !ouOf(x.p.pick) && sameTeam(teamOf(x.p.pick), t), isO = (o: string) => (x: Row) => x.p.market === 'Total' && ouOf(x.p.pick) === o;
+  const row = (k: string, A: [string, any[]], B: [string, any[]], his: boolean) => { const inf = [A, B].map(([n]) => info(k === 't' ? isT(n) : isO(n.toLowerCase()))); if (board) { A = [A[0] + inf[0][0], A[1]]; B = [B[0] + inf[1][0], B[1]] } if (his && !board) A = [A[0] + ' ' + line, [lion, ...A[1]]]; return A[1].length + B[1].length ? <div className="gmx-vs" key={k}>{[A, B].map(([n, fs], i) => <div key={i} style={{ order: i * 2 }}><b>{n}</b><div className="slp-crew">{fs.length ? fs : <em>Nobody</em>}</div>{inf[i][1]}</div>)}<strong>VS</strong></div> : null };
   const [a, b] = flip ? [ends[1], ends[0]] : ends, [o, u] = under ? ['Under', 'Over'] : ['Over', 'Under'];
   const out = [row('t', [a || '', team(a || '')], [b || '', team(b || '')], !totalFirst), row('o', [o, tot(o.toLowerCase())], [u, tot(u.toLowerCase())], totalFirst)];
   return <>{totalFirst ? out.reverse() : out}</>;
@@ -84,17 +77,14 @@ function Mine({ r, rows, date, locks }: { r: Row; rows: Row[]; date: string; loc
 }
 const Crown = () => <svg aria-hidden="true" viewBox="0 0 24 18" width="30"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z" fill="#b57a12" /></svg>;
 
-/** Any other game on the board. Live games open on their own. */
-function GameSlip({ x, date }: { x: { sport: string; matchup: string; g: Game | null; rows: Row[] }; date: string }) {
-  useBadgeMap(); const g = x.g, [o, setO] = useState<boolean | null>(null), open = o ?? g?.state === 'in', ends = x.matchup.split(/\s+at\s+/), on = g && g.state !== 'pre';
-  const fin = x.rows.every(r => ['W', 'L', 'Push'].includes(r.s));
-  const up = x.rows.filter(r => r.s === 'W' || r.s === 'up').length, dn = x.rows.filter(r => r.s === 'L' || r.s === 'down').length, n = x.rows.length;
-  const T = ({ name, pts, win }: { name: string; pts: number; win: boolean }) => <div className={'gmx-t' + (on && !win ? ' off' : '')}><span><Team name={name} sport={x.sport} date={date} /></span>{on && <strong>{pts}</strong>}</div>;
+/** Any other game on the board. */
+function GameSlip({ x, date, locks }: { locks: Set<string>; x: { sport: string; matchup: string; g: Game | null; rows: Row[] }; date: string }) {
+  useBadgeMap(); const g = x.g, ends = x.matchup.split(/\s+at\s+/), on = g && g.state !== 'pre';
+  const T = (name: string, pts: number, win: boolean) => <div className={'gmx-t' + (on && !win ? ' off' : '')}><span><Team name={name} sport={x.sport} date={date} /></span>{on && <strong>{pts}</strong>}</div>;
   return <article className={'slp' + paperOf(date, x.sport, ends)}>
     <div className="gmx-gh"><When sport={x.sport} g={on ? null : g} />{g?.state === 'in' ? <b className="gmx-live">{g.detail}</b> : g?.state === 'post' ? <b>Final</b> : null}</div>
-    <T name={ends[0]} pts={g?.as || 0} win={!on || g!.as >= g!.hs} /><T name={ends[1] || ''} pts={g?.hs || 0} win={!on || g!.hs >= g!.as} />
-    {open ? <Picks rows={x.rows} /> : null}
-    <button type="button" className="gmx-more" aria-expanded={open} onClick={() => setO(!open)}>{open ? 'Hide picks' : n + (n === 1 ? ' pick' : ' picks') + (up || dn ? ', ' + up + (fin ? ' won, ' : ' cashing, ') + dn + (fin ? ' lost' : ' losing') : '')}</button>
+    {T(ends[0], g?.as || 0, !on || g!.as >= g!.hs)}{T(ends[1] || '', g?.hs || 0, !on || g!.hs >= g!.as)}
+    <Versus board others={x.rows} ends={ends} flip={false} totalFirst={false} under={false} line="" isLock={r => locks.has([date, r.p.matchup, r.p.market, r.p.pick, r.p.analyst].join('|'))} />
   </article>;
 }
 
@@ -143,7 +133,7 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
         <small>{live ? (t.up || t.down ? <>{t.up}▲ {t.down}▼ live</> : t.left ? t.left + ' to go' : 'done') : ''}&nbsp;</small></button> })}</div></div>
       <div><h2 className="gmx-h">Lists and badges</h2>{tiles(span)}</div></div>
     {sheet && <AnalystSheet data={data} name={sheet} date={view} sport={sport} games={live ? games : null} onClose={() => setSheet('')} />}
-    {groups.map(([t, xs]) => xs.length ? <div key={t}><h2 className="gmx-h">{t} <span>{xs.length} {xs.length === 1 ? 'game' : 'games'}</span></h2><div className="slp-grid gmx-board">{xs.map(x => <GameSlip key={x.sport + x.matchup} x={x} date={view} />)}</div></div> : null)}
+    {groups.map(([t, xs]) => xs.length ? <div key={t}><h2 className="gmx-h">{t} <span>{xs.length} {xs.length === 1 ? 'game' : 'games'}</span></h2><div className="slp-grid gmx-board">{xs.map(x => <GameSlip key={x.sport + x.matchup} x={x} date={view} locks={locks} />)}</div></div> : null)}
     {live && <button type="button" className="gmx-ref" onClick={reload}>{stamp ? 'Updated ' + new Date(stamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + '. Refresh now' : 'Loading scores'}</button>}
   </section>;
 }

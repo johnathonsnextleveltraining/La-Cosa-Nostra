@@ -114,7 +114,10 @@ function settle() {
   });
   stats = st;
 }
-async function load() {
+let running: Promise<void> | null = null;
+/** One load at a time: many team names on screen must never start their own (12/16: 159 pulls in 2 minutes in testing). */
+const load = () => running ||= loadNow().finally(() => { running = null });
+async function loadNow() {
   if (first) { first = false; try { apply(await fetch('/api/badges-cached').then(x => x.json())) } catch { } }
   else await new Promise(r => setTimeout(r, 0));
   await new Promise(r => setTimeout(r, 2500)); // let the screen paint before the heavy math
@@ -132,7 +135,7 @@ function ensure() {
 }
 // Boss 12/9: ONE refresh timer for the whole app (it used to be one per team name on screen = hundreds of reloads).
 /** True once the lists and badges have loaded the first time. */
-export const badgesReady = () => loaded > 0;
+export const badgesReady = () => { if (loaded > 0) return true; const t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date()); return marks.some((m: any) => m.date === t && (m.k === 'short' || m.k === 'chips')) };
 export function useBadgeMap() {
   const [, set] = useState(0);
   useEffect(() => { ensure(); const f = () => set(x => x + 1); subs.add(f); if (!timer) { timer = setInterval(() => { if (subs.size && document.visibilityState === 'visible') loading = load() }, EVERY); onFinals(() => { settle(); subs.forEach(f => f()) }) } return () => { subs.delete(f) } }, []);

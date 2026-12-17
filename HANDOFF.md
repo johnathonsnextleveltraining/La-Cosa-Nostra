@@ -621,3 +621,9 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Head: Your night + Your week (Mon on; tonight counts as it settles) + Still riding.
 - His slips: no "See the crew's picks" button. Crew faces VS crew faces, always showing. His lion + his line on his side, his side ALWAYS on the left. Totals get their own VS row.
 - His bets on neither the Short List, Stacking Chips nor the Hit List = black slip, white letters ("I went dark"). Hit List = gray. It checks HIS side, not just the game.
+
+## 12/16 8:15 PM — NEW GET MONEY IS LIVE (Boss: "I don't want this white shit. I want the black shit" / "go ahead, flip it")
+- `web/getmoney2.tsx` replaces the old Get Money page in `src/app/page.tsx` (own sport buttons + day strip, so the toolbar and page heading are off on that page). Old `GetMoney` component in `web/getmoney.tsx` is still there (its helpers + AnalystSheet are used) if it ever has to go back.
+- Slip colors: cream = Short List, baby blue = Stacking Chips, army green = Hit List, BLACK = none of them. No gray/white slips. Charcoal only while the lists load.
+- Every game on the board: crew faces VS crew faces, with each side's number and ▲/▼ or ✓/✕ margin. No "picks" buttons.
+- `web/badges.ts`: only ONE badge load can run at a time now.
