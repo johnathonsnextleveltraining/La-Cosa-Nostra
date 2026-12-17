@@ -635,3 +635,5 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/16 8:29 PM: scoreboard boxes bigger and show real names (`boardName()` in web/live.tsx): pro nickname, college school, long directions shortened (W. Kentucky).
 
 - 12/16 8:34 PM: his circle in the VS rows = `art/face-johnny.webp`, cut from `mafia7-johnny.webp` (same set as the crew faces).
+
+- 12/16 8:38 PM: Get Money crown line reads "You won $X" / "You lost $X" / "Push, money back" once a bet is final.
