@@ -56,7 +56,11 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const [sel, setSel] = useState('');  // Boss 12/9: day cards replace TONIGHT / LAST NIGHT
   // G audit 12/14: dead 'bet' (1H vs totals) switch removed — totals were killed 12/13, only one view left
   useEffect(() => { let live = true; api('kitchen').then(r => { if (live) { setRes(r); setErr('') } }).catch(e => live && setErr(String(e?.message || e))); return () => { live = false } }, [revision]);
-  const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.finals || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
+  // 12/17: games settle here off ESPN's finals every 2 minutes too, same as the Get Money box (it used to wait for the book)
+  const beat = useFinals(), [lines, setLines] = useState<any>({});
+  useEffect(() => { let live = true; api('predprey').then(r => live && setLines(r?.lines || {})).catch(() => { }); return () => { live = false } }, [revision]);
+  const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.finals || []) o[f.sport + ':' + f.eid] = f;
+    return withLive(o, (res?.days || []).slice(0, 2), g => { const v = lines?.[g.sport + ':' + g.eid]?.hsl; return v == null || v === '' ? null : Number(v) }) }, [res, lines, beat]);
   if (err) return <div className="alert error" role="alert">The Kitchen didn’t load: {err}</div>;
   if (!res) return <div className="empty"><h2>Preheating…</h2></div>;
 
@@ -64,29 +68,30 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
   const allDays: any[] = res.days || [];
   const days: any[] = allDays.filter((d: any) => String(d.date) >= FRESH);
   const latest = allDays[0];
+  const every = sel === 'all' && days.length > 0; // Boss 12/17 3:07 AM: tap "Last N days" = every game from those days
   const day = allDays.find(d => d.date === sel) || allDays[0];
   const sps = SPORTS.filter(s => sport === 'All' || s === sport);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-  const dayWord = !day ? '' : day.date === today ? 'TONIGHT · ' + md(day.date).toUpperCase() : md(day.date).toUpperCase();
+  const dayWord = every ? 'LAST ' + days.length + ' DAYS' : !day ? '' : day.date === today ? 'TONIGHT · ' + md(day.date).toUpperCase() : md(day.date).toUpperCase();
   const strip = days.map(d => { const t = { date: d.date, w: 0, l: 0, p: 0, pend: 0, up: 0, net: 0 }; for (const g of (d.games || []).filter((x: G) => x.side && sps.includes(x.sport))) { const r = graded(g, finals); const ny = r ? '' : notYet(g, finals); if (ny) { if (ny === 'up') t.up++; continue } if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r === 'P') t.p++; else t.pend++ } return t });
-  const plays: G[] = (day?.games || []).filter((g: G) => sps.includes(g.sport));
+  const plays: (G & { on?: string })[] = (every ? days : day ? [day] : []).flatMap((d: any) => (d.games || []).map((g: G) => ({ ...g, on: d.date }))).filter((g: G) => sps.includes(g.sport));
   // which analysts picked the team we're betting (spread or ML), by game
-  const onSide = (g: G, team: string) => [...new Set<string>((res.picks || []).filter((p: any) => p.date === day?.date && p.sport === g.sport && norm(p.matchup) === norm(g.away + ' at ' + g.home)
+  const onSide = (g: G & { on?: string }, team: string) => [...new Set<string>((res.picks || []).filter((p: any) => p.date === g.on && p.sport === g.sport && norm(p.matchup) === norm(g.away + ' at ' + g.home)
     && norm(String(p.selection).replace(/\s+ML$/i, '').replace(/\s+[-+]?\d+(\.\d+)?$/, '').replace(/\s+PK$/i, '')) === norm(team)).map((p: any) => p.analyst))];
   const stat: Record<string, T> = {};
-  for (const sp of SPORTS) for (const k of ['oven', 'freezer']) for (const t of (day?.sports?.[sp]?.[k] || [])) stat[sp + ':' + t.team] = t;
+  for (const d of every ? days : [day]) for (const sp of SPORTS) for (const k of ['oven', 'freezer']) for (const t of (d?.sports?.[sp]?.[k] || [])) stat[d.date + ':' + sp + ':' + t.team] = t;
   // Boss 12/7: ranked by how much they cover (Oven, biggest first) / miss (Freezer, worst first) the 1H number by
   const hotTeam = (g: G) => mode === 'oven' ? (g.away_tag === 'oven' ? g.away : g.home) : (g.away_tag === 'freezer' ? g.away : g.home);
-  const covOf = (g: G) => Number(stat[g.sport + ':' + hotTeam(g)]?.cov ?? 0);
+  const covOf = (g: G & { on?: string }) => Number(stat[g.on + ':' + g.sport + ':' + hotTeam(g)]?.cov ?? 0);
   const mine = plays.filter(g => mode === 'oven' ? (g.away_tag === 'oven' || g.home_tag === 'oven') : (g.away_tag === 'freezer' || g.home_tag === 'freezer'))
-    .sort((a, b) => mode === 'oven' ? covOf(b) - covOf(a) : covOf(a) - covOf(b));
+    .sort((a, b) => String(b.on).localeCompare(String(a.on)) || (mode === 'oven' ? covOf(b) - covOf(a) : covOf(a) - covOf(b)));
   // Boss 12/7: big number like the Jungle = avg points they beat (Oven) / miss (Freezer) the 1H number by, last 10
   const Cov = ({ t }: { t?: T }) => t && t.cov != null ? <div className={'kj-cov ' + (Number(t.cov) > 0 ? 'green' : Number(t.cov) < 0 ? 'red' : '')}>
     <strong>{Number(t.cov) > 0 ? '+' : ''}{Number(t.cov).toFixed(1)}</strong><small>{Number(t.cov) >= 0 ? '1H FORM · COVERS BY' : '1H FORM · LOSES BY'}</small></div> : null;
 
   const box = (sp: string) => {
     const t = { w: 0, l: 0, pend: 0, up: 0, net: 0 };
-    if (!day || String(day.date) < FRESH) return t;  // Boss 12/13: no record before the fresh start
+    if (!every && (!day || String(day.date) < FRESH)) return t;  // Boss 12/13: no record before the fresh start
     for (const g of plays.filter(x => x.sport === sp && x.side)) { const r = graded(g, finals); const ny = r ? '' : notYet(g, finals); if (ny) { if (ny === 'up') t.up++; continue } if (r === 'W') { t.w++; t.net += WIN } else if (r === 'L') { t.l++; t.net -= RISK } else if (r !== 'P') t.pend++ }
     return t;
   };
@@ -101,7 +106,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
     </div>
 
     <>
-    <DayStrip days={strip} sel={day?.date || ''} onSel={setSel} />
+    <DayStrip days={strip} sel={every ? 'all' : day?.date || ''} onSel={setSel} onAll={() => setSel('all')} />
     <div className="kt-boxes">
       {sps.map(sp => { const t = box(sp), n = t.w + t.l; return <div key={sp} className="kj-box">
         <span className="sl-sport kj-box-tag">{sp}</span>
@@ -125,18 +130,18 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
         const cooking = mode === 'oven' && g.side === 'away' && !g.neutral && g.play === team;  // Boss 12/7: steak only on Oven teams on the ROAD
         // Boss 12/7: ice pick = the Freezer team is ON THE ROAD (we take the home team's 1H). Fading road Freezer teams: 50-40; at home only 38-43.
         const chilled = mode === 'freezer' && g.side === 'home' && !g.neutral && g.play === opp;
-        return <div key={g.sport + g.eid} className={'kj-row' + (!g.side ? ' pass' : '') + (r === 'W' ? ' w' : r === 'L' ? ' l' : '') + (cooking ? ' cooking' : '')}>
+        return <div key={g.on + g.sport + g.eid} className={'kj-row' + (!g.side ? ' pass' : '') + (r === 'W' ? ' w' : r === 'L' ? ' l' : '') + (cooking ? ' cooking' : '')}>
           <span className="kj-hunt-gap" />
           <div className="kj-teams">
-            <small>{tip(g.start)} · {g.why}</small>
-            <b className="kt-team"><SportTag sport={g.sport} /><R t={team} s={g.sport} d={day?.date} /></b>
+            <small>{every ? (g.on === today ? 'Today' : md(g.on || '')) + ', ' : ''}{tip(g.start)} · {g.why}</small>
+            <b className="kt-team"><SportTag sport={g.sport} /><R t={team} s={g.sport} d={g.on} /></b>
             {g.side && g.play === team && <Crew names={onSide(g, team)} />}
             <span className="kj-at">{word}</span>
-            <b className="kt-opp"><R t={opp} s={g.sport} d={day?.date} /></b>
+            <b className="kt-opp"><R t={opp} s={g.sport} d={g.on} /></b>
             {g.side && g.play === opp && <Crew names={onSide(g, opp)} />}
-            <Dots seq={stat[g.sport + ':' + team]?.seq} mode={mode} />
+            <Dots seq={stat[g.on + ':' + g.sport + ':' + team]?.seq} mode={mode} />
           </div>
-          <Cov t={stat[g.sport + ':' + team]} />
+          <Cov t={stat[g.on + ':' + g.sport + ':' + team]} />
           <div className="kj-right">
             {cooking && <span className="kt-steak-inline" role="img" aria-label="Cooking: bet this team, full-game spread" title="Cooking: bet this team, full-game spread">🔥</span>}
             {chilled && <img className="kt-steak-inline" src="art/icon-icepick.webp" alt="Ice pick: Freezer team on the road, bet the home team" title="Ice pick: Freezer team on the road, bet the home team" />}
@@ -145,7 +150,7 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
           </div>
         </div>;
       })}
-      {!mine.length && <p className="den-empty">No {mode === 'oven' ? 'Oven' : 'Freezer'} teams {day && day.date === today ? 'on the slate tonight' : 'played that day'}.</p>}
+      {!mine.length && <p className="den-empty">No {mode === 'oven' ? 'Oven' : 'Freezer'} teams {every ? 'the last ' + days.length + ' days' : day && day.date === today ? 'on the slate tonight' : 'played that day'}.</p>}
     </div>
 
     {sps.map(sp => { const list: T[] = [...(latest?.sports?.[sp]?.[mode] || [])].sort((a: T, b: T) => mode === 'oven' ? Number(b.cov) - Number(a.cov) : Number(a.cov) - Number(b.cov)); return <section key={sp} className="kt-sec">
