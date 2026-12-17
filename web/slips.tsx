@@ -13,18 +13,18 @@ import { money, tone, day, blank, add, sigs, teamOf, ouOf, SL_LOGO, marginFor, s
 
 const ymd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(d);
 const ago = (n: number) => { const d = new Date(ymd(new Date()) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10) };
-const minus = (s: any) => String(s ?? '').replace(/-/g, '−');
-const num = (n: number) => String(Math.round(Math.abs(n) * 10) / 10);
+export const minus = (s: any) => String(s ?? '').replace(/-/g, '−');
+export const num = (n: number) => String(Math.round(Math.abs(n) * 10) / 10);
 const rec = (r: Rec) => r.w + '–' + r.l + (r.p ? '–' + r.p : '');
 const pct = (r: Rec) => r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) : null;
 const CHIPS_FROM = '2026-12-14';
-const CREW: [string, string, string][] = [['Hova Da God', 'Hova', 'hova'], ['Nino Brown', 'Nino Brown', 'nino'], ["G' Money", "G' Money", 'g'], ['Big Tony', 'Big Tony', 'tony'], ['Tommy Sharp', 'Tommy Sharp', 'sharps'], ['Uncle Paulie', 'Uncle Paulie', 'paulie']];
+export const CREW: [string, string, string][] = [['Hova Da God', 'Hova', 'hova'], ['Nino Brown', 'Nino Brown', 'nino'], ["G' Money", "G' Money", 'g'], ['Big Tony', 'Big Tony', 'tony'], ['Tommy Sharp', 'Tommy Sharp', 'sharps'], ['Uncle Paulie', 'Uncle Paulie', 'paulie']];
 const FADE = ['zebra', 'trap', 'cop'];
-const marketOf = (pick: string) => ouOf(pick) ? 'Total' : /\sML$/i.test(pick) ? 'ML' : 'Spread';
+export const marketOf = (pick: string) => ouOf(pick) ? 'Total' : /\sML$/i.test(pick) ? 'ML' : 'Spread';
 type CrewRow = [string, string, string, string, string, string, boolean]; // date, sport, matchup, market, pick, analyst, lock
 
 /** Team name with its rank and badges. The badges are glued to the last word so they never land on a line alone. */
-function Team({ name, sport, date, skip, fadeOnly }: { name: string; sport: string; date: string; skip?: string; fadeOnly?: boolean }) {
+export function Team({ name, sport, date, skip, fadeOnly }: { name: string; sport: string; date: string; skip?: string; fadeOnly?: boolean }) {
   useBadgeMap(); const ranks = useRanks();
   const rk = ranks.find(r => r.sport === sport && r.name.toLowerCase() === name.toLowerCase());
   const bs = badgesFor(date, sport, name).filter(b => b.k !== skip && (!fadeOnly || FADE.includes(b.k)));
@@ -36,7 +36,7 @@ function Team({ name, sport, date, skip, fadeOnly }: { name: string; sport: stri
     {bs.some(b => FADE.includes(b.k)) && <span className="slp-fade">FADE</span>}</span></>;
 }
 
-const Lock = () => <svg className="slp-lock" role="img" aria-label="locked it" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#12161c" /><path d="M7 9V7.2a3 3 0 0 1 6 0V9" fill="none" stroke="#e3b55c" strokeWidth="1.7" /><rect x="5.6" y="9" width="8.8" height="6.2" rx="1" fill="#e3b55c" /></svg>;
+export const Lock = () => <svg className="slp-lock" role="img" aria-label="locked it" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#12161c" /><path d="M7 9V7.2a3 3 0 0 1 6 0V9" fill="none" stroke="#e3b55c" strokeWidth="1.7" /><rect x="5.6" y="9" width="8.8" height="6.2" rx="1" fill="#e3b55c" /></svg>;
 
 function Slip({ x, date, g, ex, crew, skip, children }: { x: any; date: string; g: Game | null; ex: any; crew: CrewRow[]; skip: string; children?: any }) {
   const pick = String(x.pick || ''), mk = marketOf(pick), ou = ouOf(pick), team = teamOf(pick), mu = String(x.matchup || '');

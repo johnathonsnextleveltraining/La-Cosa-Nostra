@@ -7,23 +7,23 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { art, crew, offset, summarize } from '../src/lib/engine';
 // Boss 11/17: gold crown + BOSS under it marks his tickets (same crown as Locked & Loaded)
-function DenCrown({size=24}:{size?:number}){return <svg width={size} height={size} viewBox="0 0 240 200" fill="currentColor" aria-hidden="true" focusable="false"><defs><path id="den-fleur" d="M0-35C-13-23-16-12-8-4C-19-14-31-7-27 4C-24 13-13 14-10 6C-11 18-5 21 0 22C5 21 11 18 10 6C13 14 24 13 27 4C31-7 19-14 8-4C16-12 13-23 0-35ZM-10 26H10V32H-10Z"/></defs><use href="#den-fleur" transform="translate(120 37) scale(.95)"/><use href="#den-fleur" transform="translate(62 65) scale(.7)"/><use href="#den-fleur" transform="translate(178 65) scale(.7)"/><use href="#den-fleur" transform="translate(18 72) rotate(-22) scale(.58)"/><use href="#den-fleur" transform="translate(222 72) rotate(22) scale(.58)"/><path d="M17 88Q34 126 59 130L59 88Q77 124 97 126L120 69L143 126Q163 124 181 88L181 130Q206 126 223 88L200 157Q120 134 40 157Z"/><path d="M41 164Q120 141 199 164L196 176Q120 156 44 176Z"/><path d="M44 183Q120 163 196 183L194 193Q120 175 46 193Z"/><path d="M120 137L124 143L120 149L116 143Z" fill="#0b0e12"/></svg>}
+export function DenCrown({size=24}:{size?:number}){return <svg width={size} height={size} viewBox="0 0 240 200" fill="currentColor" aria-hidden="true" focusable="false"><defs><path id="den-fleur" d="M0-35C-13-23-16-12-8-4C-19-14-31-7-27 4C-24 13-13 14-10 6C-11 18-5 21 0 22C5 21 11 18 10 6C13 14 24 13 27 4C31-7 19-14 8-4C16-12 13-23 0-35ZM-10 26H10V32H-10Z"/></defs><use href="#den-fleur" transform="translate(120 37) scale(.95)"/><use href="#den-fleur" transform="translate(62 65) scale(.7)"/><use href="#den-fleur" transform="translate(178 65) scale(.7)"/><use href="#den-fleur" transform="translate(18 72) rotate(-22) scale(.58)"/><use href="#den-fleur" transform="translate(222 72) rotate(22) scale(.58)"/><path d="M17 88Q34 126 59 130L59 88Q77 124 97 126L120 69L143 126Q163 124 181 88L181 130Q206 126 223 88L200 157Q120 134 40 157Z"/><path d="M41 164Q120 141 199 164L196 176Q120 156 44 176Z"/><path d="M44 183Q120 163 196 183L194 193Q120 175 46 193Z"/><path d="M120 137L124 143L120 149L116 143Z" fill="#0b0e12"/></svg>}
 import { useLiveData, findGame, evalPick, evalH1, pickMargin, fetchGames, type Game } from './live';
 // Boss 12/14 2:59 PM: his middle circle on Get Money = his solo County Blues pic
-const BOSSPIC = 'art/comp-boss.webp?v=20261214f';
+export const BOSSPIC = 'art/comp-boss.webp?v=20261214f';
 
-const SHORT: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Big Tony': 'Big Tony', 'Johnny Biz': 'Johnny Biz' };
-const pic = (n: string) => 'art/jail-' + art[n] + (n === 'Nino Brown' ? '-diesel' : '') + '.webp';
-const money = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
-const winOf = (p: any) => { if (p.toWin != null) return Number(p.toWin); const o = Number(p.odds), r = Number(p.risk ?? 20000); return !o ? 0 : o < 0 ? r * 100 / -o : r * o / 100 };
-const riskOf = (p: any) => Number(p.risk ?? 20000);
-const oddsText = (o: any) => o == null ? '' : Number(o) > 0 ? '+' + o : String(o);
-const timeText = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
+export const SHORT: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Big Tony': 'Big Tony', 'Johnny Biz': 'Johnny Biz' };
+export const pic = (n: string) => 'art/jail-' + art[n] + (n === 'Nino Brown' ? '-diesel' : '') + '.webp';
+export const money = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
+export const winOf = (p: any) => { if (p.toWin != null) return Number(p.toWin); const o = Number(p.odds), r = Number(p.risk ?? 20000); return !o ? 0 : o < 0 ? r * 100 / -o : r * o / 100 };
+export const riskOf = (p: any) => Number(p.risk ?? 20000);
+export const oddsText = (o: any) => o == null ? '' : Number(o) > 0 ? '+' + o : String(o);
+export const timeText = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 const MK = ['Spread', 'Total', 'ML'];
 // Boss 11/20: his parlay/teaser legs go on the feed (crown + live-first) for sweating only.
 // The ticket row stores legs as matchup 'NBA:Away at Home | CFB:...' and pick 'Team -2 | Over 222'.
 // Legs never count in the strip money or record; only the whole ticket gets graded.
-const legsOf = (p: any): any[] => {
+export const legsOf = (p: any): any[] => {
   if (p.analyst !== 'Johnny Biz' || !/^(Parlay|Teaser)$/.test(p.market)) return [];
   const ms = String(p.matchup || '').split(' | '), ks = String(p.pick || '').split(' | ');
   if (ms.length < 2 || ms.length !== ks.length) return [];
@@ -61,12 +61,12 @@ const morning = (n: string) => 'art/morning-' + art[n] + '.webp';
 const YARD: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Vinny Rithmm': 'vinny', 'Johnny Biz': 'johnny', 'Big Tony': 'tony' };
 // Boss 12/15 7:52 PM: Last 7 Days = Nino's new "Mafia" portraits (fresh out of jail, just hit a lick). Vinny keeps his yard pic.
 const MAFIA7 = new Set(['hova', 'nino', 'g', 'sharps', 'paulie', 'johnny', 'tony']);
-const yard = (n: string) => YARD[n] ? (MAFIA7.has(YARD[n]) ? 'art/mafia7-' + YARD[n] + '.webp?v=1' : 'art/yard-' + YARD[n] + '.webp?v=20261214i') : pic(n);
+export const yard = (n: string) => YARD[n] ? (MAFIA7.has(YARD[n]) ? 'art/mafia7-' + YARD[n] + '.webp?v=1' : 'art/yard-' + YARD[n] + '.webp?v=20261214i') : pic(n);
 const THEME = ['comp', 'jail', 'mafia', 'vault', 'morning', 'pif', 'ndl'];
 // Boss 12/15 8:24 PM: Tuesday is the day the crew gets its ass kicked (-$23K) -> Tuesdays = Nino's orange-jumpsuit lineup (today and past Tuesdays).
-const ORANGE = (n: string) => YARD[n] && YARD[n] !== 'vinny' ? 'art/orange-' + YARD[n] + '.webp?v=1' : null;
-const isTue = (date: string) => new Date(date + 'T12:00:00Z').getUTCDay() === 2;
-const themed = (n: string, date: string) => {
+export const ORANGE = (n: string) => YARD[n] && YARD[n] !== 'vinny' ? 'art/orange-' + YARD[n] + '.webp?v=1' : null;
+export const isTue = (date: string) => new Date(date + 'T12:00:00Z').getUTCDay() === 2;
+export const themed = (n: string, date: string) => {
   if (isTue(date) && ORANGE(n)) return ORANGE(n) as string;
   const t = THEME[new Date(date + 'T12:00:00Z').getUTCDay()];
   if (t === 'comp') return 'art/comp-' + (n === 'Johnny Biz' ? 'boss' : n === 'Big Tony' ? 'tony' : art[n]) + '.webp?v=20261214f';
