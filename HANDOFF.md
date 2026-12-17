@@ -652,3 +652,6 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 
 - 12/16 9:05 PM (branch jungle-slips, NOT live): King of the Jungle slips now show every badge on BOTH teams (pass or bet), and on a pass the zebra / gold lion rides on the Prey / Predator tag. The old live page shows no badges on its games at all.
 - 12/16: pig and zebra on the same team (home Prey getting 0.5 to 6.5): pig side 5-3 this season, 17-26 over the 3 seasons before. Nothing changed, for the Monday 12/21 meeting.
+
+- 12/16 9:15 PM: NEW KING OF THE JUNGLE IS LIVE (Boss: "Yeah, I fuck with it"). web/jungle2.tsx replaced the PredPrey page in src/app/page.tsx (predprey.tsx stays: shared rules + Get Money tile). Records come from web/junglebook.ts: settled days 11/30 to 12/15 are built in, later days are graded on the page off the predprey call (last 8 days) + live finals.
+- NOT DONE, NEEDS BOSS'S YES: a read-only `jungle_record` op in lcn_api2 (record by day). The migration was blocked by the safety check on 12/16 and was NOT applied. Without it (or a refreshed junglebook.ts) the page falls back to "Last 8 days" from 12/24.

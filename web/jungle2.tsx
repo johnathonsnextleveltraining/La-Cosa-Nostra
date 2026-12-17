@@ -1,4 +1,4 @@
-// King of the Jungle in the paper-slip look (MOCKUP for Boss, 12/16 8:41 PM; not live).
+// King of the Jungle in the paper-slip look (LIVE since 12/16 9:08 PM, Boss: "Yeah, I fuck with it").
 // Every play is a head-to-head: the team he bets is ALWAYS on the left, VS, the team it's hunting on the right.
 // Orange slip = a Predator game, violet slip = a Prey game, passes too (Boss 12/16 9:01 PM; passes used to be black). Predator and Prey records are never lumped together. No glows.
 import { useEffect, useMemo, useState } from 'react';
@@ -10,6 +10,7 @@ import { rowsFor, recOf, coverBy, covered, betResult, lineFor, tip, usd, md, WIN
 import { SPORT_EMOJI } from './sportemoji.ts';
 import { Box } from './getmoney2.tsx';
 import { useFinals, withLive } from './livefinals.ts';
+import { jungleBook } from './junglebook.ts';
 import { Scoreboard, Team, minus, num } from './slips.tsx';
 
 const SPORTS = ['CBB', 'NBA', 'CFB', 'NFL'];
@@ -53,9 +54,9 @@ function Hunt({ g, mode, date, game, lines, finals, warn, pass }: { pass?: boole
 }
 
 export default function Jungle2({ sport, setSport, revision }: { sport: string; setSport: (s: string) => void; revision?: number }) {
-  const [res, setRes] = useState<any>(null), [hist, setHist] = useState<any[] | null>(null), [sel, setSel] = useState(''), [err, setErr] = useState('');
+  const [res, setRes] = useState<any>(null), [sel, setSel] = useState(''), [err, setErr] = useState('');
   const other = useConflicts(revision);
-  useEffect(() => { let on = true; api('predprey').then(r => on && setRes(r)).catch(e => on && setErr(String(e?.message || e))); api('jungle_record').then(r => on && Array.isArray(r) && setHist(r)).catch(() => { }); return () => { on = false } }, [revision]);
+  useEffect(() => { let on = true; api('predprey').then(r => on && setRes(r)).catch(e => on && setErr(String(e?.message || e))); return () => { on = false } }, [revision]);
   const beat = useFinals();
   const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.recent || []) o[f.sport + ':' + f.eid] = f;
     return withLive(o, (res?.days || []).slice(0, 2), g => { const v = res?.lines?.[g.sport + ':' + g.eid]?.hsl ?? (g.bet_line == null ? null : g.side === 'home' ? g.bet_line : -g.bet_line); return v == null || v === '' ? null : Number(v) }) }, [res, beat]);
@@ -73,9 +74,10 @@ export default function Jungle2({ sport, setSport, revision }: { sport: string; 
   const skip: R3 = { w: 0, l: 0, p: 0 }; for (const g of pass) { const c = covered(g, g.side || 'away', finals); if (c === 'W') skip.w++; else if (c === 'L') skip.l++; else if (c === 'P') skip.p++ }
   const dayRec = (d: { date: string; games: G[] }, m: Mode) => { const r = recOf(d.games || [], [m], sport, finals, d.date); if (d.date === today) for (const g of rowsFor(d.games || [], m, sport, d.date).filter(x => x.play).map(x => x.g)) { if (betResult(covered(g, g.side!, finals), 'pred')) continue; const s = evalPick(g[g.side!] + ' ' + (Number(g.bet_line) > 0 ? '+' : '') + g.bet_line, 'Spread', gameOf(g)); if (s === 'W') { r.w++; r.pend-- } else if (s === 'L') { r.l++; r.pend-- } } return r };
   const warn = (g: G) => { const xs = other(date, g.sport, g.eid, g[g.side || 'away'], 'King of the Jungle'); return xs.length ? xs.map(x => x.list + ' is on ' + shortTeam(x.team)).join(', ') + ': the other side' : '' };
-  const H = (m: Mode, sp: string) => (hist || []).find(x => x.md === m && x.sp === sp);
+  const { gap, rows: hist } = jungleBook(days, finals, today), T = gap ? [['Last 8 days', 0]] : [['Since November 30', 0], ['Last 14 days', 1]];
+  const H = (m: Mode, sp: string) => hist.find(x => x.md === m && x.sp === sp);
   const Corner = ({ m, title, img, alt }: { m: Mode; title: string; img: string; alt: string }) => { const h = H(m, sport), a = h && { w: h.w, l: h.l, p: h.p }, b = h && { w: h.w14, l: h.l14, p: h.p14 };
-    return <div className={'jg-corner ' + m}><img src={img} alt={alt} /><div><h3>{title}</h3><div className="jg-recs">{[['Since November 30', a], ['Last 14 days', b]].map(([t, r]: any) => <div key={t}><span>{t}</span><strong>{r && n(r) ? rc(r) : 'No plays'}</strong>{r && n(r) ? <b><em className={tone(net(r))}>{usd(net(r))}</em>{pct(r)}</b> : null}</div>)}</div></div></div> };
+    return <div className={'jg-corner ' + m}><img src={img} alt={alt} /><div><h3>{title}</h3><div className="jg-recs">{T.map(([t, i]) => [t, i ? b : a]).map(([t, r]: any) => <div key={t}><span>{t}</span><strong>{r && n(r) ? rc(r) : 'No plays'}</strong>{r && n(r) ? <b><em className={tone(net(r))}>{usd(net(r))}</em>{pct(r)}</b> : null}</div>)}</div></div></div> };
   const Grid = ({ m, title, note, empty }: { m: Mode; title: string; note: string; empty: string }) => { const r = dayRec(day, m); return <><h2 className="gmx-h">{title} <span>{n(r) ? rc(r) + ', ' + usd(net(r)) : ''}</span></h2><p className="jg-note">{note}</p>
     {plays[m].length ? <div className="slp-grid">{plays[m].map(g => <Hunt key={g.sport + g.eid} g={g} mode={m} date={date} game={gameOf(g)} lines={res.lines || {}} finals={finals} warn={warn(g)} />)}</div> : <p className="slp-none">{empty}</p>}</> };
   const when = live ? 'tonight' : 'that day';
@@ -91,7 +93,7 @@ export default function Jungle2({ sport, setSport, revision }: { sport: string; 
       <p className="jg-note">A Predator or a Prey is playing, but the spot doesn’t fit your rule, so it doesn’t count.{n(skip) ? ' If you’d bet them anyway: ' + rc(skip) + ', ' + usd(net(skip)) + '.' : ''}</p>
       <div className="slp-grid">{pass.map(g => <Hunt key={g.sport + g.eid} pass g={g} mode={[g.away_pp?.tag, g.home_pp?.tag].includes('Predator') ? 'pred' : 'prey'} date={date} game={gameOf(g)} lines={res.lines || {}} finals={finals} warn="" />)}</div></>}
     <h2 className="gmx-h">Who eats where</h2>
-    <table className="jg-table"><thead><tr><th rowSpan={2}>Sport</th><th colSpan={2}>Predators</th><th colSpan={2}>Prey</th></tr><tr><th>Since Nov 30</th><th>Last 14 days</th><th>Since Nov 30</th><th>Last 14 days</th></tr></thead>
-      <tbody>{SPORTS.map(s => <tr key={s}><th>{SPORT_EMOJI[s]} {s}</th>{(['pred', 'prey'] as Mode[]).flatMap(m => { const h = H(m, s); return [[h?.w, h?.l, h?.p], [h?.w14, h?.l14, h?.p14]].map(([w, l, p], i) => { const r = { w: w || 0, l: l || 0, p: p || 0 }; return <td key={m + i}>{n(r) ? <><b>{rc(r)}</b><em className={tone(Math.round(net(r) / 100))}>{Math.round(net(r) / 100) ? usd(net(r)) : 'Even'}</em></> : '–'}</td> }) })}</tr>)}</tbody></table>
+    <table className="jg-table"><thead><tr><th rowSpan={2}>Sport</th><th colSpan={T.length}>Predators</th><th colSpan={T.length}>Prey</th></tr><tr>{[0, 1].flatMap(k => T.map(([t]) => <th key={k + String(t)}>{String(t).replace('November', 'Nov')}</th>))}</tr></thead>
+      <tbody>{SPORTS.map(s => <tr key={s}><th>{SPORT_EMOJI[s]} {s}</th>{(['pred', 'prey'] as Mode[]).flatMap(m => { const h = H(m, s); return [[h?.w, h?.l, h?.p], [h?.w14, h?.l14, h?.p14]].slice(0, T.length).map(([w, l, p], i) => { const r = { w: w || 0, l: l || 0, p: p || 0 }; return <td key={m + i}>{n(r) ? <><b>{rc(r)}</b><em className={tone(Math.round(net(r) / 100))}>{Math.round(net(r) / 100) ? usd(net(r)) : 'Even'}</em></> : '–'}</td> }) })}</tr>)}</tbody></table>
   </section>;
 }
