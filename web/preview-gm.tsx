@@ -6,6 +6,8 @@ import { createRoot } from 'react-dom/client';
 import GetMoney2 from './getmoney2.tsx';
 import GmTiles from './gmtiles.tsx';
 import { DenCrown } from './getmoney.tsx';
+// the book in this mockup is trimmed, so the flags come precomputed from the full one (12/16, records through 12/15)
+const inner = window.fetch; (window as any).fetch = (u: any, i?: any) => String(u?.url || u).includes('/api/flags') ? inner('flags.json') : inner(u, i);
 function App() {
   const [data, setData] = useState<any>(null), [sport, setSport] = useState('All'), [view, setView] = useState(''), [err, setErr] = useState('');
   useEffect(() => { fetch('/api/state').then(r => r.json()).then(v => v.error ? setErr(v.error) : setData(v)).catch(e => setErr(String(e))) }, []);

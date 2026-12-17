@@ -1415,10 +1415,35 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 @media(max-width:600px){.kt2 .jg-vs .kt2-dots i{width:10px;height:10px}.kt2 .jg-vs .kt2-dots{gap:1px}.kt2 .jg-vs{gap:8px}}
 .hc{position:relative;display:inline-block;isolation:isolate;margin:40px 0 0;line-height:1.1}.hc.cold{margin:8px 0 26px}.gmx-h .hc>span{position:relative;display:inline-block;font:400 46px/1.1 'Saira Stencil One',Barlow,sans-serif;white-space:nowrap;margin:0;padding:0;letter-spacing:0}.gmx-h .hc.hot>span{color:#e3211b}.gmx-h .hc.cold>span{color:#3d94ee}.hc canvas{position:absolute;left:-14px;top:-46px;max-width:none;pointer-events:none}.hc.hot canvas{z-index:-1}.hc.cold canvas{z-index:1}
 @media(max-width:600px){.gmx-h .hc>span{font-size:40px}}
+
+/* ===== Numbers Don't Lie, cut down (mockup 12/17). Receipts on top, one ranking, one grid, one strip. Flat colors, no glows. ===== */
+.nd button{cursor:pointer}.nd button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.nd-pick{display:flex;flex-wrap:wrap;gap:4px 28px}.nd-two{display:grid;gap:22px;margin-top:22px}@media(min-width:900px){.nd-two{grid-template-columns:1fr 1fr;align-items:start}}
+.nd-rcpt{--t:12px;background:#f3e6c8;color:#1d1710;padding-bottom:26px;mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--t)) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) bottom/24px var(--t) repeat-x}
+.nd-hd{padding:16px 18px 14px;background:#1d5230;color:#fff}.skip .nd-hd{background:#6b1830}.nd-rcpt h2{font:400 34px/1 'Saira Stencil One',Barlow,sans-serif;margin:0;color:#fff;text-transform:none;letter-spacing:0}.nd-hd p{margin:6px 0 0;font-size:16px;color:#fff}
+.nd-what b{display:block;font-size:18px;font-weight:700;line-height:1.2}.nd-what span{display:block;font-size:16px;margin-top:3px}.nd-what small{display:inline-block;font-size:15px;color:#5a4c33}
+.nd-spot>strong{font:400 27px/1 'Saira Stencil One',Barlow,sans-serif;color:#17522c}.skip .nd-spot>strong{color:#8f1d16}
+.nd-spot>button{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:#1d1710;color:#f3e6c8;font-weight:700;font-size:16px}.nd-spot>button i{font-style:normal;font-size:22px}
+.nd-spot{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 16px;margin:0 18px;padding:16px 0;border-bottom:2px dashed #b9a67c}.nd-spot:last-of-type{border-bottom:0}.nd-spot>:not(.nd-pics):not(.nd-plays){grid-column:2}.nd-spot>strong{align-self:start;margin:8px 0 10px}.nd-spot>button{align-self:end}
+.nd-pics{grid-row:1/4;display:grid;gap:3px;height:187px;border-radius:5px;overflow:hidden}.nd-pics img{width:100%;height:100%;min-width:0;object-fit:cover;object-position:50% 30%}.nd-pics.n2{grid-template-columns:1fr 1fr}.nd-pics.n3{grid-template-columns:1fr 1fr 1fr}
+.nd-plays{grid-column:1/-1;list-style:none;margin:12px 0 0;padding:0}.nd-plays li{padding:11px 0;border-top:1px solid #b9a67c}.nd-game{display:flex;justify-content:space-between;gap:12px;margin-top:5px}.nd-game>div{min-width:0}.nd-team{display:block;font-size:19px;font-weight:700;line-height:1.25}.nd-game small{display:block;font-size:16px;color:#5a4c33}.nd-score{font-weight:700}.nd-ln{text-align:right;white-space:nowrap}.nd-ln strong{display:block;font:400 27px/1 'Saira Stencil One',Barlow,sans-serif}.nd-rcpt .slp-when b{font-size:16px}
+.nd-none{margin:18px;font-size:17px}
+.nd-rank{list-style:none;margin:0;padding:0}.nd-rank li{border-bottom:1px solid #30363f}.nd-rank button{display:grid;grid-template-columns:48px minmax(96px,1fr) minmax(0,2.4fr) 112px;gap:12px;align-items:center;width:100%;min-height:66px;padding:7px 0;border:0;background:none;color:#f6e8cc;text-align:left}.nd-rank img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.nd-nm b{display:block;font-size:19px;font-weight:700}.nd-nm small{font-size:15px;color:#cfcabd}.nd-rank strong{font:400 25px/1 'Saira Stencil One',Barlow,sans-serif;text-align:right}
+.nd-bar{position:relative;height:22px}.nd-bar u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#5b636f}.nd-bar i{position:absolute;top:3px;bottom:3px}.nd-bar .up{background:#3f8a4a}.nd-bar .dn{background:#a3271d}
+.nd-more{padding:0 0 14px 60px}.nd-more p{display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0;font-size:17px}.nd-more span{color:#cfcabd;min-width:72px}.nd-more em{font-style:normal;font-weight:700}
+.nd-sum{display:flex;flex-wrap:wrap;gap:8px 34px;margin:16px 0 0;font-size:18px;color:#f6e8cc}.nd-sum span{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.nd-sum img{width:34px;height:34px;border-radius:50%}
+@media(max-width:600px){.nd-rcpt h2{font-size:30px}.nd-spot{margin:0 14px;grid-template-columns:128px minmax(0,1fr);gap:0 12px}.nd-pics{height:160px}.nd-what b{font-size:17px}.nd-spot>strong{font-size:25px}.nd-spot>button{padding:0 10px;font-size:15px}.nd-rank button{grid-template-columns:44px minmax(0,1fr) 64px 84px;gap:9px}.nd-rank img{width:44px;height:44px}.nd-rank strong{font-size:21px}.nd-more{padding-left:53px}.nd .gmx-tabs button{padding:0 13px}}
+
+/* Green / red flags on every Get Money bet (12/17) */
+.fl{display:block;margin-top:8px;padding:8px 9px;border-radius:4px;color:#fff;text-align:left;line-height:1.2}.fl.go{background:#1d5230}.fl.no{background:#8f1d16}.fl-top{display:flex;align-items:center;gap:7px}.fl b{font-size:16px;font-weight:700}.fl small{display:block;margin-top:4px;font-size:14px;font-weight:600}.fl-ic{width:20px;height:24px;flex:none;color:#fff}
+.gmx-vs>div .fl{width:100%;box-sizing:border-box}
+.fl-key{display:grid;gap:10px 36px;margin:0 0 18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:980px}.fl-key>div{display:flex;gap:12px;align-items:flex-start}.fl-key .fl-ic{width:30px;height:36px;color:#f6e8cc}.fl-key b,.fl-key span{display:block;font-size:16px;color:#f6e8cc}.fl-key b{font-size:18px}.fl-key .fl-rec{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:3px}.fl-key .fl-rec span{color:#cfcabd}.fl-key strong{color:#f6e8cc}
+.fl-nw{white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=f069bea8"></script>
+<script src="app.js?v=20f8c508"></script>
 </body>
 </html>

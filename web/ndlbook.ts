@@ -51,3 +51,28 @@ export function topSpots(spots: Spot[], good: boolean, sport: string): Spot[] {
   const by = new Map<string, Spot>(); for (const s of spots) { if (sport !== 'All' && s.sport !== sport || (s.now.net > 0) !== good) continue; const k = s.sport + s.lane, o = by.get(k); if (!o || (good ? s.now.net > o.now.net : s.now.net < o.now.net)) by.set(k, s) }
   return [...by.values()].sort((a, b) => good ? b.now.net - a.now.net : a.now.net - b.now.net);
 }
+
+// ===== Green and red flags on every bet (Boss 12/17 6:29 AM) =====
+// Two or more analysts on the same side. If any group of them is 61%+ together on that sport + bet type (20+ games, and up money) = green flag.
+// If a group loses 61%+ together (and is down money) = red flag. The money check is there because a group can win 61% of −250 moneylines and still go broke.
+// Records only use games BEFORE that day, so an old night never gets graded with hindsight.
+export const FLAG_RATE = .61, FLAG_MIN = 20;
+export type Flag = { good: boolean; names: string[]; w: number; l: number; net: number };
+export type FlagBook = { flags: Record<string, Flag>; rec: { good: boolean; all: Rec; last14: Rec }[] };
+export const flagKey = (sport: string, matchup: string, market: string, side: string) => [sport, String(matchup).toLowerCase(), market, market === 'Total' ? side.trim()[0]?.toLowerCase() : side.toLowerCase().trim()].join('|');
+export function flagBook(picks: any[], date: string): FlagBook {
+  const games = new Map<string, { date: string; sport: string; lane: string; key: string; by: Record<string, any> }>();
+  for (const p of picks) { if (p.date > date || !CREW6.includes(p.analyst) || /^(void|pass)/i.test(p.status) || p.result === 'Void') continue; const lane = laneOf(p); if (!lane) continue; const k = gameKey(p), g = games.get(k) || { date: p.date, sport: p.sport, lane, key: flagKey(p.sport, p.matchup, p.market, sideOf(p)), by: {} }; games.set(k, g); g.by[p.analyst] ||= p }
+  const days = new Map<string, any[]>(); for (const g of games.values()) if (Object.keys(g.by).length > 1) (days.get(g.date) || days.set(g.date, []).get(g.date)!).push(g);
+  const st = new Map<string, Rec>(), flags: Record<string, Flag> = {}, rec = [true, false].map(good => ({ good, all: zero(), last14: zero() })), from = new Date(Date.parse(date + 'T12:00:00Z') - 14 * 864e5).toISOString().slice(0, 10);
+  const groups = (g: any) => { const ns = Object.keys(g.by).sort(), o: string[][] = []; for (let m = 1; m < 1 << ns.length; m++) { const s = ns.filter((_, i) => m & 1 << i); if (s.length > 1) o.push(s) } return o };
+  for (const d of [...days.keys()].sort()) {
+    for (const g of days.get(d)!) { const hit: Flag[] = [];
+      for (const s of groups(g)) { const r = st.get(s.join('+') + '|' + g.sport + '|' + g.lane); if (!r || r.w + r.l < FLAG_MIN) continue; const x = r.w / (r.w + r.l); if (x >= FLAG_RATE && r.net > 0 || x <= 1 - FLAG_RATE && r.net < 0) hit.push({ good: x > .5, names: s, w: r.w, l: r.l, net: r.net }) }
+      if (!hit.length || hit.some(h => h.good) && hit.some(h => !h.good)) continue; // one group good, another bad = no flag
+      const f = hit.sort((a, b) => b.w + b.l - a.w - a.l)[0]; if (d === date) flags[g.key] = f;
+      const p: any = Object.values(g.by)[0]; if (d < date && /^(W|L|Push)$/.test(p.result)) { const r = rec[f.good ? 0 : 1]; add(r.all, p); if (d >= from) add(r.last14, p) } }
+    for (const g of days.get(d)!) for (const s of groups(g)) { const p = g.by[s[0]]; if (!/^(W|L|Push)$/.test(p.result)) continue; const k = s.join('+') + '|' + g.sport + '|' + g.lane, r = st.get(k) || zero(); st.set(k, r); add(r, p) }
+  }
+  return { flags, rec };
+}

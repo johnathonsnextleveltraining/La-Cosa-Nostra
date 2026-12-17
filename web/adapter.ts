@@ -1,6 +1,6 @@
 // Standalone web version: replaces the old app's /api/* server with calls to Boss's Supabase
 // through one passcode-locked database function (public.lcn_api).
-import { ndlBook } from './ndlbook.ts';
+import { ndlBook, flagBook } from './ndlbook.ts';
 import { stateFor, today, offset, settlement } from '../src/lib/engine.ts';
 import { fetchGames, findGame, evalPick, lockTerms } from './live.tsx';
 import { ensureDen } from './den.ts';
@@ -395,6 +395,7 @@ async function route(input: any, init: any, url: string): Promise<Response> {
       const lk = new Set((cache!.locks as any[]).filter(l => String(l.date || '') >= from).map(l => l.pickId || l.pick_id || l.frozen?.id).filter(Boolean));
       return json((await graded()).filter(p => p.date >= from && ['Spread', 'ML', 'Total'].includes(p.market) && !/^void/i.test(p.result) && !/^(void|pass)/i.test(p.status)).map(p => [p.date, p.sport, p.matchup, p.market, p.pick, p.analyst, lk.has(p.id)])) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
+    if (u.pathname === '/api/flags') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(flagBook(await graded(), u.searchParams.get('date') || today())) }
     if (u.pathname === '/api/ndlbook') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(ndlBook(await graded(), today(), u.searchParams.get('range') || '30')) }
     if (u.pathname === '/api/ndl') return json(await numbers2(Object.fromEntries(u.searchParams)));
     if (u.pathname === '/api/numbers') return json(await numbers(Object.fromEntries(u.searchParams)));
