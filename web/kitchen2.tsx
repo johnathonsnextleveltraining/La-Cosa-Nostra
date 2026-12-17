@@ -53,11 +53,25 @@ function Plate({ g, mode, date, game, line, stat, picks, warn }: { g: G; mode: M
   </article>;
 }
 
-const Knobs = () => <span className="ko-knobs" aria-hidden="true">{[0, 1, 2, 3].map(i => <i key={i} />)}</span>;
+// Boss 12/16 9:26 PM: the drawn doors looked like "an upside down notepad". These are filmed: a 3D stove and a 3D freezer (art-source/kitchen-3d), 20 frames each, shut to open.
+const LAST = 19, reel: Partial<Record<Mode, Promise<HTMLImageElement[]>>> = {};
+const pic = (m: Mode, f: string) => 'art/k3-' + m + '-' + f + '.webp?v=1';
+const load = (src: string) => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => i) };
+const film = (m: Mode) => reel[m] ||= Promise.all([load(pic(m, 'shut')), ...Array.from({ length: LAST - 1 }, (_, i) => load(pic(m, String(i + 1).padStart(2, '0')))), load(pic(m, 'open'))]);
+function Film({ mode, open, onSettled }: { mode: Mode; open: boolean; onSettled: (open: boolean) => void }) {
+  const cv = useRef<HTMLCanvasElement>(null), at = useRef(0), was = useRef(mode);
+  useEffect(() => { film('oven').then(() => film('freezer')) }, []);
+  useEffect(() => { let raf = 0, live = true; if (was.current !== mode) { was.current = mode; at.current = 0 } const goal = open ? LAST : 0; onSettled(false);
+    film(mode).then(fs => { if (!live) return; const c = cv.current!, x = c.getContext('2d')!, draw = (i: number) => { const f = fs[i]; if (f.naturalWidth) x.drawImage(f, 0, 0, c.width, c.height) };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) at.current = goal; draw(Math.round(at.current)); let t0 = performance.now();
+      const step = (t: number) => { if (!live) return; const d = Math.max(0, t - t0) / 1000 * (open ? 17 : 38); t0 = t; at.current = open ? Math.min(goal, at.current + d) : Math.max(goal, at.current - d); draw(Math.round(at.current)); if (at.current !== goal) raf = requestAnimationFrame(step); else if (open) onSettled(true) }; raf = requestAnimationFrame(step) });
+    return () => { live = false; cancelAnimationFrame(raf) } }, [mode, open]);
+  return <><img src={pic(mode, 'shut')} alt={mode === 'oven' ? 'A steel stove with red knobs' : 'A steel double-door freezer'} /><canvas key={mode} ref={cv} width={1440} height={810} aria-hidden="true" /></>;
+}
 
 export default function Kitchen2({ revision }: { revision?: number }) {
   const [res, setRes] = useState<any>(null), [lines, setLines] = useState<any>({}), [err, setErr] = useState(''), [sel, setSel] = useState('');
-  const [mode, setMode] = useState<Mode>('oven'), [open, setOpen] = useState(false), stage = useRef<HTMLDivElement>(null), touched = useRef(false), timer = useRef<any>(null);
+  const [mode, setMode] = useState<Mode>('oven'), [open, setOpen] = useState(false), stage = useRef<HTMLDivElement>(null), touched = useRef(false), timer = useRef<any>(null), [inside, setInside] = useState(false), [cols, setCols] = useState(1);
   const clash = useConflicts(revision), beat = useFinals();
   useEffect(() => { let on = true; api('kitchen').then(r => on && setRes(r)).catch(e => on && setErr(String(e?.message || e))); api('predprey').then(r => on && setLines(r?.lines || {})).catch(() => { }); return () => { on = false } }, [revision]);
   const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.finals || []) o[f.sport + ':' + f.eid] = f;
@@ -67,11 +81,12 @@ export default function Kitchen2({ revision }: { revision?: number }) {
   const { games } = useLiveData(date, date === today ? 120000 : 3600000);
   // the Oven opens by itself the first time it's on the screen; after that the doors only move when he picks one
   useEffect(() => { const el = stage.current; if (!el || touched.current) return; const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !touched.current) { touched.current = true; timer.current = setTimeout(() => setOpen(true), 450); io.disconnect() } }, { threshold: .3 }); io.observe(el); return () => io.disconnect() }, [!!res]);
+  useEffect(() => { const el = stage.current; if (!el) return; const ro = new ResizeObserver(() => setCols(el.clientWidth >= 1000 ? 3 : el.clientWidth >= 660 ? 2 : 1)); ro.observe(el); return () => ro.disconnect() }, [!!res]);
   if (err) return <p className="slp-none">The Kitchen didn’t load: {err}</p>;
   if (!res || !day) return <p className="slp-none">Preheating…</p>;
 
   const show = (m: Mode) => { touched.current = true; clearTimeout(timer.current); const el = stage.current, top = el?.getBoundingClientRect().top ?? 0;
-    if (m !== mode) { setOpen(false); timer.current = setTimeout(() => { setMode(m); timer.current = setTimeout(() => setOpen(true), 90) }, open ? 520 : 60) } else setOpen(!open || top > innerHeight * .6);
+    if (m !== mode) { setOpen(false); timer.current = setTimeout(() => { setMode(m); timer.current = setTimeout(() => setOpen(true), 90) }, open ? 640 : 60) } else setOpen(!open || top > innerHeight * .6);
     if (el && (top > innerHeight * .45 || top < 0)) window.scrollBy({ top: top - 110, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) };
   const nba = (d: any): G[] => (d.games || []).filter((g: G) => g.sport === 'NBA');
   const lineOf = (g: G, s: 'away' | 'home') => { const l = lines[g.sport + ':' + g.eid], f = finals[g.sport + ':' + g.eid]; const h = f?.home_spread ?? (l?.hsl === '' ? null : l?.hsl); return h == null ? '' : fmt(s === 'home' ? Number(h) : -Number(h)) };
@@ -94,18 +109,10 @@ export default function Kitchen2({ revision }: { revision?: number }) {
     <h2 className="jg-title">Cooking in the Kitchen</h2>
     <div className="jg-face"><Corner m="oven" /><strong className="jg-big">OR</strong><Corner m="freezer" /></div>
     <div className="slp-days jg-days" role="group" aria-label="Pick a day">{days.map(d => <button key={d.date} type="button" aria-pressed={date === d.date} onClick={() => setSel(d.date)}>{d.date === today ? 'Tonight' : md(d.date)}{(['oven', 'freezer'] as Mode[]).map(m => { const r = recOn([d], m); return <span key={m}>{nm(m).slice(4)} <strong>{n(r) ? rc(r) : '–'}</strong></span> })}</button>)}</div>
-    <div ref={stage} className={'ko ' + mode + (open ? ' open' : '')}>
-      <div className="ko-panel">{mode === 'oven' && <Knobs />}<h2>{nm(mode)}</h2><span className="ko-read">{date === today ? 'Tonight' : md(date)} {n(tr) ? rc(tr) + ', ' + usd(net(tr)) : list.length + (list.length === 1 ? ' game' : ' games')}</span></div>
-      <div className="ko-box">
-        <div className="ko-body"><div className="ko-in" id="kitchen-door" inert={!open}>
-          {mode === 'oven' ? <svg className="ko-coil" aria-hidden="true" viewBox="0 0 1200 34" preserveAspectRatio="none"><path d="M0 9H1150q22 0 22 8t-22 8H0" fill="none" stroke="#d2542a" strokeWidth="6" /></svg>
-            : <svg className="ko-frost" aria-hidden="true" viewBox="0 0 1200 44" preserveAspectRatio="none"><path d="M0 0H1200V18C1160 34 1130 14 1090 20S1020 44 975 26 900 14 850 24 770 40 720 22 640 12 590 26 510 42 455 24 380 12 330 22 250 40 195 24 110 12 70 24 20 30 0 18Z" fill="#dcecf1" /></svg>}
-          <p className="ko-rule">{mode === 'oven' ? 'Hot first-half teams. Bet them on the full-game spread.' : 'Ice-cold first-half teams. Bet against them on the full-game spread.'}</p>
-          {list.length ? <div className="ko-racks">{list.map(g => <div className="ko-rack" key={g.eid}><Plate g={g} mode={mode} date={date} game={findGame(games, g.sport, g.away + ' at ' + g.home) as Game | null} line={lineOf(g, g.side || (tagOf(g, 'away') === mode ? 'away' : 'home'))} stat={stat} picks={picksOn(g)} warn={warn(g)} /></div>)}</div> : <p className="ko-empty">{mode === 'oven' ? 'Nothing in the Oven ' : 'Nothing in the Freezer '}{when}.</p>}
-        </div></div>
-        {mode === 'oven' ? <button type="button" className="ko-door drop" tabIndex={open ? -1 : 0} aria-label="Open the Oven" onClick={() => show('oven')}><span className="ko-f"><i className="ko-bar" /><i className="ko-glass" /></span><span className="ko-b"><i className="ko-glass" /></span></button>
-          : <><button type="button" className="ko-door lt" tabIndex={open ? -1 : 0} aria-label="Open the Freezer" onClick={() => show('freezer')}><span className="ko-f"><i className="ko-bar" /></span><span className="ko-b"><i /><i /><i /></span></button><button type="button" className="ko-door rt" tabIndex={-1} aria-hidden="true" onClick={() => show('freezer')}><span className="ko-f"><i className="ko-bar" /></span><span className="ko-b"><i /><i /><i /></span></button></>}
-      </div>
+    <div className="k3-head"><h2 className="gmx-h">{nm(mode)} <span>{date === today ? 'Tonight' : md(date)} {n(tr) ? rc(tr) + ', ' + usd(net(tr)) : list.length + (list.length === 1 ? ' game' : ' games')}</span></h2><p className="jg-note">{mode === 'oven' ? 'Hot first-half teams. Bet them on the full-game spread.' : 'Ice-cold first-half teams. Bet against them on the full-game spread.'}</p></div>
+    <div ref={stage} className={'k3 ' + mode + (open ? ' open' : '') + (inside ? ' in' : '')}>
+      <div className="k3-film"><Film mode={mode} open={open} onSettled={setInside} />{!open && <button type="button" className="k3-tap" aria-label={'Open ' + nm(mode)} onClick={() => show(mode)}><span>Open it</span></button>}</div>
+      {inside && <div className="k3-racks" id="kitchen-door">{list.length ? Array.from({ length: Math.ceil(list.length / cols) }, (_, r) => <div className="k3-bay" key={r} style={{ gridTemplateColumns: 'repeat(' + cols + ',minmax(0,1fr))', animationDelay: Math.min(r, 3) * 90 + 'ms' }}>{list.slice(r * cols, r * cols + cols).map(g => <Plate key={g.eid} g={g} mode={mode} date={date} game={findGame(games, g.sport, g.away + ' at ' + g.home) as Game | null} line={lineOf(g, g.side || (tagOf(g, 'away') === mode ? 'away' : 'home'))} stat={stat} picks={picksOn(g)} warn={warn(g)} />)}</div>) : <div className="k3-bay"><p className="ko-empty">{mode === 'oven' ? 'Nothing in the Oven ' : 'Nothing in the Freezer '}{when}.</p></div>}</div>}
     </div>
     <div className="gmx-two"><Menu m="oven" /><Menu m="freezer" /></div>
   </section>;
