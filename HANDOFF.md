@@ -637,3 +637,8 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/16 8:34 PM: his circle in the VS rows = `art/face-johnny.webp`, cut from `mafia7-johnny.webp` (same set as the crew faces).
 
 - 12/16 8:38 PM: Get Money crown line reads "You won $X" / "You lost $X" / "Push, money back" once a bet is final.
+
+## 12/16 ~8:55 PM — Wiped pregame lines FIXED (`lcn.build_espn_snapshot`, migration espn_snapshot_keep_pregame_lines)
+- Boss: "We got the lines at 6 in the morning, and we got them at 10." He was right. The lines were there. Something re-ran `build_espn_snapshot('2026-12-16')` around 6:30 PM while 35 games were live; ESPN drops odds at tip, so it overwrote `hova:espn:2026-12-16` with blanks (67 games, 27 lines left). `pp_regrade` then flipped King of the Jungle plays to "waiting on the line".
+- Now a refresh keeps the last pregame line for any started game, and never swaps a line for a blank. Safe to re-run any time. Tested rolled back on 12/15: old code 39 lines -> 0, new code 39 -> 39.
+- Tonight's (12/16) wiped lines were NOT refilled; waiting on Boss.
