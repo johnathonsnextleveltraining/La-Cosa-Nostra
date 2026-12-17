@@ -19,7 +19,7 @@ const FACE: Record<string, string> = Object.fromEntries(CREW.map(([a, , f]) => [
 const lineOf = (p: any) => /^(.* )?ML\b/i.test(p.pick) || p.market === 'ML' ? 'ML' : (String(p.pick).replace(/\s*\(.*\)$/, '').match(/([+-]?\d+(?:\.\d+)?)\s*$/) || [])[1] || '';
 
 /** Arrow box (live) or check / X box (final) for one pick. */
-function Box({ p, g, s, cash, team }: { p: any; g: Game | null; s: string; cash?: string; team?: string }) {
+export function Box({ p, g, s, cash, team }: { p: any; g: Game | null; s: string; cash?: string; team?: string }) {
   const half = /^[12]H /.test(p.market), m = half ? null : pickMargin(p.pick, p.market, g), fin = ['W', 'L', 'Push'].includes(s);
   const cls = fin ? (s === 'W' ? 'w' : s === 'L' ? 'l' : 'p') : 'live ' + (s === 'up' ? 'up' : s === 'down' ? 'down' : '');
   const score = g && g.state !== 'pre' ? g.awayAbbr + ' ' + g.as + ', ' + g.homeAbbr + ' ' + g.hs : '';

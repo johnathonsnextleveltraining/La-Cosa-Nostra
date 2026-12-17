@@ -637,3 +637,8 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/16 8:34 PM: his circle in the VS rows = `art/face-johnny.webp`, cut from `mafia7-johnny.webp` (same set as the crew faces).
 
 - 12/16 8:38 PM: Get Money crown line reads "You won $X" / "You lost $X" / "Push, money back" once a bet is final.
+
+## 12/16 ~9 PM — King of the Jungle mockup (branch `jungle-slips`, NOT live)
+- `web/jungle2.tsx` + `web/preview-jg.tsx`. Orange = bet the Predator, violet = fade the Prey, black = pass. Bet team always left. Records never lumped.
+- To go live it needs a read-only `jungle_record` op (all-time + last 14 by sport): the live page's "ALL TIME" only adds up the last 8 days the `predprey` op returns.
+- BUG FOUND: `hova:espn:2026-12-16` had a line for only 27 of 67 games and nothing refills it, so `pp_regrade` left 9 of 11 games "waiting on the line". The crew's own cards had lines for two that qualify (UT Martin +8.5, Ohio -4.5). Fix idea: fall back to the crew's logged pregame spread. Waiting on Boss.

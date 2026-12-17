@@ -4,7 +4,8 @@ class D extends RealDate { constructor(...a: any[]) { if (a.length) super(...(a 
 (window as any).Date = D;
 const real = window.fetch.bind(window); let fx: Promise<any> | null = null;
 const old = (f: any, url: string) => { const d = (url.match(/dates=(\d{8})/) || [])[1]; if (!d) return []; const day = d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6), sp = url.includes('/nba/') ? 'NBA' : url.includes('mens-college') ? 'CBB' : url.includes('/nfl/') ? 'NFL' : 'CFB'; const ab = (t: string) => t.split(' ')[0].slice(0, 5).toUpperCase();
-  return f.ats_final.filter((r: any[]) => r[0] === day && r[1] === sp).map((r: any[]) => ({ date: '', status: { period: 4, type: { state: 'post', shortDetail: 'Final' } }, competitions: [{ competitors: [{ homeAway: 'home', score: String(r[5]), team: { displayName: r[3], abbreviation: ab(r[3]) } }, { homeAway: 'away', score: String(r[4]), team: { displayName: r[2], abbreviation: ab(r[2]) } }] }] })) };
+  return f.ats_final.filter((r: any[]) => r[0] === day && r[1] === sp).map((r: any[]) => ({ date: '', status: { period: 4, type: { state: 'post', shortDetail: 'Final' } }, competitions: [{ competitors: [{ homeAway: 'home', score: String(r[5]), team: { displayName: r[3], abbreviation: ab(r[3]), location: loc(r[3]) } }, { homeAway: 'away', score: String(r[4]), team: { displayName: r[2], abbreviation: ab(r[2]), location: loc(r[2]) } }] }] })) };
+const loc = (t: string) => t.replace(/ (Blue Hens|Delta Devils|Black Knights|Fighting Illini|Golden Eagles|Red Storm|Golden Flashes|Blue Devils|Tar Heels|Mean Green|Big Red|Yellow Jackets|\S+)$/, '');
 const load = () => fx ||= real('data.json').then(r => r.json());
 const j = (v: any) => new Response(JSON.stringify(v), { headers: { 'content-type': 'application/json' } });
 (window as any).fetch = async (u: any, init?: any) => {

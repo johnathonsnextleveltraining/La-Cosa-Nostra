@@ -15,13 +15,13 @@ import { R } from './ranks.tsx';
 import { DayStrip, SportTag } from './daystrip.tsx';
 
 const SPORTS = ['CBB', 'NBA', 'CFB', 'NFL'];
-const RISK = 20000, WIN = Math.round(20000 * 100 / 110); // $200 at -110 (we don't store the spread price on every game)
-const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
+export const RISK = 20000, WIN = Math.round(20000 * 100 / 110); // $200 at -110 (we don't store the spread price on every game)
+export const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
-const md = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+export const md = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 // Boss 11/30: show the spread only on the team we bet (Predator = the team, Prey = the opponent). Crew price from the morning ESPN/DraftKings snapshot, closing line as a fallback.
 const fmtLine = (v: any) => { const n = Number(v); if (v == null || v === '' || !isFinite(n)) return ''; return n === 0 ? 'PK' : (n > 0 ? '+' : '') + n };
-function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals: Record<string, any>) {
+export function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals: Record<string, any>) {
   const l = lines[g.sport + ':' + g.eid];
   if (l) return fmtLine(side === 'home' ? l.hsl : l.asl);
   const f = finals[g.sport + ':' + g.eid];
@@ -30,12 +30,12 @@ function lineFor(g: G, side: 'away' | 'home', lines: Record<string, any>, finals
 }
 // Boss 12/7: the 12/3 gold-lion filter (CBB road Predators covering 5+) is KILLED: 5-0 before the rule, 3-6 live. Gold lion = Apex Predator now.
 // CBB only: CFB road Predators covering 8+ went 6-16 and the NBA/NFL samples are too small.
-const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
+export const tip = (iso: string) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) } catch { return '' } };
 
-type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean; cov6?: number | null; rec6?: string | null };
+export type PP = { tag?: string | null; ats?: string; pct?: number; last6?: string; den?: boolean; cov6?: number | null; rec6?: string | null };
 // G audit 12/14: play/side/grade come from lcn.build_predator_prey (the team King of the Jungle bets, which side, PASS for home side)
-type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP; play?: string; side?: 'away' | 'home'; grade?: string; rule_1215?: string; bet_line?: number };
-type Mode = 'pred' | 'prey';
+export type G = { sport: string; eid: string; start: string; away: string; home: string; neutral?: boolean; away_pp?: PP; home_pp?: PP; play?: string; side?: 'away' | 'home'; grade?: string; rule_1215?: string; bet_line?: number };
+export type Mode = 'pred' | 'prey';
 type Row = { g: G; side: 'away' | 'home'; team: string; opp: string; pp: PP; play: boolean };
 // Boss 12/7: road side only. Predator on the road or Prey at home = the play (APEX PREDATOR, gold lion); Predator at home / Prey on the road = PASS.
 const isPlayOld = (side: 'away' | 'home', g: G, mode: Mode) => !!g.neutral || (mode === 'pred' ? side === 'away' : side === 'home');
@@ -48,11 +48,11 @@ const isPlay = (side: 'away' | 'home', g: G, mode: Mode, date?: string) => date 
 
 // did the team on `side` cover? (null = not final / no line)
 // Boss 12/14: how much the side covered by (team's margin vs the closing spread)
-function coverBy(g: G, side: 'away' | 'home', finals: Record<string, any>): number | null {
+export function coverBy(g: G, side: 'away' | 'home', finals: Record<string, any>): number | null {
   const f = finals[g.sport + ':' + g.eid]; if (!f || f.hscore == null || f.home_spread == null) return null;
   const hm = (Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread); return side === 'home' ? hm : -hm;
 }
-function covered(g: G, side: 'away' | 'home', finals: Record<string, any>) {
+export function covered(g: G, side: 'away' | 'home', finals: Record<string, any>) {
   const f = finals[g.sport + ':' + g.eid];
   if (!f || f.hscore == null || f.home_spread == null) return null;
   const hm = (Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread);
@@ -60,10 +60,10 @@ function covered(g: G, side: 'away' | 'home', finals: Record<string, any>) {
   return m > 0 ? 'W' : m < 0 ? 'L' : 'P';
 }
 // our bet's result: Predator = we bet them; Prey = we fade them
-const betResult = (c: string | null, mode: Mode) => c == null ? null : c === 'P' ? 'P' : mode === 'pred' ? c : (c === 'W' ? 'L' : 'W');
+export const betResult = (c: string | null, mode: Mode) => c == null ? null : c === 'P' ? 'P' : mode === 'pred' ? c : (c === 'W' ? 'L' : 'W');
 const money6 = (seq: string, mode: Mode) => seq.split('').reduce((t, c) => { const r = betResult(c, mode); return t + (r === 'W' ? WIN : r === 'L' ? -RISK : 0) }, 0);
 
-function rowsFor(games: G[], mode: Mode, sport: string, date?: string): Row[] {
+export function rowsFor(games: G[], mode: Mode, sport: string, date?: string): Row[] {
   const want = mode === 'pred' ? 'Predator' : 'Prey';
   const out: Row[] = [];
   for (const g of games) {
@@ -77,7 +77,7 @@ function rowsFor(games: G[], mode: Mode, sport: string, date?: string): Row[] {
 
 // Boss 11/30: records per sport on the page (Get Money's tile = Predator + Prey together)
 type Rc = { w: number; l: number; p: number; pend: number; net: number };
-function recOf(games: G[], modes: Mode[], sp: string, finals: Record<string, any>, date?: string): Rc {
+export function recOf(games: G[], modes: Mode[], sp: string, finals: Record<string, any>, date?: string): Rc {
   const t: Rc = { w: 0, l: 0, p: 0, pend: 0, net: 0 };
   for (const m of modes) for (const r of rowsFor(games, m, sp, date).filter(x => x.play)) {
     const b = betResult(covered(r.g, r.side, finals), m);
