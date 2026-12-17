@@ -1,6 +1,6 @@
 // King of the Jungle in the paper-slip look (MOCKUP for Boss, 12/16 8:41 PM; not live).
 // Every play is a head-to-head: the team he bets is ALWAYS on the left, VS, the team it's hunting on the right.
-// Orange slip = bet the Predator. Violet slip = fade the Prey. Black = a pass. Predator and Prey records are never lumped together. No glows.
+// Orange slip = a Predator game, violet slip = a Prey game, passes too (Boss 12/16 9:01 PM; passes used to be black). Predator and Prey records are never lumped together. No glows.
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { useBadgeMap } from './badges.ts';
@@ -36,9 +36,12 @@ function Hunt({ g, mode, date, game, lines, finals, warn, pass }: { pass?: boole
   const f = finals[g.sport + ':' + g.eid], bl = g.bet_line != null ? (Number(g.bet_line) > 0 ? '+' : '') + g.bet_line : '', ln = (f?.home_spread != null ? lineFor(g, side, {}, finals) : bl) || lineFor(g, side, lines, finals);
   const p = { pick: team + (ln && ln !== 'PK' ? ' ' + ln : ln === 'PK' ? ' +0' : ''), market: 'Spread' };
   const s = ln ? evalPick(p.pick, 'Spread', game) : '', role = (w: 'away' | 'home') => String(g[(w + '_pp') as 'away_pp' | 'home_pp']?.tag || '');
-  return <article className={'slp ' + (pass ? 'dark' : mode === 'pred' ? 'pred' : 'prey')}>
+  // Boss 12/16 9:01 PM: "so I know who got their ass kicked". Says what happened to the Predator / the Prey itself against the spread (a lost fade means the Prey covered).
+  const beast = role(side) === (mode === 'pred' ? 'Predator' : 'Prey') ? s : s === 'W' ? 'L' : s === 'L' ? 'W' : s, who = mode === 'pred' ? 'The Predator ' : 'The Prey ';
+  const done = s === 'W' || s === 'L' ? who + (beast === 'W' ? 'covered' : 'got its ass kicked') : s === 'Push' ? who + 'pushed' : '';
+  return <article className={'slp ' + (mode === 'pred' ? 'pred' : 'prey')}>
     <div className="slp-top"><div><div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[g.sport] || '🏀'}</span><span className={'slp-tag ' + g.sport}>{g.sport}</span><b>{tip(g.start)}</b></div>
-      <p className="jg-call">{pass ? (mode === 'pred' ? 'Passed on the Predator' : 'Passed on the Prey') : mode === 'pred' ? 'Bet the Predator' : 'Fade the Prey'}</p></div>
+      <p className="jg-call">{done || (pass ? (mode === 'pred' ? 'Passed on the Predator' : 'Passed on the Prey') : mode === 'pred' ? 'Bet the Predator' : 'Fade the Prey')}</p></div>
       <div className="slp-line"><span className="slp-num">{minus(ln) || '–'}</span><span>{ln ? '−110' : 'No line'}</span></div></div>
     <Box p={p} g={game} s={s} team={team} cash={pass ? 'No bet' : s === 'W' ? usd(WIN) : s === 'L' ? usd(-RISK) : ''} />
     {!ln && game && game.state !== 'pre' && <div className="slp-res p"><span>No line, no bet</span><Scoreboard g={game} team={team} /></div>}

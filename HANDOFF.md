@@ -639,7 +639,7 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/16 8:38 PM: Get Money crown line reads "You won $X" / "You lost $X" / "Push, money back" once a bet is final.
 
 ## 12/16 ~9 PM — King of the Jungle mockup (branch `jungle-slips`, NOT live)
-- `web/jungle2.tsx` + `web/preview-jg.tsx`. Orange = bet the Predator, violet = fade the Prey, black = pass. Bet team always left. Records never lumped.
+- `web/jungle2.tsx` + `web/preview-jg.tsx`. Orange = Predator game, violet = Prey game, passes included (no black, Boss 9:01 PM). Final slips say who covered or "got its ass kicked". Bet team always left. Records never lumped.
 - To go live it needs a read-only `jungle_record` op (all-time + last 14 by sport): the live page's "ALL TIME" only adds up the last 8 days the `predprey` op returns.
 - The missing lines it turned up are fixed, see the wiped-lines note.
 - Passes are filled out like the plays (Boss 8:56 PM) but never count in the record.
