@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&family=Cinzel:wght@500;700;800&family=DM+Serif+Display:ital@0;1&family=Kaushan+Script&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F2F7FD;--card:#FFFFFF;--card2:#E8F3FC;--line:#D3E5F5;--ink:#0B2545;--mute:#5E7390;--gold:#1F4FD1;--royal:#1F4FD1;--navy:#0B2545;--baby:#9FD0F5;--baby2:#CFE8FA;--green:#178A54;--red:#C9372C;--blue:#7DBDEB}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -22,13 +22,15 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,syst
 body{padding:0 0 calc(env(safe-area-inset-bottom) + 90px);max-width:760px;margin:0 auto}
 #app{padding:0 14px}
 h1,h2,.big,.num{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.5px;font-weight:400}
-h2{font-size:24px;margin:22px 0 10px;color:var(--navy);display:flex;align-items:center;gap:10px}
+h2{font-family:"DM Serif Display",serif;font-style:italic;font-size:27px;margin:24px 0 10px;color:var(--navy);display:flex;align-items:center;gap:10px;letter-spacing:0}
 h2:after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--royal),var(--baby) 60%,transparent)}
-.top{background:var(--navy);color:#fff;margin:0 -14px 14px;padding:calc(env(safe-area-inset-top) + 14px) 18px 0;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
-.top:before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:28px solid rgba(159,208,245,.12)}
-.top:after{content:"";position:absolute;left:-40px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(31,79,209,.35)}
-.top .ttl{font-family:"Bebas Neue";font-size:30px;letter-spacing:1px;position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
-.top .ttl small{font-family:Barlow;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--baby);text-transform:uppercase}
+.top{background:var(--navy) center/cover no-repeat;color:#fff;margin:0 -14px 6px;padding:calc(env(safe-area-inset-top) + 16px) 18px 34px;position:relative;overflow:hidden}
+.top:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,37,69,.55) 0%,rgba(11,37,69,.35) 35%,rgba(11,37,69,.88) 100%)}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:var(--bg);clip-path:polygon(0 55%,4% 30%,8% 60%,12% 35%,17% 70%,21% 40%,26% 62%,31% 28%,35% 58%,40% 38%,45% 66%,50% 32%,54% 60%,59% 36%,64% 68%,68% 42%,73% 60%,78% 30%,82% 64%,87% 40%,91% 62%,96% 34%,100% 56%,100% 100%,0 100%)}
+.top>*{position:relative;z-index:1}
+.top .ttl{font-family:Cinzel,serif;font-weight:800;font-size:28px;letter-spacing:4px;display:flex;flex-direction:column;gap:4px;line-height:1;white-space:nowrap;margin-bottom:12px;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.top .ttl small{font-family:"Kaushan Script",cursive;font-size:17px;letter-spacing:0;color:var(--baby);text-transform:none;font-weight:400}
+.script{font-family:"Kaushan Script",cursive;font-weight:400}
 .top .strip{position:relative;z-index:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 0 rgba(11,37,69,.04)}
 .row{display:flex;gap:10px;align-items:center}
@@ -38,7 +40,8 @@ h2:after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradie
 .num{font-size:30px;line-height:1}
 .hero{position:relative;z-index:1;text-align:center;padding:6px 0 18px}
 .hero .lbl{color:var(--baby)}
-.hero .big{font-size:84px;line-height:.9;color:#fff}
+.hero .big{font-family:"DM Serif Display",serif;font-size:76px;line-height:1;color:#fff;letter-spacing:0;text-shadow:0 3px 14px rgba(0,0,0,.3)}
+.hero .lbl{font-family:Cinzel,serif;font-size:13px;letter-spacing:4px;color:#fff}
 .hero .sub{color:#D6E8F8;margin-top:4px;font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin-top:10px}
 .pill.up{background:#DDF5E9;color:var(--green)}.pill.dn{background:#FBE3E1;color:var(--red)}
@@ -50,9 +53,9 @@ h2:after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradie
 .chip.on,.top .chip.on{background:var(--baby);color:var(--navy);border-color:var(--baby)}
 .form .chip.on{background:var(--royal);color:#fff;border-color:var(--royal)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center;box-shadow:0 6px 16px rgba(11,37,69,.08)}
 .ring{width:96px;height:96px;margin:0 auto 4px;display:block}
-.ring text{font-family:"Bebas Neue";fill:var(--navy)}
+.ring text{font-family:"DM Serif Display",serif;fill:var(--navy)}
 .flow{display:grid;grid-template-columns:1fr;gap:10px}
 .flowbar{height:34px;border-radius:10px;display:flex;overflow:hidden;background:var(--card2);margin:10px 0 6px}
 .flowbar i{display:flex;align-items:center;padding:0 10px;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
@@ -77,20 +80,22 @@ tr:last-child td{border-bottom:0}
 .tour .note{font-size:14px;margin-top:6px;color:#33496A}
 .tag{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--navy);margin:6px 4px 0 0;text-transform:uppercase;letter-spacing:.6px}
 .tag.g{color:#fff;background:var(--royal)}.tag.r{color:var(--red);background:#FBE3E1}
-.wall{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.wall{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 14px;padding:6px 4px}
 @media(min-width:560px){.wall{grid-template-columns:repeat(3,1fr)}}
-.ow{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);cursor:pointer;animation:rise .4s ease both}
-.ow .ph{aspect-ratio:4/5;background:linear-gradient(160deg,var(--navy),var(--royal));display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;background-size:cover;background-position:center;position:relative}
-.ow .ph .ini{font:400 46px "Bebas Neue";opacity:.9}
+.ow{background:#fff;padding:9px 9px 0;border-radius:4px;cursor:pointer;animation:rise .4s ease both;box-shadow:0 6px 18px rgba(11,37,69,.16);rotate:-1.4deg}
+.ow:nth-child(even){rotate:1.3deg}.ow:nth-child(3n){rotate:-.6deg}
+.ow .ph{aspect-ratio:1/1;border-radius:2px;background:linear-gradient(160deg,var(--navy),var(--royal));display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;background-size:cover;background-position:center;position:relative}
+.ow .ph .ini{font:400 44px "DM Serif Display",serif;opacity:.95}
 .ow .ph .add{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--baby);margin-top:4px}
-.ow .amt{position:absolute;left:10px;bottom:10px;background:#fff;color:var(--navy);font:400 20px "Bebas Neue";padding:2px 10px;border-radius:999px}
+.ow .amt{position:absolute;right:-6px;top:-6px;background:var(--royal);color:#fff;font:400 17px "Bebas Neue";width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;transform:rotate(8deg)}
 .ow .amt.r{color:var(--red);text-decoration:line-through}
-.ow .cap{padding:10px 12px}
-.ow .cap .nm{font-weight:800;font-size:14px;line-height:1.2}
+.ow .ph{overflow:visible}
+.ow .cap{padding:10px 4px 12px;text-align:center}
+.ow .cap .nm{font-family:"Kaushan Script",cursive;font-size:18px;line-height:1.15;color:var(--navy)}
 .ow .cap .meta{font-size:12px;color:var(--mute);margin-top:3px}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px}
-.mhead .big{font-size:30px;color:var(--navy)}
-.mhead span{font-weight:700;color:var(--royal)}
+.mhead .big{font-family:Cinzel,serif;font-weight:800;font-size:24px;letter-spacing:4px;color:var(--navy)}
+.mhead span{font-family:"Kaushan Script",cursive;font-size:17px;color:var(--royal)}
 input,textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px Barlow}
 textarea{min-height:80px;resize:vertical}
 label{display:block;margin:14px 0 6px}
@@ -119,6 +124,14 @@ nav button.add .plus{width:52px;height:52px;margin:-22px auto 2px;border-radius:
 .seg{display:flex;background:var(--card2);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font:700 13px Barlow;color:var(--mute);letter-spacing:.5px;text-transform:uppercase}
 .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(11,37,69,.12)}
+.fam{display:flex;gap:14px;overflow-x:auto;padding:10px 4px 18px;scrollbar-width:none}.fam::-webkit-scrollbar{display:none}
+.fam .ow{flex:0 0 132px}
+.fam .ow .ph .ini{font-size:34px}.fam .ow .amt{width:48px;height:48px;font-size:15px}
+.banner{position:relative;border-radius:18px;overflow:hidden;color:#fff;padding:22px 18px;margin:14px 0;background:var(--navy) center/cover}
+.banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,37,69,.9),rgba(11,37,69,.35))}
+.banner>*{position:relative}
+.banner .script{font-size:26px;color:#fff}
+.banner .cz{font-family:Cinzel,serif;font-weight:700;letter-spacing:3px;font-size:13px;color:var(--baby)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
@@ -219,8 +232,9 @@ function wireChart(rows){
 function countUp(el,to){const t0=performance.now(),d=900;const f=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=money(to*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 // ---------- screens ----------
+const ART={money:"art/resorts.jpg",book:"art/sunset.jpg",wall:"art/cruise.jpg",stats:"art/palms.jpg"};
 function topBar(title,sub,inner){
-  return `<div class="top"><div class="ttl">${title}<small>${sub||""}</small></div>
+  return `<div class="top" style="background-image:url(${ART[tab]})"><div class="ttl">${title}<small>${sub||""}</small></div>
   <div class="strip">${["all",...months().reverse()].map(k=>`<button class="chip ${k===month?"on":""}" data-m="${k}">${k==="all"?"ALL YEAR":MN[+k.slice(5)-1]+" '"+k.slice(2,4)}</button>`).join("")}</div>${inner||""}</div>`;
 }
 function money_(){
@@ -232,7 +246,9 @@ function money_(){
   const hero=`<div class="hero"><div class="lbl">VPG · ${mname(month)}</div><div class="big" id="vpgnum">${money(s.vpg)}</div><div class="sub">${money(s.net)} net ÷ ${s.n} tours</div>${pill}</div>`;
   const grossW=s.gross?100:0, rescW=s.gross?s.resc/s.gross*100:0;
   const goalTile=month!=="all"?ring(s.net/goalRev,"Goal "+kmoney(goalRev),pct(s.net/goalRev),"var(--navy)"):ring(s.n?s.deals/s.n/0.2:0,"Deals",s.deals,"var(--navy)");
-  return topBar("THE CLOSER",month==="all"?"May → now":MF[+month.slice(5)-1],hero)+`
+  const recent=D.tours.filter(t=>t.status==="New Owner"&&!t.rescinded).slice(0,8);
+  const fam=recent.length?`<h2>Welcome to the Family</h2><div class="fam">${recent.map(t=>{const img=P&&P[t.id];return `<div class="ow" data-own="${t.id}"><div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div>`}<span class="amt">${kmoney(+t.money)}</span></div><div class="cap"><div class="nm">${esc(t.name)}</div></div></div>`}).join("")}</div>`:"";
+  return topBar("THE CLOSER",month==="all"?"making memories":MF[+month.slice(5)-1],hero)+`
   <div class="tiles">
     <div class="tile">${ring(s.close/0.25,"Close %",pct(s.close),s.close>=goalClose?"var(--royal)":"var(--red)")}</div>
     <div class="tile">${ring(Math.min(1,s.n/50),"Tours",s.n,"var(--baby)")}</div>
@@ -243,9 +259,11 @@ function money_(){
     <div class="legend"><span><b style="background:var(--royal)"></b>Net ${money(s.net)}</span><span><b style="background:var(--red)"></b>Rescissions ${money(s.resc)}</span><span>Gross ${money(s.gross)}</span></div>
     <div class="grid2" style="margin-top:14px"><div><div class="lbl">Avg deal</div><div class="num">${s.owners?kmoney(s.avg):"–"}</div></div><div><div class="lbl">Deals</div><div class="num">${s.deals}</div></div></div>
   </div>
-  <h2>VPG BY MONTH</h2>
+  ${fam}
+  <div class="banner" style="background-image:url(art/pool.jpg)"><div class="cz">THE TIME TO MAKE</div><div class="script">Memories starts now</div><div style="font-size:14px;margin-top:6px;color:#D6E8F8">${s.deals} famil${s.deals===1?"y":"ies"} welcomed ${month==="all"?"this season":"in "+MF[+month.slice(5)-1]} · ${money(s.net)} sold</div></div>
+  <h2>VPG by Month</h2>
   <div class="card">${vpgChart(rows)}<div class="mute" style="font-size:12px;margin-top:6px">Tap a bar for the month. Dashed line = season VPG. May–Nov totals come off your month sheets.</div></div>
-  <h2>THE BOARD</h2>
+  <h2>The Board</h2>
   <div class="card"><table><tr><th>Month</th><th>Tours</th><th>Deals</th><th>Net</th><th>VPG</th></tr>
   ${rows.map(([k,x])=>`<tr data-m="${k}" style="cursor:pointer"><td style="font-weight:700">${MN[+k.slice(5)-1]}</td><td>${x.n}</td><td>${x.deals}</td><td>${kmoney(x.net)}</td><td style="font-weight:800;color:${x.vpg>=all.vpg?"var(--royal)":"var(--ink)"}">${money(x.vpg)}</td></tr>`).join("")}
   </table></div>`;
@@ -273,9 +291,9 @@ function wall(){
   const groups={};owners.forEach(t=>(groups[mkey(t.tour_date)]=groups[mkey(t.tour_date)]||[]).push(t));
   const ks=Object.keys(groups).sort().reverse();
   const withPic=owners.filter(t=>P&&P[t.id]).length;
-  return topBar("WALL OF OWNERS",owners.length+" families",`<div style="position:relative;z-index:1;padding:0 0 18px;color:#D6E8F8;font-size:14px">${P?`${withPic} of ${owners.length} have a picture. Tap a card to add theirs.`:"Loading pictures…"}</div>`)+
+  return topBar("OWNERS","welcome to the family",`<div style="position:relative;z-index:1;padding:0 0 18px;color:#D6E8F8;font-size:14px">${P?`${withPic} of ${owners.length} have a picture. Tap a card to add theirs.`:"Loading pictures…"}</div>`)+
   (ks.map(k=>{const g=groups[k],v=g.filter(t=>!t.rescinded).reduce((a,t)=>a+ +t.money,0);
-    return `<div class="mhead"><span class="big">${MF[+k.slice(5)-1]}</span><span>${g.length} deal${g.length>1?"s":""} · ${kmoney(v)}</span></div>
+    return `<div class="mhead"><span class="big">${MF[+k.slice(5)-1].toUpperCase()}</span><span>${g.length} new famil${g.length>1?"ies":"y"} · ${kmoney(v)}</span></div>
     <div class="wall">${g.map((t,i)=>{const img=P&&P[t.id];return `<div class="ow" data-own="${t.id}" style="animation-delay:${i*40}ms">
       <div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div><div class="add">+ Add photo</div>`}<span class="amt ${t.rescinded?"r":""}">${kmoney(+t.money)}</span></div>
       <div class="cap"><div class="nm">${esc(t.name||"")}</div><div class="meta">${fdate(t.tour_date)}${t.dream_trips?" · ✈ "+esc(t.dream_trips):""}</div></div></div>`}).join("")}</div>`}).join("")||'<div class="card mute">No new owners this month yet. Go close somebody.</div>');
@@ -300,13 +318,13 @@ function statsPage(){
     <div class="mute" style="font-size:12px;margin-top:8px">T.O. wasn't tracked May–Aug.</div></div>`}
   if(statTab==="trips"){const dt={};tours.forEach(t=>(t.dream_trips||"").split(/[,/]/).map(x=>x.trim()).filter(Boolean).forEach(x=>dt[x]=(dt[x]||0)+1));
     body=`<div class="card"><div class="lbl" style="margin-bottom:4px">Where they dream about going</div>${hbars(Object.entries(dt).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[k,v,v]),"var(--blue)")||'<span class="mute">No dream trips logged</span>'}</div>`}
-  return topBar("THE STATS",mname(month),"")+seg+body;
+  return topBar("STATS","vacation mode","")+seg+body;
 }
 function render(){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   $("#app").innerHTML=({money:money_,book,wall,stats:statsPage})[tab]();
   if(tab==="money"){const s=mstats(month);countUp($("#vpgnum"),s.vpg);wireChart(activeMonths().map(k=>[k,mstats(k)]))}
-  if((tab==="wall"||tab==="book")&&!P)loadPhotos();
+  if(!P)loadPhotos();
 }
 let photoLoading=false;
 async function loadPhotos(){if(photoLoading)return;photoLoading=true;try{P=await call("work_photo","list");render()}catch(e){P={};}}
