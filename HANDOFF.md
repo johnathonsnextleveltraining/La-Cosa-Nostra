@@ -616,3 +616,8 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - `web/livefinals.ts` = ONE shared 2-minute ESPN pull (last night + today). Badges (`web/badges.ts` `settle()`), the Get Money boxes (`gmtiles.tsx`), King of the Jungle and the Kitchen all grade anything the book hasn't graded yet off it. Book result always wins once it exists. Do NOT re-run `badgesAll()` on a timer: it is heavy and posts Big Tony's card.
 - Get Money scores went from 5 minutes to 2.
 - Missing pig (Norfolk State): `lcn.ats_games` gets the final score with a NULL spread until the 12:30 AM line capture, so spread-based badges (pig, tiger, elephant, trap) vanished off finished games. `lateLine()` in `badgesAll()` uses the crew's logged line for today/yesterday until then. `BADGE_KV` bumped.
+
+## 12/16 ~8 PM — Get Money mockup round 2 (branch get-money-slips, not live)
+- Head: Your night + Your week (Mon on; tonight counts as it settles) + Still riding.
+- His slips: no "See the crew's picks" button. Crew faces VS crew faces, always showing. His lion + his line on his side, his side ALWAYS on the left. Totals get their own VS row.
+- His bets on neither the Short List, Stacking Chips nor the Hit List = black slip, white letters ("I went dark"). Hit List = gray. It checks HIS side, not just the game.

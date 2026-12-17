@@ -43,28 +43,41 @@ function Picks({ rows }: { rows: Row[] }) {
       <span className="gmx-who">{r.who.map(n => n === BOSS ? <DenCrown key={n} size={24} /> : FACE[n] ? <img key={n} src={'art/face-' + FACE[n] + '.webp'} alt={SHORT[n]} title={SHORT[n]} /> : null)}</span></div> })}</div>;
 }
 const paperOf = (date: string, sport: string, teams: string[]) => { const ks = teams.flatMap(t => badgesFor(date, sport, t).map(b => b.k)); return ks.includes('short') ? '' : ks.includes('chips') ? ' blue' : ' plain' };
+// Boss 12/16 8:01 PM: his own bet on neither the Short List, Stacking Chips nor the Hit List = BLACK slip, white letters ("I went dark").
+// His SIDE has to be the one on the list; betting against a list play is dark too.
+const minePaper = (date: string, sport: string, name: string) => { const ks = badgesFor(date, sport, name).map(b => b.k as string); return ks.includes('short') ? '' : ks.includes('chips') ? ' blue' : ks.includes('hit') ? ' plain' : ' dark' };
 const When = ({ sport, g }: { sport: string; g: Game | null }) => <div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[sport] || '🏀'}</span><span className={'slp-tag ' + sport}>{sport}</span>{g?.start && <b>{timeText(g.start)}</b>}</div>;
+
+/** Boss 12/16 7:59 PM: no more "See the crew's picks" button. Who's on his side, VS, who's on the other side. Totals get their own line. */
+function Versus({ others, ends, flip, totalFirst, under, line, isLock }: { line: string; others: Row[]; ends: string[]; flip: boolean; totalFirst: boolean; under: boolean; isLock: (x: Row) => boolean }) {
+  const side = (f: (x: Row) => boolean) => CREW.filter(([a]) => others.some(x => x.p.analyst === a && f(x))).map(([a, label, f2]) => <span key={f2}><img src={'art/face-' + f2 + '.webp'} alt={label} title={label} />{others.some(x => x.p.analyst === a && f(x) && isLock(x)) && <Lock />}</span>);
+  const team = (t: string) => side(x => MK.includes(x.p.market) && !ouOf(x.p.pick) && sameTeam(teamOf(x.p.pick), t)), tot = (o: string) => side(x => x.p.market === 'Total' && ouOf(x.p.pick) === o);
+  // Boss 12/16 8:00 PM: his lion and his line are on his side, and his side is ALWAYS on the left
+  const lion = <span key="boss" className="gmx-lion"><img src="art/ndl-johnny-sq.webp" alt="You" title="You" /></span>;
+  const row = (k: string, A: [string, any[]], B: [string, any[]], his: boolean) => { if (his) A = [A[0] + ' ' + line, [lion, ...A[1]]]; return A[1].length + B[1].length ? <div className="gmx-vs" key={k}>{[A, B].map(([n, fs], i) => <div key={i} style={{ order: i * 2 }}><b>{n}</b><div className="slp-crew">{fs.length ? fs : <em>Nobody</em>}</div></div>)}<strong>VS</strong></div> : null };
+  const [a, b] = flip ? [ends[1], ends[0]] : ends, [o, u] = under ? ['Under', 'Over'] : ['Over', 'Under'];
+  const out = [row('t', [a || '', team(a || '')], [b || '', team(b || '')], !totalFirst), row('o', [o, tot(o.toLowerCase())], [u, tot(u.toLowerCase())], totalFirst)];
+  return <>{totalFirst ? out.reverse() : out}</>;
+}
 
 /** One of the Boss's tickets. */
 function Mine({ r, rows, date, locks }: { r: Row; rows: Row[]; date: string; locks: Set<string> }) {
-  useBadgeMap(); const { p, g, s } = r, [open, setOpen] = useState(false), el = useRef<HTMLElement>(null);
+  useBadgeMap(); const { p, g, s } = r, el = useRef<HTMLElement>(null);
   const ends = String(p.matchup).split(/\s+at\s+/), ou = ouOf(p.pick), half = (p.market.match(/^[12]H/) || [])[0], team = teamOf(String(p.pick).replace(/\s*\(.*\)$/, '')), road = !!team && sameTeam(team, ends[0] || ''), opp = team ? (road ? ends[1] : ends[0]) : '';
   const ticket = /^(Parlay|Teaser)$/.test(p.market);
-  const on = rows.filter(x => x.p.analyst !== BOSS && x.p.market === p.market && (ou ? ouOf(x.p.pick) === ou : !ouOf(x.p.pick) && sameTeam(teamOf(x.p.pick), team)));
   const line = lineOf(p), others = rows.filter(x => x.p.analyst !== BOSS);
   useLayoutEffect(() => { const a = el.current; if (!a) return; let w = 0;
     const fit = () => { const h = a.querySelector('.slp-team') as HTMLElement, n = a.querySelector('.slp-num') as HTMLElement; if (!h || !n) return; n.style.fontSize = h.style.fontSize = ''; h.classList.remove('one'); if (!h.querySelector('.slp-b')) return; h.classList.add('one'); const ok = () => h.scrollWidth <= h.clientWidth;
       for (let z = 46; z > 28 && !ok();) n.style.fontSize = (z -= 2) + 'px'; for (let z = 25; z > 20 && !ok();) h.style.fontSize = (z -= 1) + 'px'; if (!ok()) { h.classList.remove('one'); h.style.fontSize = ''; n.style.fontSize = '36px' } };
     fit(); w = a.clientWidth; document.fonts?.ready.then(fit); const ro = new ResizeObserver(() => { if (a.clientWidth !== w) { w = a.clientWidth; fit() } }); ro.observe(a); return () => ro.disconnect() });
-  if (ticket) return <article className="slp plain"><div className="slp-when"><span className="slp-tag">{p.market}</span></div><ul className="gmx-legs">{String(p.pick).split(' | ').map((l, i) => <li key={i}>{minus(l)}</li>)}</ul><Box p={p} g={null} s={s} cash={money(p.net ?? 0)} /><div className="slp-mine"><Crown />{money(riskOf(p)).slice(1)} to win {money(winOf(p)).slice(1)}</div></article>;
-  return <article className={'slp' + paperOf(date, p.sport, [team])} ref={el}>
+  if (ticket) return <article className="slp dark"><div className="slp-when"><span className="slp-tag">{p.market}</span></div><ul className="gmx-legs">{String(p.pick).split(' | ').map((l, i) => <li key={i}>{minus(l)}</li>)}</ul><Box p={p} g={null} s={s} cash={money(p.net ?? 0)} /><div className="slp-mine"><Crown />{money(riskOf(p)).slice(1)} to win {money(winOf(p)).slice(1)}</div></article>;
+  return <article className={'slp' + minePaper(date, p.sport, ou ? String(p.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : team)} ref={el}>
     <div className="slp-top"><div><When sport={p.sport} g={g} />
       <p className="slp-team" role="heading" aria-level={3}><Team name={ou ? (ou === 'over' ? 'Over' : 'Under') : team} sport={p.sport} date={date} /></p>
       <div className="slp-game">{opp ? <>{road ? 'at ' : 'vs '}<Team name={opp} sport={p.sport} date={date} fadeOnly /></> : p.matchup}{half ? ', ' + (half === '1H' ? 'first' : 'second') + ' half' : ''}</div></div>
       <div className="slp-line"><span className="slp-num">{minus(line)}</span><span>{minus(oddsText(p.odds))}</span></div></div>
     <Box p={p} g={g} s={s} cash={money(p.net ?? (s === 'W' ? winOf(p) : s === 'L' ? -riskOf(p) : 0))} />
-    {on.length > 0 && <div className="slp-crew">{CREW.filter(([a]) => on.some(x => x.p.analyst === a)).map(([a, label, f]) => <span key={f}><img src={'art/face-' + f + '.webp'} alt={label} title={label} />{on.some(x => x.p.analyst === a && locks.has([date, x.p.matchup, x.p.market, x.p.pick, a].join('|'))) && <Lock />}</span>)}</div>}
-    {others.length > 0 && <><button type="button" className="gmx-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide the crew’s picks' : 'See the crew’s ' + others.length + (others.length === 1 ? ' pick' : ' picks')}</button>{open && <Picks rows={others} />}</>}
+    <Versus others={others} ends={ends} flip={!ou && !road} totalFirst={!!ou} under={ou === 'under'} line={minus(line)} isLock={x => locks.has([date, x.p.matchup, x.p.market, x.p.pick, x.p.analyst].join('|'))} />
     <div className="slp-mine"><Crown />{p.leg ? 'Part of a ' + p.leg + '-leg ticket' : money(riskOf(p)).slice(1) + ' to win ' + money(winOf(p)).slice(1)}</div>
   </article>;
 }
@@ -87,7 +100,7 @@ function GameSlip({ x, date }: { x: { sport: string; matchup: string; g: Game | 
 const SEAT: Record<string, string> = { 'Tommy Sharp': 'p0', 'Uncle Paulie': 'p1', 'Nino Brown': 'p2', 'Hova Da God': 'p3', "G' Money": 'p4', 'Big Tony': 'p5', [BOSS]: 'pb' };
 export default function GetMoney2({ data, sport, setSport, view: pv, setView: psv, tiles }: { data: any; sport: string; setSport: (s: string) => void; view?: string; setView?: (v: string) => void; tiles: (days: string[]) => any }) {
   const [lv, setLv] = useState(''), today = data.date, view = (pv ?? lv) || today, setView = psv ?? setLv, week = view === '7d', live = view === today;
-  const { games, stamp, reload } = useLiveData(week ? today : view, live ? 60000 : 3600000);
+  const { games, stamp, reload } = useLiveData(week ? today : view, live ? 120000 : 3600000);
   const [past, setPast] = useState<{ d: string; rows: any[] }>({ d: '', rows: [] }), [sheet, setSheet] = useState(''), [locks, setLocks] = useState<Set<string>>(new Set());
   useEffect(() => { let on = true; fetch('/api/sl-crew').then(r => r.json()).then(v => on && Array.isArray(v) && setLocks(new Set(v.filter(x => x[6]).map(x => [x[0], x[2], x[3], x[4], x[5]].join('|'))))).catch(() => { }); return () => { on = false } }, [data.revision]);
   useEffect(() => { if (live || week) return; let on = true; fetch('/api/day?date=' + view).then(r => r.json()).then(v => on && setPast({ d: view, rows: Array.isArray(v) ? v : [] })).catch(() => { }); return () => { on = false } }, [view, data.revision]);
@@ -106,14 +119,18 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
   const perf = (who: string) => { const s = summarize((data.performance || []).filter((r: any) => r.analyst === who && span.includes(r.date) && (sport === 'All' || r.sport === sport))); return { w: s.w, l: s.l, p: s.push, net: s.net, up: 0, down: 0, left: s.pending, riding: 0 } };
   const stat = (who: string) => live ? tally(all.filter(r => r.p.analyst === who)) : perf(who);
   const wag = (ds: string[]) => { const t = { w: 0, l: 0, p: 0, net: 0, n: 0 }; for (const m of data.myWagers || []) if (ds.includes(m.date) && !/void/i.test(m.result || '')) { t.n++; if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else if (m.result === 'Push') t.p++; t.net += m.net || 0 } return t };
-  const me = stat(BOSS), seven = wag(gmSpan(today, '7d')), rc = (r: any) => r.w + '–' + r.l + (r.p ? '–' + r.p : '');
+  const me = stat(BOSS),
+    // Boss 12/16 7:56 PM: his week (Monday on, same as the Cash page) sits right next to his night. Tonight counts as it settles.
+    anchor = week ? today : view, mon = offset(anchor, -((new Date(anchor + 'T12:00:00Z').getUTCDay() + 6) % 7)), wkDays = Array.from({ length: 7 }, (_, i) => offset(mon, i)).filter(d => d <= today && !(live && d === today)),
+    w0 = wag(wkDays), wk = live ? { w: w0.w + me.w, l: w0.l + me.l, p: w0.p + me.p, net: w0.net + me.net } : w0, rc = (r: any) => r.w + '–' + r.l + (r.p ? '–' + r.p : '');
   const dl = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const face = (n: string) => week ? yard(n) : live ? (isTue(today) && ORANGE(n) ? ORANGE(n) as string : n === BOSS ? BOSSPIC : pic(n)) : themed(n, view);
   return <section className="slips gmx">
-    <div className="gmx-head"><div><h2>Get Money</h2><p>{live ? 'Scores update every minute.' : week ? 'The last 7 days.' : dl(view) + '.'} <GmKey /></p></div>
-      <div className="slp-recs"><div><span>{live ? 'Your night' : week ? 'Your week' : 'Your day'}</span><strong>{rc(me)}</strong><b><em className={tone(me.net)}>{money(me.net)}</em></b></div>
+    <div className="gmx-head"><div><h2>Get Money</h2><p>{live ? 'Scores and badges update every 2 minutes.' : week ? 'The last 7 days.' : dl(view) + '.'} <GmKey /></p></div>
+      <div className="slp-recs"><div><span>{live ? 'Your night' : week ? 'Last 7 days' : 'Your day'}</span><strong>{rc(me)}</strong><b><em className={tone(me.net)}>{money(me.net)}</em></b></div>
+        {!week && <div><span>{live || wkDays.includes(today) ? 'Your week' : 'That week'}</span><strong>{rc(wk)}</strong><b><em className={tone(wk.net)}>{money(wk.net)}</em></b></div>}
         {live ? <div><span>Still riding</span><strong>{money(me.riding).slice(1)}</strong><b>{me.up + me.down + me.left} {me.up + me.down + me.left === 1 ? 'ticket' : 'tickets'}{me.up || me.down ? ', ' + me.up + ' up, ' + me.down + ' down' : ''}</b></div> : null}
-        {!week && <div className="gmx-wk"><span>Last 7 days</span><strong>{rc(seven)}</strong><b><em className={tone(seven.net)}>{money(seven.net)}</em></b></div>}</div></div>
+</div></div>
     <div className="slp-days" role="group" aria-label="Pick a day">{[...gmDays(today), '7d'].map(d => { const r = wag(d === '7d' ? gmSpan(today, '7d') : [d]), t = d === today && live ? me : r; return <button key={d} type="button" aria-pressed={view === d} onClick={() => setView(d)}>{d === '7d' ? 'Last 7 days' : d === today ? 'Tonight' : dl(d)}<strong>{r.n ? rc(t) : 'No bets'}</strong><span className={r.n ? tone(t.net) : ''}>{r.n ? money(t.net) : 'You sat out'}</span></button> })}</div>
     <div className="gmx-tabs" role="group" aria-label="Choose sport">{['All', 'NBA', 'NFL', 'CBB', 'CFB'].map(s => <button key={s} type="button" aria-pressed={sport === s} onClick={() => setSport(s)}>{s === 'All' ? 'All sports' : SPORT_EMOJI[s] + ' ' + s}</button>)}</div>
     {!week && <><h2 className="gmx-h"><DenCrown size={34} /> Your bets</h2>
