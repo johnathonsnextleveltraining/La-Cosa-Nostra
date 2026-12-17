@@ -21,11 +21,12 @@ const pct = (r: R3) => n(r) ? ' at ' + Math.round(100 * r.w / n(r)) + '%' : '';
 /** Last 6 against the spread, newest first: solid = covered. */
 const Dots = ({ seq }: { seq?: string }) => <span className="jg-dots" role="img" aria-label={'Last six: ' + [...String(seq || '')].filter(c => c === 'W').length + ' covers'}>{String(seq || '').padEnd(6, '-').slice(0, 6).split('').map((c, i) => <i key={i} className={c === 'W' ? 'on' : c === '-' ? 'none' : ''} />)}</span>;
 
-function Side({ name, sport, date, pp, role, bet }: { name: string; sport: string; date: string; pp?: PP | null; role: string; bet?: boolean }) {
+// Boss 12/16 9:05 PM: "I should see a zebra, or a pig, or something." Every badge shows on both teams here. On a pass the lion / zebra badge isn't up, so the animal rides on the role tag.
+function Side({ name, sport, date, pp, role, bet, pass }: { pass?: boolean; name: string; sport: string; date: string; pp?: PP | null; role: string; bet?: boolean }) {
   const c = pp?.cov6 == null ? null : Number(pp.cov6);
   return <div className={'jg-side' + (bet ? ' bet' : '')}>
-    <span className={'jg-role ' + role.toLowerCase()}>{pp?.den && role ? <svg aria-hidden="true" viewBox="0 0 24 18" width="22"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z" fill="currentColor" /></svg> : null}{role || 'Opponent'}</span>
-    <b className="jg-name"><Team name={name} sport={sport} date={date} fadeOnly={!bet} /></b>
+    <span className={'jg-role ' + role.toLowerCase()}>{pp?.den && role ? <svg aria-hidden="true" viewBox="0 0 24 18" width="22"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z" fill="currentColor" /></svg> : null}{pass && role === 'Prey' ? <span className="jg-beast" aria-hidden="true">🦓</span> : pass && role === 'Predator' ? <img className="jg-beast" src="art/den-lion-gold.webp" alt="" /> : null}{role || 'Opponent'}</span>
+    <b className="jg-name"><Team name={name} sport={sport} date={date} /></b>
     {pp ? <><Dots seq={pp.last6} /><dl><div><dt>Season</dt><dd>{minus(pp.ats || '')}</dd></div><div><dt>{c != null && c < 0 ? 'Misses by' : 'Covers by'}</dt><dd>{c == null ? '' : num(c)}</dd></div></dl></> : <small>No line history</small>}
   </div>;
 }
@@ -45,7 +46,7 @@ function Hunt({ g, mode, date, game, lines, finals, warn, pass }: { pass?: boole
       <div className="slp-line"><span className="slp-num">{minus(ln) || '–'}</span><span>{ln ? '−110' : 'No line'}</span></div></div>
     <Box p={p} g={game} s={s} team={team} cash={pass ? 'No bet' : s === 'W' ? usd(WIN) : s === 'L' ? usd(-RISK) : ''} />
     {!ln && game && game.state !== 'pre' && <div className="slp-res p"><span>No line, no bet</span><Scoreboard g={game} team={team} /></div>}
-    <div className="jg-vs"><Side name={team} sport={g.sport} date={date} pp={g[(side + '_pp') as 'away_pp']} role={role(side)} bet /><strong>VS</strong><Side name={foe} sport={g.sport} date={date} pp={g[(opp + '_pp') as 'away_pp']} role={role(opp)} /></div>
+    <div className="jg-vs"><Side name={team} sport={g.sport} date={date} pp={g[(side + '_pp') as 'away_pp']} role={role(side)} bet pass={pass} /><strong>VS</strong><Side name={foe} sport={g.sport} date={date} pp={g[(opp + '_pp') as 'away_pp']} role={role(opp)} pass={pass} /></div>
     {g.rule_1215 && <p className="jg-why">{pass ? (g.rule_1215 === 'waiting on the line' ? 'The books never put a line on this one.' : g.rule_1215.startsWith('home side') ? (mode === 'pred' ? 'The Predator is at home. You only bet them on the road.' : 'The Prey is on the road. You only fade them at home.') : g.rule_1215 + '.') : g.rule_1215 + '.'}</p>}
     {warn && <p className="slp-warn">⚠️ {warn}</p>}
   </article>;

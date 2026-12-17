@@ -1285,3 +1285,4 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .slips .jg-name .slp-keep{white-space:normal}.jg-name .slp-b{display:inline-block;vertical-align:-6px;margin:0 2px}.jg-name .slp-fade{display:inline-block;vertical-align:2px}
 .slips .jg-corner h3{text-transform:none;letter-spacing:0}.slips .jg-table th{font-size:15px!important;letter-spacing:0!important;text-transform:none!important;color:#f6e8cc!important}.slips .jg-table thead th{font-size:14px!important;color:#cfcabd!important}
 .slips .jg-table thead th{white-space:normal!important;padding:8px 4px}@media(max-width:600px){.jg-table th,.jg-table td{padding:10px 3px}.jg-table td b{font-size:17px}.slips .jg-table tbody th{font-size:14px!important}}
+.jg-role .jg-beast{width:24px;height:24px;font-size:20px;line-height:24px;object-fit:contain}

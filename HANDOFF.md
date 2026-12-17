@@ -649,3 +649,6 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Fix (tested and rolled back on 12/15: old code 39 lines -> 0, new code 39 -> 39): merge with the saved snapshot so a started game keeps its last pregame line and a blank never replaces a line.
 - 12/16 8:58 PM (Boss: "everybody's record has to count"): refilled the 7 wiped King of the Jungle lines (UT Martin/Ohio = crew's logged morning number, the other 5 = DraftKings pregame close from ESPN) and ran `pp_regrade`. Plays: UT Martin +8.5 L, Old Dominion +2.5 L, Ohio -4.5 W. The other wiped non-jungle lines are still blank.
 - King of the Jungle page now settles tonight's finals off ESPN right away, same as Get Money.
+
+- 12/16 9:05 PM (branch jungle-slips, NOT live): King of the Jungle slips now show every badge on BOTH teams (pass or bet), and on a pass the zebra / gold lion rides on the Prey / Predator tag. The old live page shows no badges on its games at all.
+- 12/16: pig and zebra on the same team (home Prey getting 0.5 to 6.5): pig side 5-3 this season, 17-26 over the 3 seasons before. Nothing changed, for the Monday 12/21 meeting.
