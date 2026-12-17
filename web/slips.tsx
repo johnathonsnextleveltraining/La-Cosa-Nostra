@@ -1,0 +1,157 @@
+// Boss 12/16 7:29 PM: "go ahead and change it up" -> The Short List + Stacking Chips as paper betting slips.
+// Cream slips = The Short List, baby blue slips = Stacking Chips. App background stays. NO glows.
+// One day strip (last 14 days) drives both lists. Badges always sit beside the team: the big number shrinks to make room.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { api } from './adapter.ts';
+import { useConflicts, shortTeam } from './conflicts.ts';
+import { useRanks } from './ranks.tsx';
+import { useBadgeMap, badgesFor, tommyLeak } from './badges.ts';
+import { SPORT_EMOJI } from './sportemoji.ts';
+import { sameTeam } from '../src/lib/den-lines';
+import { findGame, pickMargin, useLiveData, useTick, type Game } from './live.tsx';
+import { money, tone, day, blank, add, sigs, teamOf, ouOf, SL_LOGO, marginFor, splitsFor, liveGrade, type Rec } from './shortlist.tsx';
+
+const ymd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(d);
+const ago = (n: number) => { const d = new Date(ymd(new Date()) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10) };
+const minus = (s: any) => String(s ?? '').replace(/-/g, '−');
+const num = (n: number) => String(Math.round(Math.abs(n) * 10) / 10);
+const rec = (r: Rec) => r.w + '–' + r.l + (r.p ? '–' + r.p : '');
+const pct = (r: Rec) => r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) : null;
+const CHIPS_FROM = '2026-12-14';
+const CREW: [string, string, string][] = [['Hova Da God', 'Hova', 'hova'], ['Nino Brown', 'Nino Brown', 'nino'], ["G' Money", "G' Money", 'g'], ['Big Tony', 'Big Tony', 'tony'], ['Tommy Sharp', 'Tommy Sharp', 'sharps'], ['Uncle Paulie', 'Uncle Paulie', 'paulie']];
+const FADE = ['zebra', 'trap', 'cop'];
+const marketOf = (pick: string) => ouOf(pick) ? 'Total' : /\sML$/i.test(pick) ? 'ML' : 'Spread';
+type CrewRow = [string, string, string, string, string, string, boolean]; // date, sport, matchup, market, pick, analyst, lock
+
+/** Team name with its rank and badges. The badges are glued to the last word so they never land on a line alone. */
+function Team({ name, sport, date, skip, fadeOnly }: { name: string; sport: string; date: string; skip?: string; fadeOnly?: boolean }) {
+  useBadgeMap(); const ranks = useRanks();
+  const rk = ranks.find(r => r.sport === sport && r.name.toLowerCase() === name.toLowerCase());
+  const bs = badgesFor(date, sport, name).filter(b => b.k !== skip && (!fadeOnly || FADE.includes(b.k)));
+  const leak = !fadeOnly && bs.length ? tommyLeak(date, sport, name) : '';
+  const cut = name.lastIndexOf(' ') + 1;
+  return <>{rk && <span className="slp-rk">#{rk.rank} </span>}{name.slice(0, cut)}<span className="slp-keep">{name.slice(cut)}
+    {bs.map(b => b.k === 'hog' ? <img key={b.k} className="slp-b" src="art/icon-pumba.webp?v=2" alt="Pumba" title={b.title} /> : b.img ? <img key={b.k} className="slp-b" src={b.img} alt={b.title} title={b.title} /> : <span key={b.k} className="slp-b slp-be" role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>)}
+    {leak && <svg className="slp-b slp-flag" viewBox="0 0 16 16" role="img" aria-label={leak}><title>{leak}</title><rect x="2" y="1" width="1.6" height="14" rx=".8" fill="#12161c" /><path d="M3.6 1.6h9.6l-2.4 3.4 2.4 3.4H3.6z" fill="#1f8a43" /></svg>}
+    {bs.some(b => FADE.includes(b.k)) && <span className="slp-fade">FADE</span>}</span></>;
+}
+
+const Lock = () => <svg className="slp-lock" role="img" aria-label="locked it" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#12161c" /><path d="M7 9V7.2a3 3 0 0 1 6 0V9" fill="none" stroke="#e3b55c" strokeWidth="1.7" /><rect x="5.6" y="9" width="8.8" height="6.2" rx="1" fill="#e3b55c" /></svg>;
+
+function Slip({ x, date, g, ex, crew, skip, children }: { x: any; date: string; g: Game | null; ex: any; crew: CrewRow[]; skip: string; children?: any }) {
+  const pick = String(x.pick || ''), mk = marketOf(pick), ou = ouOf(pick), team = teamOf(pick), mu = String(x.matchup || '');
+  const ends = mu.split(/\s+at\s+/), road = !!team && ends.length === 2 && sameTeam(team, ends[0]), opp = team && ends.length === 2 ? (road ? ends[1] : ends[0]) : '';
+  const line = mk === 'ML' ? 'ML' : (pick.match(/([+-]?\d+(?:\.\d+)?)\s*$/) || [])[1] || (/\bPK$/i.test(pick) ? 'PK' : '');
+  const name = ou ? (ou === 'over' ? 'Over ' : 'Under ') + line : team || pick;
+  // who's on this side
+  const side = (p: string) => ou ? ouOf(p) === ou : !ouOf(p) && !!team && sameTeam(teamOf(p), team);
+  const here = crew.filter(r => r[0] === date && r[1] === x.sport && side(r[4]) && (r[2] === mu || (ends.length === 2 && ends.every(t => r[2].split(/\s+at\s+/).some(z => sameTeam(t, z))))));
+  const faces = CREW.map(([a, label, f]) => { const r = here.filter(z => z[5] === a && z[3] === mk); return r.length ? { label, f, lock: r.some(z => z[6]) } : null }).filter(Boolean) as { label: string; f: string; lock: boolean }[];
+  const mine = here.filter(r => r[5] === 'Johnny Biz').map(r => r[3] === 'ML' ? 'on the moneyline' : 'at ' + minus((r[4].match(/([+-]?\d+(?:\.\d+)?)\s*$/) || [])[1] || r[4]));
+  const sp = splitsFor(x, date, ex), tm = sp?.tom;
+  // tickets % on our side from the same Tommy row
+  const tr = tm && (ex?.[date]?.splits || []).find((r: any[]) => r[0] === x.sport && r[1] === mu && r[6] === 'Tommy Sharp' && r[2] === tm.mkt);
+  const tix = tr ? (tm!.with ? tr[4] : 100 - tr[4]) : null;
+  // result / live
+  const p2 = ou ? (pick.match(/\b(over|under)\s+[\d.]+/i) || [pick])[0] : pick;
+  const res = String(x.result || ''), live = !res && g?.state === 'in';
+  const m = res ? marginFor(x, date, ex) ?? pickMargin(p2, mk, g) : live ? pickMargin(p2, mk, g) : null;
+  const score = g && g.state !== 'pre' ? g.awayAbbr + ' ' + g.as + ', ' + g.homeAbbr + ' ' + g.hs : '';
+  const exg = !score && res ? (ex?.[date]?.games || []).find((r: any[]) => r[0] === x.sport && ends.length === 2 && sameTeam(r[1], ends[0]) && sameTeam(r[2], ends[1])) : null;
+  const final = res ? score || (exg ? exg[3] + '–' + exg[4] : '') : '';
+  const tip = x.tip_ct || (g?.start ? new Date(g.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : '');
+  const fl = sigs(x);
+  // Boss 12/16: badges stay on the team's line. Shrink the big number first, then the name a touch; only a very long name wraps.
+  const el = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const a = el.current; if (!a) return; let w = 0;
+    const fit = () => {
+      const h = a.querySelector('.slp-team') as HTMLElement, n = a.querySelector('.slp-num') as HTMLElement; if (!h || !n) return;
+      n.style.fontSize = h.style.fontSize = ''; h.classList.remove('one'); if (!h.querySelector('.slp-b')) return;
+      h.classList.add('one'); const ok = () => h.scrollWidth <= h.clientWidth;
+      for (let z = 46; z > 28 && !ok();) n.style.fontSize = (z -= 2) + 'px';
+      for (let z = 25; z > 20 && !ok();) h.style.fontSize = (z -= 1) + 'px';
+      if (!ok()) { h.classList.remove('one'); h.style.fontSize = ''; n.style.fontSize = '36px' }
+    };
+    fit(); w = a.clientWidth; document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(() => { if (a.clientWidth !== w) { w = a.clientWidth; fit() } }); ro.observe(a); return () => ro.disconnect();
+  });
+  return <article className="slp" ref={el}>
+    <div className="slp-top">
+      <div>
+        <div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[x.sport] || '🏀'}</span><span className={'slp-tag ' + x.sport}>{x.sport}</span>{tip && <b>{tip}</b>}</div>
+        <p className="slp-team" role="heading" aria-level={3}>{(x.eye === 'green' || x.eye === 'red') && <img className="slp-eye" src={'art/target-' + x.eye + '.webp'} alt="" />}<Team name={name} sport={x.sport} date={date} skip={skip} /></p>
+        <div className="slp-game">{opp ? <>{road ? 'at ' : 'vs '}<Team name={opp} sport={x.sport} date={date} fadeOnly /></> : mu}</div>
+      </div>
+      <div className="slp-line"><span className="slp-num">{minus(line)}</span><span>{x.odds == null ? '' : Number(x.odds) > 0 ? '+' + Number(x.odds) : minus(x.odds)}</span></div>
+    </div>
+    {res ? <div className={'slp-res ' + (res === 'W' ? 'w' : res === 'L' ? 'l' : 'p')}><span>{res === 'W' ? '✓' : res === 'L' ? '✕' : '∞'}</span><span>{/^push$/i.test(res) ? 'Push' : (res === 'W' ? 'Won' : 'Lost') + (m == null ? '' : ' by ' + num(m))}{final && <small>Final {final}</small>}</span><span>{money(Number(x.net_cents) || 0)}</span></div>
+      : live ? <div className="slp-res live"><span>{score}<small>{g!.detail}</small></span>{m != null && <span>{m === 0 ? 'Dead even' : (m > 0 ? 'Covering by ' : 'Behind by ') + num(m)}</span>}</div> : null}
+    {faces.length > 0 && <div className="slp-crew">{faces.map(f => <span key={f.f}><img src={'art/face-' + f.f + '.webp'} alt={f.label} title={f.label + (f.lock ? ' (lock)' : '')} />{f.lock && <Lock />}</span>)}</div>}
+    {tm && <><div className="slp-money"><span>Tommy’s {tm.mkt === 'ML' && mk !== 'ML' ? 'moneyline ' : ''}money {tm.pct}%</span>{tix != null && <span>Tickets {tix}%</span>}</div>
+      <div className="slp-bar"><i style={{ width: tm.pct + '%' }} />{tix != null && <u style={{ left: Math.min(99, tix) + '%' }} />}</div></>}
+    {fl.length > 0 && <div className="slp-sig" title={fl.join('\n')}>{fl.map((s, i) => <img key={i} src="art/signal-flame.webp" alt="" />)}<b>{fl.length} signal{fl.length > 1 ? 's' : ''}</b></div>}
+    {x.why && <p className="slp-why">{x.why}</p>}
+    {children}
+    {mine.length > 0 && <div className="slp-mine"><svg aria-hidden="true" viewBox="0 0 24 18" width="30"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z" fill="#b57a12" /></svg>{(res ? 'You had it ' : 'You’re on it ') + [...new Set(mine)].join(' and ')}</div>}
+  </article>;
+}
+
+/** Both lists for one day (own component so scores never carry over between days). */
+function Day({ date, sl, ch, ex, crew, revision, chipsRec, art }: { date: string; sl: any[]; ch: any[]; ex: any; crew: CrewRow[]; revision: any; chipsRec: Rec; art: string }) {
+  const { games } = useLiveData(date, date >= ago(1) ? 60000 : 3600000);
+  const other = useConflicts(revision);
+  const warn = (x: any, mine: string) => { const xs = other(date, x.sport, x.eid, teamOf(x.pick), mine); return xs.length ? <p className="slp-warn">⚠️ {xs.map(z => z.list + ' is on ' + shortTeam(z.team) + (z.pass ? ' (a pass there)' : '')).join(', ')}: the other side of this game</p> : null };
+  const shared = ch.filter(y => other.same(date, y.sport, y.eid, teamOf(y.pick), 'The Short List')).length;
+  return <>
+    {sl.length ? <div className="slp-grid">{sl.map((x, i) => <Slip key={i} x={x} date={date} g={findGame(games, x.sport, x.matchup) as Game | null} ex={ex} crew={crew} skip="short">{warn(x, 'The Short List')}</Slip>)}</div> : <p className="slp-none">No Short List plays this day.</p>}
+    <div id="stacking-chips" style={{ scrollMarginTop: 120 }} />
+    <ChipsHead r={chipsRec} art={art} />
+    {ch.length ? <div className="slp-grid chips">{ch.map((x, i) => <Slip key={i} x={x} date={date} g={findGame(games, x.sport, x.matchup) as Game | null} ex={ex} crew={crew} skip="chips">{warn(x, 'Stacking Chips')}{shared > 2 && other.same(date, x.sport, x.eid, teamOf(x.pick), 'The Short List') && <p className="slp-warn">⛔ {shared} games shared with The Short List today: the max is 2</p>}</Slip>)}</div> : <p className="slp-none">{date < CHIPS_FROM ? 'No chips this day. The list started December 14.' : 'No Stacking Chips plays this day.'}</p>}
+  </>;
+}
+function ChipsHead({ r, art }: { r: Rec; art: string }) {
+  return <div className="slp-head slp-chips-head"><img src={art} alt="Hova and Tommy Sharp stacking chips at the card table while the Boss watches from the door" />
+    <div><h2>Stacking Chips</h2><div className="slp-recs"><div><span>Since December 14</span><strong>{rec(r)}</strong><b><em className={tone(r.net)}>{money(r.net)}</em>{pct(r) != null && ' at ' + pct(r) + '%'}</b></div></div></div></div>;
+}
+
+const RING: Record<string, string> = { CBB: '#8fa2d2', CFB: '#dea87b', NFL: '#ffffff', NBA: '#8fb84a' };
+export default function Slips({ revision, sports, chipsPicture }: { revision: any; sports: string[]; chipsPicture: string }) {
+  const [sl, setSl] = useState<any[] | null>(null), [ch, setCh] = useState<any[]>([]), [err, setErr] = useState(''), [open, setOpen] = useState(''), [ex, setEx] = useState<any>(null), [crew, setCrew] = useState<CrewRow[]>([]);
+  const tick = useTick(), strip = useRef<HTMLDivElement>(null);
+  useEffect(() => { let on = true;
+    api('shortlists').then(async v => { if (!on) return; if (!Array.isArray(v)) { setErr(v?.error || 'Could not load this list'); return } setErr(''); setSl(p => p || v); const o = await liveGrade(v); if (on) setSl(o) }).catch(e => on && setErr(String(e?.message || e)));
+    api('chips').then(async v => { if (!on || !Array.isArray(v)) return; const r = v.filter((s: any) => String(s.date) >= CHIPS_FROM).map((s: any) => ({ ...s, plays: (s.plays || []).slice(0, 4) })); setCh(p => p.length ? p : r); const o = await liveGrade(r); if (on) setCh(o) }).catch(() => { });
+    return () => { on = false } }, [revision, tick]);
+  useEffect(() => { let on = true; fetch('/api/sl-crew').then(r => r.json()).then(v => on && Array.isArray(v) && setCrew(v)).catch(() => { }); return () => { on = false } }, [revision]);
+  const keep = (x: any) => !sports.length || sports.includes(x.sport);
+  const plays = (rows: any[] | null, d: string) => (((rows || []).find(s => s.date === d)?.plays || []) as any[]).filter(keep);
+  const from = ago(14), today = ago(0);
+  const dates = [...new Set([...(sl || []), ...ch].map(s => String(s.date)))].filter(d => d >= from && (plays(sl, d).length || plays(ch, d).length)).sort().reverse();
+  const key = dates.join();
+  useEffect(() => { if (!key) return; let on = true; api('sl_extras', { dates: key.split(',') }).then(v => on && v && !v.error && setEx(v)).catch(() => { }); return () => { on = false } }, [key, revision]);
+  if (err && !sl) return <p className="ndl-note">{err}</p>;
+  if (!sl) return <p className="ndl-note">Pulling the list…</p>;
+  const all = blank(), l14 = blank(), by: Record<string, [Rec, Rec]> = {}, chips = blank();
+  for (const s of sl) for (const x of (s.plays || []).filter(keep)) { if (x.half) continue; add(all, x); const b = by[x.sport] ||= [blank(), blank()]; add(b[0], x); if (s.date >= from) { add(l14, x); add(b[1], x) } }
+  for (const s of ch) for (const x of (s.plays || []).filter(keep)) add(chips, x);
+  const shown = dates.includes(open) ? open : dates[0] || '';
+  const dayRec = (d: string) => { const r = blank(); plays(sl, d).forEach(x => add(r, x)); return r };
+  const label = (d: string) => d === today ? 'Tonight' : day(d);
+  const r0 = dayRec(shown), settled = r0.w + r0.l + r0.p;
+  const Top = ({ t, r }: { t: string; r: Rec }) => <div><span>{t}</span><strong>{rec(r)}</strong><b><em className={tone(r.net)}>{money(r.net)}</em>{pct(r) != null && ' at ' + pct(r) + '%'}</b></div>;
+  return <section className="slips">
+    <div className="slp-head"><img src="art/sl-desk.webp?v=1" alt="Hova and Dr. Nino building the Short List at the desk" />
+      <div><h2>The Short List</h2><div className="slp-recs"><Top t="All time" r={all} /><Top t="Last 14 days" r={l14} /></div></div></div>
+    {!dates.length ? <p className="slp-none">No Short List plays{sports.length ? ' for ' + sports.join(' + ') : ''} in the last 14 days.</p> : <>
+      <div className="slp-days" ref={strip} role="group" aria-label="Pick a day">{dates.map(d => { const r = dayRec(d), n = r.w + r.l + r.p; return <button key={d} type="button" aria-pressed={d === shown} onClick={e => { setOpen(d); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' }) }}>
+        {label(d)}<strong>{n ? rec(r) : r.pend}</strong><span className={n ? tone(r.net) : ''}>{n ? money(r.net) : r.pend === 1 ? 'play' : 'plays'}</span></button> })}</div>
+      <p className="slp-sum">{settled ? label(shown) + ': ' + rec(r0) + ', ' + (r0.net > 0 ? 'up ' : r0.net < 0 ? 'down ' : 'even ') + (r0.net ? money(r0.net).slice(1) : '') + (r0.pend ? ', ' + r0.pend + ' still to go' : '') : r0.pend + (r0.pend === 1 ? ' play' : ' plays') + '. The crown marks the ones you bet.'}</p>
+      <Day key={shown} date={shown} sl={plays(sl, shown)} ch={plays(ch, shown)} ex={ex} crew={crew} revision={revision} chipsRec={chips} art={chipsPicture} />
+    </>}
+    <h2 className="slp-eat">Where the Short List eats</h2>
+    <div className="slp-rings">{['CBB', 'CFB', 'NFL', 'NBA'].filter(s => by[s]).map(s => { const [a, b] = by[s], p = pct(a) || 0; return <div key={s}>
+      <svg role="img" aria-label={s + ' ' + rec(a) + ', ' + p + ' percent'} viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#2b313a" strokeWidth="9" /><circle cx="50" cy="50" r="43" fill="none" stroke={RING[s]} strokeWidth="9" strokeDasharray={(270.2 * p / 100).toFixed(1) + ' 271'} transform="rotate(-90 50 50)" /><image href={SL_LOGO[s]} x="30" y="20" width="40" height="36" /><text x="50" y="75" textAnchor="middle" fill="#f6e8cc" fontSize="17">{p}%</text></svg>
+      <b>{s} {rec(a)}</b><b className={tone(a.net)}>{money(a.net)}</b><small>Last 14 days<br />{b.w + b.l + b.p ? rec(b) + ', ' + money(b.net) : 'No plays'}</small></div> })}</div>
+  </section>;
+}

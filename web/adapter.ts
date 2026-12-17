@@ -383,6 +383,10 @@ async function route(input: any, init: any, url: string): Promise<Response> {
     // Boss 12/10: the app was waiting ~8s on the badge math every open. Serve the last saved badges instantly; badges.ts refreshes in the background.
     if (u.pathname === '/api/badges-cached') { const v = badgeMemo?.v || (await kvGet(BADGE_KV))?.v; return json(v || { marks: [] }) }
     if (u.pathname === '/api/sl-marks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(slMarks()) }
+    // Boss 12/16 7:29 PM: slip pages show WHO is on each play (faces). Last few weeks of crew + Boss picks, with the lock flag.
+    if (u.pathname === '/api/sl-crew') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const from = u.searchParams.get('from') || offset(today(), -15);
+      const lk = new Set((cache!.locks as any[]).filter(l => String(l.date || '') >= from).map(l => l.pickId || l.pick_id || l.frozen?.id).filter(Boolean));
+      return json((cache!.picks as any[]).filter(p => p.date >= from && ['Spread', 'ML', 'Total'].includes(p.market) && !/^void/i.test(p.result) && !/^(void|pass)/i.test(p.status)).map(p => [p.date, p.sport, p.matchup, p.market, p.pick, p.analyst, lk.has(p.id)])) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
     if (u.pathname === '/api/ndl') return json(await numbers2(Object.fromEntries(u.searchParams)));
     if (u.pathname === '/api/numbers') return json(await numbers(Object.fromEntries(u.searchParams)));

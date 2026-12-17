@@ -8,20 +8,20 @@ import { R } from './ranks.tsx';
 import { sameTeam } from '../src/lib/den-lines';
 import { fetchGames, findGame, evalPick, useTick } from './live.tsx';
 
-const money = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
-const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
-const day = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-type Rec = { w: number; l: number; p: number; pend: number; net: number; risk: number };
-const blank = (): Rec => ({ w: 0, l: 0, p: 0, pend: 0, net: 0, risk: 0 });
-const add = (r: Rec, x: any) => { const res = String(x.result || ''); if (res === 'W') r.w++; else if (res === 'L') r.l++; else if (/^push$/i.test(res)) r.p++; else { r.pend++; return } r.net += Number(x.net_cents) || 0; r.risk += 20000 };
+export const money = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
+export const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
+export const day = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+export type Rec = { w: number; l: number; p: number; pend: number; net: number; risk: number };
+export const blank = (): Rec => ({ w: 0, l: 0, p: 0, pend: 0, net: 0, risk: 0 });
+export const add = (r: Rec, x: any) => { const res = String(x.result || ''); if (res === 'W') r.w++; else if (res === 'L') r.l++; else if (/^push$/i.test(res)) r.p++; else { r.pend++; return } r.net += Number(x.net_cents) || 0; r.risk += 20000 };
 
 
 const SQK: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Vinny Rithmm': 'vinny', 'Big Tony': 'rithmm', 'Johnny Biz': 'johnny' };
 const SHORTN: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Vinny Rithmm': 'Vinny', 'Big Tony': 'Big Tony', 'Johnny Biz': 'Boss' };
 // Boss 12/5: one flame per signal on a Shortlist / Dog Pound play (play.signals = ['Tommy short dog', ...]).
-const sigs = (x: any): string[] => Array.isArray(x?.signals) ? x.signals.filter(Boolean).map(String) : [];
-const teamOf = (pick: string) => /\b(over|under)\b/i.test(pick) ? '' : String(pick).replace(/\s+ML$/i, '').replace(/\s+[+-]?\d+(?:\.\d+)?\s*$/, '').replace(/\s+PK$/i, '').trim();
-const ouOf = (pick: string) => (String(pick).match(/\b(over|under)\b/i) || [])[1]?.toLowerCase() || '';
+export const sigs = (x: any): string[] => Array.isArray(x?.signals) ? x.signals.filter(Boolean).map(String) : [];
+export const teamOf = (pick: string) => /\b(over|under)\b/i.test(pick) ? '' : String(pick).replace(/\s+ML$/i, '').replace(/\s+[+-]?\d+(?:\.\d+)?\s*$/, '').replace(/\s+PK$/i, '').trim();
+export const ouOf = (pick: string) => (String(pick).match(/\b(over|under)\b/i) || [])[1]?.toLowerCase() || '';
 // Boss 12/7: Shortlist plays wear every icon they qualify for: steak (road Oven 1H play), ice pick (Freezer team on the road, we're on the home side), gold lion (Apex Predator: road side in King of the Jungle).
 function iconsFor(x: any, date: string, kit: any, pp: any, marks?: any) {
   const team = teamOf(x.pick), mu = String(x.matchup || ''); const out = { steak: false, ice: false, gold: false, bone: false };
@@ -62,7 +62,7 @@ const SL_COLORS: Record<string, string> = { ALL: '#d4a24c', CBB: '#4e5f8a', NBA:
 // Boss 12/8: NFL ring is white with a red win %; CFB is the diploma parchment from the Dr. Nino picture (dark text so it reads).
 const SL_PCT: Record<string, string> = { '#ffffff': '#e31837', '#dea87b': '#3b2414' };
 // Boss 12/8: league logos sit on top of each sport ring.
-const SL_LOGO: Record<string, string> = { CBB: 'art/sl-logo-cbb-v2.webp', CFB: 'art/sl-logo-cfb-v2.webp', NBA: 'art/sl-logo-nba-v2.webp', NFL: 'art/sl-logo-nfl-v2.webp' };
+export const SL_LOGO: Record<string, string> = { CBB: 'art/sl-logo-cbb-v2.webp', CFB: 'art/sl-logo-cfb-v2.webp', NBA: 'art/sl-logo-nba-v2.webp', NFL: 'art/sl-logo-nfl-v2.webp' };
 const SL_LABEL: Record<string, string> = { '#4e5f8a': '#8fa2d2' };
 const SL_EXTRA = ['#d4a24c', '#4e5f8a', '#7fa43a', '#9c4524', '#d98a2b'];
 function Donut({ r, size = 150, label, sub, color = SL_COLORS.ALL, logo, pctColor, labelColor }: { r: Rec; size?: number; label: string; sub?: string; color?: string; logo?: string; pctColor?: string; labelColor?: string }) {
@@ -127,7 +127,7 @@ function ConfWheel({ all, label, sub, groups }: { all: Rec; label: string; sub: 
 }
 // Boss 12/13 9:07 PM: how much the bet won/lost by (cover margin) under the ✓ / ✕, and Tommy's money % / Paulie's tickets % on our side.
 function splitTeams(mu: string) { const t = String(mu || '').split(/\s+at\s+/); return t.length === 2 ? t : null }
-function marginFor(x: any, date: string, ex: any): number | null {
+export function marginFor(x: any, date: string, ex: any): number | null {
   const d = ex?.[date]; if (!d) return null; const t = splitTeams(x.matchup); if (!t) return null;
   const g = (d.games || []).find((r: any[]) => r[0] === x.sport && sameTeam(r[1], t[0]) && sameTeam(r[2], t[1])); if (!g) return null;
   const as = Number(g[3]), hs = Number(g[4]); if (isNaN(as) || isNaN(hs)) return null; const pick = String(x.pick || '');
@@ -137,7 +137,7 @@ function marginFor(x: any, date: string, ex: any): number | null {
   return (home ? hs - as : as - hs) + ln;
 }
 const isTom = (a: string) => a === 'Sharp Syndicate' || a === 'Tommy Sharp', isPau = (a: string) => a === 'Paulie Publix' || a === 'Uncle Paulie';
-function splitsFor(x: any, date: string, ex: any) {
+export function splitsFor(x: any, date: string, ex: any) {
   const d = ex?.[date]; if (!d) return null; const pick = String(x.pick || ''), ou = ouOf(pick), team = teamOf(pick);
   const rows = (d.splits || []).filter((r: any[]) => r[0] === x.sport && r[1] === x.matchup);
   const mine = (sel: string) => ou ? ouOf(sel) === ou : !!team && sameTeam(teamOf(sel), team);
@@ -150,7 +150,7 @@ function splitsFor(x: any, date: string, ex: any) {
 }
 const fmtM = (m: number) => (m > 0 ? '+' : m < 0 ? '−' : '') + (Math.abs(m) % 1 ? Math.abs(m).toFixed(1) : String(Math.abs(m)));
 const mkt = (pick: string) => /\b(over|under)\b/i.test(pick) ? 'Total' : /\sML$/i.test(pick) ? 'ML' : 'Spread';
-async function liveGrade(rows: any[]) {
+export async function liveGrade(rows: any[]) {
   const recent = rows.filter(s => (s.plays || []).some((x: any) => !x.result));
   const games: Record<string, any> = {}; await Promise.all(recent.map(async s => { try { games[s.date] = await fetchGames(s.date) } catch { } }));
   return rows.map(s => !games[s.date] ? s : { ...s, plays: (s.plays || []).map((x: any) => {
