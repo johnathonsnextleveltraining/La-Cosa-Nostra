@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>The Closer</title>
+<meta name="theme-color" content="#0E1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Closer">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1013;--card:#171A1F;--card2:#1E2229;--line:#2A2F38;--ink:#F2EDE3;--mute:#8C93A0;--gold:#D4A64A;--green:#3ECF8E;--red:#E5534B;--blue:#5B9BD5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;font-size:15px}
+body{padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 84px);max-width:720px;margin:0 auto}
+h1,h2,.big,.num{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.5px;font-weight:400}
+h1{font-size:30px;margin:4px 0 10px;color:var(--gold)}
+h2{font-size:22px;margin:18px 0 8px;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lbl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.num{font-size:30px;line-height:1}
+.hero{text-align:center;padding:18px 10px}
+.hero .big{font-size:76px;line-height:.9;color:var(--ink)}
+.hero .sub{color:var(--mute);margin-top:6px}
+.up{color:var(--green)} .dn{color:var(--red)} .gold{color:var(--gold)} .mute{color:var(--mute)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Barlow;cursor:pointer}
+.chip.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--gold);border-radius:6px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}
+th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.tour{display:block;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.tour.own{border-left-color:var(--green)}
+.tour.res{border-left-color:var(--red)}
+.tour .nm{font-weight:700;font-size:16px}
+.tour .meta{color:var(--mute);font-size:13px;margin-top:2px}
+.tour .note{font-size:14px;margin-top:6px;color:#CFC9BD}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);margin-right:4px;text-transform:uppercase;letter-spacing:.5px}
+.tag.g{color:var(--green);border-color:#2b5f46}.tag.r{color:var(--red);border-color:#6b2c28}
+input,textarea,select{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:16px Barlow}
+textarea{min-height:80px;resize:vertical}
+label{display:block;margin:12px 0 6px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font:400 22px "Bebas Neue";letter-spacing:1px;cursor:pointer;background:var(--gold);color:#111}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:transparent;border:1px solid var(--red);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0A0C0E;border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center}
+nav .in{display:flex;max-width:720px;width:100%}
+nav button{flex:1;background:none;border:0;color:var(--mute);font:400 17px "Bebas Neue";letter-spacing:1px;padding:8px 0;cursor:pointer}
+nav button b{display:block;font-size:22px;line-height:1}
+nav button.on{color:var(--gold)}
+nav button.add{color:#111}
+nav button.add b{width:44px;height:44px;margin:-14px auto 2px;border-radius:50%;background:var(--gold);color:#111;display:flex;align-items:center;justify-content:center;font-size:30px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:9;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 12px 40px}
+#modal .sheet{max-width:600px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+.lock{max-width:340px;margin:18vh auto 0;text-align:center}
+.lock .big{font-family:"Bebas Neue";font-size:64px;color:var(--gold);line-height:.9}
+.err{color:var(--red);margin-top:10px;min-height:20px}
+.hbar{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.hbar .t{height:16px;background:var(--card2);border-radius:4px;overflow:hidden}
+.hbar .t i{display:block;height:100%}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--green);color:#111;font-weight:700;padding:10px 18px;border-radius:999px;z-index:10;display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+<nav id="nav" style="display:none"><div class="in">
+  <button data-t="money"><b>$</b>MONEY</button>
+  <button data-t="book"><b>&#9776;</b>THE BOOK</button>
+  <button data-t="add" class="add"><b>+</b><span style="color:var(--gold)">LOG TOUR</span></button>
+  <button data-t="why"><b>?</b>WHY NOT</button>
+  <button data-t="team"><b>&#9733;</b>T.O.</button>
+</div></nav>
+<script>
+const API="https://nnwnaskgkugxfunxmllc.supabase.co/rest/v1/rpc/work_api";
+const KEY="sb_publishable_aqT2OLxm-2CqOW6QRPZnEg_K8-qFfsd";
+const TYPES=["Green Flags","Free Gifts","Commitment","No Need","Disco","Bad Credit","Refused Credit","Dream Killer","Split Choice","Mentor"];
+const TOS=["Cesar","Justin","Chandler","Patty","Hogan","Self"];
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+let code=null,D={tours:[],adjust:[],goals:{}},tab="money",month="all",q="";
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function unstore(k){try{localStorage.removeItem(k)}catch(e){}}
+async function api(op,args={}){
+  const r=await fetch(API,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({pass:code,op,args})});
+  const j=await r.json(); if(!r.ok) throw new Error(j.message||"error"); return j;
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString();
+const kmoney=n=>Math.abs(n)>=1000?(n<0?"-":"")+"$"+(Math.abs(n)/1000).toFixed(Math.abs(n)>=100000?0:1).replace(/\.0$/,"")+"K":money(n);
+const pct=n=>isFinite(n)?Math.round(n*100)+"%":"–";
+const mkey=d=>d.slice(0,7);
+const today=()=>{const d=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Chicago"}));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fdate=d=>{const [y,m,dd]=d.split("-");return MN[+m-1]+" "+(+dd)};
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",1800)}
+
+// ---------- the math ----------
+function stats(tours,adj){
+  const n=tours.length, owners=tours.filter(t=>t.status==="New Owner"&&!t.rescinded);
+  const gross=tours.reduce((a,t)=>a+ +t.money,0);
+  const resc=tours.filter(t=>t.rescinded).reduce((a,t)=>a+ +t.money,0)+adj.reduce((a,x)=>a+ +x.amount,0);
+  const net=gross-resc;
+  return {n,owners:owners.length,deals:tours.filter(t=>t.status==="New Owner").length,gross,resc,net,vpg:n?net/n:0,close:n?tours.filter(t=>t.status==="New Owner").length/n:0,avg:owners.length?net/owners.length:0};
+}
+function months(){const s=new Set(D.tours.map(t=>mkey(t.tour_date)));s.add(today().slice(0,7));return [...s].sort()}
+function inMonth(k){return {tours:D.tours.filter(t=>k==="all"||mkey(t.tour_date)===k),adj:D.adjust.filter(a=>k==="all"||mkey(a.month)===k)}}
+
+// ---------- screens ----------
+function monthStrip(){
+  return `<div class="strip">${["all",...months().reverse()].map(k=>`<button class="chip ${k===month?"on":""}" data-m="${k}">${k==="all"?"ALL YEAR":MN[+k.slice(5)-1]+" '"+k.slice(2,4)}</button>`).join("")}</div>`;
+}
+function money_(){
+  const {tours,adj}=inMonth(month), s=stats(tours,adj);
+  const all=stats(D.tours,D.adjust);
+  const goalRev=+(D.goals.goal_rev||105000), goalClose=(+(D.goals.goal_close||13))/100;
+  const ms=months().filter(k=>D.tours.some(t=>mkey(t.tour_date)===k));
+  const rows=ms.map(k=>{const x=inMonth(k);return [k,stats(x.tours,x.adj)]});
+  const best=Math.max(...rows.map(r=>r[1].vpg),1);
+  const cmp=month!=="all"?`<div class="sub">${s.vpg>=all.vpg?'<span class="up">▲</span>':'<span class="dn">▼</span>'} vs your ${money(all.vpg)} season VPG</div>`:"";
+  const goalCard=month!=="all"?`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">Goal ${kmoney(goalRev)}</span><span class="gold" style="font-weight:700">${pct(s.net/goalRev)}</span></div><div class="bar"><i style="width:${Math.min(100,s.net/goalRev*100)}%"></i></div><div class="mute" style="margin-top:6px;font-size:13px">${s.net>=goalRev?"Goal smashed. Go eat.":kmoney(goalRev-s.net)+" to go"}</div></div>`:"";
+  return `<h1>THE CLOSER</h1>${monthStrip()}
+  <div class="card hero"><div class="lbl">VPG · ${month==="all"?"Season":MF[+month.slice(5)-1]}</div><div class="big">${s.n?money(s.vpg):"$0"}</div>${cmp}<div class="sub">${money(s.net)} net ÷ ${s.n} tours</div></div>
+  <div class="grid3">
+    <div class="card"><div class="lbl">Tours</div><div class="num">${s.n}</div></div>
+    <div class="card"><div class="lbl">New Owners</div><div class="num up">${s.deals}</div></div>
+    <div class="card"><div class="lbl">Close %</div><div class="num ${s.close>=goalClose?"up":"dn"}">${pct(s.close)}</div></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><span class="lbl">Money in</span><span class="num up">${money(s.gross)}</span></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><span class="lbl">Rescissions out</span><span class="num dn">-${money(s.resc)}</span></div>
+    <div style="border-top:1px solid var(--line);margin:12px 0 0;padding-top:12px" class="row"><span class="lbl" style="flex:1">Net volume</span><span class="num gold">${money(s.net)}</span></div>
+    <div class="mute" style="font-size:13px;margin-top:8px">Avg deal ${s.owners?money(s.avg):"–"}</div>
+  </div>
+  ${goalCard}
+  <h2>MONTH BY MONTH</h2>
+  <div class="card"><table><tr><th>Month</th><th>Tours</th><th>Deals</th><th>Net</th><th>VPG</th></tr>
+  ${rows.map(([k,x])=>`<tr data-m="${k}" style="cursor:pointer"><td>${MN[+k.slice(5)-1]}</td><td>${x.n}</td><td>${x.deals}</td><td>${kmoney(x.net)}</td><td class="${x.vpg===best?"gold":""}" style="font-weight:700">${money(x.vpg)}</td></tr>`).join("")}
+  </table><div class="mute" style="font-size:12px;margin-top:8px">VPG = net volume (after rescissions) ÷ tours. Tap a month to open it.</div></div>`;
+}
+function tourCard(t){
+  const own=t.status==="New Owner";
+  return `<div class="tour ${t.rescinded?"res":own?"own":""}" data-id="${t.id}">
+   <div class="row" style="justify-content:space-between"><span class="nm">${esc(t.name||"(no name)")}</span><span class="num ${t.rescinded?"dn":own?"up":"mute"}" style="font-size:22px">${own?money(t.money):"$0"}</span></div>
+   <div class="meta">${fdate(t.tour_date)}${t.to_rep?" · T.O. "+esc(t.to_rep):""}${t.dream_trips?" · ✈ "+esc(t.dream_trips):""}</div>
+   <div style="margin-top:6px">${t.rescinded?'<span class="tag r">Rescinded</span>':own?'<span class="tag g">New Owner</span>':""}${t.tour_type?`<span class="tag">${esc(t.tour_type)}</span>`:""}${t.credit?`<span class="tag">Credit ${esc(t.credit)}</span>`:""}</div>
+   ${t.notes?`<div class="note">${esc(t.notes)}</div>`:""}</div>`;
+}
+function book(){
+  const {tours}=inMonth(month);
+  const s=q.toLowerCase().trim();
+  const list=tours.filter(t=>!s||[t.name,t.notes,t.tour_type,t.to_rep,t.dream_trips].join(" ").toLowerCase().includes(s));
+  return `<h1>THE BOOK</h1>${monthStrip()}
+  <input id="q" placeholder="Search names, notes, T.O., dream trips…" value="${esc(q)}">
+  <div class="mute" style="margin:10px 2px">${list.length} tours</div>
+  ${list.map(tourCard).join("")||'<div class="card mute">No tours here yet. Hit the + and log one.</div>'}`;
+}
+function hbars(rows,color){
+  const mx=Math.max(...rows.map(r=>r[1]),1);
+  return rows.map(([k,v,extra])=>`<div class="hbar"><span>${esc(k)}</span><span class="t"><i style="width:${v/mx*100}%;background:${color}"></i></span><span style="text-align:right">${extra}</span></div>`).join("");
+}
+function why(){
+  const {tours}=inMonth(month);
+  const lost=tours.filter(t=>t.status!=="New Owner"&&t.tour_type);
+  const c={};lost.forEach(t=>c[t.tour_type]=(c[t.tour_type]||0)+1);
+  const rows=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,`${v} · ${pct(v/lost.length)}`]);
+  const byType={};tours.filter(t=>t.tour_type).forEach(t=>{const o=byType[t.tour_type]||(byType[t.tour_type]={n:0,d:0});o.n++;if(t.status==="New Owner")o.d++});
+  const closeRows=Object.entries(byType).filter(([k,o])=>o.d>0).sort((a,b)=>b[1].d/b[1].n-a[1].d/a[1].n);
+  const dt={};tours.forEach(t=>(t.dream_trips||"").split(/[,/]/).map(x=>x.trim()).filter(Boolean).forEach(x=>dt[x]=(dt[x]||0)+1));
+  const trips=Object.entries(dt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>[k,v,v]);
+  return `<h1>WHY THEY SAID NO</h1>${monthStrip()}
+  <div class="card"><div class="lbl" style="margin-bottom:6px">Why the no's walked (${lost.length} tours)</div>${hbars(rows,"var(--red)")||'<span class="mute">Nothing logged yet</span>'}</div>
+  <div class="card"><div class="lbl" style="margin-bottom:6px">Tour type → close rate</div>
+  <table><tr><th>Type</th><th>Tours</th><th>Deals</th><th>Close</th></tr>${closeRows.map(([k,o])=>`<tr><td>${esc(k)}</td><td>${o.n}</td><td>${o.d}</td><td class="up">${pct(o.d/o.n)}</td></tr>`).join("")}</table></div>
+  <div class="card"><div class="lbl" style="margin-bottom:6px">Where they dream about going</div>${hbars(trips,"var(--blue)")||'<span class="mute">No dream trips logged</span>'}</div>`;
+}
+function team(){
+  const {tours,adj}=inMonth(month);
+  const g={};tours.forEach(t=>{const k=t.to_rep||"(not logged)";const o=g[k]||(g[k]={n:0,d:0,v:0});o.n++;if(t.status==="New Owner"){o.d++;if(!t.rescinded)o.v+= +t.money}});
+  const rows=Object.entries(g).sort((a,b)=>b[1].v-a[1].v||b[1].n-a[1].n);
+  return `<h1>T.O. SCOREBOARD</h1>${monthStrip()}
+  <div class="card"><table><tr><th>T.O.</th><th>Tours</th><th>Deals</th><th>Close</th><th>Volume</th></tr>
+  ${rows.map(([k,o])=>`<tr><td style="font-weight:700">${esc(k)}</td><td>${o.n}</td><td>${o.d}</td><td class="${o.d?"up":"mute"}">${pct(o.d/o.n)}</td><td>${kmoney(o.v)}</td></tr>`).join("")}
+  </table><div class="mute" style="font-size:12px;margin-top:8px">Who you turned your tours over to, and what they closed with you. T.O. wasn't tracked May–Aug.</div></div>`;
+}
+function render(){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  $("#app").innerHTML=({money:money_,book,why,team})[tab]();
+  window.scrollTo(0,0);
+}
+
+// ---------- log / edit a tour ----------
+function form(t){
+  t=t||{tour_date:today(),status:"Future Owner"};
+  const chip=(name,vals,cur)=>`<div class="chips" data-f="${name}">${vals.map(v=>`<button type="button" class="chip ${v===cur?"on":""}" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>`;
+  $("#modal").innerHTML=`<div class="sheet"><h1 style="margin-top:0">${t.id?"EDIT TOUR":"LOG A TOUR"}</h1>
+   <label class="lbl">Did they buy?</label>${chip("status",["New Owner","Future Owner"],t.status)}
+   <div id="mwrap" style="${t.status==="New Owner"?"":"display:none"}"><label class="lbl">Volume $</label><input id="f_money" inputmode="decimal" value="${t.money&&+t.money?+t.money:""}" placeholder="19900"></div>
+   <label class="lbl">Name</label><input id="f_name" value="${esc(t.name)}" placeholder="Couple / family name">
+   <label class="lbl">Date</label><input id="f_date" type="date" value="${t.tour_date}">
+   <label class="lbl">Type of tour</label>${chip("tour_type",TYPES,t.tour_type)}
+   <label class="lbl">T.O.</label>${chip("to_rep",[...new Set([...TOS,...(t.to_rep&&!TOS.includes(t.to_rep)?[t.to_rep]:[])])],t.to_rep)}
+   <input id="f_to" placeholder="Someone else? Type the name" style="margin-top:8px">
+   <label class="lbl">Credit ran?</label>${chip("credit",["Yes","No"],t.credit)}
+   <label class="lbl">Dream trips</label><input id="f_dream" value="${esc(t.dream_trips)}" placeholder="Greece, Italy">
+   <label class="lbl">What I learned</label><textarea id="f_notes" placeholder="Why they bought / why they walked">${esc(t.notes)}</textarea>
+   ${t.id&&t.status==="New Owner"?`<label class="row" style="margin-top:14px;gap:10px"><input id="f_res" type="checkbox" style="width:22px;height:22px" ${t.rescinded?"checked":""}> <span>Deal rescinded (pull the money back out)</span></label>`:""}
+   <div style="margin-top:18px"><button class="btn" id="f_save">${t.id?"SAVE":"LOG IT"}</button></div>
+   <div style="margin-top:10px" class="grid2"><button class="btn ghost" id="f_x">CANCEL</button>${t.id?'<button class="btn red" id="f_del">DELETE</button>':"<span></span>"}</div>
+   <div class="err" id="f_err"></div></div>`;
+  $("#modal").style.display="block";
+  const val={status:t.status,tour_type:t.tour_type,to_rep:t.to_rep,credit:t.credit};
+  $("#modal").querySelectorAll("[data-f]").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;const f=g.dataset.f;const same=val[f]===b.dataset.v&&f!=="status";val[f]=same?null:b.dataset.v;g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b&&!same));if(f==="status")$("#mwrap").style.display=val.status==="New Owner"?"":"none"});
+  $("#f_x").onclick=()=>$("#modal").style.display="none";
+  if(t.id)$("#f_del").onclick=async()=>{if(!confirm("Delete this tour for good?"))return;await api("del",{id:t.id});D.tours=D.tours.filter(x=>x.id!==t.id);$("#modal").style.display="none";render();toast("Deleted")};
+  $("#f_save").onclick=async()=>{
+    const args={id:t.id,status:val.status,tour_type:val.tour_type||"",to_rep:$("#f_to").value.trim()||val.to_rep||"",credit:val.credit||"",
+      money:val.status==="New Owner"?($("#f_money").value.replace(/[$,\s]/g,"")||"0"):"0",name:$("#f_name").value,tour_date:$("#f_date").value,
+      dream_trips:$("#f_dream").value,notes:$("#f_notes").value,rescinded:$("#f_res")?$("#f_res").checked:false};
+    if(val.status==="New Owner"&&!(+args.money>0)){$("#f_err").textContent="How much was the deal?";return}
+    $("#f_save").disabled=true;
+    try{const r=await api(t.id?"save":"add",args);D.tours=[r,...D.tours.filter(x=>x.id!==r.id)].sort((a,b)=>b.tour_date.localeCompare(a.tour_date)||b.id-a.id);
+      $("#modal").style.display="none";render();toast(val.status==="New Owner"?"Money! Deal logged 💰":"Tour logged")}
+    catch(e){$("#f_err").textContent="Didn't save: "+e.message;$("#f_save").disabled=false}
+  };
+}
+
+// ---------- wiring ----------
+document.addEventListener("click",e=>{
+  const m=e.target.closest("[data-m]");if(m&&!$("#modal").contains(m)){month=m.dataset.m;render();return}
+  const tr=e.target.closest(".tour");if(tr){form(D.tours.find(t=>t.id==tr.dataset.id));return}
+  const nb=e.target.closest("nav button");if(nb){if(nb.dataset.t==="add")form();else{tab=nb.dataset.t;render()}}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const p=e.target.selectionStart;render();const i=$("#q");i.focus();i.setSelectionRange(p,p)}});
+function lockScreen(msg){
+  $("#nav").style.display="none";
+  $("#app").innerHTML=`<div class="lock"><div class="big">THE CLOSER</div><div class="mute" style="margin:10px 0 20px">Enter your code</div><input id="pc" type="password" autocomplete="current-password" style="text-align:center;font-size:20px"><div style="margin-top:12px"><button class="btn" id="go">OPEN</button></div><div class="err">${msg||""}</div></div>`;
+  const go=async()=>{code=$("#pc").value.trim();try{await boot();store("closer_code",code)}catch(e){lockScreen("Wrong code")}};
+  $("#go").onclick=go;$("#pc").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+async function boot(){D=await api("load");$("#nav").style.display="";render()}
+code=store("closer_code");
+if(code)boot().catch(()=>{unstore("closer_code");lockScreen()});else lockScreen();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
