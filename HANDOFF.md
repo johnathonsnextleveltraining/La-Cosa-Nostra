@@ -642,4 +642,5 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Boss: "We got the lines at 6 in the morning, and we got them at 10." He was right. Something re-ran `lcn.build_espn_snapshot('2026-12-16')` around 6:30 PM while 35 games were live. ESPN drops odds at tip, so it overwrote `hova:espn:2026-12-16` with blanks (67 games, 27 lines left). `pp_regrade` then flipped King of the Jungle plays to "waiting on the line".
 - Live now (migration `espn_snapshot_keep_pregame_lines`): `build_espn_snapshot` is safe to re-run any time, games going or not.
 - Fix (tested and rolled back on 12/15: old code 39 lines -> 0, new code 39 -> 39): merge with the saved snapshot so a started game keeps its last pregame line and a blank never replaces a line.
-- Tonight's (12/16) wiped lines were NOT refilled.
+- 12/16 8:58 PM (Boss: "everybody's record has to count"): refilled the 7 wiped King of the Jungle lines (UT Martin/Ohio = crew's logged morning number, the other 5 = DraftKings pregame close from ESPN) and ran `pp_regrade`. Plays: UT Martin +8.5 L, Old Dominion +2.5 L, Ohio -4.5 W. The other wiped non-jungle lines are still blank.
+- King of the Jungle page now settles tonight's finals off ESPN right away, same as Get Money.

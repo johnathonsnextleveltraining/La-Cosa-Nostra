@@ -105,7 +105,10 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
   const other = useConflicts(revision); // Boss 12/14: flag when another list is on the other side
   useEffect(() => { if (initial) return; let live = true; api('predprey').then(r => { if (live) { setRes(r); setErr('') } }).catch(e => live && setErr(String(e?.message || e))); return () => { live = false } }, [revision]);
 
-  const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.recent || []) o[f.sport + ':' + f.eid] = f; return o }, [res]);
+  const beat = useFinals();
+  // Boss 12/16 8:56 PM: "right now, after you update this, I want to be able to see what happened" -> tonight's finals settle here right away (the book's own result still wins)
+  const finals = useMemo(() => { const o: Record<string, any> = {}; for (const f of res?.recent || []) o[f.sport + ':' + f.eid] = f;
+    return withLive(o, (res?.days || []).slice(0, 2), g => { const v = res?.lines?.[g.sport + ':' + g.eid]?.hsl; return v == null || v === '' ? null : Number(v) }) }, [res, beat]);
   if (err) return <div className="alert error" role="alert">King of the Jungle didn’t load: {err}</div>;
   if (!res) return <div className="empty"><h2>Loading the hunt…</h2></div>;
 
