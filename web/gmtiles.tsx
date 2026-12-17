@@ -8,6 +8,8 @@ import { usePredPreyRecord } from './predprey.tsx';
 import { useKitchenRecord, KitchenAppliances } from './kitchen.tsx';
 import { useBadgeMarks } from './badges.ts';
 import { R } from './ranks.tsx';
+import { useFinals } from './livefinals.ts';
+import { liveGrade } from './shortlist.tsx';
 import { Opp, Tip } from './opp.tsx';
 
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
@@ -68,7 +70,9 @@ const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); 
 export default function GmTiles({ data, sport, days, den, icons, onOpen }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any }; onOpen?: (page: string, anchor?: string) => void }) {
   const inRange = (d: string) => days.includes(d);
   const [lists, setLists] = useState<{ dog: any[]; short: any[]; chips: any[] }>({ dog: [], short: [], chips: [] });
-  useEffect(() => { let live = true; Promise.all([api('hitlists'), api('shortlists'), api('chips')]).then(([d, s, c]) => { if (live) setLists({ dog: Array.isArray(d) ? d : [], short: Array.isArray(s) ? s : [], chips: (Array.isArray(c) ? c : []).filter((x: any) => String(x.date) >= '2026-12-14').map((x: any) => ({ ...x, plays: (x.plays || []).slice(0, 4) })) }) }).catch(() => {}); return () => { live = false } }, [data?.revision, days.join(',')]);
+  // Boss 12/16 7:55 PM: every box re-checks every 2 minutes and settles off ESPN's finals
+  const beat = useFinals();
+  useEffect(() => { let live = true; const day = (v: any) => (Array.isArray(v) ? v : []).filter((x: any) => inRange(x.date)); Promise.all([api('hitlists'), api('shortlists'), api('chips')]).then(([d, s, c]) => Promise.all([liveGrade(day(d)), liveGrade(day(s)), liveGrade(day(c).filter((x: any) => String(x.date) >= '2026-12-14').map((x: any) => ({ ...x, plays: (x.plays || []).slice(0, 4) })))])).then(([d, s, c]) => { if (live) setLists({ dog: d, short: s, chips: c }) }).catch(() => {}); return () => { live = false } }, [data?.revision, days.join(','), beat]);
   const keep = (x: any) => sport === 'All' || x.sport === sport;
   const [pop, setPop] = useState<null | { title: string; rows: GRow[] }>(null);
   const listRows = (rows: any[]): GRow[] => rows.filter(x => inRange(x.date)).flatMap(x => (x.plays || []).map((p: any) => ({ date: x.date, sport: p.sport, pick: p.pick, matchup: p.matchup, result: /void/i.test(p.result || '') ? '' : (p.result || ''), note: (p.signals || []).join(' · ') }))).filter(keep);

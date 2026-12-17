@@ -611,3 +611,8 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/16 7:41 PM BOSS: live games on the slips show an ARROW + number, no 'covering by / behind by' words. Box forest green + up arrow = covering, burgundy + down arrow = not; arrows and text white (dead even = 0, no arrow, dark box).
 - 12/16 7:52 PM BOSS: Hit List page banner = Nino's MAP ROOM (Boss + Big Tony over the US map, Tommy + Paulie at the target board). art-source/banner-hitlist-map-room.png. Old wildebeest/moose hunt kept in art-source/banner-hitlist-hunt-old.webp. ARTV bumped to 20261216a.
 - 12/16: Get Money in slips = mockup on branch get-money-slips (web/getmoney2.tsx), NOT live; waiting on Boss.
+
+## 12/16 ~8 PM — Badges every 2 minutes + the missing pig (Boss: "I need the badges updated every 2 minutes, same way that the scores do")
+- `web/livefinals.ts` = ONE shared 2-minute ESPN pull (last night + today). Badges (`web/badges.ts` `settle()`), the Get Money boxes (`gmtiles.tsx`), King of the Jungle and the Kitchen all grade anything the book hasn't graded yet off it. Book result always wins once it exists. Do NOT re-run `badgesAll()` on a timer: it is heavy and posts Big Tony's card.
+- Get Money scores went from 5 minutes to 2.
+- Missing pig (Norfolk State): `lcn.ats_games` gets the final score with a NULL spread until the 12:30 AM line capture, so spread-based badges (pig, tiger, elephant, trap) vanished off finished games. `lateLine()` in `badgesAll()` uses the crew's logged line for today/yesterday until then. `BADGE_KV` bumped.

@@ -2,7 +2,7 @@ import { sportE } from './sportemoji.ts';
 import { Opp } from './opp.tsx';
 import { R } from './ranks.tsx';
 // "Get Money" (Boss 11/17): live sweat board for every game on tonight's card.
-// Scores from ESPN every 5 minutes. lcn.auto_grade (pg_cron, every 3 min) writes official results as games go final.
+// Scores from ESPN every 2 minutes (Boss 12/16). lcn.auto_grade (pg_cron, every 3 min) writes official results as games go final.
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './adapter.ts';
 import { art, crew, offset, summarize } from '../src/lib/engine';
@@ -111,7 +111,7 @@ function Ring<T extends { n: string }>({ items, box, extra = '' }: { items: T[];
 }
 
 function Tonight({ data, sport }: { data: any; sport: string }) {
-  const { games, stamp, reload } = useLiveData(data.date, 300000);
+  const { games, stamp, reload } = useLiveData(data.date, 120000);
   const [sheet, setSheet] = useState('');
   const names = [...crew, 'Johnny Biz'];
   const picks = useMemo(() => (data.current || []).flatMap((p: any) => MK.includes(p.market) || /^[12]H /.test(p.market) ? [p] : legsOf(p)).filter((p: any) => names.includes(p.analyst) && (MK.includes(p.market) || (p.analyst === 'Johnny Biz' && /^[12]H /.test(p.market))) && (sport === 'All' || p.sport === sport)), [data.current, sport]);
