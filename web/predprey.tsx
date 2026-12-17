@@ -8,6 +8,7 @@
 // 6 dots for the last 6 games (solid = covered, empty = didn't), ATS record right, money on the last 6 at $200 a game under it.
 import { MgN } from './margin.tsx';
 import { useEffect, useMemo, useState } from 'react';
+import { useFinals, withLive } from './livefinals.ts';
 import { api } from './adapter.ts';
 import { useConflicts, shortTeam } from './conflicts.ts';
 import { R } from './ranks.tsx';
@@ -204,13 +205,14 @@ export default function PredPrey({ sport, revision, initial }: { sport: string; 
 // Get Money tile: Predator & Prey plays (bet Predators + fade Prey, ATS record, money at $200 a play).
 // Boss 12/4: the tile can cover several days (running 7 days): pass one date or a list.
 export function usePredPreyRecord(day: string | string[], sport: string, revision?: number) {
-  const [res, setRes] = useState<any>(null);
+  const [res, setRes] = useState<any>(null), beat = useFinals();
   const key = Array.isArray(day) ? day.join(',') : day;
   useEffect(() => { let live = true; api('predprey').then(r => live && setRes(r)).catch(() => { }); return () => { live = false } }, [revision, key]);
   return useMemo(() => {
     if (!res) return null;
     const want = new Set(Array.isArray(day) ? day : [day]);
-    const finals: Record<string, any> = {}; for (const f of res.recent || []) finals[f.sport + ':' + f.eid] = f;
+    const book: Record<string, any> = {}; for (const f of res.recent || []) book[f.sport + ':' + f.eid] = f;
+    const finals = withLive(book, (res.days || []).filter((x: any) => want.has(x.date)), g => { const v = res.lines?.[g.sport + ':' + g.eid]?.hsl ?? g.hsl; return v == null || v === '' ? null : Number(v) });
     const ds = (res.days || []).filter((x: any) => want.has(x.date)); if (!ds.length) return null;
     const rs = ds.flatMap((d: any) => [...rowsFor(d.games || [], 'pred', sport, d.date).filter(r => r.play).map(r => ['pred', r] as const), ...rowsFor(d.games || [], 'prey', sport, d.date).filter(r => r.play).map(r => ['prey', r] as const)]);
     if (!rs.length) return null;
@@ -232,5 +234,5 @@ export function usePredPreyRecord(day: string | string[], sport: string, revisio
       }
     }
     return t;
-  }, [res, key, sport]);
+  }, [res, key, sport, beat]);
 }

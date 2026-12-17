@@ -5,6 +5,7 @@
 // 1H line = half the closing full-game spread (estimate; real 1H lines aren't stored). Built daily by lcn.build_kitchen -> kitchen:<date>.
 import { MgN } from './margin.tsx';
 import { useEffect, useMemo, useState } from 'react';
+import { useFinals, withLive } from './livefinals.ts';
 import { api } from './adapter.ts';
 import { R } from './ranks.tsx';
 import { DayStrip, SportTag } from './daystrip.tsx';
@@ -170,13 +171,15 @@ export default function Kitchen({ sport, revision }: { sport: string; revision?:
 
 // Boss 12/7 4:24 PM: Get Money tile for the Kitchen (first-half plays), same grading as this page.
 export function useKitchenRecord(day: string | string[], sport: string, revision?: number) {
-  const [res, setRes] = useState<any>(null);
+  const [res, setRes] = useState<any>(null), beat = useFinals(), [lines, setLines] = useState<any>({});
+  useEffect(() => { let live = true; api('predprey').then(r => live && setLines(r?.lines || {})).catch(() => { }); return () => { live = false } }, [revision]);
   const key = Array.isArray(day) ? day.join(',') : day;
   useEffect(() => { let live = true; api('kitchen').then(r => live && setRes(r)).catch(() => { }); return () => { live = false } }, [revision, key]);
   return useMemo(() => {
     if (!res) return null;
     const want = new Set(Array.isArray(day) ? day : [day]);
-    const finals: Record<string, any> = {}; for (const f of res.finals || []) finals[f.sport + ':' + f.eid] = f;
+    const book: Record<string, any> = {}; for (const f of res.finals || []) book[f.sport + ':' + f.eid] = f;
+    const finals = withLive(book, (res.days || []).filter((x: any) => want.has(x.date)), g => { const v = lines?.[g.sport + ':' + g.eid]?.hsl; return v == null || v === '' ? null : Number(v) });
     const gs: G[] = (res.days || []).filter((x: any) => want.has(x.date) && String(x.date) >= FRESH).flatMap((x: any) => x.games || []).filter((g: G) => g.side && SPORTS.includes(g.sport) && (sport === 'All' || g.sport === sport));
     if (!gs.length) return null;
     const t: any = { w: 0, l: 0, p: 0, net: 0, pending: 0, games: [] as any[] };
@@ -196,7 +199,7 @@ export function useKitchenRecord(day: string | string[], sport: string, revision
       }
     }
     return t;
-  }, [res, key, sport]);
+  }, [res, key, sport, lines, beat]);
 }
 // Boss 12/7: kitchen icon - gold dishwasher, black stove + hood, silver fridge (drawn here, no glow)
 export function KitchenAppliances({ size = 36 }: { size?: number }) {

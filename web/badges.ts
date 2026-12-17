@@ -6,6 +6,8 @@
 // RULE (Boss 12/8): every badge sits next to the team you are supposed to BET, on every page, the badge's own page included.
 // Badges are keyed by date + sport + team, so an old pick never borrows tonight's badge.
 import { useEffect, useState } from 'react';
+import { onFinals, finalFor, EVERY } from './livefinals.ts';
+import { pickMargin } from './live.tsx';
 
 export type Kind = 'hit' | 'chips' | 'whistle' | 'shep' | 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu' | 'tisu' | 'thou' | 'twvu' | 'txav' | 'tcol' | 'tb12f' | 'tb12d' | 'tbet' | 'toks' | 'tsjr' | 'tpaul' | 'bagb';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
@@ -90,13 +92,28 @@ function apply(r: any) {
   if (!r || !Array.isArray(r.marks) || (!r.marks.length && marks.length)) return;
   map = {}; names = {};
   for (const m of r.marks) add(m.date, m.sport, m.name, m.k);
-  stats = r.stats || {};
-  marks = r.marks;
+  base = r; settle();
   for (const k of Object.keys(names)) names[k].sort((a, b) => b.length - a.length);
   subs.forEach(f => f());
 }
 // Boss 12/10 "that shit is starting to get annoying": show the last saved badges right away, then swap in the fresh math when it finishes.
 let first = true;
+// Boss 12/16 7:55 PM: badges settle every 2 minutes. Anything the book hasn't graded yet is graded off ESPN's finals here (no heavy math re-run).
+let base: { marks: Mark[]; stats: Record<string, Stat> } = { marks: [], stats: {} };
+function settle() {
+  const st: Record<string, Stat> = { ...(base.stats || {}) };
+  marks = (base.marks || []).map((m: any) => {
+    if (m.result) return m;
+    const tot = /^(Over|Under) /.test(m.name), g = finalFor(m.date, m.sport, m.game || m.matchup, tot ? undefined : m.name); if (!g) return m;
+    const ml = m.k === 'shep' && m.bet === 'ML', fade = m.k === 'zebra' || m.k === 'trap' || m.k === 'cop';
+    let mg = tot ? pickMargin(m.name, 'Total', g) : ml ? pickMargin(m.name + ' ML', 'ML', g) : m.ln == null ? null : pickMargin(m.name + ' ' + (m.ln > 0 ? '+' : '') + m.ln, 'Spread', g);
+    if (mg == null) return m; if (fade) mg = -mg;
+    const result = mg > 0 ? 'W' : mg < 0 ? 'L' : 'Push', net = result === 'W' ? (ml && m.odds ? Math.round(m.odds > 0 ? 200 * m.odds : 2000000 / -m.odds) : 18182) : result === 'L' ? -20000 : 0;
+    const t = { ...(st[m.k] || { w: 0, l: 0, p: 0, net: 0, n: 1 }) }; if (result === 'W') t.w++; else if (result === 'L') t.l++; else t.p++; t.net += net; st[m.k] = t;
+    return { ...m, result, net, mg };
+  });
+  stats = st;
+}
 async function load() {
   if (first) { first = false; try { apply(await fetch('/api/badges-cached').then(x => x.json())) } catch { } }
   else await new Promise(r => setTimeout(r, 0));
@@ -111,12 +128,12 @@ let leaks: Record<string, string> = {};
 /** Boss 12/16: why this badge team is a Tommy fade (yellow), or '' */
 export function tommyLeak(date: string | undefined, sport: string | undefined, team: string): string { if (!date) return ''; if (sport) return leaks[date + '|' + sport + '|' + normTeam(team)] || ''; for (const s of ['CBB', 'NBA', 'CFB', 'NFL']) { const v = leaks[date + '|' + s + '|' + normTeam(team)]; if (v) return v } return '' }
 function ensure() {
-  if (!loading || Date.now() - loaded > 5 * 60e3) { loading = load(); }
+  if (!loading || Date.now() - loaded > EVERY) { loading = load(); }
 }
 // Boss 12/9: ONE refresh timer for the whole app (it used to be one per team name on screen = hundreds of reloads).
 export function useBadgeMap() {
   const [, set] = useState(0);
-  useEffect(() => { ensure(); const f = () => set(x => x + 1); subs.add(f); if (!timer) timer = setInterval(() => { if (subs.size) loading = load() }, 5 * 60e3); return () => { subs.delete(f) } }, []);
+  useEffect(() => { ensure(); const f = () => set(x => x + 1); subs.add(f); if (!timer) { timer = setInterval(() => { if (subs.size && document.visibilityState === 'visible') loading = load() }, EVERY); onFinals(() => { settle(); subs.forEach(f => f()) }) } return () => { subs.delete(f) } }, []);
   return { map, names, stats };
 }
 export function useBadgeStats() { return useBadgeMap().stats }
