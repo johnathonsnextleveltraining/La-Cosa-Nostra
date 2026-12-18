@@ -94,16 +94,18 @@ async function loadSettings() {
   } catch { return api('settings') }
 }
 async function loadAllOnce(revision: number) { const T0 = performance.now();
-  const [sig, locks, settings, saved] = await Promise.all([api('sig'), api('locks'), loadSettings(), kvGet('picks')]);
+  const [sig, locks, settings, saved] = await Promise.all([api('sig'), api('locks'), loadSettings(), kvGet('picks2')]);
   let rows: any[];
   if (saved && saved.since && Array.isArray(saved.rows)) {
-    const fresh: any[] = await api('picks_since', { since: saved.since });
+    // Boss 12/18 5:41 AM ("You got my Wednesday all fucked up"): the 12/17 2:30 AM grader ran long, its rows carry updated_at = the
+    // transaction START, and phones that synced mid-run saved a later 'since' and never saw those grades. Re-ask for a 6-hour overlap.
+    const back = new Date(Date.parse(saved.since) - 6 * 3600000); const fresh: any[] = await api('picks_since', { since: isNaN(+back) ? saved.since : back.toISOString() });
     const byId = new Map(saved.rows.map((r: any) => [r[0], r]));
     for (const r of fresh) byId.set(r[0], r);
     rows = [...byId.values()];
     if (rows.length !== Number(sig.count) || fresh.length >= 5000) rows = await fullPicks(Number(sig.count));
   } else rows = await fullPicks(Number(sig.count));
-  kvSet('picks', { since: sig.now, rows });
+  kvSet('picks2', { since: sig.now, rows });
   cache = { revision, picks: rows.map(toPick), locks, settings }; ((window as any).__rt ||= []).push(['loadAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
 }
 // Boss 11/17: every page grades games the moment ESPN calls them final (✓/✕), not at the 1:30 AM grader.
