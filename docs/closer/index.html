@@ -408,6 +408,9 @@ function lockScreen(msg){
 async function boot(){D=await api("load");$("#nav").style.display="";render()}
 code=store("closer_code");
 if(code)boot().catch(()=>{unstore("closer_code");lockScreen()});else lockScreen();
+const APP_V="1797555616";
+async function checkUpdate(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const nv=(await r.text()).trim();if(nv&&nv!==APP_V)location.replace(location.pathname+"?v="+nv)}catch(e){}}
+checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
