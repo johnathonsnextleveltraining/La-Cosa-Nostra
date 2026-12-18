@@ -383,7 +383,8 @@ function form(t){
    <div class="err" id="f_err"></div></div>`;
   $("#modal").style.display="block";$("#modal").scrollTop=0;
   if($("#f_pic"))$("#f_pic").onclick=()=>pickPhoto(t.id);
-  $("#f_money").oninput=e=>{const v=+e.target.value.replace(/[$,\s]/g,"");if(PTS[v]&&!$("#f_pts").value)$("#f_pts").value=PTS[v]};
+  $("#f_money").oninput=e=>{const v=+e.target.value.replace(/[$,\s]/g,"");if(v>=5000&&!$("#f_pts").dataset.typed){const k=Object.keys(PTS).map(Number).sort((x,y)=>Math.abs(x-v)-Math.abs(y-v))[0];$("#f_pts").value=PTS[k]}};
+  $("#f_pts").oninput=e=>{e.target.dataset.typed=1};
   const val={status:t.status,tour_type:t.tour_type,to_rep:t.to_rep,credit:t.credit};
   $("#modal").querySelectorAll("[data-f]").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;const f=g.dataset.f;const same=val[f]===b.dataset.v&&f!=="status";val[f]=same?null:b.dataset.v;g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b&&!same));if(f==="status")$("#mwrap").style.display=val.status==="New Owner"?"":"none"});
   $("#f_x").onclick=()=>$("#modal").style.display="none";
@@ -422,7 +423,7 @@ function lockScreen(msg){
 async function boot(){D=await api("load");$("#nav").style.display="";render()}
 code=store("closer_code");
 if(code)boot().catch(()=>{unstore("closer_code");lockScreen()});else lockScreen();
-const APP_V="1797621985";
+const APP_V="1797622037";
 async function checkUpdate(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const nv=(await r.text()).trim();if(nv&&nv!==APP_V)location.reload()}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
