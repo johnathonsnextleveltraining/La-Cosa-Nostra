@@ -234,7 +234,7 @@ function countUp(el,to){const t0=performance.now(),d=900;const f=t=>{const p=Mat
 // ---------- screens ----------
 const ART={money:"art/resorts.jpg",book:"art/sunset.jpg",wall:"art/cruise.jpg",stats:"art/palms.jpg"};
 function topBar(title,sub,inner){
-  return `<div class="top" style="background-image:url(${ART[tab]})"><div class="ttl">${title}<small>${sub||""}</small></div>
+  return `<div class="top" style="background-image:url(${ART[tab]})"><div class="row" style="gap:12px;align-items:center;margin-bottom:12px"><img src="art/logo.png" alt="The Closer logo" style="width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)"><div class="ttl" style="margin:0">${title}<small>${sub||""}</small></div></div>
   <div class="strip">${["all",...months().reverse()].map(k=>`<button class="chip ${k===month?"on":""}" data-m="${k}">${k==="all"?"ALL YEAR":MN[+k.slice(5)-1]+" '"+k.slice(2,4)}</button>`).join("")}</div>${inner||""}</div>`;
 }
 function money_(){
@@ -401,7 +401,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const p=e.target.selectionStart;render();const i=$("#q");i.focus();i.setSelectionRange(p,p)}});
 function lockScreen(msg){
   $("#nav").style.display="none";
-  $("#app").innerHTML=`<div class="lock"><div class="big">THE CLOSER</div><div class="mute" style="margin:10px 0 20px">Enter your code</div><input id="pc" type="password" autocomplete="current-password" style="text-align:center;font-size:20px"><div style="margin-top:12px"><button class="btn" id="go">OPEN</button></div><div class="err">${msg||""}</div></div>`;
+  $("#app").innerHTML=`<div class="lock"><img src="art/logo.png" alt="The Closer" style="width:220px;height:220px;display:block;margin:0 auto 6px"><div class="mute" style="margin:10px 0 20px">Enter your code</div><input id="pc" type="password" autocomplete="current-password" style="text-align:center;font-size:20px"><div style="margin-top:12px"><button class="btn" id="go">OPEN</button></div><div class="err">${msg||""}</div></div>`;
   const go=async()=>{code=$("#pc").value.trim();try{await boot();store("closer_code",code)}catch(e){lockScreen("Wrong code")}};
   $("#go").onclick=go;$("#pc").onkeydown=e=>{if(e.key==="Enter")go()};
 }
