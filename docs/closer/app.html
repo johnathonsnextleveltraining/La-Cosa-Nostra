@@ -196,7 +196,7 @@ function mstats(k){
     const o={n:0,deals:0,owners:0,gross:0,resc:0};ss.forEach(x=>{o.n+=x.n;o.deals+=x.deals;o.owners+=x.owners;o.gross+=x.gross;o.resc+=x.resc});
     o.net=o.gross-o.resc;o.vpg=o.n?o.net/o.n:0;o.close=o.n?o.deals/o.n:0;o.avg=o.owners?o.net/o.owners:0;return o}
   const x=inMonth(k),s=stats(x.tours,x.adj),b=bookRow(k);
-  if(b){s.n=+b.tours;s.deals=+b.owners;s.owners=Math.max(0,s.deals-x.tours.filter(t=>t.rescinded).length);s.gross=+b.gross;s.net=s.gross-s.resc;s.vpg=s.n?s.net/s.n:0;s.close=s.n?s.deals/s.n:0;s.avg=s.owners?s.net/s.owners:0}
+  if(b){if(b.tours!=null)s.n=+b.tours;else s.n+= +(b.extra_tours||0);if(b.owners!=null){s.deals=+b.owners;s.owners=Math.max(0,s.deals-x.tours.filter(t=>t.rescinded).length)}if(b.gross!=null)s.gross=+b.gross;s.net=s.gross-s.resc;s.vpg=s.n?s.net/s.n:0;s.close=s.n?s.deals/s.n:0;s.avg=s.owners?s.net/s.owners:0}
   return s;
 }
 function months(){const s=new Set(D.tours.map(t=>mkey(t.tour_date)));(D.book||[]).forEach(b=>s.add(mkey(b.month)));s.add(today().slice(0,7));return [...s].sort()}
@@ -419,7 +419,7 @@ function lockScreen(msg){
 async function boot(){D=await api("load");$("#nav").style.display="";render()}
 code=store("closer_code");
 if(code)boot().catch(()=>{unstore("closer_code");lockScreen()});else lockScreen();
-const APP_V="1797556782";
+const APP_V="1797600303";
 async function checkUpdate(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const nv=(await r.text()).trim();if(nv&&nv!==APP_V)location.reload()}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
