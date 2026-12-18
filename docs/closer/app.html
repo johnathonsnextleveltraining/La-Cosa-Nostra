@@ -87,10 +87,12 @@ tr:last-child td{border-bottom:0}
 .ow .ph{aspect-ratio:1/1;border-radius:2px;background:linear-gradient(160deg,var(--navy),var(--royal));display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;background-size:cover;background-position:center;position:relative}
 .ow .ph .ini{font:400 44px "DM Serif Display",serif;opacity:.95}
 .ow .ph .add{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--baby);margin-top:4px}
-.ow .amt{position:absolute;left:-6px;bottom:-6px;background:var(--royal);color:#fff;font:400 17px "Bebas Neue";width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;transform:rotate(-8deg)}
+.ow .amt{flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:var(--royal);color:#fff;font:400 15px "Bebas Neue";display:flex;align-items:center;justify-content:center;letter-spacing:.3px}
+.ow .amt.r{background:#FBE3E1;color:var(--red);text-decoration:line-through}
 .ow .amt.r{color:var(--red);text-decoration:line-through}
 .ow .ph{overflow:visible}
-.ow .cap{padding:10px 4px 12px;text-align:center}
+.ow .cap{padding:10px 2px 12px;display:flex;align-items:center;gap:8px;text-align:left}
+.ow .ct{flex:1;min-width:0}
 .ow .cap .nm{font-family:"Kaushan Script",cursive;font-size:18px;line-height:1.15;color:var(--navy)}
 .ow .cap .meta{font-size:12px;color:var(--mute);margin-top:3px}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px}
@@ -126,7 +128,7 @@ nav button.add .plus{width:52px;height:52px;margin:-22px auto 2px;border-radius:
 .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(11,37,69,.12)}
 .fam{display:flex;gap:14px;overflow-x:auto;padding:10px 4px 18px;scrollbar-width:none}.fam::-webkit-scrollbar{display:none}
 .fam .ow{flex:0 0 132px}
-.fam .ow .ph .ini{font-size:34px}.fam .ow .amt{width:48px;height:48px;font-size:15px}
+.fam .ow .ph .ini{font-size:34px}.fam .ow .amt{flex-basis:40px;width:40px;height:40px;font-size:13px}.fam .ow .nm{font-size:15px}
 .banner{position:relative;border-radius:18px;overflow:hidden;color:#fff;padding:22px 18px;margin:14px 0;background:var(--navy) center/cover}
 .banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,37,69,.9),rgba(11,37,69,.35))}
 .banner>*{position:relative}
@@ -247,7 +249,7 @@ function money_(){
   const grossW=s.gross?100:0, rescW=s.gross?s.resc/s.gross*100:0;
   const goalTile=month!=="all"?ring(s.net/goalRev,"Goal "+kmoney(goalRev),pct(s.net/goalRev),"var(--navy)"):ring(s.n?s.deals/s.n/0.2:0,"Deals",s.deals,"var(--navy)");
   const recent=D.tours.filter(t=>t.status==="New Owner"&&!t.rescinded).slice(0,8);
-  const fam=recent.length?`<h2>Welcome to the Family</h2><div class="fam">${recent.map(t=>{const img=P&&P[t.id];return `<div class="ow" data-own="${t.id}"><div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div>`}<span class="amt">${kmoney(+t.money)}</span></div><div class="cap"><div class="nm">${esc(t.name)}</div></div></div>`}).join("")}</div>`:"";
+  const fam=recent.length?`<h2>Welcome to the Family</h2><div class="fam">${recent.map(t=>{const img=P&&P[t.id];return `<div class="ow" data-own="${t.id}"><div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div>`}</div><div class="cap"><span class="amt">${kmoney(+t.money)}</span><div class="ct"><div class="nm">${esc(t.name)}</div></div></div></div>`}).join("")}</div>`:"";
   return topBar("THE CLOSER",month==="all"?"making memories":MF[+month.slice(5)-1],hero)+`
   <div class="tiles">
     <div class="tile">${ring(s.close/0.25,"Close %",pct(s.close),s.close>=goalClose?"var(--royal)":"var(--red)")}</div>
@@ -295,8 +297,8 @@ function wall(){
   (ks.map(k=>{const g=groups[k],v=g.filter(t=>!t.rescinded).reduce((a,t)=>a+ +t.money,0);
     return `<div class="mhead"><span class="big">${MF[+k.slice(5)-1].toUpperCase()}</span><span>${g.length} new famil${g.length>1?"ies":"y"} · ${kmoney(v)}</span></div>
     <div class="wall">${g.map((t,i)=>{const img=P&&P[t.id];return `<div class="ow" data-own="${t.id}" style="animation-delay:${i*40}ms">
-      <div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div><div class="add">+ Add photo</div>`}<span class="amt ${t.rescinded?"r":""}">${kmoney(+t.money)}</span></div>
-      <div class="cap"><div class="nm">${esc(t.name||"")}</div><div class="meta">${fdate(t.tour_date)}${t.dream_trips?" · ✈ "+esc(t.dream_trips):""}</div></div></div>`}).join("")}</div>`}).join("")||'<div class="card mute">No new owners this month yet. Go close somebody.</div>');
+      <div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div><div class="add">+ Add photo</div>`}</div>
+      <div class="cap"><span class="amt ${t.rescinded?"r":""}">${kmoney(+t.money)}</span><div class="ct"><div class="nm">${esc(t.name||"")}</div><div class="meta">${fdate(t.tour_date)}${t.dream_trips?" · ✈ "+esc(t.dream_trips):""}</div></div></div></div>`}).join("")}</div>`}).join("")||'<div class="card mute">No new owners this month yet. Go close somebody.</div>');
 }
 function hbars(rows,color){
   const mx=Math.max(...rows.map(r=>r[1]),1);
@@ -408,7 +410,7 @@ function lockScreen(msg){
 async function boot(){D=await api("load");$("#nav").style.display="";render()}
 code=store("closer_code");
 if(code)boot().catch(()=>{unstore("closer_code");lockScreen()});else lockScreen();
-const APP_V="1797555705";
+const APP_V="1797555797";
 async function checkUpdate(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const nv=(await r.text()).trim();if(nv&&nv!==APP_V)location.reload()}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
