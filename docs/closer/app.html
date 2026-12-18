@@ -249,7 +249,7 @@ function money_(){
   const grossW=s.gross?100:0, rescW=s.gross?s.resc/s.gross*100:0;
   const goalTile=month!=="all"?ring(s.net/goalRev,"Goal "+kmoney(goalRev),pct(s.net/goalRev),"var(--navy)"):ring(s.n?s.deals/s.n/0.2:0,"Deals",s.deals,"var(--navy)");
   const recent=D.tours.filter(t=>t.status==="New Owner"&&!t.rescinded).slice(0,8);
-  const fam=recent.length?`<h2>Welcome to the Family</h2><div class="fam">${recent.map(t=>{const img=P&&P[t.id];return `<div class="ow" data-own="${t.id}"><div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div>`}</div><div class="cap"><span class="amt">${kmoney(+t.money)}</span><div class="ct"><div class="nm">${esc(t.name)}</div></div></div></div>`}).join("")}</div>`:"";
+  const fam=recent.length?`<h2>Welcome to the Family</h2><div class="fam">${recent.map(t=>{const img=P&&P[t.id];return `<div class="ow" data-own="${t.id}"><div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div>`}</div><div class="cap"><span class="amt">${ptsBadge(t)}</span><div class="ct"><div class="nm">${esc(t.name)}</div></div></div></div>`}).join("")}</div>`:"";
   return topBar("THE CLOSER",month==="all"?"making memories":MF[+month.slice(5)-1],hero)+`
   <div class="tiles">
     <div class="tile">${ring(s.close/0.25,"Close %",pct(s.close),s.close>=goalClose?"var(--royal)":"var(--red)")}</div>
@@ -270,6 +270,8 @@ function money_(){
   ${rows.map(([k,x])=>`<tr data-m="${k}" style="cursor:pointer"><td style="font-weight:700">${MN[+k.slice(5)-1]}</td><td>${x.n}</td><td>${x.deals}</td><td>${kmoney(x.net)}</td><td style="font-weight:800;color:${x.vpg>=all.vpg?"var(--royal)":"var(--ink)"}">${money(x.vpg)}</td></tr>`).join("")}
   </table></div>`;
 }
+const PTS={16700:84000,19900:126000,25300:154000,25900:154000,33900:200000,43300:300000,43700:300000};
+function ptsBadge(t){return t.points?`<span style="display:flex;flex-direction:column;align-items:center;line-height:.9">${Math.round(t.points/1000)}K<small style="font-size:9px;letter-spacing:.5px">PTS</small></span>`:kmoney(+t.money)}
 function avatar(t,big){
   const img=P&&P[t.id];
   return `<div class="av" style="${img?`background-image:url(${img})`:""}${big?";flex-basis:64px;height:64px":""}">${img?"":esc(ini(t.name))}</div>`;
@@ -298,7 +300,7 @@ function wall(){
     return `<div class="mhead"><span class="big">${MF[+k.slice(5)-1].toUpperCase()}</span><span>${g.length} new famil${g.length>1?"ies":"y"} · ${kmoney(v)}</span></div>
     <div class="wall">${g.map((t,i)=>{const img=P&&P[t.id];return `<div class="ow" data-own="${t.id}" style="animation-delay:${i*40}ms">
       <div class="ph" style="${img?`background-image:url(${img})`:""}">${img?"":`<div class="ini">${esc(ini(t.name))}</div><div class="add">+ Add photo</div>`}</div>
-      <div class="cap"><span class="amt ${t.rescinded?"r":""}">${kmoney(+t.money)}</span><div class="ct"><div class="nm">${esc(t.name||"")}</div><div class="meta">${fdate(t.tour_date)}${t.dream_trips?" · ✈ "+esc(t.dream_trips):""}</div></div></div></div>`}).join("")}</div>`}).join("")||'<div class="card mute">No new owners this month yet. Go close somebody.</div>');
+      <div class="cap"><span class="amt ${t.rescinded?"r":""}">${ptsBadge(t)}</span><div class="ct"><div class="nm">${esc(t.name||"")}</div><div class="meta">${fdate(t.tour_date)}${t.dream_trips?" · ✈ "+esc(t.dream_trips):""}</div></div></div></div>`}).join("")}</div>`}).join("")||'<div class="card mute">No new owners this month yet. Go close somebody.</div>');
 }
 function hbars(rows,color){
   const mx=Math.max(...rows.map(r=>r[1]),1);
@@ -348,7 +350,7 @@ $("#filepick").onchange=async e=>{const f=e.target.files[0];if(!f||!pickFor)retu
   try{const img=await shrink(f);await call("work_photo","put",{id:pickFor,img});P=P||{};P[pickFor]=img;$("#modal").style.display="none";render();toast("Picture on the wall 📸")}catch(err){toast("Upload failed: "+err.message)}};
 function ownerSheet(t){
   const img=P&&P[t.id];
-  $("#modal").innerHTML=`<div class="sheet"><h1>${esc(t.name||"")}</h1><div class="mute">${fdate(t.tour_date)} · ${money(t.money)}${t.to_rep?" · T.O. "+esc(t.to_rep):""}</div>
+  $("#modal").innerHTML=`<div class="sheet"><h1>${esc(t.name||"")}</h1><div class="mute">${fdate(t.tour_date)} · ${money(t.money)}${t.points?" · "+(+t.points).toLocaleString()+" points":""}${t.to_rep?" · T.O. "+esc(t.to_rep):""}</div>
    ${img?`<img src="${img}" style="width:100%;border-radius:16px;margin-top:14px;display:block">`:""}
    <div style="margin-top:14px"><button class="btn" id="o_pic">${img?"SWAP THE PICTURE":"ADD THEIR PICTURE"}</button></div>
    ${img?'<div style="margin-top:10px"><button class="btn red" id="o_rm">TAKE THE PICTURE DOWN</button></div>':""}
@@ -365,7 +367,7 @@ function form(t){
   const img=t.id&&P&&P[t.id];
   $("#modal").innerHTML=`<div class="sheet form"><h1>${t.id?"EDIT TOUR":"LOG A TOUR"}</h1>
    <label class="lbl">Did they buy?</label>${chip("status",["New Owner","Future Owner"],t.status)}
-   <div id="mwrap" style="${t.status==="New Owner"?"":"display:none"}"><label class="lbl">Volume $</label><input id="f_money" inputmode="decimal" value="${t.money&&+t.money?+t.money:""}" placeholder="19900">
+   <div id="mwrap" style="${t.status==="New Owner"?"":"display:none"}"><label class="lbl">Volume $</label><input id="f_money" inputmode="decimal" value="${t.money&&+t.money?+t.money:""}" placeholder="19900"><label class="lbl">Points they bought</label><input id="f_pts" inputmode="numeric" value="${t.points||""}" placeholder="126000">
    ${t.id?`<div class="photo-pick" id="f_pic">${avatar(t,1)}<div><b>${img?"Swap their picture":"Add their picture"}</b><div class="mute" style="font-size:13px">Goes on the Wall of Owners</div></div></div>`:`<div class="mute" style="font-size:13px;margin-top:8px">📸 After you log it, you'll get to add their picture.</div>`}</div>
    <label class="lbl">Name</label><input id="f_name" value="${esc(t.name)}" placeholder="Couple / family name">
    <label class="lbl">Date</label><input id="f_date" type="date" value="${t.tour_date}">
@@ -381,13 +383,14 @@ function form(t){
    <div class="err" id="f_err"></div></div>`;
   $("#modal").style.display="block";$("#modal").scrollTop=0;
   if($("#f_pic"))$("#f_pic").onclick=()=>pickPhoto(t.id);
+  $("#f_money").oninput=e=>{const v=+e.target.value.replace(/[$,\s]/g,"");if(PTS[v]&&!$("#f_pts").value)$("#f_pts").value=PTS[v]};
   const val={status:t.status,tour_type:t.tour_type,to_rep:t.to_rep,credit:t.credit};
   $("#modal").querySelectorAll("[data-f]").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;const f=g.dataset.f;const same=val[f]===b.dataset.v&&f!=="status";val[f]=same?null:b.dataset.v;g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b&&!same));if(f==="status")$("#mwrap").style.display=val.status==="New Owner"?"":"none"});
   $("#f_x").onclick=()=>$("#modal").style.display="none";
   if(t.id)$("#f_del").onclick=async()=>{if(!confirm("Delete this tour for good?"))return;await api("del",{id:t.id});D.tours=D.tours.filter(x=>x.id!==t.id);$("#modal").style.display="none";render();toast("Deleted")};
   $("#f_save").onclick=async()=>{
     const args={id:t.id,status:val.status,tour_type:val.tour_type||"",to_rep:$("#f_to").value.trim()||val.to_rep||"",credit:val.credit||"",
-      money:val.status==="New Owner"?($("#f_money").value.replace(/[$,\s]/g,"")||"0"):"0",name:$("#f_name").value,tour_date:$("#f_date").value,
+      money:val.status==="New Owner"?($("#f_money").value.replace(/[$,\s]/g,"")||"0"):"0",points:val.status==="New Owner"?$("#f_pts").value.replace(/[,\s]/g,""):"",name:$("#f_name").value,tour_date:$("#f_date").value,
       dream_trips:$("#f_dream").value,notes:$("#f_notes").value,rescinded:$("#f_res")?$("#f_res").checked:false};
     if(val.status==="New Owner"&&!(+args.money>0)){$("#f_err").textContent="How much was the deal?";return}
     $("#f_save").disabled=true;
@@ -419,7 +422,7 @@ function lockScreen(msg){
 async function boot(){D=await api("load");$("#nav").style.display="";render()}
 code=store("closer_code");
 if(code)boot().catch(()=>{unstore("closer_code");lockScreen()});else lockScreen();
-const APP_V="1797600303";
+const APP_V="1797621985";
 async function checkUpdate(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const nv=(await r.text()).trim();if(nv&&nv!==APP_V)location.reload()}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
