@@ -67,6 +67,14 @@ function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; g
 // Boss 12/16 4:24 PM: spread at the end of the team to bet (NBA shepherd = moneyline bet, shows ML + price)
 const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' ? (m.odds ? ' ML ' + (m.odds > 0 ? '+' : '') + m.odds : ' ML') : m.ln == null || /^(Over|Under) /.test(m.name) ? '' : ' ' + (m.ln > 0 ? '+' : m.ln === 0 ? '' : '') + (m.ln === 0 ? 'PK' : m.ln);
 const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10) };
+// Boss 12/19: tile names/art for whatever lands in the top 5
+import { BADGE_INFO } from './badges.ts';
+const LIST_OF: Record<string, string> = { short: 'short', chips: 'chips', hit: 'dog' };
+const NOT_TILE = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'cop', 'zebra']);
+const TILE_NAME: Record<string, string> = { short: 'Shortlist', chips: 'Stacking Chips', hit: 'The Hit List', wlion: 'White Lion', hog: 'Pumba', steak: 'Tiger', shep: 'German Shepherd', tpaul: "Paulie's Fire", lion: 'King of the Jungle', eleph: 'Elephant', trap: 'Trap House', bagb: 'Blue Money Bag', bag: 'Money Bag', bone: 'Dog Bone', whistle: 'Ref Crew' };
+const TILE_IMG: Record<string, string> = { hog: 'art/icon-pumba.webp?v=2', steak: 'art/icon-tiger.webp', wlion: 'art/den-lion.webp', shep: 'art/icon-shepherd.webp', tpaul: 'art/icon-flame-blue.webp', chips: 'art/icon-chips.webp?v=1', hit: 'art/menu-target.webp' };
+const tileName = (k: string) => TILE_NAME[k] || (BADGE_INFO as any)[k]?.name?.replace(/^Target: /, '') || k;
+const tileIcon = (k: string) => { const src = TILE_IMG[k] || (BADGE_INFO as any)[k]?.img; return src ? <img src={src} alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} /> : <span style={{ fontSize: 30, lineHeight: 1 }}>{(BADGE_INFO as any)[k]?.emoji || '•'}</span> };
 export default function GmTiles({ data, sport, days, den, icons, onOpen }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any }; onOpen?: (page: string, anchor?: string) => void }) {
   const inRange = (d: string) => days.includes(d);
   const [lists, setLists] = useState<{ dog: any[]; short: any[]; chips: any[] }>({ dog: [], short: [], chips: [] });
@@ -110,18 +118,13 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
     const out: Rec = { w: 0, l: 0, p: 0, net: 0, pending: 0 }; const seen = new Set<string>();
     for (const m of ms) { const id = m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); if (m.result === 'W') out.w++; else if (m.result === 'L') out.l++; else if (m.result === 'Push') out.p++; else { out.pending!++; continue } out.net! += Number(m.net) || 0 }
     return out })();
-  return <><div className="gm-tiles-label">{days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
-    {/* Boss 12/13 10:40 PM: Crew Locks box removed ("yall shit is worthless at this point"); White Lion box added */}
-    <Tile icon={icons.short} name="Shortlist" r={fromList(lists.short)} go={() => setPop({ title: 'Shortlist', rows: listRows(lists.short) })} />
-    <Tile icon={<img src="art/icon-chips.webp?v=1" alt="" style={{ width: 40, height: 40, objectFit: "contain" }} />} name="Stacking Chips" r={fromList(lists.chips)} go={() => setPop({ title: 'Stacking Chips', rows: listRows(lists.chips) })} />
-    <Tile icon={icons.dog} name="The Hit List" r={fromList(lists.dog)} go={() => setPop({ title: 'The Hit List', rows: listRows(lists.dog) })} />
-    <Tile icon={<img src="art/den-lion.webp" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />} name="White Lion" r={wl} go={() => setPop({ title: 'White Lion', rows: badgeRows('wlion') })} />
-    <Tile icon={<img src="art/icon-pumba.webp?v=2" alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} />} name="Pumba" r={pb} go={() => setPop({ title: 'Pumba', rows: badgeRows('hog') })} />
-    <Tile icon={<img src="art/icon-tiger.webp" alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} />} name="Tiger" r={tg} go={() => setPop({ title: 'Tiger', rows: badgeRows('steak') })} />
-    {/* Boss 12/15 11:48 AM: put the German shepherd and Paulie's blue-flame badge on Get Money */}
-    <Tile icon={<img src="art/icon-shepherd.webp" alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} />} name="German Shepherd" r={badgeRec('shep')} go={() => setPop({ title: 'German Shepherd', rows: badgeRows('shep') })} />
-    <Tile icon={<img src="art/icon-flame-blue.webp" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />} name="Paulie's Fire" r={badgeRec('tpaul')} go={() => setPop({ title: "Paulie's Fire", rows: badgeRows('tpaul') })} />
-    <Tile icon={icons.den} name="King of the Jungle" r={denRec} go={() => setPop({ title: 'King of the Jungle', rows: ((denRec as any)?.games || []) })} />
-    <Tile icon={<KitchenAppliances size={30} />} name="The Kitchen" r={kitRec} go={() => setPop({ title: 'The Kitchen', rows: ((kitRec as any)?.games || []) })} />
+  // Boss 12/19: rank every live list/badge by money the last 14 days (never the season)
+  const from14 = shift(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }), -13);
+  const net14: Record<string, number> = {}; { const seen = new Set<string>(); for (const m of (marks || []) as any[]) { if (m.date < from14 || NOT_TILE.has(m.k) || !(m.result === 'W' || m.result === 'L' || m.result === 'Push')) continue; const id = m.k + '|' + m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); net14[m.k] = (net14[m.k] || 0) + (Number(m.net) || 0) } }
+  const top5 = Object.keys(net14).sort((a, b) => net14[b] - net14[a]).slice(0, 5);
+  return <><div className="gm-tiles-label">TOP 5 MONEY MAKERS · LAST 14 DAYS · {days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
+    {/* Boss 12/19 6:41 AM: Get Money shows ONLY the top 5 money makers of the LAST 14 DAYS (lists + badges, re-ranked live).
+        The boxes still show the record for the days on the date strip; tap one for its games. Everything else lives in the KEY. */}
+    {top5.map(k => <Tile key={k} icon={tileIcon(k)} name={tileName(k)} r={LIST_OF[k] ? fromList((lists as any)[LIST_OF[k]]) : badgeRec(k)} go={() => setPop({ title: tileName(k), rows: LIST_OF[k] ? listRows((lists as any)[LIST_OF[k]]) : badgeRows(k) })} />)}
   </div>{pop && <GamesPop title={pop.title} rows={pop.rows} days={days} onClose={() => setPop(null)} />}{wlOpen && <WlionGames marks={marks} onClose={() => setWlOpen(false)} />}{pbOpen && <WlionGames marks={marks} k="hog" title="Pumba" note="The warthog sits on the dog you bet." onClose={() => setPbOpen(false)} />}{tgOpen && <WlionGames marks={marks} k="steak" title="Tiger" note="The tiger sits on the team you bet." onClose={() => setTgOpen(false)} />}</>;
 }

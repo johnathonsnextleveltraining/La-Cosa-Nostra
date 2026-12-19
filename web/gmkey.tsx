@@ -8,7 +8,10 @@ import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, type Kind, type S
 
 const img = (src: string) => <img src={src} alt="" />;
 // Boss 12/15 9:17 AM: killed badges come OFF the key completely (altitude, Big South Over, Oklahoma State home Over)
-export const DEAD = new Set<string>(['alt', 'bso', 'toks']);
+export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick']);
+// Boss 12/19 6:41 AM: clean up the key. Killed badges + anything that hasn't fired in 30 days go to a closed "Retired & sleeping" drawer at the bottom (kept for reference, not deleted).
+// A sleeping badge walks back onto the key by itself the day it fires again.
+const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick']);
 const icon = (k: Kind) => { const b = BADGE_INFO[k]; return b.img ? <img key={k} src={b.img} alt="" /> : <span key={k} className="gk-emoji">{b.emoji}</span> };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 function Rec({ t }: { t?: Stat }) {
@@ -159,7 +162,6 @@ const OTHER: { icon: any; name: string; means: string }[] = [
   { icon: <span className="gk-live">● LIVE</span>, name: 'LIVE', means: 'Game in progress, score updates every 5 minutes. Gold border = a live game you have a ticket on.' },
   { icon: <span className="rk">#23</span>, name: 'Yellow number', means: 'College Top 25 ranking.' },
   { icon: <span className="gk-res"><b className="green">✓</b><b className="red">✕</b><b>∞</b></span>, name: '✓ ✕ ∞', means: 'Cashed, lost, push.' },
-  { icon: <span className="gk-emoji">🔒</span>, name: 'Crew Locks tile', means: "Every analyst's locks together: record and money." },
   { icon: <span className="gk-emoji">👑</span>, name: 'King of the Jungle tile', means: 'Predator & Prey plays: record and money.' },
   { icon: img('art/target-green.webp'), name: 'Green bullseye (Hit List)', means: 'Tommy AND Paulie are both on the same side as the 🎯 target. Same side on spreads: 279-224.' },
   { icon: img('art/target-red.webp'), name: 'Red bullseye (Hit List)', means: "Paulie is on the 🎯 side and his money is 0-9 points over his tickets (his sweet spot: 54-28 on spreads)." },
@@ -172,6 +174,11 @@ export default function GmKey() {
   const [open, setOpen] = useState(false);
   const stats = useBadgeStats();
   const marks = useBadgeMarks(); const [pick, setPick] = useState<Kind | null>(null);
+  const [arch, setArch] = useState(false);
+  const from30 = ymd(new Date(Date.now() - 29 * 864e5));
+  const fired = new Set(marks.filter(m => m.date >= from30).map(m => m.k as string));
+  const asleep = (k: Kind) => marks.length > 0 && !fired.has(k);
+  const archived = KIND_ORDER.filter(k => ARCHIVE_ALWAYS.has(k) || asleep(k));
   // Boss 12/9: combos that win together AND are in the green up top (most money first, Boss 12/9); the rest below
   const all = Object.entries(stats).filter(([k]) => k.includes('+') && stats[k].w + stats[k].l > 0 && !k.split('+').some(x => DEAD.has(x)));
   const pct = (t: Stat) => t.w / Math.max(1, t.w + t.l);
@@ -188,13 +195,17 @@ export default function GmKey() {
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, trap, police car) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 14 days.</p>
         <h3 className="gk-h3">Badges</h3>
         <FlagKey />
-        <div className="gk-list"><TargetRow stats={stats} marks={marks} />{KIND_ORDER.filter(k => !TARGET_KINDS.includes(k) && !DEAD.has(k)).map(k => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
+        <div className="gk-list"><TargetRow stats={stats} marks={marks} />{KIND_ORDER.filter(k => !TARGET_KINDS.includes(k) && !DEAD.has(k) && !asleep(k)).map(k => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })}</div>
         <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
         <p className="gk-note">5+ games together, most money first.</p>
         {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green right now. They’re all still tracked, and one shows up here the day it starts making money.</p>}
         {/* Boss 12/9: only money-making combos in the key. Every combo is still tracked; a losing one shows up here the day it turns green. */}
         <h3 className="gk-h3">Everything else</h3>
         <div className="gk-list">{OTHER.map(r => <div key={r.name} className="gk-row"><span className="gk-icon">{r.icon}</span><div><b>{r.name}</b><p>{r.means}</p></div></div>)}</div>
+        <h3 className="gk-h3 gk-tap" role="button" aria-expanded={arch} onClick={() => setArch(!arch)}>🗄 Retired & sleeping ({archived.length + 1}) <i className="gk-caret">{arch ? '▲' : '▼'}</i></h3>
+        {arch && <><p className="gk-note">Kept for reference. Killed badges stay here; a sleeping one (no games in 30 days) comes back on the key by itself the day it fires again.</p>
+          <div className="gk-list gk-archive">{archived.map(k => <div key={k} className="gk-row"><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name}{ARCHIVE_ALWAYS.has(k) ? ' · KILLED' : ' · sleeping'}</b><Rec t={stats[k]} /><p>{MEANS[k]}</p></div></div>)}
+          <div className="gk-row"><span className="gk-icon"><span className="gk-emoji">🔒</span></span><div><b>Crew Locks tile · removed 12/13</b><p>Every analyst's locks together: record and money.</p></div></div></div></>}
       </div>
     </div>}
   </>;
