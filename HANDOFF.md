@@ -684,3 +684,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - KEY: killed (alt, bso, toks, icepick) + anything with no games in 30 days moved to a closed "Retired & sleeping" drawer at the bottom (kept for reference). Sleeping badges come back by themselves when they fire. Crew Locks tile row moved there too.
 - KEY badge rows sort most money -> least, last 14 days (targets = one combined row placed by its total). 12/19 6:48 AM.
 - KEY order: money-making badges (14d) -> 'Better together' badge pairs (same team same day, 14d, 4+ graded, in the green, most money first) -> the rest. Old all-time 'cash together' section removed (now inline). 12/19 6:51 AM.
+- Get Money: top SIX (even columns); tapping a box shows that badge's games for the day on the strip (running-7 mode = today). 12/19 5:04 PM.
