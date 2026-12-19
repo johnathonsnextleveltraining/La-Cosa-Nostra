@@ -120,8 +120,8 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
     return out })();
   // Boss 12/19: rank every live list/badge by money the last 14 days (never the season)
   const from14 = shift(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }), -13);
-  const net14: Record<string, number> = {}; { const seen = new Set<string>(); for (const m of (marks || []) as any[]) { if (m.date < from14 || NOT_TILE.has(m.k) || !(m.result === 'W' || m.result === 'L' || m.result === 'Push')) continue; const id = m.k + '|' + m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); net14[m.k] = (net14[m.k] || 0) + (Number(m.net) || 0) } }
-  const top5 = Object.keys(net14).sort((a, b) => net14[b] - net14[a]).slice(0, 5);
+  const net14: Record<string, number> = {}; const n14: Record<string, number> = {}; { const seen = new Set<string>(); for (const m of (marks || []) as any[]) { if (m.date < from14 || NOT_TILE.has(m.k) || !(m.result === 'W' || m.result === 'L' || m.result === 'Push')) continue; const id = m.k + '|' + m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); net14[m.k] = (net14[m.k] || 0) + (Number(m.net) || 0); if (m.result !== 'Push') n14[m.k] = (n14[m.k] || 0) + 1 } }
+  const top5 = Object.keys(net14).filter(k => (n14[k] || 0) >= 8 /* a 3-0 fluke doesn't get a seat */).sort((a, b) => net14[b] - net14[a]).slice(0, 5);
   return <><div className="gm-tiles-label">TOP 5 MONEY MAKERS · LAST 14 DAYS · {days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     {/* Boss 12/19 6:41 AM: Get Money shows ONLY the top 5 money makers of the LAST 14 DAYS (lists + badges, re-ranked live).
         The boxes still show the record for the days on the date strip; tap one for its games. Everything else lives in the KEY. */}
