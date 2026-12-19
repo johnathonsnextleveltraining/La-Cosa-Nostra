@@ -683,3 +683,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Get Money tiles = ONLY the top 5 money makers of the LAST 14 DAYS (never season). Ranked live from badge marks (lists short/chips/hit included), 8+ graded games minimum so a 3-0 fluke can't take a seat. Box still shows the date-strip record; tap = games. Code: top5 in web/gmtiles.tsx.
 - KEY: killed (alt, bso, toks, icepick) + anything with no games in 30 days moved to a closed "Retired & sleeping" drawer at the bottom (kept for reference). Sleeping badges come back by themselves when they fire. Crew Locks tile row moved there too.
 - KEY badge rows sort most money -> least, last 14 days (targets = one combined row placed by its total). 12/19 6:48 AM.
+- KEY order: money-making badges (14d) -> 'Better together' badge pairs (same team same day, 14d, 4+ graded, in the green, most money first) -> the rest. Old all-time 'cash together' section removed (now inline). 12/19 6:51 AM.

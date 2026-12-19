@@ -4,7 +4,7 @@ import { FlagKey } from './flags.tsx';
 import { Mg, MgN } from './margin.tsx';
 import { useState } from 'react';
 import { KitchenAppliances } from './kitchen.tsx';
-import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, type Kind, type Stat, type Mark } from './badges.ts';
+import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, normTeam, type Kind, type Stat, type Mark } from './badges.ts';
 
 const img = (src: string) => <img src={src} alt="" />;
 // Boss 12/15 9:17 AM: killed badges come OFF the key completely (altitude, Big South Over, Oklahoma State home Over)
@@ -181,6 +181,13 @@ export default function GmKey() {
   // Boss 12/19 6:48 AM: the key ranks most money -> least money, last 14 days (all targets together count as one row)
   const from14 = ymd(new Date(Date.now() - 13 * 864e5));
   const net14 = (k: Kind) => { const ks = (k as any) === '__t' ? TARGET_KINDS : [k]; let n = 0; for (const m of marks) if (m.date >= from14 && ks.includes(m.k as Kind)) n += m.net || 0; return n };
+  // Boss 12/19 6:51 AM: after the badges that make money come the badge COMBOS that make the most money together (last 14 days), then the losers.
+  // A combo = two badges on the same team the same day. Each game counts once per combo. 4+ graded games to show.
+  const combos14 = (() => { const g: Record<string, { ks: Set<Kind>; m: Mark }> = {};
+    for (const m of marks) { if (m.date < from14 || DEAD.has(m.k) || !/^(W|L|Push)$/.test(m.result || '')) continue; const id = m.date + '|' + m.sport + '|' + normTeam(m.name); const e = g[id] || (g[id] = { ks: new Set(), m }); e.ks.add(m.k as Kind) }
+    const out: Record<string, Stat> = {};
+    for (const { ks, m } of Object.values(g)) { const a = [...ks].sort((x, y) => KIND_ORDER.indexOf(x) - KIND_ORDER.indexOf(y)); for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) { const k = a[i] + '+' + a[j]; const t = out[k] || (out[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else t.p++; t.net += m.net || 0; t.n++ } }
+    return Object.entries(out).filter(([, t]) => t.net > 0 && t.w + t.l >= 4).sort(([, a], [, b]) => b.net - a.net) })();
   const archived = KIND_ORDER.filter(k => ARCHIVE_ALWAYS.has(k) || asleep(k));
   // Boss 12/9: combos that win together AND are in the green up top (most money first, Boss 12/9); the rest below
   const all = Object.entries(stats).filter(([k]) => k.includes('+') && stats[k].w + stats[k].l > 0 && !k.split('+').some(x => DEAD.has(x)));
@@ -198,11 +205,7 @@ export default function GmKey() {
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, trap, police car) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 14 days.</p>
         <h3 className="gk-h3">Badges</h3>
         <FlagKey />
-        <div className="gk-list">{(['__t' as any] as Kind[]).concat(KIND_ORDER.filter(k => !TARGET_KINDS.includes(k) && !DEAD.has(k) && !asleep(k))).sort((a, b) => net14(b) - net14(a)).map(k => (k as any) === '__t' ? <TargetRow key="__t" stats={stats} marks={marks} /> : (() => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })())}</div>
-        <h3 className="gk-h3 gk-green">💰 Badges that cash together (in the green)</h3>
-        <p className="gk-note">5+ games together, most money first.</p>
-        {green.length ? <div className="gk-list">{green.map(comboRow)}</div> : <p className="gk-note">No badge combo is in the green right now. They’re all still tracked, and one shows up here the day it starts making money.</p>}
-        {/* Boss 12/9: only money-making combos in the key. Every combo is still tracked; a losing one shows up here the day it turns green. */}
+        <div className="gk-list">{(() => { const ranked = (['__t' as any] as Kind[]).concat(KIND_ORDER.filter(k => !TARGET_KINDS.includes(k) && !DEAD.has(k) && !asleep(k))).sort((a, b) => net14(b) - net14(a)); const row = k => (k as any) === '__t' ? <TargetRow key="__t" stats={stats} marks={marks} /> : (() => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<p>{MEANS[k]}</p>{on && (marks.length ? <Games rows={wk} /> : <p className="gk-games-none">Loading games…</p>)}</div></div> })(); return <>{ranked.filter(k => net14(k) > 0).map(row)}{combos14.length ? <div className="gk-combos-in"><div className="gk-combo-head">💰 Better together · last 14 days</div>{combos14.map(([ck, t]) => <div key={ck} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(ck.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(ck.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><span className="gk-rec gk-week">Last 14 days: <b>{t.w}-{t.l}{t.p ? '-' + t.p : ''}</b> · {Math.round(100 * t.w / Math.max(1, t.w + t.l))}% · <em className="green">{usd(t.net)}</em></span></div></div>)}</div> : null}{ranked.filter(k => net14(k) <= 0).map(row)}</> })()}</div>
         <h3 className="gk-h3">Everything else</h3>
         <div className="gk-list">{OTHER.map(r => <div key={r.name} className="gk-row"><span className="gk-icon">{r.icon}</span><div><b>{r.name}</b><p>{r.means}</p></div></div>)}</div>
         <h3 className="gk-h3 gk-tap" role="button" aria-expanded={arch} onClick={() => setArch(!arch)}>🗄 Retired & sleeping ({archived.length + 1}) <i className="gk-caret">{arch ? '▲' : '▼'}</i></h3>
