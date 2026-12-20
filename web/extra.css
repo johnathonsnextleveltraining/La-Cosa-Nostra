@@ -1377,3 +1377,16 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gk-page .gk-combos-in{margin:14px 0;padding:6px 0}
 .gk-page .gk-combo-head{font-size:13px;margin:10px 4px}
 @media(max-width:640px){.gk-modal.gk-page{padding:16px 16px 50px}.gk-page h2{font-size:28px}.gk-page .gk-row{grid-template-columns:52px 1fr;gap:12px;padding:14px 2px}}
+/* Boss 12/20 5:53 AM: every tappable badge in the KEY is a raised button card (deep layered drop shadow like his "Beautiful Shadows" picture,
+   in our colors: charcoal card, gold edge, dark shadow under it). Shadow only, no glow. Press = it sinks. */
+.gk-page .gk-list{gap:16px}
+.gk-page .gk-row.gk-tap{background:linear-gradient(180deg,#22262d 0%,#1a1d22 100%);border:1px solid #343a44;border-top-color:#6b5a32;border-radius:14px;padding:16px 18px;
+  box-shadow:0 1px 1px rgba(0,0,0,.35),0 4px 6px rgba(0,0,0,.35),0 12px 18px rgba(0,0,0,.45),0 24px 34px -6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:transform .12s ease,box-shadow .12s ease;cursor:pointer}
+.gk-page .gk-row.gk-tap:hover{transform:translateY(-2px);box-shadow:0 2px 2px rgba(0,0,0,.35),0 6px 10px rgba(0,0,0,.4),0 16px 24px rgba(0,0,0,.5),0 30px 44px -8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.05)}
+.gk-page .gk-row.gk-tap:active,.gk-page .gk-row.gk-tap.on{transform:translateY(2px);box-shadow:0 1px 1px rgba(0,0,0,.4),0 3px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04)}
+.gk-page .gk-row.gk-tap.on{border-color:#d4a64a}
+.gk-page .gk-row.gk-tap > div > b::after{content:"Tap for the last games ▸";display:inline-block;margin-left:10px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#d4a64a;border:1px solid #6b5a32;border-radius:999px;padding:2px 8px;vertical-align:3px}
+.gk-page .gk-row.gk-tap.on > div > b::after{content:"Hide games ▴"}
+.gk-page .gk-row.gk-tap .gk-caret{display:none}
+.gk-page .gk-combos-in .gk-row,.gk-page .gk-archive .gk-row{box-shadow:none}

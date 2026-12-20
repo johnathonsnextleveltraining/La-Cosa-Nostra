@@ -688,3 +688,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Get Money: KEY moved next to 'Lists and badges' title as a big silver key button (🔑 desaturated; swap for Nino art when he sends one). 12/20 5:29 AM.
 - Key button = Boss's silver dollar-sign key (docs/art/key-silver.webp, made silver from his gold image), 47px in a shadowed button box, right-aligned over the German Shepherd column. 12/20 5:36 AM.
 - KEY opens as its own full-screen page (gk-page-wrap / gk-page), sticky 'Back to Get Money' bar, roomy rows. 12/20 5:39 AM.
+- KEY badge rows = raised button cards (layered dark drop shadow, gold top edge, 'Tap for the last games' pill, press sinks). 12/20 5:53 AM.
