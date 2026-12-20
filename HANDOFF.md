@@ -686,3 +686,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - KEY order: money-making badges (14d) -> 'Better together' badge pairs (same team same day, 14d, 4+ graded, in the green, most money first) -> the rest. Old all-time 'cash together' section removed (now inline). 12/19 6:51 AM.
 - Get Money: top SIX (even columns); tapping a box shows that badge's games for the day on the strip (running-7 mode = today). 12/19 5:04 PM.
 - Get Money: KEY moved next to 'Lists and badges' title as a big silver key button (🔑 desaturated; swap for Nino art when he sends one). 12/20 5:29 AM.
+- Key button = Boss's silver dollar-sign key (docs/art/key-silver.webp, made silver from his gold image), 47px in a shadowed button box, right-aligned over the German Shepherd column. 12/20 5:36 AM.

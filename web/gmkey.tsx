@@ -196,7 +196,7 @@ export default function GmKey() {
   const green = all.filter(([, t]) => t.net > 0 && t.w + t.l >= 5).sort(([, a], [, b]) => b.net - a.net || pct(b) - pct(a));
   const comboRow = ([k, t]: [string, Stat]) => <div key={k} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} /></div></div>;
   return <>
-    {/* Boss 12/20 5:29 AM: big silver key next to "Lists and badges" (swap in Nino's art when he sends it) */}<button className="gk-btn gk-key-big" onClick={() => setOpen(true)} aria-label="Open the key: what the symbols mean" title="Key"><span aria-hidden="true">🔑</span></button>
+    {/* Boss 12/20 5:29 AM: big silver key next to "Lists and badges" (swap in Nino's art when he sends it) */}<button className="gk-btn gk-key-big" onClick={() => setOpen(true)} aria-label="Open the key: what the symbols mean" title="Key"><img src="art/key-silver.webp" alt="" aria-hidden="true" /></button>
     {open && <div className="modal-backdrop" onClick={() => setOpen(false)}>
       <div className="modal gk-modal" role="dialog" aria-label="Get Money key" onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setOpen(false)} aria-label="Close">✕</button>

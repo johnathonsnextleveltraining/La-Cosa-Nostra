@@ -1353,3 +1353,8 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gk-btn.gk-key-big{background:none!important;border:0!important;box-shadow:none!important;padding:0 2px!important;margin:0!important;min-width:0;height:auto;line-height:1;cursor:pointer}
 .gk-btn.gk-key-big span{font-size:36px;display:inline-block;filter:grayscale(1) brightness(1.45) contrast(1.15);transform:rotate(-20deg)}
 .gk-btn.gk-key-big:active span{transform:rotate(-20deg) scale(.92)}
+/* Boss 12/20 5:36 AM: his silver dollar-sign key, 30% bigger, in a button box with a drop shadow (shadow, not a glow), right edge flush above the German Shepherd box */
+.gmx-h-key{justify-content:space-between}
+.gk-btn.gk-key-big{background:linear-gradient(#2a2d33,#1c1e22)!important;border:1px solid #4a4f58!important;border-radius:10px!important;padding:5px 9px!important;box-shadow:0 4px 10px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06) inset!important;display:inline-flex;align-items:center;justify-content:center}
+.gk-btn.gk-key-big img{height:47px;width:auto;display:block}
+.gk-btn.gk-key-big:active{transform:translateY(1px);box-shadow:0 2px 5px rgba(0,0,0,.55)!important}
