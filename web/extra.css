@@ -1348,3 +1348,8 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 /* Boss 12/19: combos inline in the key, after the money-making badges (no glow) */
 .gk-combos-in{border-top:1px solid #3a3326;border-bottom:1px solid #3a3326;margin:6px 0;padding:4px 0}
 .gk-combo-head{font-size:11px;letter-spacing:.12em;color:#2fbf5b;font-weight:800;margin:6px 2px}
+/* Boss 12/20: big silver key button next to "Lists and badges" (no glow, no shadow) */
+.gmx-h-key{display:flex;align-items:center;gap:10px}
+.gk-btn.gk-key-big{background:none!important;border:0!important;box-shadow:none!important;padding:0 2px!important;margin:0!important;min-width:0;height:auto;line-height:1;cursor:pointer}
+.gk-btn.gk-key-big span{font-size:36px;display:inline-block;filter:grayscale(1) brightness(1.45) contrast(1.15);transform:rotate(-20deg)}
+.gk-btn.gk-key-big:active span{transform:rotate(-20deg) scale(.92)}

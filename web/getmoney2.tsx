@@ -146,7 +146,7 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
         {live && <small>{t.up || t.down ? <>{t.up}▲ {t.down}▼ live</> : t.left ? t.left + ' to go' : 'done'}&nbsp;</small>}</button> })}</div>;
   const flags = useFlagBook(live || whole ? view : today, data.revision) /* a past day with the board shut shows no flags, so the KEY gets today's records */;
   return <FlagCtx.Provider value={flags}><section className="slips gmx">
-    <div className="gmx-head"><div><h2>Get Money</h2><p>{live ? 'Scores and badges update every 2 minutes.' : week ? 'The last 7 days.' : dl(view) + '.'} <GmKey /></p></div>
+    <div className="gmx-head"><div><h2>Get Money</h2><p>{live ? 'Scores and badges update every 2 minutes.' : week ? 'The last 7 days.' : dl(view) + '.'}</p></div>
       <div className="slp-recs"><div><span>{live ? 'Your night' : week ? 'Last 7 days' : 'Your day'}</span><strong>{rc(me)}</strong><b><em className={tone(me.net)}>{money(me.net)}</em></b></div>
         {!week && <div><span>{live || wkDays.includes(today) ? 'Your week' : 'That week'}</span><strong>{rc(wk)}</strong><b><em className={tone(wk.net)}>{money(wk.net)}</em></b></div>}
         {live ? <div><span>Still riding</span><strong>{money(me.riding).slice(1)}</strong><b>{me.up + me.down + me.left} {me.up + me.down + me.left === 1 ? 'ticket' : 'tickets'}{me.up || me.down ? ', ' + me.up + ' up, ' + me.down + ' down' : ''}</b></div> : null}
@@ -156,13 +156,13 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
     {!live && <><h2 className="gmx-h">The crew {!week && <span>Tap a face to see their games</span>}</h2>{seats('gmx-row')}
       {!week && who && <div ref={spot} className="gmx-spot"><h2 className="gmx-h">{who === BOSS ? 'Your games' : SHORT[who] + '’s games'} <span>{(x => rc(x) + ', ' + money(x.net))(stat(who))}</span><button type="button" onClick={() => setWho('')}>Close</button></h2>
         {past.d !== view ? <p className="slp-none">Pulling the picks…</p> : his.length ? <div className="gmx-pgrid">{his.map(r => <PastSlip key={r.p.id} r={r} rows={all} date={view} who={who} />)}</div> : <p className="slp-none">{who === BOSS ? 'You had no bets' : 'No picks'}{sport === 'All' ? '' : ' in ' + sport} this day.</p>}</div>}
-      <h2 className="gmx-h">Lists and badges</h2>{tiles(span)}
+      <h2 className="gmx-h gmx-h-key">Lists and badges <GmKey /></h2>{tiles(span)}
       {!week && list.length > 0 && <><button type="button" className="gmx-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? 'Hide the board' : 'See every other game, ' + list.length + ' on the board'}</button></>}</>}
     {live && <>{/* Boss 12/17 6:59 AM: no "Your bets" title, no flag legend here; the flag records live in the KEY */}
       {mine.length ? <div className="slp-grid gmx-first">{mine.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} rows={all.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">{live ? 'No tickets in yet tonight.' : 'You had no bets this day.'}</p>}</>}
     {live && <div className="gmx-two"><div><h2 className="gmx-h">The crew</h2>
       {seats('gmx-ring')}</div>
-      <div><h2 className="gmx-h">Lists and badges</h2>{tiles(span)}</div></div>}
+      <div><h2 className="gmx-h gmx-h-key">Lists and badges <GmKey /></h2>{tiles(span)}</div></div>}
     {sheet && <AnalystSheet data={data} name={sheet} date={view} sport={sport} games={live ? games : null} onClose={() => setSheet('')} />}
     {(live || whole) && groups.map(([t, xs]) => xs.length ? <div key={t}><h2 className="gmx-h">{t} <span>{xs.length} {xs.length === 1 ? 'game' : 'games'}</span></h2><div className="slp-grid gmx-board">{xs.map(x => <GameSlip key={x.sport + x.matchup} x={x} date={view} locks={locks} />)}</div></div> : null)}
     {live && <button type="button" className="gmx-ref" onClick={reload}>{stamp ? 'Updated ' + new Date(stamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + '. Refresh now' : 'Loading scores'}</button>}
