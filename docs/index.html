@@ -1484,10 +1484,14 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gk-page .gk-row.gk-tap.on > div > b::after{content:"Hide games ▴"}
 .gk-page .gk-row.gk-tap .gk-caret{display:none}
 .gk-page .gk-combos-in .gk-row,.gk-page .gk-archive .gk-row{box-shadow:none}
+/* shadow needs a lighter floor to show on: page a touch lighter, cards lifted further */
+.gk-page-wrap,.gk-page-top{background:#171a1f}
+.gk-page .gk-row.gk-tap{background:linear-gradient(180deg,#272b33 0%,#1f2228 100%);box-shadow:0 1px 1px rgba(0,0,0,.4),0 4px 6px rgba(0,0,0,.4),0 14px 20px rgba(0,0,0,.5),0 28px 40px -6px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06)}
+.gk-page .gk-row.gk-tap > div > b::after{margin-right:12px}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=ee972b21"></script>
+<script src="app.js?v=31caaa59"></script>
 </body>
 </html>
