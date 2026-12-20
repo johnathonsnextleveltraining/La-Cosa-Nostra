@@ -197,11 +197,12 @@ export default function GmKey() {
   const comboRow = ([k, t]: [string, Stat]) => <div key={k} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} /></div></div>;
   return <>
     {/* Boss 12/20 5:29 AM: big silver key next to "Lists and badges" (swap in Nino's art when he sends it) */}<button className="gk-btn gk-key-big" onClick={() => setOpen(true)} aria-label="Open the key: what the symbols mean" title="Key"><img src="art/key-silver.webp" alt="" aria-hidden="true" /></button>
-    {open && <div className="modal-backdrop" onClick={() => setOpen(false)}>
-      <div className="modal gk-modal" role="dialog" aria-label="Get Money key" onClick={e => e.stopPropagation()}>
-        <button className="modal-close" onClick={() => setOpen(false)} aria-label="Close">✕</button>
+    {/* Boss 12/20 5:39 AM: the key opens as its OWN PAGE (full screen, room to breathe), not a cramped pop-up */}
+    {open && <div className="gk-page-wrap" onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }}>
+      <div className="gk-modal gk-page" role="dialog" aria-label="Get Money key">
+        <div className="gk-page-top"><button type="button" className="gk-back-page" onClick={() => setOpen(false)}>‹ Back to Get Money</button><img src="art/key-silver.webp" alt="" aria-hidden="true" className="gk-page-key" /></div>
         <span className="eyebrow">GET MONEY</span>
-        <h2>What the symbols mean</h2>
+        <h2>The Key</h2>
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, trap, police car) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 14 days.</p>
         <h3 className="gk-h3">Badges</h3>
         <FlagKey />

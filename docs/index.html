@@ -1452,10 +1452,29 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gk-btn.gk-key-big{background:linear-gradient(#2a2d33,#1c1e22)!important;border:1px solid #4a4f58!important;border-radius:10px!important;padding:5px 9px!important;box-shadow:0 4px 10px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06) inset!important;display:inline-flex;align-items:center;justify-content:center}
 .gk-btn.gk-key-big img{height:47px;width:auto;display:block}
 .gk-btn.gk-key-big:active{transform:translateY(1px);box-shadow:0 2px 5px rgba(0,0,0,.55)!important}
+/* Boss 12/20 5:39 AM: the KEY is its own page. Full screen over the app, wide readable column, roomy rows. No glow. */
+.gk-page-wrap{position:fixed;inset:0;z-index:300;background:#0d0f12;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gk-modal.gk-page{max-width:880px!important;width:100%;margin:0 auto;padding:22px 28px 60px;background:none;border:0;box-shadow:none;border-radius:0;max-height:none;overflow:visible}
+.gk-page-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#0d0f12;padding:10px 0 12px;margin:-10px 0 8px;border-bottom:1px solid #262c34}
+.gk-back-page{background:none;border:1px solid #4a4f58;color:#e9e4d8;border-radius:8px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.gk-page-key{height:40px;width:auto}
+.gk-page h2{font-size:34px;margin:6px 0 8px}
+.gk-page .gk-note{font-size:15px;line-height:1.5;color:#b9b4a8;max-width:720px}
+.gk-page .gk-h3{font-size:20px;margin:30px 0 8px;padding-top:6px}
+.gk-page .gk-list{gap:0;margin-top:6px}
+.gk-page .gk-row{grid-template-columns:72px 1fr;gap:16px;padding:16px 4px;border-bottom:1px solid #20252c}
+.gk-page .gk-row b{font-size:17px}
+.gk-page .gk-row p{font-size:14px;line-height:1.5;color:#a9a497;margin:6px 0 0}
+.gk-page .gk-rec{display:inline-block;margin:6px 14px 0 0;font-size:14px}
+.gk-page .gk-icon img{width:44px;height:44px;object-fit:contain}
+.gk-page .gk-icon .gk-emoji{font-size:34px}
+.gk-page .gk-combos-in{margin:14px 0;padding:6px 0}
+.gk-page .gk-combo-head{font-size:13px;margin:10px 4px}
+@media(max-width:640px){.gk-modal.gk-page{padding:16px 16px 50px}.gk-page h2{font-size:28px}.gk-page .gk-row{grid-template-columns:52px 1fr;gap:12px;padding:14px 2px}}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=d83aa498"></script>
+<script src="app.js?v=386e8f7b"></script>
 </body>
 </html>
