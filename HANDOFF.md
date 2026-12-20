@@ -690,3 +690,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - KEY opens as its own full-screen page (gk-page-wrap / gk-page), sticky 'Back to Get Money' bar, roomy rows. 12/20 5:39 AM.
 - KEY: only the badge ICON is a raised button (square, deep drop shadow, gold top edge, sinks when tapped); rows are flat. 12/20 5:56 AM.
 - Badge 'shep' renamed: German shepherd -> Tommy's Dogs (same icon, same rules, record carries). 12/20 6:02 AM.
+- Tommy's Dogs (shep) now also = Tommy's NFL sweet spots: his spread on an NFL road favorite (10-5) or NFL home dog (6-4), graded on his ticket (lcn.tommy_mldog adds NFL rows with lane). 12/20 6:02 AM.
