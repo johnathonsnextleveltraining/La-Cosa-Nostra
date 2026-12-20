@@ -71,7 +71,7 @@ const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); 
 import { BADGE_INFO } from './badges.ts';
 const LIST_OF: Record<string, string> = { short: 'short', chips: 'chips', hit: 'dog' };
 const NOT_TILE = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'cop', 'zebra']);
-const TILE_NAME: Record<string, string> = { short: 'Shortlist', chips: 'Stacking Chips', hit: 'The Hit List', wlion: 'White Lion', hog: 'Pumba', steak: 'Tiger', shep: 'German Shepherd', tpaul: "Paulie's Fire", lion: 'King of the Jungle', eleph: 'Elephant', trap: 'Trap House', bagb: 'Blue Money Bag', bag: 'Money Bag', bone: 'Dog Bone', whistle: 'Ref Crew' };
+const TILE_NAME: Record<string, string> = { short: 'Shortlist', chips: 'Stacking Chips', hit: 'The Hit List', wlion: 'White Lion', hog: 'Pumba', steak: 'Tiger', shep: "Tommy's Dogs", tpaul: "Paulie's Fire", lion: 'King of the Jungle', eleph: 'Elephant', trap: 'Trap House', bagb: 'Blue Money Bag', bag: 'Money Bag', bone: 'Dog Bone', whistle: 'Ref Crew' };
 const TILE_IMG: Record<string, string> = { hog: 'art/icon-pumba.webp?v=2', steak: 'art/icon-tiger.webp', wlion: 'art/den-lion.webp', shep: 'art/icon-shepherd.webp', tpaul: 'art/icon-flame-blue.webp', chips: 'art/icon-chips.webp?v=1', hit: 'art/menu-target.webp' };
 const tileName = (k: string) => TILE_NAME[k] || (BADGE_INFO as any)[k]?.name?.replace(/^Target: /, '') || k;
 const tileIcon = (k: string) => { const src = TILE_IMG[k] || (BADGE_INFO as any)[k]?.img; return src ? <img src={src} alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} /> : <span style={{ fontSize: 30, lineHeight: 1 }}>{(BADGE_INFO as any)[k]?.emoji || '•'}</span> };

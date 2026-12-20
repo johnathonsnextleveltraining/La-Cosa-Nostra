@@ -689,3 +689,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Key button = Boss's silver dollar-sign key (docs/art/key-silver.webp, made silver from his gold image), 47px in a shadowed button box, right-aligned over the German Shepherd column. 12/20 5:36 AM.
 - KEY opens as its own full-screen page (gk-page-wrap / gk-page), sticky 'Back to Get Money' bar, roomy rows. 12/20 5:39 AM.
 - KEY: only the badge ICON is a raised button (square, deep drop shadow, gold top edge, sinks when tapped); rows are flat. 12/20 5:56 AM.
+- Badge 'shep' renamed: German shepherd -> Tommy's Dogs (same icon, same rules, record carries). 12/20 6:02 AM.
