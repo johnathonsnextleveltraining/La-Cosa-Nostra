@@ -693,3 +693,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Tommy's Dogs (shep) now also = Tommy's NFL sweet spots: his spread on an NFL road favorite (10-5) or NFL home dog (6-4), graded on his ticket (lcn.tommy_mldog adds NFL rows with lane). 12/20 6:02 AM.
 - Dog bone on NBA games shows art/icon-bone-nba.webp (both bones blue; recolored from Nino's bone). Other sports keep the yellow+blue bone. 12/21 5:38 AM.
 - NFL dog bone = both bones yellow (art/icon-bone-nfl.webp). College keeps the yellow+blue bone. 12/21 5:39 AM.
+- POLICE CAR rebuilt 12/21: lcn.paulie_fade(from) / api op paulie_fade = Paulie on a CBB HOME FAV laying <10 -> fade badge on Paulie's team, bet the road dog (34-23). Old crew-based cop disabled in adapter. NFL road-dog lane dropped (first count double-counted; real 7-6). BADGE_KV -> badges2:20261221a.

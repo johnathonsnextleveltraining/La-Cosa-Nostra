@@ -64,7 +64,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   tbeu: { emoji: '🎯', name: 'Target: Big East non-conf Under', title: '🎯 Target: Big East team vs a non-conference opponent: bet the Under (Under every season, 120-101 over 3 seasons; 45-22 this season)' },
   tbhd10: { emoji: '🎯', name: 'Target: Big Ten home dog 10+', title: '🎯 Target: Big Ten home dog getting 10 or more in a conference game: bet this home dog (16-3, every season)' },
   till: { emoji: '🎯', name: 'Target: Illinois road Over', title: '🎯 Target: Illinois on the road: bet the Over (22-9 over 3 seasons, every season)' },
-  cop: { emoji: '🚓', name: 'Police car', title: 'Police car: the crew that loses the most together in this sport + bet type (25% or worse, 8+ games)' },
+  cop: { emoji: '🚓', name: 'Police car', title: 'Police car (new 12/21): FADE this team. Paulie (the public) is on this college HOME FAVORITE laying under 10, bet the road dog (fade 34-23)' },
 };
 export const KIND_ORDER: Kind[] = ['short', 'chips', 'hit', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'alt', 'maac', 'bso', 'cop'];
 

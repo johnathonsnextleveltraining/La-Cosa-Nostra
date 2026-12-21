@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261216d';
+const BADGE_KV = 'badges2:20261221a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -543,7 +543,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         const has = (sk: string) => sk.split('+').every(n => g.names.has(n));
         const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
         if (L.best && has(L.best[0]) && !leak(g)) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], crewN: L.best[2], market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
-        if (L.worst && has(L.worst[0]) && !(NO_ML && g.market === 'ML')) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
+        if (false /* Boss 12/21: old crew-based police car retired (fade lost); see paulie_fade below */ && L.worst && has(L.worst[0]) && !(NO_ML && g.market === 'ML')) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
     }
   } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/9 🎯 ATTACK badges, from Hova's 3-season small-conference ATS research (ESPN closing lines, lcn.research_ats):
@@ -691,6 +691,10 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const x of rows || []) { const sel = String(x.sel || ''); const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
       if (x.market === 'Total') { const nm = sel.replace(/\s+[-+]\d{3,}.*$/, '').trim(); marks.push({ date: x.date, sport: x.sport, name: nm, game: x.matchup, k: 'tpaul', result: r, net: resNet(r), bp: x.bp }) }
       else { const nm = sel.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); marks.push({ date: x.date, sport: x.sport, name: nm, k: 'tpaul', result: r, net: resNet(r), bp: x.bp }) } } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+  // Boss 12/21 5:43 AM: NEW police car 🚓 = FADE Paulie when he's on a college HOME FAVORITE laying under 10 (bet the road dog). Sits ON Paulie's team (fade badge).
+  try { const rows: any[] = await api('paulie_fade', { from: offset(today(), -400) });
+    for (const x of rows || []) { const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
+      marks.push({ date: x.date, sport: x.sport, name: x.team, k: 'cop', result: r, net: r === 'W' ? BADGE_WIN : r === 'L' ? -BADGE_RISK : 0, lane: x.lane }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/15 11:14 AM: German shepherd = Tommy on a moneyline DOG in CBB/NBA. Record = the bet Tony makes (CBB spread / NBA moneyline), graded server-side.
   try { const rows: any[] = await api('tommy_mldog', { from: offset(today(), -400) });
     for (const x of rows || []) { const r = ['W', 'L', 'Push'].includes(x.result) ? x.result : '';
