@@ -750,8 +750,11 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     void ORDER; const score = (k: string) => (u14[k] || 0);
     const ok = (k: string) => !DISPLAY.has(k) && (u14[k] || 0) > 0;
     const NAME: Record<string, string> = { blion: 'black lion', wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', hit: 'Hit List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
+    // Boss 12/21 6:55 AM: POISON COMBO = Pumba (warthog) + white lion on the same team (9-13 over 6 weeks, each alone makes money) -> that game stays OFF Tony's card.
+    const poison = new Set<string>(); { const hogS = new Set(final.filter((x: any) => x.k === 'hog' && x.date === td).map((x: any) => x.sport + '|' + nt(x.name)));
+      for (const x of final) if (x.k === 'wlion' && x.date === td && hogS.has(x.sport + '|' + nt(x.name))) poison.add(x.sport + '|' + nt(x.name)) }
     const plays = new Map<string, any>();
-    for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
+    for (const m of final) { if (m.date !== td || !ok(m.k) || poison.has(m.sport + '|' + nt(m.name))) continue;
       let g: any, market = 'Spread', sel = '';
       let odds: number | undefined;
       if (m.k === 'shep' && m.sport === 'NBA') { g = tonyGames.find(x => x.sport === m.sport && (nt(x.home) === nt(m.name) || nt(x.away) === nt(m.name))); if (!g) continue; market = 'ML'; sel = (nt(g.home) === nt(m.name) ? g.home : g.away) + ' ML'; odds = m.odds }

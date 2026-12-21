@@ -700,3 +700,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Big Tony 12/21 6:34 AM: set ORDER removed; Tony's card = badges/lists ranked by money over last 14 finished days, green only (score = u14).
 - 12/21: 'ph' badge reverted (Boss: no badge — Paulie+Hova CBB dog w/o Nino against goes AUTOMATICALLY on the Short List instead; rules:shortlist_paulie_hova_20261221).
 - 12/21 6:47 AM: police car skips games where Tommy (Sharp Syndicate) is on Paulie's favorite (now 14-6). rules:juice_limit_20261221 = nothing worse than -135 on lists/Hova locks.
+- 12/21 6:55 AM: poison combo Pumba(hog)+white lion same team (9-13) -> game off Tony's card (adapter) and off the Short List (rules:poison_combo_20261221).
