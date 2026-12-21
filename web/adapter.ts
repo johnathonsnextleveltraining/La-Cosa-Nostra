@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261221a';
+const BADGE_KV = 'badges2:20261221b';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -539,10 +539,15 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
           for (const sk of subs([...g.names].sort())) { if (sk.split('+').length > 3) continue; const t = stat.get(lk + '|' + sk); if (!t) continue; const n = t.w + t.l; if (n < MIN_N) continue; const r = t.w / n;
             if (r >= BAG_RATE && t.net > 0 && !(NO_ML && g.market === 'ML') && (!L.best || r > L.best[1] || (r === L.best[1] && n > L.best[2]))) L.best = [sk, r, n] }
           lanes.set(lk, L) } }
-      for (const g of day) { const L = lanes.get(g.sport + '|' + g.lane); if (!L) continue;
+      for (const g of day) { const L = lanes.get(g.sport + '|' + g.lane) || { best: null, worst: null, bn: 0, wn: 0 };
         const has = (sk: string) => sk.split('+').every(n => g.names.has(n));
         const name = g.market === 'Total' ? String(g.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : String(g.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim();
-        if (L.best && has(L.best[0]) && !leak(g)) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], crewN: L.best[2], market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
+        // Boss 12/21 5:51 AM: NEW gold money bag = NBA spread DOG with Paulie + G, or Nino + Tommy, on the same side (each 20-10 over the 6 weeks to 12/20).
+        const GOLD = g.sport === 'NBA' && g.market === 'Spread' && g.lane === 'Dog spread' && ((g.names.has('Uncle Paulie') && g.names.has("G' Money")) || (g.names.has('Nino Brown') && g.names.has('Tommy Sharp')));
+        const goldCrew = g.names.has('Uncle Paulie') && g.names.has("G' Money") ? "Uncle Paulie+G' Money" : 'Nino Brown+Tommy Sharp';
+        if (GOLD) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: goldCrew, rate: 0.67, crewN: 30, market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
+        // Boss 12/21: the BLUE bag stays exactly the same -> old best-crew bag still computed as hidden 'bagx'; it only shows when another badge is on the side (becomes 'bagb').
+        if (L.best && has(L.best[0]) && !leak(g)) marks.push({ date: d, sport: g.sport, name, k: 'bagx' as any, result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], crewN: L.best[2], market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
         if (false /* Boss 12/21: old crew-based police car retired (fade lost); see paulie_fade below */ && L.worst && has(L.worst[0]) && !(NO_ML && g.market === 'ML')) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
     }
   } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
@@ -712,8 +717,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
-  { const NOT = new Set(['bag', 'bagb', 'short', 'chips', 'hit', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
-    const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if (m.k === 'bag' && others.has(sideK(m))) m.k = 'bagb' }
+  { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'hit', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
+    const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if ((m.k as any) === 'bagx' && others.has(sideK(m))) m.k = 'bagb';
+    for (let i = marks.length - 1; i >= 0; i--) if ((marks[i].k as any) === 'bagx') marks.splice(i, 1) }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
   const PRI = ['short', 'chips', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};

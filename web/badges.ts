@@ -27,7 +27,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   hit: { emoji: '🎯', name: 'Hit List', title: 'Hit List play (🎯 target + Paulie on the same side)' },
   chips: { img: 'art/icon-chips.webp?v=1', name: 'Stacking Chips', title: 'Stacking Chips play' },
   bagb: { img: 'art/open-money-bag-blue.webp', name: 'Money bag + badge', title: 'Baby-blue money bag: a proven crew is on the same side as another badge (20-7, 74% before 12/15). Bet this side. Moves Big Tony\'s play up a tier' },
-  bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'Money bag: proven crew on this side (30+ games together, 60%+, in the green, whole book; spreads/totals)' },
+  bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'Gold money bag (new 12/21): NBA dog where Paulie + G, or Nino + Tommy, are on the same side (each 20-10 over 6 weeks). Bet this side.' },
   target: { emoji: '🎯', name: 'Attack: tired legs', title: '🎯 Attack: home team back from a road game on short rest vs a visitor on the 2nd game of a road trip. Bet this home team' },
   whistle: { img: 'art/icon-ref.webp', name: 'Ref crew', title: 'Ref crew (NBA): an Under ref works this game with no Over ref = bet the Under; 2+ Over refs = bet the Over. Under refs: Van Duyne, Sago, Schroeder, Adair, Blair, Forte. Over refs: Kallio, Maddox, Ransom, Foster, CJ Washington' },
   shep: { img: 'art/icon-shepherd.webp', name: "Tommy's Dogs", title: "Tommy's Dogs: Tommy's money in his sweet spots. College/NBA: his moneyline dog at +100 to +149 or +400 and up (college = bet the spread, NBA = the moneyline). NFL (12/20): Tommy on a ROAD FAVORITE or a HOME DOG, bet his spread. Bet this team" },

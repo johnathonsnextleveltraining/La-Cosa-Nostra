@@ -694,3 +694,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Dog bone on NBA games shows art/icon-bone-nba.webp (both bones blue; recolored from Nino's bone). Other sports keep the yellow+blue bone. 12/21 5:38 AM.
 - NFL dog bone = both bones yellow (art/icon-bone-nfl.webp). College keeps the yellow+blue bone. 12/21 5:39 AM.
 - POLICE CAR rebuilt 12/21: lcn.paulie_fade(from) / api op paulie_fade = Paulie on a CBB HOME FAV laying <10 -> fade badge on Paulie's team, bet the road dog (34-23). Old crew-based cop disabled in adapter. NFL road-dog lane dropped (first count double-counted; real 7-6). BADGE_KV -> badges2:20261221a.
+- MONEY BAG rebuilt 12/21: gold 'bag' = NBA spread dog with Paulie+G or Nino+Tommy same side (each 20-10, 6 wks). Old best-crew bag still computed as hidden 'bagx' -> only surfaces as blue 'bagb' when another badge is on the side (Boss: blue bag stays the same). BADGE_KV badges2:20261221b.
