@@ -699,3 +699,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Big Tony ORDER: blion added right after hog (black lion = upgraded white lion, keeps Tony's white-lion seat).
 - Big Tony 12/21 6:34 AM: set ORDER removed; Tony's card = badges/lists ranked by money over last 14 finished days, green only (score = u14).
 - 12/21: 'ph' badge reverted (Boss: no badge — Paulie+Hova CBB dog w/o Nino against goes AUTOMATICALLY on the Short List instead; rules:shortlist_paulie_hova_20261221).
+- 12/21 6:47 AM: police car skips games where Tommy (Sharp Syndicate) is on Paulie's favorite (now 14-6). rules:juice_limit_20261221 = nothing worse than -135 on lists/Hova locks.
