@@ -83,7 +83,7 @@ function add(date: string, sport: string, team: string, k: Kind) {
   if (!date || !team || !BADGE_INFO[k]) return;
   const key = date + '|' + sport + '|' + normTeam(team);
   const arr = map[key] || (map[key] = []);
-  if (!arr.some(b => b.k === k)) { const b = BADGE_INFO[k]; arr.push({ k, img: k === 'bone' && sport === 'NBA' ? 'art/icon-bone-nba.webp' /* Boss 12/21: NBA dog bone = both bones blue (its money lane) */ : b.img, emoji: b.emoji, title: k === 'bone' && sport === 'NBA' ? 'NBA dog bone (both bones blue): ' + b.title : b.title }); arr.sort((a, c) => KIND_ORDER.indexOf(a.k) - KIND_ORDER.indexOf(c.k)) }
+  if (!arr.some(b => b.k === k)) { const b = BADGE_INFO[k]; arr.push({ k, img: k === 'bone' && sport === 'NBA' ? 'art/icon-bone-nba.webp' /* Boss 12/21: NBA dog bone = both bones blue */ : k === 'bone' && sport === 'NFL' ? 'art/icon-bone-nfl.webp' /* NFL dog bone = both bones yellow */ : b.img, emoji: b.emoji, title: k === 'bone' && sport === 'NBA' ? 'NBA dog bone (both bones blue): ' + b.title : k === 'bone' && sport === 'NFL' ? 'NFL dog bone (both bones yellow): ' + b.title : b.title }); arr.sort((a, c) => KIND_ORDER.indexOf(a.k) - KIND_ORDER.indexOf(c.k)) }
   const nk = date + '|' + sport; const ns = names[nk] || (names[nk] = []);
   if (!ns.includes(team)) ns.push(team);
 }
