@@ -745,7 +745,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const FADE = new Set(['zebra', 'trap', 'cop']); const DISPLAY = new Set(['alt', 'bso', 'toks']);
     // Boss 12/15 10:15 PM: Tony's order is SET: Pumba (warthog) -> White Lion -> Short List -> Stacking Chips -> Blue Flame -> German Shepherd,
     // and if that still doesn't fill the card, the Hit List (10:16 PM). Those always feed him in that order; anything else only while it's green the last 14 days, after them, by its money.
-    const ORDER = ['hog', 'wlion', 'short', 'chips', 'tpaul', 'shep', 'hit'];
+    const ORDER = ['hog', 'blion', 'wlion', 'short', 'chips', 'tpaul', 'shep', 'hit'];
     const score = (k: string) => ORDER.includes(k) ? 1000 - ORDER.indexOf(k) * 100 : (u14[k] || 0);
     const ok = (k: string) => !DISPLAY.has(k) && (ORDER.includes(k) || (u14[k] || 0) > 0);
     const NAME: Record<string, string> = { blion: 'black lion', wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', hit: 'Hit List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
