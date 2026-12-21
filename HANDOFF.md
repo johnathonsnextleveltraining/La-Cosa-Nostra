@@ -697,3 +697,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - MONEY BAG rebuilt 12/21: gold 'bag' = NBA spread dog with Paulie+G or Nino+Tommy same side (each 20-10, 6 wks). Old best-crew bag still computed as hidden 'bagx' -> only surfaces as blue 'bagb' when another badge is on the side (Boss: blue bag stays the same). BADGE_KV badges2:20261221b.
 - BLACK LION 12/21: 'blion' = white lion where Nino has a Spread pick on the same team (34-14 over 6 wks). Converts the wlion mark (never both on a game). Art docs/art/den-lion-black.webp (inverted white lion). BADGE_KV badges2:20261221c.
 - Big Tony ORDER: blion added right after hog (black lion = upgraded white lion, keeps Tony's white-lion seat).
+- Big Tony 12/21 6:34 AM: set ORDER removed; Tony's card = badges/lists ranked by money over last 14 finished days, green only (score = u14).

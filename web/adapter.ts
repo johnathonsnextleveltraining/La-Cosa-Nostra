@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261221c';
+const BADGE_KV = 'badges2:20261221d';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -746,8 +746,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     // Boss 12/15 10:15 PM: Tony's order is SET: Pumba (warthog) -> White Lion -> Short List -> Stacking Chips -> Blue Flame -> German Shepherd,
     // and if that still doesn't fill the card, the Hit List (10:16 PM). Those always feed him in that order; anything else only while it's green the last 14 days, after them, by its money.
     const ORDER = ['hog', 'blion', 'wlion', 'short', 'chips', 'tpaul', 'shep', 'hit'];
-    const score = (k: string) => ORDER.includes(k) ? 1000 - ORDER.indexOf(k) * 100 : (u14[k] || 0);
-    const ok = (k: string) => !DISPLAY.has(k) && (ORDER.includes(k) || (u14[k] || 0) > 0);
+    // Boss 12/21 6:34 AM: NO set order anymore. The TOP MONEY MAKERS (last 14 finished days) build Tony's card: biggest earner first; a badge in the red stays off. (Fades: zebra/trap/cop bet the other side.)
+    void ORDER; const score = (k: string) => (u14[k] || 0);
+    const ok = (k: string) => !DISPLAY.has(k) && (u14[k] || 0) > 0;
     const NAME: Record<string, string> = { blion: 'black lion', wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', hit: 'Hit List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
     const plays = new Map<string, any>();
     for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
