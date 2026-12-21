@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { crew, offset, summarize } from '../src/lib/engine';
 import { sameTeam } from '../src/lib/den-lines';
 import { SPORT_EMOJI } from './sportemoji.ts';
-import { useBadgeMap, badgesFor, badgesReady } from './badges.ts';
+import { useBadgeMap, badgesFor, badgesReady, totalBadgesFor } from './badges.ts';
 import { useLiveData, findGame, evalPick, evalH1, pickMargin, type Game } from './live.tsx';
 import { teamOf, ouOf } from './shortlist.tsx';
 import { CREW, Team, Lock, Scoreboard, minus, num } from './slips.tsx';
@@ -68,7 +68,7 @@ function Mine({ r, rows, date, locks }: { r: Row; rows: Row[]; date: string; loc
   if (ticket) return <article className="slp dark"><div className="slp-when"><span className="slp-tag">{p.market}</span></div><ul className="gmx-legs">{String(p.pick).split(' | ').map((l, i) => <li key={i}>{minus(l)}</li>)}</ul><Box p={p} g={null} s={s} cash={money(p.net ?? 0)} /><div className="slp-mine"><Crown /><Stake p={p} s={s} /></div></article>;
   return <article className={'slp' + minePaper(date, p.sport, ou ? String(p.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : team)} ref={el}>
     <div className="slp-top"><div><When sport={p.sport} g={g}><FlagIcons on={fl} /></When><FlagWho on={fl} />
-      <p className="slp-team" role="heading" aria-level={3}><Team name={ou ? (ou === 'over' ? 'Over' : 'Under') : team} sport={p.sport} date={date} /></p>
+      <p className="slp-team" role="heading" aria-level={3}><Team name={ou ? (ou === 'over' ? 'Over' : 'Under') : team} sport={p.sport} date={date} game={p.matchup} /></p>
       <div className="slp-game">{opp ? <>{road ? 'at ' : 'vs '}<Team name={opp} sport={p.sport} date={date} fadeOnly /></> : p.matchup}{half ? ', ' + (half === '1H' ? 'first' : 'second') + ' half' : ''}</div></div>
       <div className="slp-line"><span className="slp-num">{minus(line)}</span><span>{minus(oddsText(p.odds))}</span></div></div>
     <Box p={p} g={g} s={s} team={team} cash={money(p.net ?? (s === 'W' ? winOf(p) : s === 'L' ? -riskOf(p) : 0))} />
@@ -88,6 +88,8 @@ export function GameSlip({ x, date, locks }: { locks: Set<string>; x: { sport: s
   return <article className={'slp' + paperOf(date, x.sport, ends)}>
     <div className="gmx-gh"><When sport={x.sport} g={on ? null : g}><FlagIcons on={fl} /></When>{g?.state === 'in' ? <b className="gmx-live">{g.detail}</b> : g?.state === 'post' ? <b>Final</b> : null}</div><FlagWho on={fl} />
     {T(ends[0], g?.as || 0, !on || g!.as >= g!.hs)}{T(ends[1] || '', g?.hs || 0, !on || g!.hs >= g!.as)}
+    {/* Boss 12/21 2:25 PM: totals targets (🎯 Summit Over...) live on the game, not a team, so they get their own line */}
+    {totalBadgesFor(date, x.sport, x.matchup).map(({ side, b }) => <div key={b.k} className="gmx-t gmx-tt"><span>{minus(side)}<span className="slp-keep">{b.img ? <img className="slp-b" src={b.img} alt={b.title} title={b.title} /> : <span className="slp-b slp-be" role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>}</span></span></div>)}
     <Versus board others={x.rows} ends={ends} flip={false} totalFirst={false} under={false} line="" isLock={r => locks.has([date, r.p.matchup, r.p.market, r.p.pick, r.p.analyst].join('|'))} />
   </article>;
 }
@@ -101,7 +103,7 @@ function PastSlip({ r, rows, date, who }: { r: Row; rows: Row[]; date: string; w
   if (/^(Parlay|Teaser)$/.test(p.market)) return <article className="slp gmx-past dark"><div className="slp-when"><span className="slp-tag">{p.market}</span></div><ul className="gmx-legs">{String(p.pick).split(' | ').map((l, i) => <li key={i}>{minus(l)}</li>)}</ul>{fin && <Box p={p} g={null} s={s} cash={money(net)} />}</article>;
   return <article className={'slp gmx-past' + minePaper(date, p.sport, ou ? String(p.pick).replace(/\s+[-+]\d{3,}.*$/, '').trim() : team)}>
     <div className={'slp-res ' + (s === 'W' ? 'w' : s === 'L' ? 'l' : 'p')}><span>{s === 'W' ? '✓' : s === 'L' ? '✕' : '∞'}</span><span>{!fin ? 'No result yet' : s === 'Push' ? 'Push' : (s === 'W' ? 'Won' : 'Lost') + (m == null ? '' : ' by ' + num(m))}</span><span>{fin ? money(net) : ''}</span></div>
-    <div className="slp-top"><div><p className="slp-team" role="heading" aria-level={3}><Team name={ou ? (ou === 'over' ? 'Over' : 'Under') : team} sport={p.sport} date={date} /></p>
+    <div className="slp-top"><div><p className="slp-team" role="heading" aria-level={3}><Team name={ou ? (ou === 'over' ? 'Over' : 'Under') : team} sport={p.sport} date={date} game={p.matchup} /></p>
       <div className="slp-game">{opp ? <>{road ? 'at ' : 'vs '}<Team name={opp} sport={p.sport} date={date} fadeOnly /></> : p.matchup}{half ? ', ' + (half === '1H' ? 'first' : 'second') + ' half' : ''}</div></div>
       <div className="slp-line"><span className="slp-num">{minus(lineOf(p))}</span><span>{minus(oddsText(p.odds))}</span></div></div>
     <div className="gmx-pf"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[p.sport] || '🏀'}</span><span className={'slp-tag ' + p.sport}>{p.sport}</span>{g && g.state === 'post' && <b>{g.awayAbbr} {g.as}, {g.homeAbbr} {g.hs}</b>}</div>

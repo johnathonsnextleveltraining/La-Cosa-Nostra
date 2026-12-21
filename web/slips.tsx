@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api } from './adapter.ts';
 import { useConflicts, shortTeam } from './conflicts.ts';
 import { useRanks } from './ranks.tsx';
-import { useBadgeMap, badgesFor, tommyLeak } from './badges.ts';
+import { useBadgeMap, badgesFor, totalBadgesFor, tommyLeak } from './badges.ts';
 import { SPORT_EMOJI } from './sportemoji.ts';
 import { sameTeam } from '../src/lib/den-lines';
 import { findGame, pickMargin, useLiveData, useTick, type Game } from './live.tsx';
@@ -24,10 +24,12 @@ export const marketOf = (pick: string) => ouOf(pick) ? 'Total' : /\sML$/i.test(p
 type CrewRow = [string, string, string, string, string, string, boolean]; // date, sport, matchup, market, pick, analyst, lock
 
 /** Team name with its rank and badges. The badges are glued to the last word so they never land on a line alone. */
-export function Team({ name, sport, date, skip, fadeOnly }: { name: string; sport: string; date: string; skip?: string; fadeOnly?: boolean }) {
+export function Team({ name, sport, date, skip, fadeOnly, game }: { name: string; sport: string; date: string; skip?: string; fadeOnly?: boolean; game?: string }) {
   useBadgeMap(); const ranks = useRanks();
   const rk = ranks.find(r => r.sport === sport && r.name.toLowerCase() === name.toLowerCase());
-  const bs = badgesFor(date, sport, name).filter(b => b.k !== skip && (!fadeOnly || FADE.includes(b.k)));
+  // Boss 12/21: an Over/Under slip wears the game's totals targets (🎯 Summit Over etc.) on that side
+  const ou = /^(over|under)$/i.test(name) && game ? totalBadgesFor(date, sport, game, name).map(x => x.b) : [];
+  const bs = (ou.length ? ou : badgesFor(date, sport, name)).filter(b => b.k !== skip && (!fadeOnly || FADE.includes(b.k)));
   const leak = !fadeOnly && bs.length ? tommyLeak(date, sport, name) : '';
   const cut = name.lastIndexOf(' ') + 1;
   return <>{rk && <span className="slp-rk">#{rk.rank} </span>}{name.slice(0, cut)}<span className="slp-keep">{name.slice(cut)}

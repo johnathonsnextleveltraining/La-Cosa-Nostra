@@ -72,6 +72,9 @@ export const KIND_ORDER: Kind[] = ['short', 'chips', 'hit', 'blion', 'bagb', 'ba
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges
 let map: Map = {};
+// Boss 12/21 2:25 PM "I want to see the targets on the games in get money": totals badges (🎯 Summit Over, MAAC Under...) have no team,
+// so they also get keyed by the GAME: `${date}|${sport}|${normTeam(away)}@${normTeam(home)}` -> [{ side: 'Over 144.5', badge }]
+let gmap: Record<string, { side: string; b: Badge }[]> = {};
 let names: Record<string, string[]> = {};      // `${date}|${sport}` -> display names with badges
 export type Stat = { w: number; l: number; p: number; net: number; n: number };
 let stats: Record<string, Stat> = {};
@@ -89,10 +92,16 @@ function add(date: string, sport: string, team: string, k: Kind) {
   if (!ns.includes(team)) ns.push(team);
 }
 
+const gkey = (date: string, sport: string, matchup: string) => { const [a, h] = String(matchup || '').split(/\s+at\s+/); return h ? date + '|' + sport + '|' + normTeam(a) + '@' + normTeam(h) : '' };
+function addGame(date: string, sport: string, game: string, side: string, k: Kind) {
+  const key = gkey(date, sport, game), b = BADGE_INFO[k]; if (!key || !b) return;
+  const arr = gmap[key] || (gmap[key] = []);
+  if (!arr.some(x => x.b.k === k)) { arr.push({ side, b: { k, img: b.img, emoji: b.emoji, title: b.title } }); arr.sort((x, y) => KIND_ORDER.indexOf(x.b.k) - KIND_ORDER.indexOf(y.b.k)) }
+}
 function apply(r: any) {
   if (!r || !Array.isArray(r.marks) || (!r.marks.length && marks.length)) return;
-  map = {}; names = {};
-  for (const m of r.marks) add(m.date, m.sport, m.name, m.k);
+  map = {}; names = {}; gmap = {};
+  for (const m of r.marks) { add(m.date, m.sport, m.name, m.k); if (m.game && /^(Over|Under) /.test(m.name)) addGame(m.date, m.sport, m.game, m.name, m.k) }
   base = r; settle();
   for (const k of Object.keys(names)) names[k].sort((a, b) => b.length - a.length);
   subs.forEach(f => f());
@@ -156,4 +165,11 @@ export function badgeNames(date: string | undefined, sport?: string): string[] {
   if (!date) return [];
   if (sport) return names[date + '|' + sport] || [];
   return ['CBB', 'NBA', 'CFB', 'NFL'].flatMap(s => names[date + '|' + s] || []);
+}
+
+/** Boss 12/21: totals badges for one game ("Away at Home"). side = 'over' | 'under' keeps only that side. */
+export function totalBadgesFor(date: string | undefined, sport: string | undefined, matchup: string, side?: string): { side: string; b: Badge }[] {
+  if (!date || !sport) return [];
+  const xs = gmap[gkey(date, sport, matchup)] || [];
+  return side ? xs.filter(x => x.side.toLowerCase().startsWith(side.toLowerCase())) : xs;
 }
