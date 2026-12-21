@@ -698,3 +698,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - BLACK LION 12/21: 'blion' = white lion where Nino has a Spread pick on the same team (34-14 over 6 wks). Converts the wlion mark (never both on a game). Art docs/art/den-lion-black.webp (inverted white lion). BADGE_KV badges2:20261221c.
 - Big Tony ORDER: blion added right after hog (black lion = upgraded white lion, keeps Tony's white-lion seat).
 - Big Tony 12/21 6:34 AM: set ORDER removed; Tony's card = badges/lists ranked by money over last 14 finished days, green only (score = u14).
+- 12/21: 'ph' badge reverted (Boss: no badge — Paulie+Hova CBB dog w/o Nino against goes AUTOMATICALLY on the Short List instead; rules:shortlist_paulie_hova_20261221).
