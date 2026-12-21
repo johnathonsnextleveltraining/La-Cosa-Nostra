@@ -36,7 +36,6 @@ function Games({ rows }: { rows: Mark[] }) {
 }
 const MEANS: Record<Kind, string> = {
   lion: 'Apex Predator (King of the Jungle): a Predator on the road. Bet the team with the lion.',
-  ph: 'Paulie + Hova 🤝 (Boss 12/21): Paulie and Hova on the SAME college basketball DOG on the spread, and Nino is NOT on the other side. 32-16 (67%) over the 6 weeks to 12/20. When Nino goes against it, it was only 7-7, so those games get no badge. Bet the dog.',
   blion: 'Black lion (Boss 12/21): a white lion where Nino is on the SAME team on the spread. 34-14 (71%) over the 6 weeks to 12/20. Bet the team with the black lion. (Nino AGAINST the white lion was only 17-15, a coin flip.)',
   wlion: 'Old Lions Den, college basketball road lanes that paid: the road team playing a Den "Best Home" team (44-18 since 11/8) and a Den "Worst Away" team on the road (41-19). Bet the team with the white lion. Boss 12/13: no white lion when the road team is a 0 to 3.5 point favorite (6-7).',
   zebra: 'The zebra IS the Prey (the home team that keeps losing against the spread). Kill the zebra: BET THE OTHER TEAM. Record = how betting against the zebra has done.',

@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261221e';
+const BADGE_KV = 'badges2:20261221d';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -720,15 +720,6 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'hit', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if ((m.k as any) === 'bagx' && others.has(sideK(m))) m.k = 'bagb';
     for (let i = marks.length - 1; i >= 0; i--) if ((marks[i].k as any) === 'bagx') marks.splice(i, 1) }
-  // Boss 12/21 6:40 AM: 🤝 PAULIE + HOVA = both on the same COLLEGE DOG on the spread, and Nino is NOT on the other side (32-16 over 6 weeks; with Nino against it 7-7).
-  { const nn = (x: any) => String(x || '').toLowerCase().replace(/[^a-z]/g, ''); const g = new Map<string, any>();
-    for (const p of all) { if (p.sport !== 'CBB' || p.market !== 'Spread' || p.result === 'Void' || /^pass/i.test(p.status || '') || !['Uncle Paulie', 'Hova Da God', 'Nino Brown'].includes(p.analyst)) continue;
-      const m = String(p.pick).match(/^(.*?)\s*([+-]\d+(?:\.\d+)?)\s*$/); if (!m) continue; const k = p.date + '|' + String(p.matchup).toLowerCase();
-      const x = g.get(k) || { date: p.date, sides: {} as Record<string, any> }; x.sides[p.analyst] ||= { team: m[1].trim(), ln: Number(m[2]), result: p.result }; g.set(k, x) }
-    for (const x of g.values()) { const P = x.sides['Uncle Paulie'], H = x.sides['Hova Da God'], N = x.sides['Nino Brown'];
-      if (!P || !H || nn(P.team) !== nn(H.team) || !(P.ln > 0)) continue; if (N && nn(N.team) !== nn(P.team)) continue;
-      const r = ['W', 'L', 'Push'].includes(P.result) ? P.result : '';
-      marks.push({ date: x.date, sport: 'CBB', name: P.team, k: 'ph' as any, result: r, net: r === 'W' ? BADGE_WIN : r === 'L' ? -BADGE_RISK : 0 }) } }
   // Boss 12/21 6:16 AM: BLACK LION = white lion + Nino on the same team (spread). 34-14 (71%) over the 6 weeks to 12/20. Replaces the white lion on that game.
   { const nn = (x: any) => String(x || '').toLowerCase().replace(/[^a-z]/g, ''); const nino = new Set<string>();
     for (const p of all) { if (p.analyst !== 'Nino Brown' || p.market !== 'Spread' || p.result === 'Void' || /^pass/i.test(p.status || '')) continue;
@@ -758,7 +749,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     // Boss 12/21 6:34 AM: NO set order anymore. The TOP MONEY MAKERS (last 14 finished days) build Tony's card: biggest earner first; a badge in the red stays off. (Fades: zebra/trap/cop bet the other side.)
     void ORDER; const score = (k: string) => (u14[k] || 0);
     const ok = (k: string) => !DISPLAY.has(k) && (u14[k] || 0) > 0;
-    const NAME: Record<string, string> = { ph: 'Paulie + Hova dog', blion: 'black lion', wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', hit: 'Hit List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
+    const NAME: Record<string, string> = { blion: 'black lion', wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', hit: 'Hit List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
     const plays = new Map<string, any>();
     for (const m of final) { if (m.date !== td || !ok(m.k)) continue;
       let g: any, market = 'Spread', sel = '';
