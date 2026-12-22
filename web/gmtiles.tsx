@@ -123,7 +123,10 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   const net14: Record<string, number> = {}; const n14: Record<string, number> = {}; { const seen = new Set<string>(); for (const m of (marks || []) as any[]) { if (m.date < from14 || NOT_TILE.has(m.k) || !(m.result === 'W' || m.result === 'L' || m.result === 'Push')) continue; const id = m.k + '|' + m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); net14[m.k] = (net14[m.k] || 0) + (Number(m.net) || 0); if (m.result !== 'Push') n14[m.k] = (n14[m.k] || 0) + 1 } }
   // Boss 12/19 5:04 PM: tap a box -> that badge's games for the DAY (the day picked on the strip; running-7 mode = today)
   const popDay = [...days].sort().pop() as string;
-  const top5 = Object.keys(net14).filter(k => (n14[k] || 0) >= 8 /* a 3-0 fluke doesn't get a seat */).sort((a, b) => net14[b] - net14[a]).slice(0, 6); // Boss 12/19 5:04 PM: top SIX so the two columns are even
+  const top5 = Object.keys(net14).filter(k => (n14[k] || 0) >= 8 /* a 3-0 fluke doesn't get a seat */).sort((a, b) => net14[b] - net14[a])
+    // Boss 12/22 7:03 AM: a top-6 badge/list with NO qualifying games TODAY drops off; the next money maker moves up
+    .filter(k => { const td = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); if (LIST_OF[k]) return ((lists as any)[LIST_OF[k]] || []).some((x: any) => x.date === td && (x.plays || []).length); return ((marks || []) as any[]).some(m => m.k === k && m.date === td) })
+    .slice(0, 6); // Boss 12/19 5:04 PM: top SIX so the two columns are even
   return <><div className="gm-tiles-label">TOP 6 MONEY MAKERS · LAST 14 DAYS · {days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     {/* Boss 12/19 6:41 AM: Get Money shows ONLY the top 5 money makers of the LAST 14 DAYS (lists + badges, re-ranked live).
         The boxes still show the record for the days on the date strip; tap one for its games. Everything else lives in the KEY. */}
