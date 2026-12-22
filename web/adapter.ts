@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261221f';
+const BADGE_KV = 'badges2:20261222a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -616,7 +616,11 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       for (const e of jn.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; /* Boss 12/14 8:50 PM: tonight's finals get their margin before the book's scores load */ if (e.status?.type?.state === 'post' && !atsM.has(td3 + '|NBA|' + nt(h.team.displayName))) { const hsp = num(c.odds?.[0]?.spread) ?? lineFor(td3, 'NBA', h.team.displayName); if (hsp != null && h.score != null && a.score != null) { const mm = (Number(h.score) - Number(a.score)) + hsp; atsM.set(td3 + '|NBA|' + nt(h.team.displayName), mm); atsM.set(td3 + '|NBA|' + nt(a.team.displayName), -mm) } } tonyGames.push({ sport: 'NBA', away: a.team.displayName, home: h.team.displayName, sp: num(c.odds?.[0]?.spread), tot: num(c.odds?.[0]?.overUnder), pre: e.status?.type?.state === 'pre' }); if (seenN.has(td3 + '|' + nt(h.team.displayName))) continue;
         nba.push({ d: td3, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(c.odds?.[0]?.spread) ?? lineFor(td3, 'NBA', h.team.displayName), tot: num(c.odds?.[0]?.overUnder), neutral: !!c.neutralSite, hc: '', ac: '' }) }
       nba.sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
-      for (const g of nba) { if (g.d < STREAK_FROM || g.sp == null || g.neutral) continue; if (g.sp > 0 && coveredLast2(nba, g.away, g.d)) add(g.d, 'NBA', g.away, 'steak') } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+      for (const g of nba) { if (g.d < STREAK_FROM || g.sp == null || g.neutral) continue; if (g.sp > 0 && coveredLast2(nba, g.away, g.d)) add(g.d, 'NBA', g.away, 'steak') }
+      // Boss 12/22 6:45 AM 🐩 COCKER SPANIEL: NBA road dog getting 10+ where NEITHER team played the night before (season 26-12, 68%) -> on the road dog
+      const playedOn = new Set<string>(); for (const g of nba) { playedOn.add(g.d + '|' + nt(g.home)); playedOn.add(g.d + '|' + nt(g.away)) }
+      const prevDay = (d: string) => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+      for (const g of nba) { if (g.sp == null || g.neutral || g.sp > -10) continue; const pd = prevDay(g.d); if (playedOn.has(pd + '|' + nt(g.away)) || playedOn.has(pd + '|' + nt(g.home))) continue; add(g.d, 'NBA', g.away, 'spaniel') } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
     const byT = new Map<string, GG[]>(); for (const g of games) for (const t of [g.home, g.away]) { const k = nt(t); const a = byT.get(k) || []; a.push(g); byT.set(k, a) }
     const prevOf = (team: string, d: string) => { const a = byT.get(nt(team)) || []; let p: GG | null = null; for (const g of a) { if (g.d >= d) break; p = g } return p };
     const days = (a: string, b: string) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
@@ -726,7 +730,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       nino.add(p.date + '|' + nn(String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|PK)\s*$/i, ''))) }
     for (const m of marks) if (m.k === 'wlion' && nino.has(m.date + '|' + nn(m.name))) (m as any).k = 'blion' }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'chips', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog'];
+  const PRI = ['short', 'chips', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog', 'spaniel'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
