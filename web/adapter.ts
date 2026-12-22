@@ -748,7 +748,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const ORDER = ['hog', 'blion', 'wlion', 'short', 'chips', 'tpaul', 'shep', 'hit'];
     // Boss 12/21 6:34 AM: NO set order anymore. The TOP MONEY MAKERS (last 14 finished days) build Tony's card: biggest earner first; a badge in the red stays off. (Fades: zebra/trap/cop bet the other side.)
     void ORDER; const score = (k: string) => (u14[k] || 0);
-    const ok = (k: string) => !DISPLAY.has(k) && (u14[k] || 0) > 0;
+    // Boss 12/22 5:35 AM: "I don't want you fucking up Big Tony with your short list" -> Tony = money-making BADGES only, never the lists.
+    const LISTS = new Set(['short', 'chips', 'hit']);
+    const ok = (k: string) => !DISPLAY.has(k) && !LISTS.has(k) && (u14[k] || 0) > 0;
     const NAME: Record<string, string> = { blion: 'black lion', wlion: 'white lion', hog: 'warthog', steak: 'tiger', shep: 'shepherd', whistle: 'ref crew', short: 'Short List', chips: 'Stacking Chips', hit: 'Hit List', tpaul: 'Paulie sweet spot', bag: 'money bag', bagb: 'money bag + badge', zebra: 'zebra fade', trap: 'trap fade', cop: 'police car fade', bone: 'dog bone', lion: 'gold lion', maac: 'MAAC', eleph: 'elephant', icepick: 'ice pick' };
     // Boss 12/21 6:55 AM: POISON COMBO = Pumba (warthog) + white lion on the same team (9-13 over 6 weeks, each alone makes money) -> that game stays OFF Tony's card.
     const poison = new Set<string>(); { const hogS = new Set(final.filter((x: any) => x.k === 'hog' && x.date === td).map((x: any) => x.sport + '|' + nt(x.name)));
