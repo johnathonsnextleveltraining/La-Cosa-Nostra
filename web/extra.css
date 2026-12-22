@@ -1404,3 +1404,4 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gk-page .gk-row.gk-tap:hover .gk-icon{transform:translateY(-2px)}
 .gk-page .gk-row.gk-tap:active .gk-icon,.gk-page .gk-row.gk-tap.on .gk-icon{transform:translateY(2px);border-color:#d4a64a;box-shadow:0 1px 1px rgba(0,0,0,.45),0 3px 5px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
 .gk-page .gk-row.gk-tap .gk-icon img{width:40px;height:40px}
+.gm-tip{font-size:12px;line-height:1.15;font-weight:700;color:#e9dcc0;text-align:center;letter-spacing:.02em;white-space:nowrap}.gm-tip.live{color:#ff6666}

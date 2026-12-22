@@ -181,7 +181,7 @@ function GameCard({ x }: { x: any }) {
     {open && <div className="gm-sides">{sides.map(sd => <div key={sd.market + sd.pick} className={'gm-side ' + (sd.s === 'W' || sd.s === 'up' ? 'win' : sd.s === 'L' || sd.s === 'down' ? 'lose' : '')}>
       {/* Boss 12/14 8:50 PM (repeat): every ✓ / ✕ on a final shows how much it won or lost by, right under it */}
       {(() => { const fin = sd.s === 'W' || sd.s === 'L' || sd.s === 'Push'; const mg = fin && !sd.leg ? pickMargin(sd.pick, sd.market, g || null) : null; const t = mg == null ? '' : (mg > 0 ? '+' : mg < 0 ? '−' : '') + (Math.abs(mg) % 1 ? Math.abs(mg).toFixed(1) : String(Math.abs(mg)));
-        return <span className={'gm-mark' + (t ? ' gm-mark-col' : '')}>{STATUS[sd.s] || '•'}{t && <small className={'gm-by ' + (mg! > 0 ? 'green' : mg! < 0 ? 'red' : '')}>{t}</small>}</span> })()}
+        return <span className={'gm-mark' + (t ? ' gm-mark-col' : '')}>{STATUS[sd.s] || tipOf(g)}{t && <small className={'gm-by ' + (mg! > 0 ? 'green' : mg! < 0 ? 'red' : '')}>{t}</small>}</span> })()}
       <div className="gm-pick"><b><R t={sd.pick} s={x.sport} d={x.rows[0]?.p?.date}/></b> <small>{sd.leg ? sd.leg + '-leg ticket · ' : oddsText(sd.odds) + ' · '}{sd.market === 'ML' ? 'Moneyline' : sd.market}</small></div>
       <div className="gm-who">{sd.who.map((n: string) => n === 'Johnny Biz' ? <span key={n} className="gm-boss"><DenCrown size={22}/><small>BOSS</small></span> : <img key={n} src={pic(n)} alt={SHORT[n]} title={SHORT[n]} />)}</div>
     </div>)}</div>}
@@ -191,6 +191,9 @@ function GameCard({ x }: { x: any }) {
 // Boss 11/26: tap an analyst on Get Money -> their picks, who agrees, and how that crew hits together.
 const sideKey = (p: any) => p.market === 'Total' ? String(p.pick).trim().split(/\s+/)[0].toLowerCase() : String(p.pick).replace(/\s*([+\-−]\d+(\.\d+)?|ML|PK)\s*$/i, '').toLowerCase().trim();
 const gameKey = (p: any) => p.sport + '|' + String(p.matchup).toLowerCase() + '|' + p.market + '|' + sideKey(p);
+
+// Boss 12/22 4:58 PM: where the white dot was, show the game's start time (live games say LIVE)
+const tipOf = (g: any) => { if (g?.state === 'in') return <small className="gm-tip live">LIVE</small>; if (g?.state === 'pre' && g.start) { const [t, ap] = new Date(g.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }).split(' '); return <small className="gm-tip">{t}<br />{ap}</small> } return '•' };
 export function AnalystSheet({ data, name, date, sport, games, onClose }: { data: any; name: string; date: string; sport: string; picks?: any; games: any; onClose: () => void }) {
   const [rows, setRows] = useState<any[] | null>(null);
   const [sp, setSp] = useState(sport);
@@ -209,7 +212,7 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
     {rows === null ? <p className="muted">Loading…</p> : !mine.length ? <p className="muted">No picks{sp !== 'All' ? ' in ' + sp : ''}.</p> :
     mine.map((r: any) => { const n = r.w + r.l, has = n >= 5; return <div key={r.id} className={'gm-sheet-row ' + (r.st === 'W' || r.st === 'up' ? 'win' : r.st === 'L' || r.st === 'down' ? 'lose' : '')}>
       {(() => { const G = games || pastG; const g = G && !/^[12]H /.test(r.market) ? findGame(G, r.sport, r.matchup) : null; const mg = pickMargin(r.pick, r.market, g); const t = mg == null ? '' : (mg > 0 ? '+' : mg < 0 ? '−' : '') + String(Math.abs(mg)); /* Boss 12/11: points won/lost by under the ✓ / ✕ */
-        return <span className="gm-mark gm-mark-col">{STATUS[r.st] || '•'}{t && <small className={'gm-by ' + (mg! > 0 ? 'green' : mg! < 0 ? 'red' : '')}>{t}</small>}</span> })()}
+        return <span className="gm-mark gm-mark-col">{STATUS[r.st] || tipOf(g)}{t && <small className={'gm-by ' + (mg! > 0 ? 'green' : mg! < 0 ? 'red' : '')}>{t}</small>}</span> })()}
       <div className="gm-sheet-pick"><b><R t={r.pick} s={r.sport} d={r.date || date} /></b> <small>{oddsText(r.odds)} · {sportE(r.sport)}</small><Opp className="gm-sheet-opp" pick={r.pick} matchup={r.matchup} sport={r.sport} date={r.date || date} />
         <div className="gm-sheet-agree">{r.others.length ? r.others.map((x: string) => x === 'Johnny Biz' ? <span key={x} className="gm-boss gm-sheet-boss"><DenCrown size={20} /><small>BOSS</small></span> : <img key={x} src={pic(x)} alt={SHORT[x]} title={SHORT[x]} />) : null}<em>{(r.solo ? 'Riding solo · ' : '') + (has ? r.w + '–' + r.l + (r.solo ? '' : ' together') + ' · ' + laneTxt(r) + ' · 60 days' : 'under 5 games in ' + laneTxt(r))}</em></div>
       </div>
