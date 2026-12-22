@@ -72,7 +72,10 @@ import { BADGE_INFO } from './badges.ts';
 const LIST_OF: Record<string, string> = { short: 'short', chips: 'chips', hit: 'dog' };
 const NOT_TILE = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'cop', 'zebra']);
 const TILE_NAME: Record<string, string> = { short: 'Shortlist', chips: 'Stacking Chips', hit: 'The Hit List', wlion: 'White Lion', blion: 'Black Lion', hog: 'Pumba', steak: 'Tiger', shep: "Tommy's Dogs", tpaul: "Paulie's Fire", lion: 'King of the Jungle', eleph: 'Elephant', trap: 'Trap House', bagb: 'Blue Money Bag', bag: 'Money Bag', bone: 'Dog Bone', whistle: 'Ref Crew' };
-const TILE_IMG: Record<string, string> = { hog: 'art/icon-pumba.webp?v=2', steak: 'art/icon-tiger.webp', wlion: 'art/den-lion.webp', blion: 'art/den-lion-black.webp', shep: 'art/icon-shepherd.webp', tpaul: 'art/icon-flame-blue.webp', chips: 'art/icon-chips.webp?v=1', hit: 'art/menu-target.webp' };
+// Boss 12/22 7:26 AM: the dog bone tiles split by sport like the key (double blue NBA, double yellow NFL, blue+yellow college)
+const tk = (m: any) => m.k === 'bone' ? 'bone@' + (m.sport === 'NBA' ? 'NBA' : m.sport === 'NFL' ? 'NFL' : 'COL') : m.k;
+Object.assign(TILE_NAME, { 'bone@NBA': 'NBA Dog Bone', 'bone@NFL': 'NFL Dog Bone', 'bone@COL': 'College Dog Bone' });
+const TILE_IMG: Record<string, string> = { 'bone@NBA': 'art/icon-bone-nba.webp', 'bone@NFL': 'art/icon-bone-nfl.webp', 'bone@COL': 'art/icon-bone.webp', hog: 'art/icon-pumba.webp?v=2', steak: 'art/icon-tiger.webp', wlion: 'art/den-lion.webp', blion: 'art/den-lion-black.webp', shep: 'art/icon-shepherd.webp', tpaul: 'art/icon-flame-blue.webp', chips: 'art/icon-chips.webp?v=1', hit: 'art/menu-target.webp' };
 const tileName = (k: string) => TILE_NAME[k] || (BADGE_INFO as any)[k]?.name?.replace(/^Target: /, '') || k;
 const tileIcon = (k: string) => { const src = TILE_IMG[k] || (BADGE_INFO as any)[k]?.img; return src ? <img src={src} alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} /> : <span style={{ fontSize: 30, lineHeight: 1 }}>{(BADGE_INFO as any)[k]?.emoji || '•'}</span> };
 export default function GmTiles({ data, sport, days, den, icons, onOpen }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any }; onOpen?: (page: string, anchor?: string) => void }) {
@@ -84,7 +87,7 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   const keep = (x: any) => sport === 'All' || x.sport === sport;
   const [pop, setPop] = useState<null | { title: string; rows: GRow[] }>(null);
   const listRows = (rows: any[]): GRow[] => rows.filter(x => inRange(x.date)).flatMap(x => (x.plays || []).map((p: any) => ({ date: x.date, sport: p.sport, pick: p.pick, matchup: p.matchup, result: /void/i.test(p.result || '') ? '' : (p.result || ''), note: (p.signals || []).join(' · ') }))).filter(keep);
-  const badgeRows = (k: string): GRow[] => { const seen = new Set<string>(); return (marks || []).filter((m: any) => m.k === k && inRange(m.date) && (sport === 'All' || m.sport === sport)).filter((m: any) => { const id = m.date + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true })
+  const badgeRows = (k: string): GRow[] => { const seen = new Set<string>(); return (marks || []).filter((m: any) => tk(m) === k && inRange(m.date) && (sport === 'All' || m.sport === sport)).filter((m: any) => { const id = m.date + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true })
     .map((m: any) => ({ date: m.date, sport: m.sport, pick: m.name + lnTxt(m), matchup: m.game || m.matchup, result: m.result || '', by: m.mg ?? null })) };
   const fromList = (rows: any[]): Rec | null => {
     const ps = rows.filter(x => inRange(x.date)).flatMap(x => x.plays || []).filter(keep); if (!ps.length) return null;
@@ -107,7 +110,7 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
   const marks = useBadgeMarks(); const [wlOpen, setWlOpen] = useState(false);
   // Boss 12/14 8:33 AM: make room for Pumba (warthog badge box)
   const [pbOpen, setPbOpen] = useState(false);
-  const badgeRec = (k: string): Rec | null => { const ms = (marks || []).filter((m: any) => m.k === k && inRange(m.date) && (sport === 'All' || m.sport === sport)); if (!ms.length) return null;
+  const badgeRec = (k: string): Rec | null => { const ms = (marks || []).filter((m: any) => tk(m) === k && inRange(m.date) && (sport === 'All' || m.sport === sport)); if (!ms.length) return null;
     const out: Rec = { w: 0, l: 0, p: 0, net: 0, pending: 0 }; const seen = new Set<string>();
     for (const m of ms) { const id = m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); if (m.result === 'W') out.w++; else if (m.result === 'L') out.l++; else if (m.result === 'Push') out.p++; else { out.pending!++; continue } out.net! += Number(m.net) || 0 }
     return out };
@@ -120,12 +123,12 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
     return out })();
   // Boss 12/19: rank every live list/badge by money the last 14 days (never the season)
   const from14 = shift(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }), -13);
-  const net14: Record<string, number> = {}; const n14: Record<string, number> = {}; { const seen = new Set<string>(); for (const m of (marks || []) as any[]) { if (m.date < from14 || NOT_TILE.has(m.k) || !(m.result === 'W' || m.result === 'L' || m.result === 'Push')) continue; const id = m.k + '|' + m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); net14[m.k] = (net14[m.k] || 0) + (Number(m.net) || 0); if (m.result !== 'Push') n14[m.k] = (n14[m.k] || 0) + 1 } }
+  const net14: Record<string, number> = {}; const n14: Record<string, number> = {}; { const seen = new Set<string>(); for (const m of (marks || []) as any[]) { if (m.date < from14 || NOT_TILE.has(m.k) || !(m.result === 'W' || m.result === 'L' || m.result === 'Push')) continue; const K = tk(m); const id = K + '|' + m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); net14[K] = (net14[K] || 0) + (Number(m.net) || 0); if (m.result !== 'Push') n14[K] = (n14[K] || 0) + 1 } }
   // Boss 12/19 5:04 PM: tap a box -> that badge's games for the DAY (the day picked on the strip; running-7 mode = today)
   const popDay = [...days].sort().pop() as string;
   const top5 = Object.keys(net14).filter(k => (n14[k] || 0) >= 6 /* Boss 12/22 7:05 AM: 6 graded games in 14 days to get a seat (was 8) */).sort((a, b) => net14[b] - net14[a])
     // Boss 12/22 7:03 AM: a top-6 badge/list with NO qualifying games TODAY drops off; the next money maker moves up
-    .filter(k => { const td = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); if (LIST_OF[k]) return ((lists as any)[LIST_OF[k]] || []).some((x: any) => x.date === td && (x.plays || []).length); return ((marks || []) as any[]).some(m => m.k === k && m.date === td) })
+    .filter(k => { const td = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); if (LIST_OF[k]) return ((lists as any)[LIST_OF[k]] || []).some((x: any) => x.date === td && (x.plays || []).length); return ((marks || []) as any[]).some(m => tk(m) === k && m.date === td) })
     .slice(0, 6); // Boss 12/19 5:04 PM: top SIX so the two columns are even
   return <><div className="gm-tiles-label">TOP 6 MONEY MAKERS · LAST 14 DAYS · {days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     {/* Boss 12/19 6:41 AM: Get Money shows ONLY the top 5 money makers of the LAST 14 DAYS (lists + badges, re-ranked live).
