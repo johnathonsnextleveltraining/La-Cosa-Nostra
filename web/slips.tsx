@@ -42,9 +42,9 @@ export const Lock = () => <svg className="slp-lock" role="img" aria-label="locke
 
 /** Boss 12/16 8:24 PM: "make it look like a scoreboard" (scores ran together as one line of text). Team you bet is on the left. */
 export function Scoreboard({ g, team }: { g: Game; team?: string }) {
-  const a = [g.awayName || g.awayAbbr, g.as], h = [g.homeName || g.homeAbbr, g.hs], flip = !!team && sameTeam(String(g.home), team);
+  const a = [g.awayName || g.awayAbbr, g.as, g.awayAbbr], h = [g.homeName || g.homeAbbr, g.hs, g.homeAbbr], flip = !!team && sameTeam(String(g.home), team);
   return <div className="slp-sb" role="img" aria-label={(g.awayName || g.awayAbbr) + ' ' + g.as + ', ' + (g.homeName || g.homeAbbr) + ' ' + g.hs + ', ' + (g.state === 'post' ? 'final' : g.detail)}>
-    {(flip ? [h, a] : [a, h]).map(([n, s], i) => <div key={i} className="slp-sbt"><span>{n}</span><strong>{s}</strong></div>)}
+    {(flip ? [h, a] : [a, h]).map(([n, s, ab], i) => <div key={i} className="slp-sbt"><span className="slp-nm">{n}</span><span className="slp-ab">{ab}</span><strong>{s}</strong></div>)}
     <div className="slp-sbc">{g.state === 'post' ? 'Final' : g.detail}</div></div>;
 }
 
