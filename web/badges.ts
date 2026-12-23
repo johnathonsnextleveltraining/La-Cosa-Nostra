@@ -67,7 +67,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   till: { emoji: '🎯', name: 'Target: Illinois road Over', title: '🎯 Target: Illinois on the road: bet the Over (22-9 over 3 seasons, every season)' },
   // Boss 12/22 6:45 AM: NBA rested road dog +10 or more vs a rested home favorite (26-12 season, 68%; 6-1 last 2 weeks). Spaniel art from Nino pending.
   fire: { img: 'art/signal-flame.webp', name: 'Fire', title: 'Fire (the number = how many signals): 2 or more fire signals stacked on this side (Tommy lock, Hova + Nino, Paulie lock, G NBA dog +5 / NBA favorite, Tommy + Paulie NFL, Nino + Paulie CBB). Bet this team' },
-  gorilla: { img: 'art/face-nino.webp', name: 'Gorilla', title: 'Gorilla: a Stacking Chips play (Tommy lock) where Nino is on the same side as Tommy. Bet this team' },
+  gorilla: { img: 'art/icon-gorilla.webp', name: 'Gorilla', title: 'Gorilla: a Stacking Chips play (Tommy lock) where Nino is on the same side as Tommy. Bet this team' },
   spaniel: { img: 'art/icon-spaniel.webp', name: 'Rested road dog', title: 'Rested road dog (NBA): road dog getting 10 or more, neither team played the night before. Bet this road dog (26-12 this season, 68%)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: FADE this team. Paulie (the public) is on this college HOME FAVORITE laying under 10 and Tommy is not, bet the road dog (fade 14-6)' },
 };
