@@ -21,7 +21,10 @@ const SHORTN: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'N
 // Boss 12/5: one flame per signal on a Shortlist / Dog Pound play (play.signals = ['Tommy short dog', ...]).
 // Boss 12/23 6:36 AM: killed 3 losing fire signals: Paulie same side (12-15), Tommy money +N gap (4-7), Tommy money: small dog (2-4). They no longer count as flames.
 const DEAD_SIG = /^(paulie same side|tommy money \+?\d+ gap|tommy money: small dog)/i;
-export const sigs = (x: any): string[] => Array.isArray(x?.signals) ? x.signals.filter(Boolean).map(String).filter((s: string) => !DEAD_SIG.test(s.trim())) : [];
+// Boss 12/23 6:39 AM: G's flame is tight again. It counts only on an NBA dog getting 5+ (75-37) or an NBA favorite (92-68). G on anything else = no flame.
+const G_SIG = /^G\b|\bG \+|\+ G\b|\bG on\b/;
+const gOk = (x: any) => { if (String(x?.sport) !== 'NBA') return false; const m = String(x?.pick || '').match(/([+-]\d+(?:\.\d+)?)\s*$/); const ln = m ? Number(m[1]) : NaN; return ln >= 5 || ln < 0 };
+export const sigs = (x: any): string[] => Array.isArray(x?.signals) ? x.signals.filter(Boolean).map(String).filter((s: string) => !DEAD_SIG.test(s.trim()) && (!G_SIG.test(s.trim()) || gOk(x))) : [];
 export const teamOf = (pick: string) => /\b(over|under)\b/i.test(pick) ? '' : String(pick).replace(/\s+ML$/i, '').replace(/\s+[+-]?\d+(?:\.\d+)?\s*$/, '').replace(/\s+PK$/i, '').trim();
 export const ouOf = (pick: string) => (String(pick).match(/\b(over|under)\b/i) || [])[1]?.toLowerCase() || '';
 // Boss 12/7: Shortlist plays wear every icon they qualify for: steak (road Oven 1H play), ice pick (Freezer team on the road, we're on the home side), gold lion (Apex Predator: road side in King of the Jungle).
