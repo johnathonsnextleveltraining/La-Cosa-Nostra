@@ -121,13 +121,14 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
   const fits = (p: any) => sport === 'All' || p.sport === sport || (p.analyst === BOSS && /^(Parlay|Teaser)$/.test(p.market));
   const src: any[] = live ? data.current || [] : week ? [] as any[] : past.d === view ? past.rows : [];
   const all: Row[] = useMemo(() => (src as any[]).filter((p: any) => [...crew, BOSS].includes(p.analyst) && !isV(p) && fits(p)).flatMap(p => MK.includes(p.market) || /^[12]H /.test(p.market) || !live ? [p] : legsOf(p).length ? legsOf(p) : [p]).map(p => { const g = findGame(games, p.sport, p.matchup) as Game | null; return { p, g, s: p.result || (/^1H /.test(p.market) ? evalH1(p.pick, p.market, g) : /^2H /.test(p.market) || !MK.includes(p.market) ? '' : evalPick(p.pick, p.market, g)) } }), [src, games, sport]);
+  const order2 = (g: Game | null) => !g ? 3 : g.state === 'in' ? 0 : g.state === 'post' ? 1 : 2;
   const order = (g: Game | null) => !g ? 2 : g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 3, st = (g: Game | null) => String(g?.start || '');
   const key = (p: any) => p.sport + '|' + String(p.matchup).toLowerCase();
-  const mine = all.filter(r => r.p.analyst === BOSS).sort((a, b) => order(a.g) - order(b.g) || st(a.g).localeCompare(st(b.g)));
+  const mine = all.filter(r => r.p.analyst === BOSS).sort((a, b) => order2(a.g) - order2(b.g) || st(a.g).localeCompare(st(b.g)));
   const my = new Set(mine.map(r => key(r.p))), board = new Map<string, { sport: string; matchup: string; g: Game | null; rows: Row[] }>();
   for (const r of all) { if (my.has(key(r.p)) || !MK.includes(r.p.market)) continue; const k = key(r.p), v = board.get(k) || { sport: r.p.sport, matchup: r.p.matchup, g: r.g, rows: [] as Row[] }; v.rows.push(r); board.set(k, v) }
   const list = [...board.values()].sort((a, b) => order(a.g) - order(b.g) || st(a.g).localeCompare(st(b.g)) || a.matchup.localeCompare(b.matchup));
-  const groups: [string, typeof list][] = live ? [['Going right now', list.filter(x => x.g?.state === 'in')], ['Still to tip', list.filter(x => !x.g || x.g.state === 'pre')], ['Finished', list.filter(x => x.g?.state === 'post')]] : [['The rest of the board', list]];
+  const groups: [string, typeof list][] = live ? [['Going right now', list.filter(x => x.g?.state === 'in')], ['Finished', list.filter(x => x.g?.state === 'post')], ['Still to tip', list.filter(x => !x.g || x.g.state === 'pre')]] /* Boss 12/22 6:07 PM: live, then finals, then not tipped at the very bottom */ : [['The rest of the board', list]];
   // records
   const span = gmSpan(today, view), tally = (rows: Row[]) => { const t = { w: 0, l: 0, p: 0, up: 0, down: 0, left: 0, net: 0, riding: 0 }; for (const { p, s } of rows) { if (p.leg) continue; if (s === 'W') { t.w++; t.net += p.net ?? winOf(p) } else if (s === 'L') { t.l++; t.net += p.net ?? -riskOf(p) } else if (s === 'Push') t.p++; else { t.riding += riskOf(p); if (s === 'up') t.up++; else if (s === 'down') t.down++; else t.left++ } } return t };
   const perf = (who: string) => { const s = summarize((data.performance || []).filter((r: any) => r.analyst === who && span.includes(r.date) && (sport === 'All' || r.sport === sport))); return { w: s.w, l: s.l, p: s.push, net: s.net, up: 0, down: 0, left: s.pending, riding: 0 } };
@@ -160,11 +161,11 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
         {past.d !== view ? <p className="slp-none">Pulling the picks…</p> : his.length ? <div className="gmx-pgrid">{his.map(r => <PastSlip key={r.p.id} r={r} rows={all} date={view} who={who} />)}</div> : <p className="slp-none">{who === BOSS ? 'You had no bets' : 'No picks'}{sport === 'All' ? '' : ' in ' + sport} this day.</p>}</div>}
       <h2 className="gmx-h gmx-h-key">Lists and badges <GmKey /></h2>{tiles(span)}
       {!week && list.length > 0 && <><button type="button" className="gmx-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? 'Hide the board' : 'See every other game, ' + list.length + ' on the board'}</button></>}</>}
-    {live && <>{/* Boss 12/17 6:59 AM: no "Your bets" title, no flag legend here; the flag records live in the KEY */}
-      {mine.length ? <div className="slp-grid gmx-first">{mine.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} rows={all.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">{live ? 'No tickets in yet tonight.' : 'You had no bets this day.'}</p>}</>}
-    {live && <div className="gmx-two"><div><h2 className="gmx-h">The crew</h2>
-      {seats('gmx-ring')}</div>
-      <div><h2 className="gmx-h gmx-h-key">Lists and badges <GmKey /></h2>{tiles(span)}</div></div>}
+    {live && <>{/* Boss 12/22 6:07 PM: under the gold bar: badges, then the crew, then his games, then live / final / not tipped */}
+      <h2 className="gmx-h gmx-h-key">Lists and badges <GmKey /></h2>{tiles(span)}
+      <h2 className="gmx-h">The crew</h2>{seats('gmx-ring')}
+      <h2 className="gmx-h">Your games</h2>
+      {mine.length ? <div className="slp-grid gmx-first">{mine.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} rows={all.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">No tickets in yet tonight.</p>}</>}
     {sheet && <AnalystSheet data={data} name={sheet} date={view} sport={sport} games={live ? games : null} onClose={() => setSheet('')} />}
     {(live || whole) && groups.map(([t, xs]) => xs.length ? <div key={t}><h2 className="gmx-h">{t} <span>{xs.length} {xs.length === 1 ? 'game' : 'games'}</span></h2><div className="slp-grid gmx-board">{xs.map(x => <GameSlip key={x.sport + x.matchup} x={x} date={view} locks={locks} />)}</div></div> : null)}
     {live && <button type="button" className="gmx-ref" onClick={reload}>{stamp ? 'Updated ' + new Date(stamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + '. Refresh now' : 'Loading scores'}</button>}
