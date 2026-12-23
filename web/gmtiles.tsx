@@ -38,11 +38,11 @@ function WlionGames({ marks, onClose, k = 'wlion', title = 'White Lion', note = 
 // Boss 12/15 10:30 AM: "instead of going to the page when I click on the short list just give me its games. Same thing for all the other badges or lists on Get Money."
 // One pop-up for every tile: the games behind that box for the day(s) on the date strip, ✓/✕ with the margin under it, badges next to the team.
 type GRow = { date: string; sport: string; pick: string; matchup?: string; result?: string; by?: number | null; note?: string; market?: string };
-function GamesPop({ title, rows, days, onClose }: { title: string; rows: GRow[]; days: string[]; onClose: () => void }) {
+export function GamesPop({ title, rows, days, onClose, when: whenIn }: { title: string; rows: GRow[]; days: string[]; onClose: () => void; when?: string }) {
   const md = (d: string) => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
   const list = [...rows].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const t = { w: 0, l: 0 }; for (const r of list) { if (r.result === 'W') t.w++; else if (r.result === 'L') t.l++ }
-  const when = days.length > 1 ? 'last 7 days' : md(days[0]);
+  const when = whenIn || (days.length > 1 ? 'last 7 days' : md(days[0]));
   return <div className="modal-backdrop" onClick={onClose}><div className="modal gk-modal" role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
     <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
     <span className="eyebrow">GET MONEY</span><h2>{title} · {when}</h2>
@@ -65,7 +65,7 @@ function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; g
 }
 
 // Boss 12/16 4:24 PM: spread at the end of the team to bet (NBA shepherd = moneyline bet, shows ML + price)
-const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' ? (m.odds ? ' ML ' + (m.odds > 0 ? '+' : '') + m.odds : ' ML') : m.ln == null || /^(Over|Under) /.test(m.name) ? '' : ' ' + (m.ln > 0 ? '+' : m.ln === 0 ? '' : '') + (m.ln === 0 ? 'PK' : m.ln);
+export const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' ? (m.odds ? ' ML ' + (m.odds > 0 ? '+' : '') + m.odds : ' ML') : m.ln == null || /^(Over|Under) /.test(m.name) ? '' : ' ' + (m.ln > 0 ? '+' : m.ln === 0 ? '' : '') + (m.ln === 0 ? 'PK' : m.ln);
 const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10) };
 // Boss 12/19: tile names/art for whatever lands in the top 5
 import { BADGE_INFO } from './badges.ts';
