@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261222b';
+const BADGE_KV = 'badges2:20261223a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -720,6 +720,19 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     // -> when a 60%+ bag crew and a cop crew are on the same side, the police car comes off and the bag stays. The bag itself disappears once that crew drops under 60%.
     const bags = new Set(marks.filter(m => m.k === 'bag').map(side)); void cops; void shorts;
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
+  // Boss 12/23 6:50 AM: 🔥 FIRE badge = the fire signals on ANY game (not just list plays). Fires when 2+ live signals stack on one side:
+  //   Tommy lock · Hova + Nino · Paulie lock · G on an NBA dog +5 or NBA favorite · Tommy + Paulie NFL · Nino + Paulie CBB
+  { const lockIds = new Set<string>(); for (const l of (cache?.locks || []) as any[]) { const id = l.pickId || l.pick_id || l.frozen?.id; if (id) lockIds.add(id) }
+    const from = offset(today(), -60); const sides = new Map<string, { date: string; sport: string; team: string; who: Set<string>; locks: Set<string>; gOk: boolean }>();
+    for (const p of all as any[]) { if (!p.date || p.date < from || p.analyst === 'Johnny Biz' || !['Spread', 'ML'].includes(p.market) || p.result === 'Void' || /^pass/i.test(String(p.status || ''))) continue;
+      const team = String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); if (!team) continue; const k = p.date + '|' + p.sport + '|' + nt(team);
+      const v = sides.get(k) || { date: p.date, sport: p.sport, team, who: new Set<string>(), locks: new Set<string>(), gOk: false }; v.who.add(p.analyst); if (lockIds.has(p.id)) v.locks.add(p.analyst);
+      if (p.analyst === "G' Money" && p.sport === 'NBA') { const m = String(p.pick).match(/([+-]\d+(\.\d+)?)\s*$/); const ln = m ? Number(m[1]) : null; if (p.market === 'Spread' ? (ln != null && (ln >= 5 || ln < 0)) : Number(p.odds) < 0) v.gOk = true }
+      sides.set(k, v) }
+    for (const v of sides.values()) { const w = v.who; let n = 0;
+      if (v.locks.has('Sharp Syndicate')) n++; if (w.has('Hova Da God') && w.has('Nino Brown')) n++; if (v.locks.has('Paulie Publix')) n++; if (v.gOk) n++;
+      if (v.sport === 'NFL' && w.has('Sharp Syndicate') && w.has('Paulie Publix')) n++; if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('Paulie Publix')) n++;
+      if (n >= 2) add(v.date, v.sport, v.team, 'fire') } }
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
   { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'hit', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if ((m.k as any) === 'bagx' && others.has(sideK(m))) m.k = 'bagb';
@@ -730,7 +743,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       nino.add(p.date + '|' + nn(String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|PK)\s*$/i, ''))) }
     for (const m of marks) if (m.k === 'wlion' && nino.has(m.date + '|' + nn(m.name))) (m as any).k = 'blion' }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'chips', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog', 'spaniel'];
+  const PRI = ['short', 'chips', 'fire', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog', 'spaniel'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
