@@ -185,7 +185,7 @@ const OTHER: { icon: any; name: string; means: string }[] = [
 ];
 
 export default function GmKey() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); const [openCombo, setOpenCombo] = useState<string | null>(null);
   const stats = useBadgeStats();
   const marks = useBadgeMarks(); const [pick, setPick] = useState<Kind | null>(null);
   const [arch, setArch] = useState(false);
@@ -208,7 +208,13 @@ export default function GmKey() {
   const pct = (t: Stat) => t.w / Math.max(1, t.w + t.l);
   // Boss 12/9: 5+ games together to make the key (1-0 flukes stay tracked, show up once they earn it)
   const green = all.filter(([, t]) => t.net > 0 && t.w + t.l >= 5).sort(([, a], [, b]) => b.net - a.net || pct(b) - pct(a));
-  const comboRow = ([k, t]: [string, Stat]) => <div key={k} className="gk-row gk-combo"><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} /></div></div>;
+  // Boss 12/23 10:46 AM: a money-making combo with games TODAY is a button; tap it to see today's games with that combo. No games today = flat row.
+  const todayD = ymd(new Date());
+  const todayCombo = (k: string) => { const [a, b] = k.split('+'); const by: Record<string, { sport: string; name: string; ks: Set<string> }> = {};
+    for (const m of marks) { if (m.date !== todayD) continue; const id = m.sport + '|' + normTeam(m.name); const e = by[id] || (by[id] = { sport: m.sport, name: m.name, ks: new Set() }); e.ks.add(m.k) }
+    return Object.values(by).filter(e => e.ks.has(a) && e.ks.has(b)) };
+  const comboRow = ([k, t]: [string, Stat]) => { const games = todayCombo(k); const body = <><span className="gk-icon gk-icons">{(k.split('+') as Kind[]).map(x => icon(x))}</span><div><b>{(k.split('+') as Kind[]).map(x => BADGE_INFO[x]?.name || x).join(' + ')}</b><Rec t={t} />{games.length > 0 && <span className="gk-today">{games.length} game{games.length > 1 ? 's' : ''} today {openCombo === k ? '▲' : '▼'}</span>}{openCombo === k && <ul className="gk-games">{games.map(g => <li key={g.sport + g.name}><b>{g.sport}</b> {g.name}</li>)}</ul>}</div></>;
+    return games.length ? <button key={k} type="button" className="gk-row gk-combo gk-combo-btn" onClick={() => setOpenCombo(openCombo === k ? null : k)}>{body}</button> : <div key={k} className="gk-row gk-combo">{body}</div> };
   return <>
     {/* Boss 12/20 5:29 AM: big silver key next to "Lists and badges" (swap in Nino's art when he sends it) */}<button className="gk-btn gk-key-big" onClick={() => setOpen(true)} aria-label="Open the key: what the symbols mean" title="Key"><img src="art/key-silver.webp" alt="" aria-hidden="true" /></button>
     {/* Boss 12/20 5:39 AM: the key opens as its OWN PAGE (full screen, room to breathe), not a cramped pop-up */}
