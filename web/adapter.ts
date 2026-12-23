@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261223a';
+const BADGE_KV = 'badges2:20261223b';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -726,12 +726,12 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const from = offset(today(), -60); const sides = new Map<string, { date: string; sport: string; team: string; who: Set<string>; locks: Set<string>; gOk: boolean }>();
     for (const p of all as any[]) { if (!p.date || p.date < from || p.analyst === 'Johnny Biz' || !['Spread', 'ML'].includes(p.market) || p.result === 'Void' || /^pass/i.test(String(p.status || ''))) continue;
       const team = String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); if (!team) continue; const k = p.date + '|' + p.sport + '|' + nt(team);
-      const v = sides.get(k) || { date: p.date, sport: p.sport, team, who: new Set<string>(), locks: new Set<string>(), gOk: false }; v.who.add(p.analyst); if (lockIds.has(p.id)) v.locks.add(p.analyst);
+      const v = sides.get(k) || { date: p.date, sport: p.sport, team, who: new Set<string>(), locks: new Set<string>(), gOk: false }; const an = /sharp|tommy/i.test(p.analyst) ? 'T' : /paulie/i.test(p.analyst) ? 'P' : p.analyst; v.who.add(an); if (lockIds.has(p.id)) v.locks.add(an);
       if (p.analyst === "G' Money" && p.sport === 'NBA') { const m = String(p.pick).match(/([+-]\d+(\.\d+)?)\s*$/); const ln = m ? Number(m[1]) : null; if (p.market === 'Spread' ? (ln != null && (ln >= 5 || ln < 0)) : Number(p.odds) < 0) v.gOk = true }
       sides.set(k, v) }
     for (const v of sides.values()) { const w = v.who; let n = 0;
-      if (v.locks.has('Sharp Syndicate')) n++; if (w.has('Hova Da God') && w.has('Nino Brown')) n++; if (v.locks.has('Paulie Publix')) n++; if (v.gOk) n++;
-      if (v.sport === 'NFL' && w.has('Sharp Syndicate') && w.has('Paulie Publix')) n++; if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('Paulie Publix')) n++;
+      if (v.locks.has('T')) n++; if (w.has('Hova Da God') && w.has('Nino Brown')) n++; if (v.locks.has('P')) n++; if (v.gOk) n++;
+      if (v.sport === 'NFL' && w.has('T') && w.has('P')) n++; if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('P')) n++;
       if (n >= 2) { add(v.date, v.sport, v.team, 'fire'); marks[marks.length - 1].n = n } } } /* backtest 11/9-12/22: 1 flame 345-344 (coin flip), 2 flames 108-79 (57.8%), 3+ 10-7 */
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
   { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'hit', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
