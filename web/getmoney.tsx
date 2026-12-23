@@ -203,7 +203,8 @@ export function AnalystSheet({ data, name, date, sport, games, onClose }: { data
   useEffect(() => { setRows(null); fetch('/api/sheet?date=' + date + '&who=' + encodeURIComponent(name), { cache: 'no-store' }).then(r => r.json()).then(v => setRows(Array.isArray(v) ? v : [])).catch(() => setRows([])) }, [date, name, data?.revision]);
   const sportsHere = ['NBA', 'NFL', 'CBB', 'CFB'].filter(x => (rows || []).some((r: any) => r.sport === x));
   const mine = (rows || []).filter((r: any) => (sp === 'All' || r.sport === sp) && !/void/i.test(String(r.result || '')) && !/^pass/i.test(String(r.status || ''))).map((r: any) => ({ ...r, st: (r.result && !/void/i.test(r.result) ? r.result : '') || (games ? (/^1H /.test(r.market) ? evalH1(r.pick, r.market, findGame(games, r.sport, r.matchup)) : /^2H /.test(r.market) ? '' : evalPick(r.pick, r.market, findGame(games, r.sport, r.matchup))) : '') }))
-    .sort((a: any, b: any) => b.others.length - a.others.length || String(a.matchup).localeCompare(b.matchup));
+    // Boss 12/23 5:44 PM: an analyst's games for the night go in start-time order
+    .sort((a: any, b: any) => { const GG = games || pastG; const ta = String((GG && findGame(GG, a.sport, a.matchup))?.start || '9'), tb = String((GG && findGame(GG, b.sport, b.matchup))?.start || '9'); return ta.localeCompare(tb) || String(a.matchup).localeCompare(b.matchup) || b.others.length - a.others.length });
   // Boss 11/26: silver crown = the best-earning group on this sheet; gold crown + BOSS = Boss is on that side
   const day = new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   const laneTxt = (r: any) => String(r.lane || '').replace('ML chalk -300+', 'ML −300 or worse').replace('ML longshot +400', 'ML +400 or more').replace('Fav spread', 'Favorite spread');
