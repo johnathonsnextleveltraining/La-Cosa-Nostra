@@ -66,7 +66,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   tbhd10: { emoji: '🎯', name: 'Target: Big Ten home dog 10+', title: '🎯 Target: Big Ten home dog getting 10 or more in a conference game: bet this home dog (16-3, every season)' },
   till: { emoji: '🎯', name: 'Target: Illinois road Over', title: '🎯 Target: Illinois on the road: bet the Over (22-9 over 3 seasons, every season)' },
   // Boss 12/22 6:45 AM: NBA rested road dog +10 or more vs a rested home favorite (26-12 season, 68%; 6-1 last 2 weeks). Spaniel art from Nino pending.
-  fire: { img: 'art/signal-flame.webp', name: 'Fire', title: 'Fire: 2 or more fire signals stacked on this side (Tommy lock, Hova + Nino, Paulie lock, G NBA dog +5 / NBA favorite, Tommy + Paulie NFL, Nino + Paulie CBB). Bet this team' },
+  fire: { img: 'art/signal-flame.webp', name: 'Fire', title: 'Fire (the number = how many signals): 2 or more fire signals stacked on this side (Tommy lock, Hova + Nino, Paulie lock, G NBA dog +5 / NBA favorite, Tommy + Paulie NFL, Nino + Paulie CBB). Bet this team' },
   spaniel: { img: 'art/icon-spaniel.webp', name: 'Rested road dog', title: 'Rested road dog (NBA): road dog getting 10 or more, neither team played the night before. Bet this road dog (26-12 this season, 68%)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: FADE this team. Paulie (the public) is on this college HOME FAVORITE laying under 10 and Tommy is not, bet the road dog (fade 14-6)' },
 };
@@ -86,11 +86,11 @@ let marks: Mark[] = [];
 let loaded = 0, loading: Promise<void> | null = null, timer: any = null;
 const subs = new Set<() => void>();
 
-function add(date: string, sport: string, team: string, k: Kind) {
+function add(date: string, sport: string, team: string, k: Kind, n?: number) {
   if (!date || !team || !BADGE_INFO[k]) return;
   const key = date + '|' + sport + '|' + normTeam(team);
   const arr = map[key] || (map[key] = []);
-  if (!arr.some(b => b.k === k)) { const b = BADGE_INFO[k]; arr.push({ k, img: k === 'bone' && sport === 'NBA' ? 'art/icon-bone-nba.webp' /* Boss 12/21: NBA dog bone = both bones blue */ : k === 'bone' && sport === 'NFL' ? 'art/icon-bone-nfl.webp' /* NFL dog bone = both bones yellow */ : b.img, emoji: b.emoji, title: k === 'bone' && sport === 'NBA' ? 'NBA dog bone (both bones blue): ' + b.title : k === 'bone' && sport === 'NFL' ? 'NFL dog bone (both bones yellow): ' + b.title : b.title }); arr.sort((a, c) => KIND_ORDER.indexOf(a.k) - KIND_ORDER.indexOf(c.k)) }
+  if (!arr.some(b => b.k === k)) { const b = BADGE_INFO[k]; arr.push({ k, img: k === 'bone' && sport === 'NBA' ? 'art/icon-bone-nba.webp' /* Boss 12/21: NBA dog bone = both bones blue */ : k === 'bone' && sport === 'NFL' ? 'art/icon-bone-nfl.webp' /* NFL dog bone = both bones yellow */ : k === 'fire' && n ? 'art/icon-fire-' + Math.min(6, Math.max(2, n)) + '.webp' /* Boss 12/23: the count inside the flame */ : b.img, emoji: b.emoji, title: k === 'bone' && sport === 'NBA' ? 'NBA dog bone (both bones blue): ' + b.title : k === 'bone' && sport === 'NFL' ? 'NFL dog bone (both bones yellow): ' + b.title : b.title }); arr.sort((a, c) => KIND_ORDER.indexOf(a.k) - KIND_ORDER.indexOf(c.k)) }
   const nk = date + '|' + sport; const ns = names[nk] || (names[nk] = []);
   if (!ns.includes(team)) ns.push(team);
 }
@@ -104,7 +104,7 @@ function addGame(date: string, sport: string, game: string, side: string, k: Kin
 function apply(r: any) {
   if (!r || !Array.isArray(r.marks) || (!r.marks.length && marks.length)) return;
   map = {}; names = {}; gmap = {};
-  for (const m of r.marks) { add(m.date, m.sport, m.name, m.k); if (m.game && /^(Over|Under) /.test(m.name)) addGame(m.date, m.sport, m.game, m.name, m.k) }
+  for (const m of r.marks) { add(m.date, m.sport, m.name, m.k, m.n); if (m.game && /^(Over|Under) /.test(m.name)) addGame(m.date, m.sport, m.game, m.name, m.k) }
   base = r; settle();
   for (const k of Object.keys(names)) names[k].sort((a, b) => b.length - a.length);
   subs.forEach(f => f());

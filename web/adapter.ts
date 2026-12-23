@@ -732,7 +732,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const v of sides.values()) { const w = v.who; let n = 0;
       if (v.locks.has('Sharp Syndicate')) n++; if (w.has('Hova Da God') && w.has('Nino Brown')) n++; if (v.locks.has('Paulie Publix')) n++; if (v.gOk) n++;
       if (v.sport === 'NFL' && w.has('Sharp Syndicate') && w.has('Paulie Publix')) n++; if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('Paulie Publix')) n++;
-      if (n >= 2) add(v.date, v.sport, v.team, 'fire') } }
+      if (n >= 2) { add(v.date, v.sport, v.team, 'fire'); marks[marks.length - 1].n = n } } } /* backtest 11/9-12/22: 1 flame 345-344 (coin flip), 2 flames 108-79 (57.8%), 3+ 10-7 */
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
   { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'hit', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if ((m.k as any) === 'bagx' && others.has(sideK(m))) m.k = 'bagb';
