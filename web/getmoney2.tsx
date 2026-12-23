@@ -163,7 +163,7 @@ export default function GetMoney2({ data, sport, setSport, view: pv, setView: ps
       {!week && list.length > 0 && <><button type="button" className="gmx-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? 'Hide the board' : 'See every other game, ' + list.length + ' on the board'}</button></>}</>}
     {live && <>{/* Boss 12/22 6:07 PM: under the gold bar: badges, then the crew, then his games, then live / final / not tipped */}
       <h2 className="gmx-h gmx-h-key">Lists and badges <GmKey /></h2>{tiles(span)}
-      <h2 className="gmx-h">The crew</h2>{seats('gmx-ring')}
+      <h2 className="gmx-h">The crew</h2>{seats('gmx-row') /* Boss 12/22 6:33 PM: today's faces same size as the other days */}
       <h2 className="gmx-h">Your games</h2>
       {mine.length ? <div className="slp-grid gmx-first">{mine.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} rows={all.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">No tickets in yet tonight.</p>}</>}
     {sheet && <AnalystSheet data={data} name={sheet} date={view} sport={sport} games={live ? games : null} onClose={() => setSheet('')} />}
