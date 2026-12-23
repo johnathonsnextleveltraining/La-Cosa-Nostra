@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { onFinals, finalFor, EVERY } from './livefinals.ts';
 import { pickMargin } from './live.tsx';
 
-export type Kind = 'hit' | 'chips' | 'whistle' | 'shep' | 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu' | 'tisu' | 'thou' | 'twvu' | 'txav' | 'tcol' | 'tb12f' | 'tb12d' | 'tbet' | 'toks' | 'tsjr' | 'tpaul' | 'bagb' | 'blion' | 'spaniel' | 'fire';
+export type Kind = 'hit' | 'chips' | 'gorilla' | 'whistle' | 'shep' | 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu' | 'tisu' | 'thou' | 'twvu' | 'txav' | 'tcol' | 'tb12f' | 'tb12d' | 'tbet' | 'toks' | 'tsjr' | 'tpaul' | 'bagb' | 'blion' | 'spaniel' | 'fire';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
@@ -67,10 +67,11 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   till: { emoji: '🎯', name: 'Target: Illinois road Over', title: '🎯 Target: Illinois on the road: bet the Over (22-9 over 3 seasons, every season)' },
   // Boss 12/22 6:45 AM: NBA rested road dog +10 or more vs a rested home favorite (26-12 season, 68%; 6-1 last 2 weeks). Spaniel art from Nino pending.
   fire: { img: 'art/signal-flame.webp', name: 'Fire', title: 'Fire (the number = how many signals): 2 or more fire signals stacked on this side (Tommy lock, Hova + Nino, Paulie lock, G NBA dog +5 / NBA favorite, Tommy + Paulie NFL, Nino + Paulie CBB). Bet this team' },
+  gorilla: { img: 'art/face-nino.webp', name: 'Gorilla', title: 'Gorilla: a Stacking Chips play (Tommy lock) where Nino is on the same side as Tommy. Bet this team' },
   spaniel: { img: 'art/icon-spaniel.webp', name: 'Rested road dog', title: 'Rested road dog (NBA): road dog getting 10 or more, neither team played the night before. Bet this road dog (26-12 this season, 68%)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: FADE this team. Paulie (the public) is on this college HOME FAVORITE laying under 10 and Tommy is not, bet the road dog (fade 14-6)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'chips', 'hit', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'alt', 'maac', 'bso', 'cop', 'spaniel', 'fire'];
+export const KIND_ORDER: Kind[] = ['short', 'chips', 'gorilla', 'hit', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'shep', 'whistle', 'alt', 'maac', 'bso', 'cop', 'spaniel', 'fire'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges
