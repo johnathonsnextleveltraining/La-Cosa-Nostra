@@ -377,6 +377,33 @@ table.bt td:first-child,table.bt th:first-child{text-align:left}
 .bodyform{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .bodyform input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;font-size:17px;font-weight:600}
 .bodyform .l{font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--muted);text-align:center;margin-bottom:4px}
+
+/* ---- circuit (WOD) card ---- */
+.wod .scheme{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.5px}
+.wod .scheme input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--text);font-weight:700;font-size:13px;padding:3px 0;border-radius:0}
+.wod .wgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.wod .col h4{margin:0 0 6px;font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:800}
+.wod .mv{display:grid;grid-template-columns:46px 1fr;gap:5px;margin-bottom:6px}
+.wod .mv input{min-width:0;height:36px;font-size:14px;padding:0 6px}
+.wod .mv input.wn{text-align:left;font-weight:600}
+.wod .addmv{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;width:100%;height:30px;font-size:11px;font-weight:800;letter-spacing:1px}
+.wod .rd{display:grid;grid-template-columns:30px 1fr 36px;gap:5px;align-items:center;margin-bottom:6px}
+.wod .rd .rp{height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--me);color:#0B1626;font-weight:800;font-size:15px}
+body.her .wod .rd .rp{background:#4CBB17;color:#0B1626}
+.wod .rd input{min-width:0;height:36px;font-size:15px;text-align:center}
+.wod .rd .clk{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.wod .wfoot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;align-items:stretch}
+.wod .wfoot .volbox .n{font-size:22px}
+.wod .wcmp{display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:800;letter-spacing:1px;line-height:1.25}
+.wod .wcmp .c-up,.wod .wcmp .c-dn,.wod .wcmp .c-eq{display:block}
+.wod .mv input,.wod .rd input{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);font-weight:600;font-size:16px;outline:none;text-align:center}
+.wod .mv input.wn{text-align:left;font-size:13px;padding:0 5px}
+.wod .mv input:focus,.wod .rd input:focus{border-color:var(--me)}
+.wod input::placeholder{color:#4F6584;font-weight:500}
+body.him .wod .mv input,body.him .wod .rd input{font-family:Righteous,sans-serif;font-weight:400;border-radius:4px;background:rgba(0,0,0,.5)}
+body.him .wod .rd .rp{border-radius:4px;font-family:Righteous,sans-serif;font-weight:400}
+body.her .wod .mv input,body.her .wod .rd input{background:rgba(0,0,0,.28)}
+.addwod{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -484,6 +511,38 @@ function weekStats(p, w){
   return {vol, sets, prs, days:days.size, mus};
 }
 
+
+// ---------- circuit (WOD) ----------
+const isWod = e => !!(e && e.plan && !Array.isArray(e.plan) && e.plan.wod);
+function tsec(t){ if(t==null) return null; t=String(t).trim(); if(!t) return null; let m=0, x;
+  if(/[:.]/.test(t)){ const [a,b]=t.split(/[:.]/); m=+(a||0); x=+((b||"0")+"").slice(0,2); if((b||"").length===1) x*=10; }
+  else { if(!/^\d+$/.test(t)) return null; if(t.length<=2){ x=+t; } else { m=+t.slice(0,-2); x=+t.slice(-2); } }
+  if(isNaN(m)||isNaN(x)) return null; return m*60+x; }
+const mmss = s => s==null ? "—" : Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+function wodTotal(e){ const t=(e.plan.times||[]).map(tsec); return t.some(v=>v>0) ? t.reduce((a,v)=>a+(v||0),0) : null; }
+const doneE = e => isWod(e) ? wodTotal(e)!=null : stat(e).done>0;
+function prevWod(p, e){ let best=null; for(const x of entries(p)) if(x.week<e.week && isWod(x) && wodTotal(x)!=null && (x.plan.scheme||"")===(e.plan.scheme||"")){ if(!best || x.week>best.week || (x.week===best.week && x.ord>best.ord)) best=x; } return best; }
+function wodCmp(e, pv){ const a=wodTotal(e), b=pv?wodTotal(pv):null; if(a==null||b==null) return ""; return a<b?`<span class="c-up">FASTER THAN LAST TIME</span><span class="c-up">${mmss(b-a)} QUICKER</span>`:a>b?`<span class="c-dn">SLOWER THAN LAST TIME</span><span class="c-dn">${mmss(a-b)} BEHIND</span>`:`<span class="c-eq">SAME TIME AS LAST TIME</span>`; }
+function wodFoot(p,e){ const pv=prevWod(p,e), a=wodTotal(e), b=pv?wodTotal(pv):null;
+  return `<div class="volbox"><div class="l">LAST TIME</div><div class="n">${b!=null?mmss(b):"—"}</div><div class="u">${pv?"week "+pv.week:"total"}</div></div><div class="volbox this"><div class="l">THIS WEEK</div><div class="n">${a!=null?mmss(a):"—"}</div><div class="u">total time</div></div><div class="wcmp">${wodCmp(e,pv)}</div>`; }
+function wodClocks(e){ let run=0; return (e.plan.reps||[]).map((r,i)=>{ const v=tsec((e.plan.times||[])[i]); if(v==null) return ""; run+=v; return mmss(run); }); }
+function wodCard(p,e){ const P=e.plan, pv=prevWod(p,e), pt=pv?(pv.plan.times||[]):[], pm=pv?(pv.plan.moves||[]):[]; const clk=wodClocks(e);
+  let h=`<div class="card wod" data-id="${e.id}"><div class="ex-head"><div class="ex-name fit">${esc(e.exercise)}</div><span class="chip">WOD</span><button class="more" data-act="edit">⋯</button></div>
+    <div class="scheme">REPS <input data-wx="reps" inputmode="text" value="${esc((P.reps||[]).join(", "))}" placeholder="12, 10, 8, 6, 4, 2"></div>
+    <div class="scheme">PLAN <input data-wx="scheme" value="${esc(P.scheme||"")}" placeholder="Even numbers down from 12"></div>
+    <div class="wgrid"><div class="col"><h4>THE MOVES · LBS</h4>`;
+  (P.moves||[]).forEach((m,i)=>{ const old=pm.find(x=>keyOf(x.n)===keyOf(m.n)); h+=`<div class="mv"><input data-wx="mw" data-i="${i}" inputmode="decimal" value="${m.w??""}" placeholder="${old&&old.w!=null?fmt1(old.w):"BW"}"><input class="wn" data-wx="mn" data-i="${i}" value="${esc(m.n)}" placeholder="move"></div>`; });
+  h+=`<button class="addmv" data-act="addmv">+ MOVE</button></div><div class="col"><h4>ROUND · TIME · CLOCK</h4>`;
+  (P.reps||[]).forEach((r,i)=>{ h+=`<div class="rd"><div class="rp">${esc(r)}</div><input data-wx="t" data-i="${i}" inputmode="decimal" value="${esc((P.times||[])[i]??"")}" placeholder="${pt[i]?esc(pt[i]):"0:00"}"><div class="clk">${clk[i]||""}</div></div>`; });
+  h+=`</div></div><div class="wfoot">${wodFoot(p,e)}</div></div>`; return h; }
+function wodInput(inp){ const card=inp.closest(".card[data-id]"); const e=S.data.entries.find(x=>x.id==card.dataset.id); const P=e.plan, k=inp.dataset.wx, i=+inp.dataset.i, v=inp.value;
+  if(k==="reps") P.reps=v.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>isNaN(+x)?x:+x);
+  else if(k==="scheme") P.scheme=v;
+  else if(k==="mw"){ const n=v.trim()===""?null:+v.replace(",","."); P.moves[i].w=isNaN(n)?P.moves[i].w:n; }
+  else if(k==="mn") P.moves[i].n=v;
+  else if(k==="t"){ P.times=P.times||[]; P.times[i]=v.trim(); const c=wodClocks(e); card.querySelectorAll(".rd .clk").forEach((el,j)=>el.textContent=c[j]||""); }
+  queueSave(e); const f=card.querySelector(".wfoot"); if(f) f.innerHTML=wodFoot(S.who,e); }
+
 // ---------- charts (plain SVG, no effects) ----------
 function barChart(labels, vals, color){
   const W=520,H=210,pl=8,pr=8,pt=22,pb=26, n=vals.length||1, max=Math.max(1,...vals);
@@ -524,7 +583,7 @@ const meColor = () => S.who==="her" ? HER_C : HIM_C;
 // ---------- saving (queued so gym wifi can't eat a set) ----------
 let saveTimer=null;
 function queueSave(e){
-  S.pending[e.id] = {id:e.id, w1:e.w1,r1:e.r1,w2:e.w2,r2:e.r2,w3:e.w3,r3:e.r3,w4:e.w4,r4:e.r4, exercise:e.exercise, muscle:e.muscle, day:e.day, note:e.note};
+  S.pending[e.id] = {id:e.id, w1:e.w1,r1:e.r1,w2:e.w2,r2:e.r2,w3:e.w3,r3:e.r3,w4:e.w4,r4:e.r4, exercise:e.exercise, muscle:e.muscle, day:e.day, note:e.note}; if(isWod(e)) S.pending[e.id].plan=e.plan;
   store.set("pending", S.pending); store.set("data", S.data);
   showSave("Saving…");
   clearTimeout(saveTimer); saveTimer=setTimeout(flush, 700);
@@ -595,15 +654,16 @@ function renderLog(){
   const days=[...new Set(es.map(e=>e.day||"Other"))];
   const today=new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"America/Chicago"}).format(new Date());
   let d=S.day[p+w];
-  if(!days.includes(d)){ d = days.includes(today) ? today : (days.find(x=>es.filter(e=>(e.day||"Other")===x).some(e=>stat(e).done===0)) || days[0]); S.day[p+w]=d; }
+  if(!days.includes(d)){ d = days.includes(today) ? today : (days.find(x=>es.filter(e=>(e.day||"Other")===x).some(e=>!doneE(e))) || days[0]); S.day[p+w]=d; }
   let h = weekBar(p,w,true);
   h += `<div class="days">` + days.map(x=>{ const de=es.filter(e=>(e.day||"Other")===x); const mus=[...new Set(de.map(e=>e.muscle))].slice(0,2).join(" · ");
-    const all = de.length && de.every(e=>stat(e).done>0);
+    const all = de.length && de.every(doneE);
     return `<button class="day ${x===d?'on':''}" data-day="${esc(x)}"><div class="d">${esc(x.slice(0,3).toUpperCase())}${all?'<span class="dot"></span>':''}</div><div class="m">${esc(mus)}</div></button>`; }).join("") + `</div>`;
   const list = es.filter(e=>(e.day||"Other")===d);
   if(p==="him" && list.length){ const mus=[...new Set(list.map(e=>(e.muscle||"").toUpperCase()).filter(Boolean))].slice(0,3).join(" & "); h += `<div class="secrow"><span class="work">THE WORK</span><span class="mus"><b>»»»</b>${esc(mus)}</span></div>`; }
   if(!list.length) h += `<div class="empty">No exercises on this day yet.</div>`;
   for(const e of list){
+    if(isWod(e)){ h+=wodCard(p,e); continue; }
     const prev=prevOf(p,w,e.exercise), ps=prev? setsOf(prev):null, s=stat(e), st=statusOf(p,e);
     const lastTxt = prev ? `Last time (Wk ${prev.week}): <b>${ps.map(([a,b])=> (a?fmt1(a):"BW")+"×"+(b??"–")).join(" · ")}</b>${(()=>{const q=stat(prev), t=wsum(prev); return t?` <span class="lt">= ${fmt(t)} lbs</span>`:(q.bw?` <span class="lt">= ${q.reps} reps</span>`:"");})()}` : `First time logging this one`;
     h += `<div class="card" data-id="${e.id}"><div class="ex-head"><div class="ex-name fit">${esc(e.exercise)}</div>
@@ -617,6 +677,7 @@ function renderLog(){
     h += `</div><div class="volcol"><div class="volbox"><div class="l">LAST WEEK</div><div class="n">${pv?fmt(pv):"—"}</div><div class="u">volume</div></div><div class="volbox this"><div class="l">THIS WEEK</div><div class="n vnow">${s.vol?fmt(s.vol):"—"}</div><div class="u">volume</div></div><div class="mood">${moodHtml(volMood(p,e,prev))}</div></div></div><div class="ex-foot"><div class="cmp">${cmpHtml(e,prev)}</div><div class="tw"><div class="l">THIS WEEK</div><div class="v">${wsum(e)?fmt(wsum(e))+" lbs":(s.bw?s.reps+" reps":"—")}</div></div><div></div></div></div>`;
   }
   h += `<button class="addex" data-act="add">+ ADD EXERCISE TO ${esc((d||"").toUpperCase())}</button>`;
+  if(!list.some(isWod)) h += `<button class="addex addwod" data-act="addwod">+ ADD A CIRCUIT TO ${esc((d||"").toUpperCase())}</button>`;
   if(w===latest(p)) h += `<button class="newwk" data-act="newweek">START WEEK ${w+1}</button>`;
   return h;
 }
@@ -915,6 +976,9 @@ document.addEventListener("click", async ev=>{
     return;
   }
   const card=t.closest(".card[data-id]"); const e = card ? S.data.entries.find(x=>x.id==card.dataset.id) : null;
+  if(act==="addmv" && e && isWod(e)){ e.plan.moves.push({n:"",w:null}); queueSave(e); render(); const ins=document.querySelectorAll(`.card[data-id="${e.id}"] input.wn`); if(ins.length) ins[ins.length-1].focus(); return; }
+  if(act==="addwod"){ const d=S.day[S.who+curWeek(S.who)]; const plan={wod:true,scheme:"Even numbers down from 12",reps:[12,10,8,6,4,2],moves:[{n:"",w:null},{n:"",w:null},{n:"",w:null},{n:"",w:null},{n:"",w:null}],times:[]};
+    try{ const r=await api("add",{person:S.who, week:curWeek(S.who), day:d, muscle:"WOD", exercise:"The Circuit", plan}); S.data.entries.push(r); store.set("data",S.data); render(); }catch(err){ showSave("Couldn't add — no signal","err"); } return; }
   if(act==="copy" && e){ const pv=prevOf(S.who,e.week,e.exercise); if(!pv) return;
     for(let i=1;i<=4;i++){ if(e["w"+i]==null && pv["w"+i]!=null) e["w"+i]=pv["w"+i]; if(e["r"+i]==null && pv["r"+i]!=null) e["r"+i]=pv["r"+i]; }
     queueSave(e); render(); return; }
@@ -972,6 +1036,7 @@ document.addEventListener("click", async ev=>{
     catch(err){ showSave("Couldn't save — no signal","err"); } return; }
 });
 document.addEventListener("input", ev=>{ if(ev.target.id==="dcal"){ burnHit(); return; }
+  if(ev.target.dataset.wx){ wodInput(ev.target); return; }
   const inp=ev.target; if(!inp.dataset.f) return;
   const card=inp.closest(".card[data-id]"); const e=S.data.entries.find(x=>x.id==card.dataset.id);
   const v=inp.value.trim().replace(",","."); e[inp.dataset.f] = v===""? null : (isNaN(+v)? e[inp.dataset.f] : +v);
@@ -987,14 +1052,17 @@ document.addEventListener("change", ev=>{ const tg=ev.target;
   if(tg.dataset.famt){ const slot=+tg.dataset.famt, i=+tg.dataset.i, items=mealItems(S.who,S.foodD,slot), v=parseFloat(tg.value); items[i].amt=isNaN(v)?null:v; saveMeal(slot,undefined,items,true); rerenderMeal(slot); return; } if(ev.target.dataset.act==="lift"){ S.lift[S.who]=ev.target.value; store.set("lift",S.lift); render(); } });
 document.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target.id==="code") document.querySelector('[data-act="login"]').click(); });
 // re-render on blur so PR/Up badges update after a set is typed
-document.addEventListener("focusout", ev=>{ if(ev.target.dataset.f) setTimeout(()=>{ if(!document.activeElement?.dataset?.f) render(); }, 150); });
-document.addEventListener("visibilitychange", async ()=>{ if(document.visibilityState==="visible" && S.code){ try{ await flush(); await load(); if(!document.activeElement?.dataset?.f) render(); }catch(e){} } });
+document.addEventListener("focusout", ev=>{ const tg=ev.target; if(tg.dataset.wx){ const card=tg.closest(".card[data-id]"); const e=card&&S.data.entries.find(x=>x.id==card.dataset.id);
+    if(e&&isWod(e)){ if(tg.dataset.wx==="t"){ const i=+tg.dataset.i, v=tsec(e.plan.times[i]); e.plan.times[i]= v==null? "" : mmss(v); }
+      setTimeout(()=>{ if(document.activeElement?.closest?.(".card")===card) return; e.plan.moves=(e.plan.moves||[]).filter(m=>(m.n||"").trim()||m.w!=null); queueSave(e); render(); },150); } return; }
+  if(ev.target.dataset.f) setTimeout(()=>{ if(!document.activeElement?.dataset?.f) render(); }, 150); });
+document.addEventListener("visibilitychange", async ()=>{ if(document.visibilityState==="visible" && S.code){ try{ await flush(); await load(); if(!document.activeElement?.dataset?.f && !document.activeElement?.dataset?.wx) render(); }catch(e){} } });
 
 render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1796905721";
+const APP_V="1798023138";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
