@@ -130,6 +130,18 @@ export default function GmTiles({ data, sport, days, den, icons, onOpen }: { dat
     // Boss 12/22 7:03 AM: a top-6 badge/list with NO qualifying games TODAY drops off; the next money maker moves up
     .filter(k => { const td = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); if (LIST_OF[k]) return ((lists as any)[LIST_OF[k]] || []).some((x: any) => x.date === td && (x.plays || []).length); return ((marks || []) as any[]).some(m => tk(m) === k && m.date === td) })
     .slice(0, 6); // Boss 12/19 5:04 PM: top SIX so the two columns are even
+  // Boss 12/24 2:57 AM: looking back (a past day or the running 7) -> EVERY badge/list that had games on those days, with its record for them; tap for the games
+  const todayCT = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const past = !(days.length === 1 && days[0] === todayCT);
+  const pastKeys = !past ? [] : (() => { const ks = new Set<string>(); for (const m of (marks || []) as any[]) { if (!inRange(m.date) || NOT_TILE.has(m.k) || (sport !== 'All' && m.sport !== sport)) continue; const K = tk(m); if (LIST_OF[K]) continue; ks.add(K) }
+    for (const K of Object.keys(LIST_OF)) if (((lists as any)[LIST_OF[K]] || []).some((x: any) => inRange(x.date) && (x.plays || []).length)) ks.add(K);
+    const rec = (K: string) => LIST_OF[K] ? fromList((lists as any)[LIST_OF[K]]) : badgeRec(K);
+    return [...ks].map(K => ({ K, r: rec(K) })).filter(x => x.r).sort((a, b) => ((b.r!.net || 0) - (a.r!.net || 0)) || ((b.r!.w - b.r!.l) - (a.r!.w - a.r!.l))) })();
+  const allRows = (k: string) => (LIST_OF[k] ? listRows((lists as any)[LIST_OF[k]]) : badgeRows(k));
+  if (past) return <><div className="gm-tiles-label">EVERY BADGE THAT HAD GAMES · {days.length > 1 ? 'RUNNING 7 DAYS' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()} · {pastKeys.length}</div><div className="gm-tiles">
+    {pastKeys.map(({ K, r }) => <Tile key={K} icon={tileIcon(K)} name={tileName(K)} r={r} go={() => setPop({ title: tileName(K), rows: allRows(K) })} />)}
+    {!pastKeys.length && <p className="gk-games-none">No badge games on {days.length > 1 ? 'these days' : 'this day'}.</p>}
+  </div>{pop && <GamesPop title={pop.title} rows={pop.rows} days={days} onClose={() => setPop(null)} />}</>;
   return <><div className="gm-tiles-label">TOP 6 MONEY MAKERS · LAST 14 DAYS · {days.length > 1 ? 'RUNNING 7 DAYS' : days[0] === data?.date ? 'TODAY' : new Date(days[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}</div><div className="gm-tiles">
     {/* Boss 12/19 6:41 AM: Get Money shows ONLY the top 5 money makers of the LAST 14 DAYS (lists + badges, re-ranked live).
         The boxes still show the record for the days on the date strip; tap one for its games. Everything else lives in the KEY. */}
