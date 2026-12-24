@@ -5,6 +5,7 @@ import { FlagKey } from './flags.tsx';
 import { Mg, MgN } from './margin.tsx';
 import { useState } from 'react';
 import { KitchenAppliances } from './kitchen.tsx';
+import { useFireSigs } from './badges.ts';
 import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, normTeam, type Kind, type Stat, type Mark } from './badges.ts';
 
 const img = (src: string) => <img src={src} alt="" />;
@@ -220,7 +221,7 @@ export default function GmKey() {
   const comboRow = ([k, t]: [string, Stat]) => comboItem(k, <Rec t={t} />);
   // Boss 12/23 10:53 AM: tapping a badge or a combo opens the same game pop-up as the Get Money boxes (full slips), not the little table
   const toRows = (ms: any[]) => { const seen = new Set<string>(); return ms.filter((m: any) => { const id = m.date + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true }).map((m: any) => ({ date: m.date, sport: m.sport, pick: m.name + lnTxt(m), matchup: m.game || m.matchup, result: m.result || '', by: m.mg ?? null })) };
-  const pop = pick ? <GamesPop title={BADGE_INFO[pick]?.name || String(pick)} rows={toRows(last14(marks, pick))} days={['', '']} when="last 14 days" onClose={() => setPick(null)} />
+  const pop = pick === 'fire' ? <FirePop marks={marks} toRows={toRows} onClose={() => setPick(null)} /> : pick ? <GamesPop title={BADGE_INFO[pick]?.name || String(pick)} rows={toRows(last14(marks, pick))} days={['', '']} when="last 14 days" onClose={() => setPick(null)} />
     : openCombo ? <GamesPop title={openCombo.split('+').map(x => BADGE_INFO[x as Kind]?.name || x).join(' + ')} rows={toRows(todayCombo(openCombo).map(g => g.m))} days={[todayD]} when="today" onClose={() => setOpenCombo(null)} /> : null;
   return <>
     {/* Boss 12/20 5:29 AM: big silver key next to "Lists and badges" (swap in Nino's art when he sends it) */}<button className="gk-btn gk-key-big" onClick={() => setOpen(true)} aria-label="Open the key: what the symbols mean" title="Key"><img src="art/key-silver.webp" alt="" aria-hidden="true" /></button>
@@ -243,4 +244,36 @@ export default function GmKey() {
       </div>
     </div>}
   {pop && <div className="gk-pop-top">{pop}</div>}</>;
+}
+
+// Boss 12/23 6:07 PM: "when I click on the flame I want to see what the different flames are, and the record for each. I don't want them all bunched into one."
+const FIRE_SIGS: [string, string][] = [
+  ['Tommy lock', 'Tommy Sharp locked this side'],
+  ['Hova + Nino', 'Hova and Nino both on this side'],
+  ['Paulie lock', 'Uncle Paulie locked this side'],
+  ['G on NBA dog +5 / NBA favorite', "G' Money on an NBA dog getting 5+, or an NBA favorite"],
+  ['Tommy + Paulie NFL', 'Tommy and Paulie on the same NFL side'],
+  ['Nino + Paulie CBB', 'Nino and Paulie on the same college hoops side'],
+];
+function FirePop({ marks, toRows, onClose }: { marks: Mark[]; toRows: (ms: any[]) => any[]; onClose: () => void }) {
+  const fs = useFireSigs(); const [sel, setSel] = useState<string | null>(null);
+  const from14 = ymd(new Date(Date.now() - 13 * 864e5));
+  const tal = (rows: any[]) => { const t = { w: 0, l: 0, net: 0 }; for (const r of rows) { if (r.result === 'W') t.w++; else if (r.result === 'L') t.l++; t.net += Number(r.net) || 0 } return t };
+  const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
+  const cell = (t: { w: number; l: number; net: number }) => <span className="fp-rec"><b className={t.w > t.l ? 'green' : t.l > t.w ? 'red' : ''}>{t.w}-{t.l}</b><small>{t.w + t.l ? Math.round(100 * t.w / (t.w + t.l)) + '%' : '—'} · <em className={t.net > 0 ? 'green' : t.net < 0 ? 'red' : ''}>{usd(t.net)}</em></small></span>;
+  const fireM = marks.filter(m => m.k === 'fire');
+  const stack = [{ key: '2', name: '2 flames stacked', rows: fireM.filter((m: any) => m.n === 2) }, { key: '3', name: '3+ flames stacked', rows: fireM.filter((m: any) => (m.n || 0) >= 3) }];
+  if (sel) { const st = stack.find(x => x.key === sel); const rows = st ? st.rows.filter(m => m.date >= from14) : fs.filter(r => r.sig === sel && r.date >= from14);
+    return <GamesPop title={st ? st.name : sel} rows={toRows(rows)} days={['', '']} when="last 14 days" onClose={() => setSel(null)} /> }
+  const today = ymd(new Date());
+  return <div className="modal-backdrop" onClick={onClose}><div className="modal gk-modal fp-modal" role="dialog" aria-label="Fire flames" onClick={e => e.stopPropagation()}>
+    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
+    <span className="eyebrow">THE KEY</span><h2>🔥 The flames</h2>
+    <p className="gk-note">Each flame on its own. The Fire badge pops when 2 or more stack on the same side. Tap one to see its games.</p>
+    <div className="fp-head"><span></span><span>All-time</span><span>Last 14 days</span></div>
+    {FIRE_SIGS.map(([k, d]) => { const all = fs.filter(r => r.sig === k), wk = all.filter(r => r.date >= from14), td = all.filter(r => r.date === today).length;
+      return <button key={k} className="fp-row" onClick={() => setSel(k)}><span className="fp-name"><img src="art/signal-flame.webp" alt="" /><span><b>{k}</b><small>{d}{td ? ' · ' + td + ' today' : ''}</small></span></span>{cell(tal(all))}{cell(tal(wk))}</button> })}
+    <div className="fp-sub">Stacked</div>
+    {stack.map(x => <button key={x.key} className="fp-row" onClick={() => setSel(x.key)}><span className="fp-name"><img src={'art/icon-fire-' + x.key + '.webp'} alt="" /><span><b>{x.name}</b><small>The Fire badge</small></span></span>{cell(tal(x.rows))}{cell(tal(x.rows.filter(m => m.date >= from14)))}</button>)}
+  </div></div>;
 }

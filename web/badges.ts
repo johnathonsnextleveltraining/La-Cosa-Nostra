@@ -157,6 +157,8 @@ export function useBadgeMap() {
 }
 export function useBadgeStats() { return useBadgeMap().stats }
 export function useBadgeMarks() { useBadgeMap(); return marks }
+/** Boss 12/23: every fire signal on every side, one row per signal */
+export function useFireSigs(): any[] { useBadgeMap(); return (base as any)?.fsig || [] }
 /** Badges for one team on one date (sport optional). */
 export function badgesFor(date: string | undefined, sport: string | undefined, team: string): Badge[] {
   if (!date) return [];

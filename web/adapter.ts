@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261223c';
+const BADGE_KV = 'badges2:20261223d';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -722,17 +722,21 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // Boss 12/23 6:50 AM: 🔥 FIRE badge = the fire signals on ANY game (not just list plays). Fires when 2+ live signals stack on one side:
   //   Tommy lock · Hova + Nino · Paulie lock · G on an NBA dog +5 or NBA favorite · Tommy + Paulie NFL · Nino + Paulie CBB
+  const fsig: any[] = [];
   { const lockIds = new Set<string>(); for (const l of (cache?.locks || []) as any[]) { const id = l.pickId || l.pick_id || l.frozen?.id; if (id) lockIds.add(id) }
     const from = offset(today(), -60); const sides = new Map<string, { date: string; sport: string; team: string; who: Set<string>; locks: Set<string>; gOk: boolean }>();
-    for (const p of all as any[]) { if (!p.date || p.date < from || p.analyst === 'Johnny Biz' || !['Spread', 'ML'].includes(p.market) || p.result === 'Void' || /^pass/i.test(String(p.status || ''))) continue;
+    for (const p of all as any[]) { if (!p.date || p.analyst === 'Johnny Biz' || !['Spread', 'ML'].includes(p.market) || p.result === 'Void' || /^pass/i.test(String(p.status || ''))) continue;
       const team = String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); if (!team) continue; const k = p.date + '|' + p.sport + '|' + nt(team);
       const v = sides.get(k) || { date: p.date, sport: p.sport, team, who: new Set<string>(), locks: new Set<string>(), gOk: false }; const an = /sharp|tommy/i.test(p.analyst) ? 'T' : /paulie/i.test(p.analyst) ? 'P' : p.analyst; v.who.add(an); if (lockIds.has(p.id)) v.locks.add(an);
       if (p.analyst === "G' Money" && p.sport === 'NBA') { const m = String(p.pick).match(/([+-]\d+(\.\d+)?)\s*$/); const ln = m ? Number(m[1]) : null; if (p.market === 'Spread' ? (ln != null && (ln >= 5 || ln < 0)) : Number(p.odds) < 0) v.gOk = true }
       sides.set(k, v) }
-    for (const v of sides.values()) { const w = v.who; let n = 0;
-      if (v.locks.has('T')) n++; if (w.has('Hova Da God') && w.has('Nino Brown')) n++; if (v.locks.has('P')) n++; if (v.gOk) n++;
-      if (v.sport === 'NFL' && w.has('T') && w.has('P')) n++; if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('P')) n++;
-      if (n >= 2) { add(v.date, v.sport, v.team, 'fire'); marks[marks.length - 1].n = n } } } /* backtest 11/9-12/22: 1 flame 345-344 (coin flip), 2 flames 108-79 (57.8%), 3+ 10-7 */
+    // Boss 12/23 6:07 PM: the key's flame opens each flame on its own with its own record -> every side a signal touched, one row per signal (whole history)
+    for (const v of sides.values()) { const w = v.who; const sg: string[] = [];
+      if (v.locks.has('T')) sg.push('Tommy lock'); if (w.has('Hova Da God') && w.has('Nino Brown')) sg.push('Hova + Nino'); if (v.locks.has('P')) sg.push('Paulie lock'); if (v.gOk) sg.push('G on NBA dog +5 / NBA favorite');
+      if (v.sport === 'NFL' && w.has('T') && w.has('P')) sg.push('Tommy + Paulie NFL'); if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('P')) sg.push('Nino + Paulie CBB');
+      const n = sg.length; if (!n) continue; const key = v.date + '|' + v.sport + '|' + nt(v.team); const r = ats.get(key) || proxy.get(key) || '';
+      for (const g of sg) fsig.push({ date: v.date, sport: v.sport, name: v.team, sig: g, n, result: r, net: resNet(r) });
+      if (n >= 2 && v.date >= from) { add(v.date, v.sport, v.team, 'fire'); marks[marks.length - 1].n = n; marks[marks.length - 1].sigs = sg } } } /* backtest 11/9-12/22: 1 flame 345-344 (coin flip), 2 flames 108-79 (57.8%), 3+ 10-7 */
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
   { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'gorilla', 'hit', 'cop', 'zebra', 'trap']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if ((m.k as any) === 'bagx' && others.has(sideK(m))) m.k = 'bagb';
@@ -800,5 +804,6 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   for (const m of final) { if (m.ln == null && !/^(Over|Under) /.test(m.name)) { const ln = lineFor(m.date, m.sport, m.name); if (ln != null) m.ln = ln } }
   for (const m of final) { if (m.k === 'shep' && m.mg != null) continue; const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null && !/^(Over|Under) /.test(m.name)) m.mg = ['zebra', 'trap', 'cop'].includes(m.k) ? -v : v }
   ((window as any).__rt ||= []).push(['badgesAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
-  return { marks: final, stats };
+  for (const m of fsig) { if (m.ln == null) { const ln = lineFor(m.date, m.sport, m.name); if (ln != null) m.ln = ln } const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null) m.mg = v }
+  return { marks: final, stats, fsig };
 }
