@@ -381,9 +381,9 @@ table.bt td:first-child,table.bt th:first-child{text-align:left}
 /* ---- circuit (WOD) card ---- */
 .wod .scheme{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.5px}
 .wod .scheme input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--text);font-weight:700;font-size:13px;padding:3px 0;border-radius:0}
-.wod .wgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.wod .wgrid{display:grid;grid-template-columns:1.45fr 1fr;gap:8px}
 .wod .col h4{margin:0 0 6px;font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:800}
-.wod .mv{display:grid;grid-template-columns:46px 1fr;gap:5px;margin-bottom:6px}
+.wod .mv{display:grid;grid-template-columns:40px 1fr 32px;gap:4px;margin-bottom:6px}
 .wod .mv input{min-width:0;height:36px;font-size:14px;padding:0 6px}
 .wod .mv input.wn{text-align:left;font-weight:600}
 .wod .addmv{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;width:100%;height:30px;font-size:11px;font-weight:800;letter-spacing:1px}
@@ -397,7 +397,7 @@ body.her .wod .rd .rp{background:#4CBB17;color:#0B1626}
 .wod .wcmp{display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:800;letter-spacing:1px;line-height:1.25}
 .wod .wcmp .c-up,.wod .wcmp .c-dn,.wod .wcmp .c-eq{display:block}
 .wod .mv input,.wod .rd input{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);font-weight:600;font-size:16px;outline:none;text-align:center}
-.wod .mv input.wn{text-align:left;font-size:13px;padding:0 5px}
+.wod .mv input.wn{text-align:left;font-size:12.5px;padding:0 4px;letter-spacing:-.2px}
 .wod .mv input:focus,.wod .rd input:focus{border-color:var(--me)}
 .wod input::placeholder{color:#4F6584;font-weight:500}
 body.him .wod .mv input,body.him .wod .rd input{font-family:Righteous,sans-serif;font-weight:400;border-radius:4px;background:rgba(0,0,0,.5)}
@@ -528,16 +528,18 @@ function wodFoot(p,e){ const pv=prevWod(p,e), a=wodTotal(e), b=pv?wodTotal(pv):n
 function wodClocks(e){ let run=0; return (e.plan.reps||[]).map((r,i)=>{ const v=tsec((e.plan.times||[])[i]); if(v==null) return ""; run+=v; return mmss(run); }); }
 function wodCard(p,e){ const P=e.plan, pv=prevWod(p,e), pt=pv?(pv.plan.times||[]):[], pm=pv?(pv.plan.moves||[]):[]; const clk=wodClocks(e);
   let h=`<div class="card wod" data-id="${e.id}"><div class="ex-head"><div class="ex-name fit">${esc(e.exercise)}</div><span class="chip">WOD</span><button class="more" data-act="edit">⋯</button></div>
-    <div class="scheme">REPS <input data-wx="reps" inputmode="text" value="${esc((P.reps||[]).join(", "))}" placeholder="12, 10, 8, 6, 4, 2"></div>
+    ${P.fixed ? `<div class="scheme">ROUNDS <input data-wx="rounds" inputmode="numeric" value="${(P.reps||[]).length}" placeholder="6"></div>` : `<div class="scheme">REPS <input data-wx="reps" inputmode="text" value="${esc((P.reps||[]).join(", "))}" placeholder="12, 10, 8, 6, 4, 2"></div>`}
     <div class="scheme">PLAN <input data-wx="scheme" value="${esc(P.scheme||"")}" placeholder="Even numbers down from 12"></div>
-    <div class="wgrid"><div class="col"><h4>THE MOVES · LBS</h4>`;
-  (P.moves||[]).forEach((m,i)=>{ const old=pm.find(x=>keyOf(x.n)===keyOf(m.n)); h+=`<div class="mv"><input data-wx="mw" data-i="${i}" inputmode="decimal" value="${m.w??""}" placeholder="${old&&old.w!=null?fmt1(old.w):"BW"}"><input class="wn" data-wx="mn" data-i="${i}" value="${esc(m.n)}" placeholder="move"></div>`; });
-  h+=`<button class="addmv" data-act="addmv">+ MOVE</button></div><div class="col"><h4>ROUND · TIME · CLOCK</h4>`;
-  (P.reps||[]).forEach((r,i)=>{ h+=`<div class="rd"><div class="rp">${esc(r)}</div><input data-wx="t" data-i="${i}" inputmode="decimal" value="${esc((P.times||[])[i]??"")}" placeholder="${pt[i]?esc(pt[i]):"0:00"}"><div class="clk">${clk[i]||""}</div></div>`; });
+    <div class="wgrid"><div class="col"><h4>LBS · MOVE · REPS</h4>`;
+  (P.moves||[]).forEach((m,i)=>{ const old=pm.find(x=>keyOf(x.n)===keyOf(m.n)); h+=`<div class="mv"><input data-wx="mw" data-i="${i}" inputmode="decimal" value="${m.w??""}" placeholder="${old&&old.w!=null?fmt1(old.w):"BW"}"><input class="wn" data-wx="mn" data-i="${i}" value="${esc(m.n)}" placeholder="move"><input data-wx="mr" data-i="${i}" inputmode="numeric" value="${m.r??""}" placeholder="${old&&old.r!=null?old.r:"reps"}"></div>`; });
+  h+=`<button class="addmv" data-act="addmv">+ MOVE</button></div><div class="col"><h4>ROUND · TIME</h4>`;
+  (P.reps||[]).forEach((r,i)=>{ h+=`<div class="rd"><div class="rp">${P.fixed?"R"+(i+1):esc(r)}</div><input data-wx="t" data-i="${i}" inputmode="decimal" value="${esc((P.times||[])[i]??"")}" placeholder="${pt[i]?esc(pt[i]):"0:00"}"><div class="clk">${clk[i]||""}</div></div>`; });
   h+=`</div></div><div class="wfoot">${wodFoot(p,e)}</div></div>`; return h; }
 function wodInput(inp){ const card=inp.closest(".card[data-id]"); const e=S.data.entries.find(x=>x.id==card.dataset.id); const P=e.plan, k=inp.dataset.wx, i=+inp.dataset.i, v=inp.value;
   if(k==="reps") P.reps=v.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>isNaN(+x)?x:+x);
   else if(k==="scheme") P.scheme=v;
+  else if(k==="rounds"){ const n=Math.max(1,Math.min(15,parseInt(v)||0)); if(v.trim()&&n) P.reps=Array.from({length:n},(_,j)=>j+1); }
+  else if(k==="mr"){ const n=v.trim()===""?null:parseInt(v); P.moves[i].r=isNaN(n)?null:n; }
   else if(k==="mw"){ const n=v.trim()===""?null:+v.replace(",","."); P.moves[i].w=isNaN(n)?P.moves[i].w:n; }
   else if(k==="mn") P.moves[i].n=v;
   else if(k==="t"){ P.times=P.times||[]; P.times[i]=v.trim(); const c=wodClocks(e); card.querySelectorAll(".rd .clk").forEach((el,j)=>el.textContent=c[j]||""); }
@@ -1062,7 +1064,7 @@ render();
 if(S.code){ load().then(render).catch(e=>{ if(/bad code/.test(e.message)) logout(); else showSave("Offline — showing saved copy","err"); }); flush(); }
 </script>
 <script>
-const APP_V="1798023138";
+const APP_V="1798110109";
 async function checkUpdate(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); const nv=(await r.text()).trim(); if(nv && nv!==APP_V){ location.replace(location.pathname+"?v="+nv); } }catch(e){} }
 checkUpdate(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
 </script>
