@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261224a';
+const BADGE_KV = 'badges2:20261224b';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -585,11 +585,14 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       const cov = (g: GG) => { const home = nt(g.home) === nt(team); return (home ? (g.hs as number) - (g.as as number) + (g.sp as number) : (g.as as number) - (g.hs as number) - (g.sp as number)) };
       return cov(a[a.length - 1]) > 0 && cov(a[a.length - 2]) > 0 && cov(a[a.length - 3]) > 0 };
     const suAbove = (list: GG[], team: string, d: string) => { let w = 0, n = 0; for (const g of list) { if (g.d >= d || g.hs == null || g.as == null) continue; const home = nt(g.home) === nt(team); if (!home && nt(g.away) !== nt(team)) continue; n++; if ((home ? g.hs - g.as : g.as - g.hs) > 0) w++ } return n >= 4 && w / n > 0.5 };
-    for (const g of games) { if (g.d < STREAK_FROM || g.sp == null || g.sp === 0) continue;
+    // Boss 12/24 7:04 AM: the Tiger FADE runs over the WHOLE season (not just from 12/14) so its record shows the money the fade made all year
+    const TIGER_FROM = '2026-10-01';
+    for (const g of games) { if (g.d < TIGER_FROM || g.sp == null || g.sp === 0) continue;
       const fav = g.sp < 0 ? g.home : g.away, dog = g.sp < 0 ? g.away : g.home;
       if (g.neutral && coveredLast2(games, dog, g.d)) add(g.d, 'CBB', dog, 'steak');
       // Boss 12/14 7:34 AM (ride the wave): CBB team ABOVE .500 that covered its last 3, now a ROAD FAVORITE -> steak (3-yr 125-97 every season, this yr 18-10)
       if (!g.neutral && g.sp > 0 && coveredLast3(games, g.away, g.d) && suAbove(games, g.away, g.d)) add(g.d, 'CBB', g.away, 'steak');
+      if (g.d < STREAK_FROM) continue;
       if (Math.abs(g.sp) >= 10 && coveredLast2(games, fav, g.d)) add(g.d, 'CBB', dog, 'eleph') }
     // Boss 12/14 7:30 AM 🐗 WARTHOG ("ride the wave"): a CBB team UNDER .500 (going into the game, 4+ games) that failed to cover its last 2 lined games,
     // now getting points -> warthog on that team (bet it). This season dogs 109-79 (58%); road dog 70-55; 3-yr road dog 539-465 (54%, every season).
@@ -616,7 +619,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       for (const e of jn.events || []) { const c = e.competitions?.[0]; const h = c?.competitors?.find((x: any) => x.homeAway === 'home'), a = c?.competitors?.find((x: any) => x.homeAway === 'away'); if (!h || !a) continue; /* Boss 12/14 8:50 PM: tonight's finals get their margin before the book's scores load */ if (e.status?.type?.state === 'post' && !atsM.has(td3 + '|NBA|' + nt(h.team.displayName))) { const hsp = num(c.odds?.[0]?.spread) ?? lineFor(td3, 'NBA', h.team.displayName); if (hsp != null && h.score != null && a.score != null) { const mm = (Number(h.score) - Number(a.score)) + hsp; atsM.set(td3 + '|NBA|' + nt(h.team.displayName), mm); atsM.set(td3 + '|NBA|' + nt(a.team.displayName), -mm) } } tonyGames.push({ sport: 'NBA', away: a.team.displayName, home: h.team.displayName, sp: num(c.odds?.[0]?.spread), tot: num(c.odds?.[0]?.overUnder), pre: e.status?.type?.state === 'pre' }); if (seenN.has(td3 + '|' + nt(h.team.displayName))) continue;
         nba.push({ d: td3, away: a.team.displayName, home: h.team.displayName, as: null, hs: null, sp: num(c.odds?.[0]?.spread) ?? lineFor(td3, 'NBA', h.team.displayName), tot: num(c.odds?.[0]?.overUnder), neutral: !!c.neutralSite, hc: '', ac: '' }) }
       nba.sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
-      for (const g of nba) { if (g.d < STREAK_FROM || g.sp == null || g.neutral) continue; if (g.sp > 0 && coveredLast2(nba, g.away, g.d)) add(g.d, 'NBA', g.away, 'steak') }
+      for (const g of nba) { if (g.d < '2026-10-01' || g.sp == null || g.neutral) continue; if (g.sp > 0 && coveredLast2(nba, g.away, g.d)) add(g.d, 'NBA', g.away, 'steak') }
       // Boss 12/22 6:45 AM 🐩 COCKER SPANIEL: NBA road dog getting 10+ where NEITHER team played the night before (season 26-12, 68%) -> on the road dog
       const playedOn = new Set<string>(); for (const g of nba) { playedOn.add(g.d + '|' + nt(g.home)); playedOn.add(g.d + '|' + nt(g.away)) }
       const prevDay = (d: string) => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
