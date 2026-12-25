@@ -69,7 +69,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   tbhd10: { emoji: '🎯', name: 'Target: Big Ten home dog 10+', title: '🎯 Target: Big Ten home dog getting 10 or more in a conference game: bet this home dog (16-3, every season)' },
   till: { emoji: '🎯', name: 'Target: Illinois road Over', title: '🎯 Target: Illinois on the road: bet the Over (22-9 over 3 seasons, every season)' },
   // Boss 12/22 6:45 AM: NBA rested road dog +10 or more vs a rested home favorite (26-12 season, 68%; 6-1 last 2 weeks). Spaniel art from Nino pending.
-  fire: { img: 'art/signal-flame.webp', name: 'Fire', title: 'Fire (the number = how many signals): 2 or more fire signals stacked on this side (Tommy lock, Hova + Nino, Paulie lock, G NBA dog +5 / NBA favorite, Tommy + Paulie NFL, Nino + Paulie CBB). Bet this team' },
+  fire: { img: 'art/signal-flame.webp', name: 'Fire', title: 'Fire (the number = how many flames): 2 or more of these stacked on the same side: Tommy lock, Paulie lock, Hova + Nino, Tommy + Paulie NFL, Nino + Paulie CBB. Bet this team' },
   gorilla: { img: 'art/icon-gorilla.webp', name: 'Gorilla', title: 'Gorilla: a Stacking Chips play (Tommy lock) where Nino is on the same side as Tommy. Bet this team' },
   cklock: { img: 'art/icon-combo-lock.webp', name: 'Lock squad', title: 'Lock squad: Tommy lock + Hova and Nino on the same side (29-18, 62%). Bet this team' },
   ckshark: { img: 'art/icon-combo-shark.webp', name: 'Shark rider', title: "Shark rider: Tommy lock + G's NBA flame (G on an NBA dog +5 or NBA favorite) on the same side (8-3, 73%). Bet this team" },

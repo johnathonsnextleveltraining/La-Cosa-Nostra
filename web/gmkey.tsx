@@ -88,7 +88,7 @@ const MEANS: Record<Kind, string> = {
   cklock: 'Lock squad (Boss 12/24): Tommy locked this side AND Hova and Nino are both on it. 29-18 (62%) all time.',
   ckshark: 'Shark rider (Boss 12/24): Tommy locked this side AND G is on it in his NBA spot (dog getting 5+ or a favorite). 8-3 (73%) all time.',
   cknfl: 'Goal line crew (Boss 12/24, NFL): Hova and Nino on this side AND Tommy and Paulie on it too. 9-5 (64%) all time.',
-  shark: 'Shark (Boss 12/24): G\'s 60%+ spot. G on an NBA dog getting 5 or more, or on an NBA favorite (spread or moneyline). Bet the team G is on. 166-106 (61%) over his history; it still counts as one flame toward Fire.',
+  shark: 'Shark (Boss 12/24): G\'s 60%+ spot. G on an NBA dog getting 5 or more, or on an NBA favorite (spread or moneyline). Bet the team G is on. 166-106 (61%) over his history; it is its own badge, not a flame (Boss 12/25).',
   spaniel: 'Rested road dog (Boss 12/22, NBA): a road dog getting 10 or more points where NEITHER team played the night before. Bet the road dog. 26-12 this season (68%), 6-1 the 2 weeks before it went live.',
   bigdog: 'Big dog (Boss 12/10, tracking): a Southland / Big Sky / Summit / Big West team on the road as a 10.5 to 20 point dog in a non-conference game with a total of 140+. 154-101 the last 3 seasons. Only works in those 4 leagues.',
   whistle: 'Ref crew (Boss 12/23: THIS SEASON ONLY): NBA totals off the referee crew the NBA posts every morning. UNDER when an Under ref works the game and no Over ref (Kevin Scott, Dedric Taylor, Gediminas Petraitis, Nate Green, Che Flores, Karl Lane, Ashley Moyer-Gleich). OVER when an Over ref works it and no Under ref (Tyler Ricks, Evan Scott, Mousa Dagher, J.T. Orr, Sean Wright, Marat Kogut, Phenizee Ransom). Picked off this season: Under 78-28, Over 54-27',
@@ -258,7 +258,6 @@ const FIRE_SIGS: [string, string][] = [
   ['Tommy lock', 'Tommy Sharp locked this side'],
   ['Hova + Nino', 'Hova and Nino both on this side'],
   ['Paulie lock', 'Uncle Paulie locked this side'],
-  ['G on NBA dog +5 / NBA favorite', "G' Money on an NBA dog getting 5+, or an NBA favorite"],
   ['Tommy + Paulie NFL', 'Tommy and Paulie on the same NFL side'],
   ['Nino + Paulie CBB', 'Nino and Paulie on the same college hoops side'],
 ];

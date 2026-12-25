@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261224g';
+const BADGE_KV = 'badges2:20261225a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -741,14 +741,14 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       sides.set(k, v) }
     // Boss 12/23 6:07 PM: the key's flame opens each flame on its own with its own record -> every side a signal touched, one row per signal (whole history)
     for (const v of sides.values()) { const w = v.who; const sg: string[] = [];
-      if (v.locks.has('T')) sg.push('Tommy lock'); if (w.has('Hova Da God') && w.has('Nino Brown')) sg.push('Hova + Nino'); if (v.locks.has('P')) sg.push('Paulie lock'); if (v.gOk) sg.push('G on NBA dog +5 / NBA favorite');
+      if (v.locks.has('T')) sg.push('Tommy lock'); if (w.has('Hova Da God') && w.has('Nino Brown')) sg.push('Hova + Nino'); if (v.locks.has('P')) sg.push('Paulie lock'); /* Boss 12/25 8:19 AM: G's NBA spot is the 🦈 Shark badge now, NOT a flame (no counting it twice) */
       if (v.sport === 'NFL' && w.has('T') && w.has('P')) sg.push('Tommy + Paulie NFL'); if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('P')) sg.push('Nino + Paulie CBB');
       // Boss 12/24 8:31 PM: 🦈 SHARK = G when he's in his 60%+ spot (NBA dog getting 5+ or NBA favorite). Its own badge on the team G is on; still a flame for Fire.
       if (v.gOk) add(v.date, v.sport, v.team, 'shark');
       // Boss 12/24 8:54 PM: the 60%+ flame stacks get their own crew icons on the game
       { const has = (x: string) => sg.includes(x);
         if (has('Tommy lock') && has('Hova + Nino')) add(v.date, v.sport, v.team, 'cklock');
-        if (has('Tommy lock') && has('G on NBA dog +5 / NBA favorite')) add(v.date, v.sport, v.team, 'ckshark');
+        if (has('Tommy lock') && v.gOk) add(v.date, v.sport, v.team, 'ckshark');
         if (has('Hova + Nino') && has('Tommy + Paulie NFL')) add(v.date, v.sport, v.team, 'cknfl') }
       const n = sg.length; if (!n) continue; const key = v.date + '|' + v.sport + '|' + nt(v.team); const r = ats.get(key) || proxy.get(key) || '';
       for (const g of sg) fsig.push({ date: v.date, sport: v.sport, name: v.team, sig: g, n, result: r, net: resNet(r) });
