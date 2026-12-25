@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api } from './adapter.ts';
 import { useConflicts, shortTeam } from './conflicts.ts';
 import { useRanks } from './ranks.tsx';
-import { useBadgeMap, badgesFor, totalBadgesFor, tommyLeak } from './badges.ts';
+const slpOne = (b: any) => b.k === 'hog' ? <img key={b.k} className={'slp-b' + ((b as any).hot ? ' slp-hot' : '')} src="art/icon-pumba.webp?v=2" alt="Pumba" title={b.title} /> : b.img ? <img key={b.k} className={'slp-b' + ((b as any).hot ? ' slp-hot' : '')} src={b.img} alt={b.title} title={b.title} /> : <span key={b.k} className={'slp-b slp-be' + ((b as any).hot ? ' slp-hot' : '')} role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>;
+import { useBadgeMap, badgesFor, totalBadgesFor, tommyLeak, groupBadges } from './badges.ts';
 import { SPORT_EMOJI } from './sportemoji.ts';
 import { sameTeam } from '../src/lib/den-lines';
 import { findGame, pickMargin, useLiveData, useTick, type Game } from './live.tsx';
@@ -33,7 +34,7 @@ export function Team({ name, sport, date, skip, fadeOnly, game }: { name: string
   const leak = !fadeOnly && bs.length ? tommyLeak(date, sport, name) : '';
   const cut = name.lastIndexOf(' ') + 1;
   return <>{rk && <span className="slp-rk">#{rk.rank} </span>}{name.slice(0, cut)}<span className="slp-keep">{name.slice(cut)}
-    {bs.map(b => b.k === 'hog' ? <img key={b.k} className={'slp-b' + ((b as any).hot ? ' slp-hot' : '')} src="art/icon-pumba.webp?v=2" alt="Pumba" title={b.title} /> : b.img ? <img key={b.k} className={'slp-b' + ((b as any).hot ? ' slp-hot' : '')} src={b.img} alt={b.title} title={b.title} /> : <span key={b.k} className={'slp-b slp-be' + ((b as any).hot ? ' slp-hot' : '')} role="img" aria-label={b.title} title={b.title}>{b.emoji}</span>)}
+    {groupBadges(bs).map(it => Array.isArray(it) ? <span key={it[0].combo} className="slp-combo" title="Gold combo: these two together hit 70%+">{it.map(slpOne)}</span> : slpOne(it))}
     {leak && <svg className="slp-b slp-flag" viewBox="0 0 16 16" role="img" aria-label={leak}><title>{leak}</title><rect x="2" y="1" width="1.6" height="14" rx=".8" fill="#12161c" /><path d="M3.6 1.6h9.6l-2.4 3.4 2.4 3.4H3.6z" fill="#1f8a43" /></svg>}
     {bs.some(b => FADE.includes(b.k)) && <span className="slp-fade">FADE</span>}</span></>;
 }

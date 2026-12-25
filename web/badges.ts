@@ -10,7 +10,7 @@ import { onFinals, finalFor, EVERY } from './livefinals.ts';
 import { pickMargin } from './live.tsx';
 
 export type Kind = 'hit' | 'chips' | 'gorilla' | 'shark' | 'cklock' | 'ckshark' | 'cknfl' | 'whistle' | 'shep' | 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'rabbit' | 'ninojail' | 'tonyjail' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu' | 'tisu' | 'thou' | 'twvu' | 'txav' | 'tcol' | 'tb12f' | 'tb12d' | 'tbet' | 'toks' | 'tsjr' | 'tpaul' | 'bagb' | 'blion' | 'spaniel' | 'fire';
-export type Badge = { k: Kind; img?: string; emoji?: string; title: string; hot?: boolean };
+export type Badge = { k: Kind; img?: string; emoji?: string; title: string; hot?: boolean; combo?: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
   lion: { img: 'art/den-lion-gold.webp', name: 'Gold lion', title: 'Apex Predator (King of the Jungle): bet this team' },
@@ -180,9 +180,37 @@ export function badgesFor(date: string | undefined, sport: string | undefined, t
   let r: Badge[] = [];
   if (sport) r = map[date + '|' + sport + '|' + normTeam(team)] || [];
   else for (const s of ['CBB', 'NBA', 'CFB', 'NFL']) { const b = map[date + '|' + s + '|' + normTeam(team)]; if (b) { r = b; break } }
-  if (!r.length || !hot.size) return r;
-  const hs = r.filter(b => hot.has(b.k)).map(b => ({ ...b, hot: true })), rest = r.filter(b => !hot.has(b.k));
-  return [...hs, ...rest];
+  if (!r.length) return r;
+  // Boss 12/25 8:45 AM: badge pairs that won 70%+ together get circled in gold as one group, bigger, right next to the team name.
+  const used = new Set<string>(), groups: Badge[] = [];
+  for (const [a, b] of COMBOS70) {
+    const x = r.find(z => z.k === a), y = r.find(z => z.k === b);
+    if (!x || !y || used.has(a) || used.has(b)) continue;
+    used.add(a); used.add(b); groups.push({ ...x, combo: a + '+' + b }, { ...y, combo: a + '+' + b });
+  }
+  const left = r.filter(b => !used.has(b.k));
+  const hs = left.filter(b => hot.has(b.k)).map(b => ({ ...b, hot: true })), rest = left.filter(b => !hot.has(b.k));
+  return [...groups, ...hs, ...rest];
+}
+/** 70%+ badge pairs (checked 12/25 on every graded game where both badges sat on the same team). */
+export const COMBOS70: [string, string][] = [
+  ['shark', 'spaniel'],  // 18-2
+  ['bagb', 'shark'],     // 9-1
+  ['cklock', 'short'],   // 18-4
+  ['gorilla', 'chips'],  // 3-0
+  ['bone', 'fire'],      // 5-0
+  ['fire', 'short'],     // 11-4
+  ['bag', 'shark'],      // 21-8
+];
+/** Splits a badge list into gold combo groups (arrays) and single badges, in order. */
+export function groupBadges(bs: Badge[]): (Badge | Badge[])[] {
+  const out: (Badge | Badge[])[] = [];
+  for (const b of bs) {
+    const last = out[out.length - 1];
+    if (b.combo && Array.isArray(last) && last[0].combo === b.combo) last.push(b);
+    else out.push(b.combo ? [b] : b);
+  }
+  return out;
 }
 /** Display names that carry a badge on this date (longest first, for text matching). */
 export function badgeNames(date: string | undefined, sport?: string): string[] {

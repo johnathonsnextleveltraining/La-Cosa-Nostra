@@ -1441,3 +1441,12 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .jg-name .slp-b.slp-hot{width:32px;height:32px}
 .gb.gb-hot{width:1.45em;height:1.45em;border:2px solid #d4a017;border-radius:50%;padding:1px;box-sizing:border-box;background:#fff8e1;vertical-align:-0.35em}
 .gb-emoji.gb-hot{display:inline-flex;align-items:center;justify-content:center;font-size:.95em}
+/* Boss 12/25: 70%+ badge pairs circled together in gold, bigger, next to the team name. No glow. */
+.slp-combo{display:inline-flex;align-items:center;gap:2px;border:2px solid #d4a017;border-radius:999px;background:#fff8e1;padding:1px 5px;margin:-7px 2px -5px 6px;vertical-align:middle}
+.slp-combo .slp-b{width:38px;height:38px;margin:0;border:0;padding:0;background:none}
+.slp-combo .slp-be{width:auto;font-size:28px;line-height:38px}
+.slp-game .slp-combo .slp-b{width:28px;height:28px}.slp-game .slp-combo .slp-be{font-size:20px;line-height:28px}
+.jg-name .slp-combo .slp-b{width:32px;height:32px}
+.gb-combo{display:inline-flex;align-items:center;gap:1px;border:2px solid #d4a017;border-radius:999px;background:#fff8e1;padding:0 4px;margin-left:.3em;vertical-align:-0.4em}
+.gb-combo .gb{width:1.55em;height:1.55em;margin:0;border:0;padding:0;background:none}
+.gb-combo .gb-emoji{display:inline-flex;align-items:center;justify-content:center;font-size:1.1em}
