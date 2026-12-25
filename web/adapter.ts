@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261224c';
+const BADGE_KV = 'badges2:20261224d';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -739,11 +739,13 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const v of sides.values()) { const w = v.who; const sg: string[] = [];
       if (v.locks.has('T')) sg.push('Tommy lock'); if (w.has('Hova Da God') && w.has('Nino Brown')) sg.push('Hova + Nino'); if (v.locks.has('P')) sg.push('Paulie lock'); if (v.gOk) sg.push('G on NBA dog +5 / NBA favorite');
       if (v.sport === 'NFL' && w.has('T') && w.has('P')) sg.push('Tommy + Paulie NFL'); if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('P')) sg.push('Nino + Paulie CBB');
+      // Boss 12/24 8:31 PM: 🦈 SHARK = G when he's in his 60%+ spot (NBA dog getting 5+ or NBA favorite). Its own badge on the team G is on; still a flame for Fire.
+      if (v.gOk) add(v.date, v.sport, v.team, 'shark');
       const n = sg.length; if (!n) continue; const key = v.date + '|' + v.sport + '|' + nt(v.team); const r = ats.get(key) || proxy.get(key) || '';
       for (const g of sg) fsig.push({ date: v.date, sport: v.sport, name: v.team, sig: g, n, result: r, net: resNet(r) });
       if (n >= 2 && v.date >= from) { add(v.date, v.sport, v.team, 'fire'); marks[marks.length - 1].n = n; marks[marks.length - 1].sigs = sg } } } /* backtest 11/9-12/22: 1 flame 345-344 (coin flip), 2 flames 108-79 (57.8%), 3+ 10-7 */
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
-  { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'gorilla', 'hit', 'cop', 'zebra', 'trap', 'rabbit']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
+  { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'gorilla', 'shark', 'hit', 'cop', 'zebra', 'trap', 'rabbit']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if ((m.k as any) === 'bagx' && others.has(sideK(m))) m.k = 'bagb';
     for (let i = marks.length - 1; i >= 0; i--) if ((marks[i].k as any) === 'bagx') marks.splice(i, 1) }
   // Boss 12/21 6:16 AM: BLACK LION = white lion + Nino on the same team (spread). 34-14 (71%) over the 6 weeks to 12/20. Replaces the white lion on that game.
@@ -752,7 +754,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       nino.add(p.date + '|' + nn(String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|PK)\s*$/i, ''))) }
     for (const m of marks) if (m.k === 'wlion' && nino.has(m.date + '|' + nn(m.name))) (m as any).k = 'blion' }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
-  const PRI = ['short', 'chips', 'gorilla', 'fire', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'rabbit', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog', 'spaniel'];
+  const PRI = ['short', 'chips', 'gorilla', 'fire', 'shark', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'rabbit', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog', 'spaniel'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};
   const bump = (k: string, r: string, net: number) => { const t = stats[k] || (stats[k] = { w: 0, l: 0, p: 0, net: 0, n: 0 }); t.n++; if (r === 'W') t.w++; else if (r === 'L') t.l++; else if (r === 'Push') t.p++; t.net += r ? net : 0 };
   // Boss 12/24 6:59 AM: the Tiger is a FADE now (11-19 since 12/14 riding it). Same spots, the tiger sits ON that team with a FADE tag -> bet the other side. Grades flip.
