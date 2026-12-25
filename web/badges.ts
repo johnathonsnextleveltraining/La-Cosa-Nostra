@@ -10,7 +10,7 @@ import { onFinals, finalFor, EVERY } from './livefinals.ts';
 import { pickMargin } from './live.tsx';
 
 export type Kind = 'hit' | 'chips' | 'gorilla' | 'shark' | 'cklock' | 'ckshark' | 'cknfl' | 'whistle' | 'shep' | 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'rabbit' | 'ninojail' | 'tonyjail' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu' | 'tisu' | 'thou' | 'twvu' | 'txav' | 'tcol' | 'tb12f' | 'tb12d' | 'tbet' | 'toks' | 'tsjr' | 'tpaul' | 'bagb' | 'blion' | 'spaniel' | 'fire';
-export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
+export type Badge = { k: Kind; img?: string; emoji?: string; title: string; hot?: boolean };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
   lion: { img: 'art/den-lion-gold.webp', name: 'Gold lion', title: 'Apex Predator (King of the Jungle): bet this team' },
@@ -134,7 +134,15 @@ function settle() {
     return { ...m, result, net, mg };
   });
   stats = st;
+  // Boss 12/25 8:34 AM: GOLD = a badge that won 60%+ over the last 3 weeks (10+ graded games). Gold icons are bigger and sit closest to the team name.
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const from = new Date(Date.now() - 21 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const tally: Record<string, [number, number]> = {}; const seen = new Set<string>();
+  for (const m of marks as any[]) { if (m.date < from || m.date >= today || (m.result !== 'W' && m.result !== 'L')) continue; const id = m.k + '|' + m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); const t = tally[m.k] || (tally[m.k] = [0, 0]); t[m.result === 'W' ? 0 : 1]++ }
+  hot = new Set(Object.entries(tally).filter(([, [w, l]]) => w + l >= 10 && w / (w + l) >= 0.6).map(([k]) => k));
 }
+let hot = new Set<string>();
+export const isHot = (k: string) => hot.has(k);
 let running: Promise<void> | null = null;
 /** One load at a time: many team names on screen must never start their own (12/16: 159 pulls in 2 minutes in testing). */
 const load = () => running ||= loadNow().finally(() => { running = null });
@@ -169,9 +177,12 @@ export function useFireSigs(): any[] { useBadgeMap(); return (base as any)?.fsig
 /** Badges for one team on one date (sport optional). */
 export function badgesFor(date: string | undefined, sport: string | undefined, team: string): Badge[] {
   if (!date) return [];
-  if (sport) return map[date + '|' + sport + '|' + normTeam(team)] || [];
-  for (const s of ['CBB', 'NBA', 'CFB', 'NFL']) { const b = map[date + '|' + s + '|' + normTeam(team)]; if (b) return b }
-  return [];
+  let r: Badge[] = [];
+  if (sport) r = map[date + '|' + sport + '|' + normTeam(team)] || [];
+  else for (const s of ['CBB', 'NBA', 'CFB', 'NFL']) { const b = map[date + '|' + s + '|' + normTeam(team)]; if (b) { r = b; break } }
+  if (!r.length || !hot.size) return r;
+  const hs = r.filter(b => hot.has(b.k)).map(b => ({ ...b, hot: true })), rest = r.filter(b => !hot.has(b.k));
+  return [...hs, ...rest];
 }
 /** Display names that carry a badge on this date (longest first, for text matching). */
 export function badgeNames(date: string | undefined, sport?: string): string[] {
