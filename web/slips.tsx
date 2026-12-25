@@ -19,7 +19,7 @@ const rec = (r: Rec) => r.w + '–' + r.l + (r.p ? '–' + r.p : '');
 const pct = (r: Rec) => r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) : null;
 const CHIPS_FROM = '2026-12-14';
 export const CREW: [string, string, string][] = [['Hova Da God', 'Hova', 'hova'], ['Nino Brown', 'Nino Brown', 'nino'], ["G' Money", "G' Money", 'g'], ['Big Tony', 'Big Tony', 'tony'], ['Tommy Sharp', 'Tommy Sharp', 'sharps'], ['Uncle Paulie', 'Uncle Paulie', 'paulie']];
-const FADE = ['zebra', 'trap', 'cop', 'rabbit'];
+const FADE = ['zebra', 'trap', 'cop', 'rabbit', 'ninojail'];
 export const marketOf = (pick: string) => ouOf(pick) ? 'Total' : /\sML$/i.test(pick) ? 'ML' : 'Spread';
 type CrewRow = [string, string, string, string, string, string, boolean]; // date, sport, matchup, market, pick, analyst, lock
 

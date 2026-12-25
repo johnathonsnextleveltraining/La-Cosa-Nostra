@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { onFinals, finalFor, EVERY } from './livefinals.ts';
 import { pickMargin } from './live.tsx';
 
-export type Kind = 'hit' | 'chips' | 'gorilla' | 'shark' | 'cklock' | 'ckshark' | 'cknfl' | 'whistle' | 'shep' | 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'rabbit' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu' | 'tisu' | 'thou' | 'twvu' | 'txav' | 'tcol' | 'tb12f' | 'tb12d' | 'tbet' | 'toks' | 'tsjr' | 'tpaul' | 'bagb' | 'blion' | 'spaniel' | 'fire';
+export type Kind = 'hit' | 'chips' | 'gorilla' | 'shark' | 'cklock' | 'ckshark' | 'cknfl' | 'whistle' | 'shep' | 'lion' | 'wlion' | 'zebra' | 'bone' | 'steak' | 'rabbit' | 'ninojail' | 'icepick' | 'short' | 'bag' | 'cop' | 'target' | 'tfade' | 'alt' | 'maac' | 'bso' | 'bigdog' | 'tsum' | 'tmaac' | 'tmhf' | 'tbrr' | 'tbhd' | 'tsecf' | 'tacc' | 'tsecm' | 'talab' | 'ttex' | 'tsec79' | 'tbhd10' | 'till' | 'eleph' | 'hog' | 'trap' | 'tbeu' | 'tisu' | 'thou' | 'twvu' | 'txav' | 'tcol' | 'tb12f' | 'tb12d' | 'tbet' | 'toks' | 'tsjr' | 'tpaul' | 'bagb' | 'blion' | 'spaniel' | 'fire';
 export type Badge = { k: Kind; img?: string; emoji?: string; title: string };
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
@@ -20,6 +20,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   bone: { img: 'art/icon-bone.webp', name: 'Dog bone', title: 'Worst team at home: bet this road team' },
   // Boss 12/14 7:41 AM: "steak is dead" -> all three streak-predator spots wear the TIGER (internal key stays 'steak' so the record carries)
   steak: { img: 'art/icon-tiger.webp', name: 'Tiger: ATS Killer', title: 'Tiger (games before 12/14): CBB neutral-court dog that covered its last 2, CBB team above .500 that covered its last 3 now a road favorite, or NBA road favorite that covered its last 2. Bet this team. From 12/14 these spots are the Rabbit (a fade)' },
+  ninojail: { img: 'art/icon-nino-jail.webp', name: 'Nino jail (FADE)', title: 'Nino jail: FADE this team. Nino is laying 10 or more in the NBA (the dog is 11-1 against him all season). Bet the OTHER team' },
   rabbit: { emoji: '🐇', name: 'Rabbit (FADE)', title: 'Rabbit: FADE this team (Boss 12/24). The old Tiger spots from 12/14 on: CBB neutral-court dog that covered its last 2, CBB team above .500 that covered its last 3 now a road favorite, or NBA road favorite that covered its last 2. Bet the OTHER team' },
   trap: { img: 'art/icon-trap.webp', name: 'Trap', title: 'Trap = a CBB home favorite that won exactly 3 straight. Spring the trap: bet the OTHER team' },
   hog: { emoji: '🐗', name: 'Warthog: bounce-back dog', title: 'Warthog: a CBB team under .500 that missed its last 2 covers, now getting points. Bet this team' },
@@ -76,7 +77,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   spaniel: { img: 'art/icon-spaniel.webp', name: 'Rested road dog', title: 'Rested road dog (NBA): road dog getting 10 or more, neither team played the night before. Bet this road dog (26-12 this season, 68%)' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: FADE this team. Paulie (the public) is on this college HOME FAVORITE laying under 10 and Tommy is not, bet the road dog (fade 14-6)' },
 };
-export const KIND_ORDER: Kind[] = ['short', 'chips', 'gorilla', 'cklock', 'ckshark', 'cknfl', 'shark', 'hit', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'rabbit', 'shep', 'whistle', 'alt', 'maac', 'bso', 'cop', 'spaniel', 'fire'];
+export const KIND_ORDER: Kind[] = ['short', 'chips', 'gorilla', 'cklock', 'ckshark', 'cknfl', 'shark', 'hit', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'rabbit', 'ninojail', 'shep', 'whistle', 'alt', 'maac', 'bso', 'cop', 'spaniel', 'fire'];
 
 export const normTeam = (s: string) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 type Map = Record<string, Badge[]>;            // `${date}|${sport}|${normTeam}` -> badges
@@ -124,7 +125,7 @@ function settle() {
   marks = (base.marks || []).map((m: any) => {
     if (m.result) return m;
     const tot = /^(Over|Under) /.test(m.name), g = finalFor(m.date, m.sport, m.game || m.matchup, tot ? undefined : m.name); if (!g) return m;
-    const ml = m.k === 'shep' && m.bet === 'ML', fade = m.k === 'zebra' || m.k === 'trap' || m.k === 'cop' || m.k === 'rabbit';
+    const ml = m.k === 'shep' && m.bet === 'ML', fade = m.k === 'zebra' || m.k === 'trap' || m.k === 'cop' || m.k === 'rabbit' || m.k === 'ninojail';
     let mg = tot ? pickMargin(m.name, 'Total', g) : ml ? pickMargin(m.name + ' ML', 'ML', g) : m.ln == null ? null : pickMargin(m.name + ' ' + (m.ln > 0 ? '+' : '') + m.ln, 'Spread', g);
     if (mg == null) return m; if (fade) mg = -mg;
     const result = mg > 0 ? 'W' : mg < 0 ? 'L' : 'Push', net = result === 'W' ? (ml && m.odds ? Math.round(m.odds > 0 ? 200 * m.odds : 2000000 / -m.odds) : 18182) : result === 'L' ? -20000 : 0;
