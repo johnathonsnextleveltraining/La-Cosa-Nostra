@@ -701,3 +701,9 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/21: 'ph' badge reverted (Boss: no badge — Paulie+Hova CBB dog w/o Nino against goes AUTOMATICALLY on the Short List instead; rules:shortlist_paulie_hova_20261221).
 - 12/21 6:47 AM: police car skips games where Tommy (Sharp Syndicate) is on Paulie's favorite (now 14-6). rules:juice_limit_20261221 = nothing worse than -135 on lists/Hova locks.
 - 12/21 6:55 AM: poison combo Pumba(hog)+white lion same team (9-13) -> game off Tony's card (adapter) and off the Short List (rules:poison_combo_20261221).
+- 12/25 9:41 PM (Boss: "Go ahead and make it live"): NEW Get Money = web/getmoney3.tsx (page.tsx renders GetMoney3; the 12/16 page stays in web/getmoney2.tsx, Mine slip exported from it).
+  Top to bottom: his night/week, sliding days (gmDays), "Tonight's games" + sport buttons, badges in play (ONLY badges up money over their LAST 20 graded games, from useBadgeMarks; tap = record/money/win%, tonight's games, last 20 list),
+  draggable ticker (drifts, swipe/drag pauses 3 s), opened game (one game line = crew's most common line mirrored; Covered by / Lost by + points on the right; live = Winning by / Losing by),
+  crew podium = Competition #2 tier picks (comp_tier_ids, 18 calls, 7-day window) ranked by wins, money up top, chip stacks blue=lock white=high green=coin, Nino's clips (docs/art/clip-*.mp4, still end-*.webp) play on tap then the card flips to picks; his slips (Mine).
+  Green-only filter for team badges: slips.tsx setTeamBadgeFilter (set while Get Money is mounted, cleared on unmount). 65% zoom on computers (.gm3 zoom .65 at min-width 901). CSS = .gm3-* at the end of extra.css.
+  Checked: every day 12/20-12/25 crew W-L = book (0 mismatches), all games tagged, phone+computer, left open 11:58->12:05 == fresh load, Dec 25 ungraded 12:05 vs graded 2:30 identical, other pages unchanged.

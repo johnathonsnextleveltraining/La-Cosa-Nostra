@@ -56,7 +56,7 @@ function Versus({ others, ends, flip, totalFirst, under, line, isLock, board }: 
 }
 
 /** One of the Boss's tickets. */
-function Mine({ r, rows, date, locks }: { r: Row; rows: Row[]; date: string; locks: Set<string> }) {
+export function Mine({ r, rows, date, locks }: { r: Row; rows: Row[]; date: string; locks: Set<string> }) {
   useBadgeMap(); const { p, g, s } = r, el = useRef<HTMLElement>(null);
   const ends = String(p.matchup).split(/\s+at\s+/), ou = ouOf(p.pick), half = (p.market.match(/^[12]H/) || [])[0], team = teamOf(String(p.pick).replace(/\s*\(.*\)$/, '')), road = !!team && sameTeam(team, ends[0] || ''), opp = team ? (road ? ends[1] : ends[0]) : '';
   const ticket = /^(Parlay|Teaser)$/.test(p.market);
