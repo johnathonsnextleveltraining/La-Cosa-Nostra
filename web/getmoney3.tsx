@@ -11,7 +11,7 @@ import { BADGE_INFO, badgesFor, totalBadgesFor, useBadgeMap, useBadgeMarks } fro
 import { useLiveData, findGame, evalPick, evalH1, pickMargin, type Game } from './live.tsx';
 import { teamOf, ouOf } from './shortlist.tsx';
 import { Team, minus, num, setTeamBadgeFilter } from './slips.tsx';
-import { money, winOf, riskOf, legsOf, gmDays, SHORT } from './getmoney.tsx';
+import { money, winOf, riskOf, legsOf, gmDays, gmSpan, SHORT } from './getmoney.tsx';
 import { Mine } from './getmoney2.tsx';
 import GmKey from './gmkey.tsx';
 import { FlagCtx, useFlagBook } from './flags.tsx';
@@ -220,7 +220,9 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
     <div className="gm3-head"><h2>Get Money</h2>
       <div className="gm3-stat"><small>{head.lab}</small><strong>{(head.r as any).n === 0 && !lastBet && !live ? 'No bets' : rc(head.r)}</strong><em className={tone(head.r.net)}>{money(head.r.net)}</em></div>
       <div className="gm3-stat"><small>{live || wkDays.includes(today) ? 'Your week' : 'That week'}</small><strong>{rc(wk)}</strong><em className={tone(wk.net)}>{money(wk.net)}</em></div></div>
-    <Days days={days} view={view} setView={setView} label={dayLabel} />
+    {/* Boss 12/26 6:24 AM: back to the old day buttons instead of the slide deck */}
+    <div className="slp-days gm3-days" role="group" aria-label="Pick a day">{days.map(d => { const L = dayLabel(d); return <button key={d} type="button" aria-pressed={view === d} onClick={() => setView(d)}>{d === today ? 'Tonight' : md(d, today)}<strong>{L.rec}</strong><span className={L.cls}>{L.net}</span></button> })}
+      {(() => { const t = wag(gmSpan(today, '7d').filter(d => !(live && d === today))), x = { w: t.w + (live ? meLive.w : 0), l: t.l + (live ? meLive.l : 0), p: t.p + (live ? meLive.p : 0), net: t.net + (live ? meLive.net : 0) }; return <div className="gm3-7d" aria-label="Last 7 days">Last 7 days<strong>{x.w + x.l + x.p ? rc(x) : 'No bets'}</strong><span className={tone(x.net)}>{money(x.net)}</span></div> })()}</div>
 
     <h2 className="gm3-h">{live ? 'Tonight’s games' : 'Games, ' + md(view, today)}</h2>
     <div className="gm3-sports" role="group" aria-label="Pick a sport">{['All', 'NBA', 'NFL', 'CBB', 'CFB'].map(s => <button key={s} type="button" aria-pressed={sport === s} disabled={s !== 'All' && !count(s) && sport !== s} onClick={() => setSport(s)}>{s}<span>{count(s)}</span></button>)}</div>
