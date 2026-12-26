@@ -109,15 +109,22 @@ function Ticker({ children, still, paused }: { children: any; still: boolean; pa
   return <div className="gm3-ticker" ref={el} data-still={still ? '1' : '0'} data-paused={paused ? '1' : '0'}><div className="gm3-belt">{children}</div></div>;
 }
 
+/* one line for the whole game (Boss 12/25: both sides have to mirror): the line most of the crew took, flipped for the other side */
+function gameLine(x: GameX, t: string): string {
+  const ends = x.matchup.split(/\s+at\s+/);
+  const homeLines = x.rows.filter(r => r.p.market === 'Spread' && !ouOf(r.p.pick)).map(r => { const L = Number(lineOf(r.p.pick)); if (!lineOf(r.p.pick) || isNaN(L)) return null; return sameTeam(teamOf(r.p.pick), ends[1] || '') ? L : sameTeam(teamOf(r.p.pick), ends[0]) ? -L : null }).filter((v): v is number => v != null);
+  if (!homeLines.length) return '';
+  const homeLine = [...new Set(homeLines)].sort((p, q) => homeLines.filter(v => v === q).length - homeLines.filter(v => v === p).length || Math.abs(p) - Math.abs(q))[0];
+  const L = sameTeam(t, ends[1] || '') ? homeLine : sameTeam(t, ends[0]) ? -homeLine : NaN;
+  return isNaN(L) ? '' : L === 0 ? 'PK' : (L > 0 ? '+' : '') + L;
+}
+
 /* ---------- one opened game ---------- */
 type GameX = { sport: string; matchup: string; g: Game | null; rows: Row[] };
 function OpenGame({ x, date, green }: { x: GameX; date: string; green: (b: any, sport: string) => boolean }) {
   useBadgeMap(); const g = x.g, ends = x.matchup.split(/\s+at\s+/), st = g?.state || 'pre';
   const onTeam = (t: string) => x.rows.filter(r => MK.includes(r.p.market) && r.p.market !== 'Total' && !ouOf(r.p.pick) && sameTeam(teamOf(r.p.pick), t));
-  // one line for the whole game (Boss 12/25: both sides have to mirror): the line most of the crew took, flipped for the other side
-  const homeLines = x.rows.filter(r => r.p.market === 'Spread' && !ouOf(r.p.pick)).map(r => { const L = Number(lineOf(r.p.pick)); if (!lineOf(r.p.pick) || isNaN(L)) return null; return sameTeam(teamOf(r.p.pick), ends[1] || '') ? L : sameTeam(teamOf(r.p.pick), ends[0]) ? -L : null }).filter((v): v is number => v != null);
-  const homeLine = homeLines.length ? [...new Set(homeLines)].sort((p, q) => homeLines.filter(v => v === q).length - homeLines.filter(v => v === p).length || Math.abs(p) - Math.abs(q))[0] : null;
-  const lineFor = (t: string, _o: string) => { if (homeLine == null) return ''; const L = sameTeam(t, ends[1] || '') ? homeLine : -homeLine; return L === 0 ? 'PK' : (L > 0 ? '+' : '') + L };
+  const lineFor = (t: string, _o: string) => gameLine(x, t);
   const side = (t: string, o: string, away: boolean) => {
     const ln = lineFor(t, o), pts = g && st !== 'pre' ? (away ? g.as : g.hs) : null, m = g && st !== 'pre' ? pickMargin(t + (ln ? ' ' + ln : ''), ln ? 'Spread' : 'ML', g) : null;
     const res = m == null ? null : st === 'post' ? (m > 0 ? 'Covered by ' + fx(m) : m < 0 ? 'Lost by ' + fx(m) : 'Push') : (m > 0 ? 'Winning by ' + fx(m) : m < 0 ? 'Losing by ' + fx(m) : 'Even');
@@ -222,7 +229,7 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
     {B && <div className="gm3-bpanel"><div className="gm3-btop">{bIcon(B.K, 52)}<div><h3>{bName(B.K)}</h3><p>{(BADGE_INFO as any)[B.K.split('@')[0]]?.title || ''}</p></div></div>
       <div className="gm3-bnum"><div><small>Last {B.r.games.length} games</small><strong>{rc(B.r)}</strong></div><div><small>Money</small><strong className={tone(B.r.net)}>{money(B.r.net)}</strong></div><div><small>Win rate</small><strong>{B.r.w + B.r.l ? Math.round(100 * B.r.w / (B.r.w + B.r.l)) : 0}%</strong></div></div>
       <div className="gm3-strip" aria-hidden="true">{B.r.games.slice().reverse().map((m: any, i: number) => <i key={i} className={m.result === 'Push' ? 'P' : m.result} />)}</div>
-      <h4>{live ? 'On tonight' : 'On ' + md(view, today)}</h4><div className="gm3-tg">{B.on.map(({ x, t, fade }, i) => <button key={i} type="button" onClick={() => { setOpenM(x.matchup); setTimeout(() => document.querySelector('.gm3-game')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 50) }}><span><span className={'slp-tag ' + x.sport}>{x.sport}</span> {fade ? 'Fade ' : ''}{minus(t)} <small>· {nick(x.matchup.split(/\s+at\s+/)[0])} at {nick(x.matchup.split(/\s+at\s+/)[1])}</small></span><span>{x.g?.state === 'post' ? 'Final' : x.g?.state === 'in' ? <span className="gm3-live">Live</span> : tipCT(x.g)}</span></button>)}</div>
+      <h4>{live ? 'On tonight' : 'On ' + md(view, today)}</h4><div className="gm3-tg">{B.on.map(({ x, t, fade }, i) => <button key={i} type="button" onClick={() => { setOpenM(x.matchup); setTimeout(() => document.querySelector('.gm3-game')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 50) }}><span><span className={'slp-tag ' + x.sport}>{x.sport}</span> {fade ? 'Fade ' : ''}{minus(t)}{(() => { const ln = /^(Over|Under) /.test(t) ? '' : gameLine(x, t); return ln ? <b className="gm3-ln"> {minus(ln)}</b> : null })()} <small>· {nick(x.matchup.split(/\s+at\s+/)[0])} at {nick(x.matchup.split(/\s+at\s+/)[1])}</small></span><span>{x.g?.state === 'post' ? 'Final' : x.g?.state === 'in' ? <span className="gm3-live">Live</span> : tipCT(x.g)}</span></button>)}</div>
       <button type="button" className="gm3-more" aria-expanded={l20} onClick={() => setL20(!l20)}>{l20 ? 'Hide them' : 'See the last ' + B.r.games.length + ' games'}</button>
       {l20 && <div className="gm3-l20">{B.r.games.map((m: any, i: number) => <div key={i}><span>{mdS(m.date)}</span><span><span className={'slp-tag ' + m.sport}>{m.sport}</span> {FADE.includes(m.k) ? 'Fade ' : ''}{m.name}{lnTxt(m)}</span><em className={m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : ''}>{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : '∞'}{m.mg != null ? ' by ' + fx(m.mg) : ''} {money(Number(m.net) || 0)}</em></div>)}</div>}
     </div>}
