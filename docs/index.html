@@ -1616,10 +1616,12 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 /* Boss 12/27 2:05 AM: badge panel's last games get green checks / red X */
 .gm3-l20 .gm3-mk{display:inline-block;min-width:20px;font-size:19px;font-weight:900;text-align:center;margin-right:2px;color:#9aa0a8}.gm3-l20 em.green .gm3-mk{color:#4ade80}.gm3-l20 em.red .gm3-mk{color:#f87171}.gm3-l20 em.green .gm3-mn{color:#4ade80}.gm3-l20 em.red .gm3-mn{color:#f87171}
 .gm3-tg .gm3-res{font-style:normal;font-weight:800;white-space:nowrap;color:#9aa0a8}.gm3-tg .gm3-res .gm3-mk{font-size:18px;margin-right:3px}.gm3-tg .gm3-res.green{color:#4ade80}.gm3-tg .gm3-res.red{color:#f87171}
+/* Boss 12/27 2:53 AM: badge panel slides in from the left, out to the right */
+.gm3-bwrap{overflow-x:clip}.gm3-bin{animation:gm3BIn .28s cubic-bezier(.2,.8,.2,1) both}.gm3-bout{animation:gm3BOut .28s cubic-bezier(.4,0,1,1) both;pointer-events:none}@keyframes gm3BIn{from{transform:translateX(-100%);opacity:0}to{transform:none;opacity:1}}@keyframes gm3BOut{from{transform:none;opacity:1}to{transform:translateX(100%);opacity:0}}@media (prefers-reduced-motion:reduce){.gm3-bin,.gm3-bout{animation:none}}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=5dfb018f"></script>
+<script src="app.js?v=e79d8712"></script>
 </body>
 </html>
