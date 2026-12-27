@@ -181,7 +181,9 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
   const green = (b: any, sp: string) => (recs[bk(b.k, sp)]?.net || 0) > 0;
   setTeamBadgeFilter(green); useEffect(() => () => setTeamBadgeFilter(null), []);
   const tiers = useTiers(today, data.revision);
-  const [past, setPast] = useState<{ d: string; rows: any[] }>({ d: '', rows: [] }), [locks, setLocks] = useState<Set<string>>(new Set()), [openM, setOpenM] = useState(''), [openB, setOpenB] = useState(''), [l20, setL20] = useState(false), [shownB, setShownB] = useState(''), [bOut, setBOut] = useState(false);
+  const [past, setPast] = useState<{ d: string; rows: any[] }>({ d: '', rows: [] }), [locks, setLocks] = useState<Set<string>>(new Set()), [openM, setOpenM] = useState(''), [openB, setOpenB] = useState(''), [l20, setL20] = useState(false), [shownB, setShownB] = useState(''), [bOut, setBOut] = useState(false), [shownM, setShownM] = useState(''), [mOut, setMOut] = useState(false);
+  // Boss 12/27 2:58 AM: an opened game slides up from the bottom, slides out to the right on close
+  useEffect(() => { if (openM) { setShownM(openM); setMOut(false); return } if (!shownM) return; if (reduced()) { setShownM(''); return } setMOut(true); const t = setTimeout(() => { setShownM(''); setMOut(false) }, 280); return () => clearTimeout(t) }, [openM]);
   // Boss 12/27 2:53 AM: badge panel slides in from the left on open, slides out to the right on close
   useEffect(() => { if (openB) { setShownB(openB); setBOut(false); return } if (!shownB) return; if (reduced()) { setShownB(''); return } setBOut(true); const t = setTimeout(() => { setShownB(''); setBOut(false) }, 280); return () => clearTimeout(t) }, [openB]);
   useEffect(() => { let on = true; fetch('/api/sl-crew').then(r => r.json()).then(v => on && Array.isArray(v) && setLocks(new Set(v.filter(x => x[6]).map(x => [x[0], x[2], x[3], x[4], x[5]].join('|'))))).catch(() => { }); return () => { on = false } }, [data.revision]);
@@ -220,7 +222,7 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
   const head = lastBet ? { lab: 'Last night you bet (' + mdS(lastBet) + ')', r: wag([lastBet]) } : { lab: live ? 'Your night' : md(view, today), r: me };
   const days = gmDays(today), dayLabel = (d: string) => { const r = d === today && live ? { ...meLive, n: mine.length } : wag([d]); return { top: md(d, today), rec: r.n ? rc(r) : 'No bets', net: r.n ? money(r.net) : d === today ? 'You sat out' : '—', cls: r.n ? tone(r.net) : '' } };
   const flags = useFlagBook(view, data.revision);
-  const opened = gs.find(x => x.matchup === openM) || null;
+  const opened = gs.find(x => x.matchup === shownM) || null;
   const stTxt = (x: GameX) => x.g?.state === 'post' ? nick(x.matchup.split(/\s+at\s+/)[0]) + ' ' + x.g.as + ', ' + nick(x.matchup.split(/\s+at\s+/)[1]) + ' ' + x.g.hs : x.g?.state === 'in' ? <span className="gm3-live">Live</span> : <b>{tipCT(x.g) || 'TBD'}</b>;
   const tk = (x: GameX, dup?: boolean) => { const e = x.matchup.split(/\s+at\s+/); return <button key={x.sport + x.matchup + (dup ? '#' : '')} type="button" tabIndex={dup ? -1 : undefined} aria-hidden={dup || undefined} className="gm3-tk" aria-expanded={openM === x.matchup} onClick={() => setOpenM(openM === x.matchup ? '' : x.matchup)}>
     <b>{x.sport} {nick(e[0])} at {nick(e[1])}</b><span className="gm3-tbd">{e.flatMap(t => badgesFor(view, x.sport, t).filter(b => green(b, x.sport))).slice(0, 5).map((b, i) => <span key={i}>{bIcon(bk(b.k, x.sport), 22)}</span>)}</span><span>{stTxt(x)} · {x.rows.filter(r => r.p.analyst !== BOSS).length} crew picks</span></button> };
@@ -247,7 +249,7 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
     </div></div>}
     <p className="gm3-hint">Tap a game to see who’s on each side. Swipe the strip to move it yourself.</p>
     {loading ? <p className="slp-none">Pulling the picks…</p> : gs.length ? <Ticker still={gs.length < 5} paused={!!openM}>{gs.map(x => tk(x))}{gs.length >= 5 && gs.map(x => tk(x, true))}</Ticker> : <p className="slp-none">No {sport === 'All' ? '' : sport + ' '}games {live ? 'tonight' : 'this day'}.</p>}
-    {opened && <OpenGame x={opened} date={view} green={green} />}
+    {opened && <div className="gm3-bwrap gm3-gwrap"><div key={opened.matchup} className={mOut ? 'gm3-gout' : 'gm3-gin'}><OpenGame x={opened} date={view} green={green} /></div></div>}
 
     <h2 className="gm3-h">{live ? 'The crew tonight' : 'The crew, ' + md(view, today)}</h2>
     <p className="gm3-hint">One stack for every win. <span className="gm3-lg"><StackIcon t="B" /> Lock</span> <span className="gm3-lg"><StackIcon t="W" /> High</span> <span className="gm3-lg"><StackIcon t="G" /> Flip</span> Tap a card to see their picks.</p>
