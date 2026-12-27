@@ -1620,10 +1620,27 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gm3-bwrap{overflow-x:clip}.gm3-bin{animation:gm3BIn .28s cubic-bezier(.2,.8,.2,1) both}.gm3-bout{animation:gm3BOut .28s cubic-bezier(.4,0,1,1) both;pointer-events:none}@keyframes gm3BIn{from{transform:translateX(-100%);opacity:0}to{transform:none;opacity:1}}@keyframes gm3BOut{from{transform:none;opacity:1}to{transform:translateX(100%);opacity:0}}@media (prefers-reduced-motion:reduce){.gm3-bin,.gm3-bout{animation:none}}
 /* Boss 12/27 2:58 AM: opened game slides up from the bottom, out to the right */
 .gm3-gin{animation:gm3GIn .3s cubic-bezier(.2,.8,.2,1) both}.gm3-gout{animation:gm3BOut .28s cubic-bezier(.4,0,1,1) both;pointer-events:none}@keyframes gm3GIn{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.gm3-gin,.gm3-gout{animation:none}}
+/* Boss 12/27 4:04 PM: crew card back cleaned up — dark header, one clean row per pick, tier bar, badges on their own line */
+.gm3-b{padding:0;display:flex;flex-direction:column;font-size:13px;overflow:hidden}
+.gm3-bh{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:8px 10px;background:#1d1710;color:var(--g3cream)}
+.gm3-bh b{font-size:16px;letter-spacing:.3px}.gm3-bh span{font-size:12px;font-weight:700;white-space:nowrap;opacity:.9}.gm3-bh em{font-style:normal;margin-left:6px}
+.gm3-bh .green{color:#5ad57a}.gm3-bh .red{color:#ff7a6b}
+.gm3-b ul{flex:1;margin:0;padding:2px 0 14px;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+.gm3-b ul::-webkit-scrollbar{display:none}
+.gm3-b li.gm3-cr{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:6px 8px 6px 9px;border-top:1px solid #1d171014;border-left:4px solid #2e9e5b;line-height:1.15}
+.gm3-b li.gm3-cr:first-child{border-top:0}
+.gm3-b li.t-lock{border-left-color:#2f6bff}.gm3-b li.t-high{border-left-color:#9aa3ad}.gm3-b li.t-coin{border-left-color:#2e9e5b}
+.gm3-cp{min-width:0;flex:1}.gm3-cp b{font-size:13.5px;font-weight:800}.gm3-cp>span{font-weight:700;color:#5a4a33;white-space:nowrap}
+.gm3-cb{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}.gm3-b .gm3-cb .slp-b{width:16px;height:16px;margin:0}.gm3-b .gm3-cb .slp-fade{font-size:9px;padding:1px 3px;line-height:14px}
+.gm3-cs{flex:none;font-style:normal;font-weight:800;font-size:11px;white-space:nowrap;text-align:right;color:#5a4a33;padding-top:1px}
+.gm3-cs i{font-style:normal;font-size:14px;margin-right:2px}.gm3-cs.w{color:#16803a}.gm3-cs.l{color:#c0392b}
+.gm3-cs.live{color:#fff;background:#c0392b;border-radius:3px;padding:1px 4px;font-size:10px;letter-spacing:.5px}
+.gm3-cn{padding:12px 10px;margin:0;font-weight:700}
+.gm3-b .gm3-cb{align-items:center}.gm3-b .gm3-cb .slp-combo{margin:0;padding:0 3px;border-width:1.5px;gap:1px}.gm3-b .gm3-cb .slp-combo .slp-b{width:16px;height:16px}.gm3-b .gm3-cb .slp-be{font-size:13px;line-height:16px;width:auto}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=e3827bf2"></script>
+<script src="app.js?v=ab8d262b"></script>
 </body>
 </html>

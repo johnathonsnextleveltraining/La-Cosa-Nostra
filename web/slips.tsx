@@ -42,6 +42,15 @@ export function Team({ name, sport, date, skip, fadeOnly, game }: { name: string
     {bs.some(b => FADE.includes(b.k)) && <span className="slp-fade">FADE</span>}</span></>;
 }
 
+// Boss 12/27: crew card backs show the team's badges on their own small line (same filter as Team)
+export function TeamBadges({ name, sport, date, game }: { name: string; sport: string; date: string; game?: string }) {
+  useBadgeMap();
+  const ou = /^(over|under)$/i.test(name) && game ? totalBadgesFor(date, sport, game, name).map(x => x.b) : [];
+  const bs = (ou.length ? ou : badgesFor(date, sport, name)).filter(b => !teamBadgeFilter || teamBadgeFilter(b, sport));
+  if (!bs.length) return null;
+  return <span className="gm3-cb">{groupBadges(bs).map(it => Array.isArray(it) ? <span key={it[0].combo} className="slp-combo">{it.map(slpOne)}</span> : slpOne(it))}{bs.some(b => FADE.includes(b.k)) && <span className="slp-fade">FADE</span>}</span>;
+}
+
 export const Lock = () => <svg className="slp-lock" role="img" aria-label="locked it" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#12161c" /><path d="M7 9V7.2a3 3 0 0 1 6 0V9" fill="none" stroke="#e3b55c" strokeWidth="1.7" /><rect x="5.6" y="9" width="8.8" height="6.2" rx="1" fill="#e3b55c" /></svg>;
 
 /** Boss 12/16 8:24 PM: "make it look like a scoreboard" (scores ran together as one line of text). Team you bet is on the left. */

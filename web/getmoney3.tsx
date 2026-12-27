@@ -10,7 +10,7 @@ import { sameTeam } from '../src/lib/den-lines';
 import { BADGE_INFO, badgesFor, totalBadgesFor, useBadgeMap, useBadgeMarks } from './badges.ts';
 import { useLiveData, findGame, evalPick, evalH1, pickMargin, type Game } from './live.tsx';
 import { teamOf, ouOf } from './shortlist.tsx';
-import { Team, minus, num, setTeamBadgeFilter } from './slips.tsx';
+import { Team, TeamBadges, minus, num, setTeamBadgeFilter } from './slips.tsx';
 import { money, winOf, riskOf, legsOf, gmDays, gmSpan, SHORT } from './getmoney.tsx';
 import { Mine } from './getmoney2.tsx';
 import GmKey from './gmkey.tsx';
@@ -151,6 +151,8 @@ function OpenGame({ x, date, green }: { x: GameX; date: string; green: (b: any, 
 }
 
 /* ---------- one crew card: still, tap = Nino's clip, then it flips to the picks ---------- */
+// Boss 12/27 4:04 PM: card backs = live first, then upcoming by tip, finals last
+const sortRows = <T extends { s: string; g?: any }>(rows: T[]): T[] => { const rk = (r: T) => r.g?.state === 'in' ? 0 : (r.s === 'W' || r.s === 'L' || r.s === 'Push' || r.g?.state === 'post') ? 2 : 1; return rows.slice().sort((x, y) => rk(x) - rk(y) || String(x.g?.date || '').localeCompare(String(y.g?.date || ''))) };
 function CrewCard({ a, rank, rows, date, today, green, first }: { a: string; rank: number; rows: (Row & { tier: string })[]; date: string; today: string; green: (b: any, sport: string) => boolean; first: boolean }) {
   const [on, setOn] = useState(false), [busy, setBusy] = useState(false), v = useRef<HTMLVideoElement>(null), k = KEY[a];
   useEffect(() => { setOn(false); setBusy(false) }, [date]);
@@ -166,9 +168,9 @@ function CrewCard({ a, rank, rows, date, today, green, first }: { a: string; ran
     <div className="gm3-rk"><b>{rank}</b><span className={tone(net)}>{rows.length ? money(net) : '—'}<small>{w.length}–{l}</small></span></div>
     <button type="button" className={'gm3-mug' + (on ? ' on' : '') + (first && w.length ? ' r1' : '')} aria-label={(NAME[a] || a) + ', ' + (on ? 'tap to flip back' : 'tap to see their picks')} aria-pressed={on} onClick={tap}>
       <div className="gm3-in"><div className="gm3-f">{noMotion ? <img src={'art/end-' + k + '.webp'} alt="" /> : <video ref={v} src={'art/clip-' + k + '.mp4'} poster={'art/end-' + k + '.webp'} muted playsInline preload="auto" aria-hidden="true" />}<span>{NAME[a] || a}</span></div>
-        <div className="gm3-b"><b>{NAME[a]} {w.length}–{l}</b>{rows.length ? <ul>{rows.map(r => { const m = pickMargin(r.p.pick, r.p.market, r.g), t = ouOf(r.p.pick) ? '' : teamOf(r.p.pick);
-          return <li key={r.p.id}><span>{t ? <Team name={t} sport={r.p.sport} date={date} /> : null}{t ? ' ' + minus(lineOf(r.p.pick) || (r.p.market === 'ML' ? 'ML' : '')) : minus(r.p.pick)}</span>
-            {r.s === 'W' ? <em className="dk-g"><b>✓</b>{m != null && <><br />by {fx(m)}</>}</em> : r.s === 'L' ? <em className="dk-r"><b>✕</b>{m != null && <><br />by {fx(m)}</>}</em> : r.s === 'Push' ? <em>P</em> : <em>{r.g?.state === 'in' ? 'Live' : tipCT(r.g)}</em>}</li> })}</ul> : <p>No picks.</p>}</div></div>
+        <div className="gm3-b"><div className="gm3-bh"><b>{NAME[a] || a}</b><span>{w.length}–{l}{rows.length ? <em className={tone(net)}>{money(net)}</em> : null}</span></div>{rows.length ? <ul>{sortRows(rows).map(r => { const m = pickMargin(r.p.pick, r.p.market, r.g), ou = ouOf(r.p.pick), t = ou ? '' : teamOf(r.p.pick), nick = t ? t.slice(t.lastIndexOf(' ') + 1) : '', ln = t ? minus(lineOf(r.p.pick) || (r.p.market === 'ML' ? 'ML' : '')) : minus(r.p.pick);
+          return <li key={r.p.id} className={'gm3-cr t-' + (r.tier || 'coin')}><div className="gm3-cp"><b>{nick}</b> <span>{ln}</span>{t ? <TeamBadges name={t} sport={r.p.sport} date={date} /> : null}</div>
+            {r.s === 'W' ? <em className="gm3-cs w"><i>✓</i>{m != null ? 'by ' + fx(m) : ''}</em> : r.s === 'L' ? <em className="gm3-cs l"><i>✕</i>{m != null ? 'by ' + fx(m) : ''}</em> : r.s === 'Push' ? <em className="gm3-cs"><i>P</i></em> : r.g?.state === 'in' ? <em className="gm3-cs live">LIVE</em> : <em className="gm3-cs">{tipCT(r.g).replace(/ ?([AP])M$/, (_, x) => x.toLowerCase())}</em>}</li> })}</ul> : <p className="gm3-cn">No picks.</p>}</div></div>
     </button>
     <div className="gm3-money"><small>{pend.length ? money(riding).slice(1) + ' more to win on ' + pend.length : rows.length ? 'all graded' : date === today ? 'no picks tonight' : 'no picks'}</small></div>
   </div>;
