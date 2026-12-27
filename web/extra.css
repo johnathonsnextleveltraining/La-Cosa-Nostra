@@ -1569,3 +1569,8 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 @media(max-width:600px){.pifd-h{padding:14px 50px 12px 14px}.pifd-h h3{font-size:18px}.pifd-sum{gap:14px}.pifd-sum b{font-size:16px}
 .pifd-r{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.pifd-r>.slp-tag{display:none}.pifd-stk{grid-row:2;text-align:left;display:flex;gap:6px;align-items:baseline}.pifd-stk small{display:inline}.pifd-res{grid-row:1/3;grid-column:2}}
 .pifd-p .gm3-cb .slp-be{font-size:14px;line-height:18px;width:auto;height:18px}.pifd-p .gm3-cb{gap:3px}.pifd-p .gm3-cb .slp-fade{font-size:10px;padding:1px 4px;line-height:14px}
+/* Boss 12/27 5:11 PM: badge row drags with the mouse + edge arrows */
+.gm3-brow2{position:relative}.gm3-bip{cursor:grab;user-select:none;-webkit-user-select:none}.gm3-bip.grab{cursor:grabbing}.gm3-bip.grab .gm3-bb{pointer-events:none}.gm3-bip img{-webkit-user-drag:none;user-drag:none}
+.gm3-arr{position:absolute;top:2px;bottom:4px;z-index:2;width:40px;border:0;color:#f6e8cc;font-size:30px;font-weight:700;line-height:1;cursor:pointer;padding:0}
+.gm3-arr.l{left:0;background:linear-gradient(90deg,#0d0f12 45%,#0d0f1200);text-align:left;padding-left:4px}.gm3-arr.r{right:0;background:linear-gradient(270deg,#0d0f12 45%,#0d0f1200);text-align:right;padding-right:4px}
+.gm3-arr:hover{color:#d2b778}

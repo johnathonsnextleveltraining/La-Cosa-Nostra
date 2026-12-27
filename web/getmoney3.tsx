@@ -89,6 +89,22 @@ function Days({ days, view, setView, label }: { days: string[]; view: string; se
 }
 
 /* ---------- the ticker: drifts by itself, swipe or drag it any time, picks back up 3 s after you let go ---------- */
+// Boss 12/27 5:11 PM: the badge row drags with the mouse (and the wheel / arrows) so the hidden badges can be reached
+function useDragRow() {
+  const el = useRef<HTMLDivElement>(null), [ends, setEnds] = useState<[boolean, boolean]>([false, false]);
+  useEffect(() => { const T = el.current; if (!T) return; let x0: number | null = null, s0 = 0, moved = false;
+    const upd = () => setEnds([T.scrollLeft > 2, T.scrollLeft + T.clientWidth < T.scrollWidth - 2]);
+    const down = (e: PointerEvent) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; x0 = e.clientX; s0 = T.scrollLeft; moved = false };
+    const move = (e: PointerEvent) => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) { moved = true; T.classList.add('grab') } if (moved) T.scrollLeft = s0 - dx };
+    const up = () => { if (x0 == null) return; x0 = null; T.classList.remove('grab'); setTimeout(() => { moved = false }, 0) };
+    const click = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation() } };
+    const wheel = (e: WheelEvent) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && T.scrollWidth > T.clientWidth) { const before = T.scrollLeft; T.scrollLeft += e.deltaY; if (T.scrollLeft !== before) e.preventDefault() } };
+    T.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); T.addEventListener('click', click, true); T.addEventListener('wheel', wheel, { passive: false }); T.addEventListener('scroll', upd, { passive: true });
+    const ro = new ResizeObserver(upd); ro.observe(T); if (T.firstElementChild) ro.observe(T.firstElementChild); upd();
+    return () => { T.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); T.removeEventListener('click', click, true); T.removeEventListener('wheel', wheel); T.removeEventListener('scroll', upd); ro.disconnect() } }, []);
+  const nudge = (d: number) => el.current?.scrollBy({ left: d * Math.max(200, (el.current.clientWidth || 400) * .7), behavior: reduced() ? 'auto' : 'smooth' });
+  return { el, ends, nudge };
+}
 function Ticker({ children, still, paused }: { children: any; still: boolean; paused: boolean }) {
   const el = useRef<HTMLDivElement>(null), dragged = useRef(false);
   useEffect(() => { const T = el.current; if (!T) return; let hold = 0, last = 0, acc = 0, raf = 0, x0: number | null = null, s0 = 0;
@@ -183,6 +199,7 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
   const green = (b: any, sp: string) => (recs[bk(b.k, sp)]?.net || 0) > 0;
   setTeamBadgeFilter(green); useEffect(() => () => setTeamBadgeFilter(null), []);
   const tiers = useTiers(today, data.revision);
+  const bRow = useDragRow();
   const [past, setPast] = useState<{ d: string; rows: any[] }>({ d: '', rows: [] }), [locks, setLocks] = useState<Set<string>>(new Set()), [openM, setOpenM] = useState(''), [openB, setOpenB] = useState(''), [l20, setL20] = useState(false), [shownB, setShownB] = useState(''), [bOut, setBOut] = useState(false), [shownM, setShownM] = useState(''), [mOut, setMOut] = useState(false);
   // Boss 12/27 2:58 AM: an opened game slides up from the bottom, slides out to the right on close
   useEffect(() => { if (openM) { setShownM(openM); setMOut(false); return } if (!shownM) return; if (reduced()) { setShownM(''); return } setMOut(true); const t = setTimeout(() => { setShownM(''); setMOut(false) }, 280); return () => clearTimeout(t) }, [openM]);
@@ -240,8 +257,8 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
 
     <h2 className="gm3-h">{live ? 'Tonight’s games' : 'Games, ' + md(view, today)}</h2>
     <div className="gm3-sports" role="group" aria-label="Pick a sport">{['All', 'NBA', 'NFL', 'CBB', 'CFB'].map(s => <button key={s} type="button" aria-pressed={sport === s} disabled={s !== 'All' && !count(s) && sport !== s} onClick={() => setSport(s)}>{s}<span>{count(s)}</span></button>)}</div>
-    <div className="gm3-bip">{bKeys.map(K => { const r = recs[K]; return <button key={K} type="button" className="gm3-bb" aria-expanded={openB === K} onClick={() => { setOpenB(openB === K ? '' : K); setL20(false) }}>{bIcon(K)}<div><b>{bName(K)} · {inPlay[K].length}</b><span className={tone(r.net)}>{r.w}–{r.l}, {money(r.net)}</span></div></button> })}
-      {!bKeys.length && !loading && <span className="gm3-dim">No badges in the green on {live ? 'tonight’s' : 'these'} games{sport === 'All' ? '' : ' in ' + sport}.</span>}<span className="gm3-key"><GmKey /></span></div>
+    <div className="gm3-brow2">{bRow.ends[0] && <button type="button" className="gm3-arr l" aria-label="More badges to the left" onClick={() => bRow.nudge(-1)}>‹</button>}<div className="gm3-bip" ref={bRow.el}>{bKeys.map(K => { const r = recs[K]; return <button key={K} type="button" className="gm3-bb" aria-expanded={openB === K} onClick={() => { setOpenB(openB === K ? '' : K); setL20(false) }}>{bIcon(K)}<div><b>{bName(K)} · {inPlay[K].length}</b><span className={tone(r.net)}>{r.w}–{r.l}, {money(r.net)}</span></div></button> })}
+      {!bKeys.length && !loading && <span className="gm3-dim">No badges in the green on {live ? 'tonight’s' : 'these'} games{sport === 'All' ? '' : ' in ' + sport}.</span>}<span className="gm3-key"><GmKey /></span></div>{bRow.ends[1] && <button type="button" className="gm3-arr r" aria-label="More badges to the right" onClick={() => bRow.nudge(1)}>›</button>}</div>
     {B && <div className="gm3-bwrap"><div key={B.K} className={'gm3-bpanel ' + (bOut ? 'gm3-bout' : 'gm3-bin')}><div className="gm3-btop">{bIcon(B.K, 52)}<div><h3>{bName(B.K)}</h3><p>{(BADGE_INFO as any)[B.K.split('@')[0]]?.title || ''}</p></div></div>
       <div className="gm3-bnum"><div><small>Last {B.r.games.length} games</small><strong>{rc(B.r)}</strong></div><div><small>Money</small><strong className={tone(B.r.net)}>{money(B.r.net)}</strong></div><div><small>Win rate</small><strong>{B.r.w + B.r.l ? Math.round(100 * B.r.w / (B.r.w + B.r.l)) : 0}%</strong></div></div>
       <div className="gm3-strip" aria-hidden="true">{B.r.games.slice().reverse().map((m: any, i: number) => <i key={i} className={m.result === 'Push' ? 'P' : m.result} />)}</div>
