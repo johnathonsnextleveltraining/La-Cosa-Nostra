@@ -710,3 +710,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/26 5:28 AM (Boss): Get Money badge panel game list shows each team's line (laying/getting points) via gameLine() (same one-line-per-game logic as the opened game).
 - 12/26 6:24 AM (Boss): Get Money days back to the old .slp-days buttons (Tonight + last 5 days, plus a Last 7 days total tile); the coverflow Days component is left in getmoney3.tsx unused.
 - 12/27 2:05 AM (Boss): Get Money badge panel's 'See the last games' rows show a big green ✓ / red ✕ (plus the money in the same color). Pushes show P. web/getmoney3.tsx .gm3-mk/.gm3-mn + extra.css.
+- 12/27 2:13 AM (Boss, 'still no check & x's'): the badge panel's game rows (On tonight / On <day>) now show green ✓ / red ✕ + 'by X' instead of 'Final' — uses the badge's own graded mark (same line/result as the last-20 list; fades flip), falls back to the crew game line. Live/pre rows unchanged.

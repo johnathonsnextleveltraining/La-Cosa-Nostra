@@ -110,6 +110,14 @@ function Ticker({ children, still, paused }: { children: any; still: boolean; pa
 }
 
 /* one line for the whole game (Boss 12/25: both sides have to mirror): the line most of the crew took, flipped for the other side */
+// Boss 12/27 2:13 AM: badge panel's game rows show ✓ / ✕ + by how much once final (bet side: fades flip)
+const nz = (x: any) => String(x || '').toLowerCase().replace(/[^a-z0-9.]/g, '');
+function onMargin(x: GameX, t: string, fade: boolean): number | null {
+  let m: number | null;
+  if (/^(Over|Under) /.test(t)) m = pickMargin(t, 'Total', x.g as any);
+  else { const ln = gameLine(x, t); if (!ln) return null; m = pickMargin(t + ' ' + (ln === 'PK' ? 'PK' : ln), 'Spread', x.g as any) }
+  return m == null ? null : fade ? -m : m;
+}
 function gameLine(x: GameX, t: string): string {
   const ends = x.matchup.split(/\s+at\s+/);
   const homeLines = x.rows.filter(r => r.p.market === 'Spread' && !ouOf(r.p.pick)).map(r => { const L = Number(lineOf(r.p.pick)); if (!lineOf(r.p.pick) || isNaN(L)) return null; return sameTeam(teamOf(r.p.pick), ends[1] || '') ? L : sameTeam(teamOf(r.p.pick), ends[0]) ? -L : null }).filter((v): v is number => v != null);
@@ -169,7 +177,7 @@ function CrewCard({ a, rank, rows, date, today, green, first }: { a: string; ran
 export default function GetMoney3({ data, sport, setSport, view: pv, setView: psv }: { data: any; sport: string; setSport: (s: string) => void; view?: string; setView?: (v: string) => void }) {
   const [lv, setLv] = useState(''), today = data.date, view0 = (pv ?? lv) || today, view = view0 === '7d' ? today : view0, setView = psv ?? setLv, live = view === today;
   const { games, stamp, reload } = useLiveData(view, live ? 120000 : 3600000);
-  useBadgeMap(); const recs = useBadgeRecs();
+  useBadgeMap(); const recs = useBadgeRecs(); const allMarks = useBadgeMarks(); const graded = useMemo(() => { const o = new Map<string, any>(); for (const m of (allMarks || []) as any[]) if (m.result === 'W' || m.result === 'L' || m.result === 'Push') o.set(bk(m.k, m.sport) + '|' + m.date + '|' + m.sport + '|' + nz(m.name), m); return o }, [allMarks]);
   const green = (b: any, sp: string) => (recs[bk(b.k, sp)]?.net || 0) > 0;
   setTeamBadgeFilter(green); useEffect(() => () => setTeamBadgeFilter(null), []);
   const tiers = useTiers(today, data.revision);
@@ -231,7 +239,7 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
     {B && <div className="gm3-bpanel"><div className="gm3-btop">{bIcon(B.K, 52)}<div><h3>{bName(B.K)}</h3><p>{(BADGE_INFO as any)[B.K.split('@')[0]]?.title || ''}</p></div></div>
       <div className="gm3-bnum"><div><small>Last {B.r.games.length} games</small><strong>{rc(B.r)}</strong></div><div><small>Money</small><strong className={tone(B.r.net)}>{money(B.r.net)}</strong></div><div><small>Win rate</small><strong>{B.r.w + B.r.l ? Math.round(100 * B.r.w / (B.r.w + B.r.l)) : 0}%</strong></div></div>
       <div className="gm3-strip" aria-hidden="true">{B.r.games.slice().reverse().map((m: any, i: number) => <i key={i} className={m.result === 'Push' ? 'P' : m.result} />)}</div>
-      <h4>{live ? 'On tonight' : 'On ' + md(view, today)}</h4><div className="gm3-tg">{B.on.map(({ x, t, fade }, i) => <button key={i} type="button" onClick={() => { setOpenM(x.matchup); setTimeout(() => document.querySelector('.gm3-game')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 50) }}><span><span className={'slp-tag ' + x.sport}>{x.sport}</span> {fade ? 'Fade ' : ''}{minus(t)}{(() => { const ln = /^(Over|Under) /.test(t) ? '' : gameLine(x, t); return ln ? <b className="gm3-ln"> {minus(ln)}</b> : null })()} <small>· {nick(x.matchup.split(/\s+at\s+/)[0])} at {nick(x.matchup.split(/\s+at\s+/)[1])}</small></span><span>{x.g?.state === 'post' ? 'Final' : x.g?.state === 'in' ? <span className="gm3-live">Live</span> : tipCT(x.g)}</span></button>)}</div>
+      <h4>{live ? 'On tonight' : 'On ' + md(view, today)}</h4><div className="gm3-tg">{B.on.map(({ x, t, fade }, i) => <button key={i} type="button" onClick={() => { setOpenM(x.matchup); setTimeout(() => document.querySelector('.gm3-game')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 50) }}><span><span className={'slp-tag ' + x.sport}>{x.sport}</span> {fade ? 'Fade ' : ''}{minus(t)}{(() => { const g0 = x.g?.state === 'post' ? graded.get(B.K + '|' + view + '|' + x.sport + '|' + nz(t)) : null; const ln = /^(Over|Under) /.test(t) ? '' : g0 && g0.ln != null ? (g0.ln === 0 ? 'PK' : (g0.ln > 0 ? '+' : '') + g0.ln) : gameLine(x, t); return ln ? <b className="gm3-ln"> {minus(ln)}</b> : null })()} <small>· {nick(x.matchup.split(/\s+at\s+/)[0])} at {nick(x.matchup.split(/\s+at\s+/)[1])}</small></span><span>{x.g?.state === 'post' ? (() => { const gm = graded.get(B.K + '|' + view + '|' + x.sport + '|' + nz(t)); const m = gm ? (gm.result === 'Push' ? 0 : (gm.result === 'W' ? 1 : -1) * Math.max(Math.abs(Number(gm.mg) || 0), 0.0001)) : onMargin(x, t, fade); return m == null ? 'Final' : m > 0 ? <em className="gm3-res green"><b className="gm3-mk">✓</b> by {fx(m)}</em> : m < 0 ? <em className="gm3-res red"><b className="gm3-mk">✕</b> by {fx(m)}</em> : <em className="gm3-res"><b className="gm3-mk">P</b></em> })() : x.g?.state === 'in' ? <span className="gm3-live">Live</span> : tipCT(x.g)}</span></button>)}</div>
       <button type="button" className="gm3-more" aria-expanded={l20} onClick={() => setL20(!l20)}>{l20 ? 'Hide them' : 'See the last ' + B.r.games.length + ' games'}</button>
       {l20 && <div className="gm3-l20">{B.r.games.map((m: any, i: number) => <div key={i}><span>{mdS(m.date)}</span><span><span className={'slp-tag ' + m.sport}>{m.sport}</span> {FADE.includes(m.k) ? 'Fade ' : ''}{m.name}{lnTxt(m)}</span><em className={m.result === 'W' ? 'green' : m.result === 'L' ? 'red' : ''}><b className="gm3-mk">{m.result === 'W' ? '✓' : m.result === 'L' ? '✕' : 'P'}</b>{m.mg != null ? ' by ' + fx(m.mg) : ''} <span className="gm3-mn">{money(Number(m.net) || 0)}</span></em></div>)}</div>}
     </div>}
