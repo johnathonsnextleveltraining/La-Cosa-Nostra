@@ -56,11 +56,11 @@ function Versus({ others, ends, flip, totalFirst, under, line, isLock, board }: 
 }
 
 /** One of the Boss's tickets. */
-export function Mine({ r, rows, date, locks }: { r: Row; rows: Row[]; date: string; locks: Set<string> }) {
+export function Mine({ r, rows, date, locks, who, whoName }: { r: Row; rows: Row[]; date: string; locks: Set<string>; who?: string; whoName?: string }) {
   useBadgeMap(); const { p, g, s } = r, el = useRef<HTMLElement>(null);
   const ends = String(p.matchup).split(/\s+at\s+/), ou = ouOf(p.pick), half = (p.market.match(/^[12]H/) || [])[0], team = teamOf(String(p.pick).replace(/\s*\(.*\)$/, '')), road = !!team && sameTeam(team, ends[0] || ''), opp = team ? (road ? ends[1] : ends[0]) : '';
   const ticket = /^(Parlay|Teaser)$/.test(p.market);
-  const line = lineOf(p), others = rows.filter(x => x.p.analyst !== BOSS), fl = useFlags(p.sport, p.matchup, [p.market, ou || team]);
+  const line = lineOf(p), others = rows.filter(x => x.p.analyst !== (who || BOSS)), fl = useFlags(p.sport, p.matchup, [p.market, ou || team]);
   useLayoutEffect(() => { const a = el.current; if (!a) return; let w = 0;
     const fit = () => { const h = a.querySelector('.slp-team') as HTMLElement, n = a.querySelector('.slp-num') as HTMLElement; if (!h || !n) return; n.style.fontSize = h.style.fontSize = ''; h.classList.remove('one'); if (!h.querySelector('.slp-b')) return; h.classList.add('one'); const ok = () => h.scrollWidth <= h.clientWidth;
       for (let z = 46; z > 28 && !ok();) n.style.fontSize = (z -= 2) + 'px'; for (let z = 25; z > 20 && !ok();) h.style.fontSize = (z -= 1) + 'px'; if (!ok()) { h.classList.remove('one'); h.style.fontSize = ''; n.style.fontSize = '36px' } };
@@ -73,12 +73,12 @@ export function Mine({ r, rows, date, locks }: { r: Row; rows: Row[]; date: stri
       <div className="slp-line"><span className="slp-num">{minus(line)}</span><span>{minus(oddsText(p.odds))}</span></div></div>
     <Box p={p} g={g} s={s} team={team} cash={money(p.net ?? (s === 'W' ? winOf(p) : s === 'L' ? -riskOf(p) : 0))} />
     <Versus others={others} ends={ends} flip={!ou && !road} totalFirst={!!ou} under={ou === 'under'} line={minus(line)} isLock={x => locks.has([date, x.p.matchup, x.p.market, x.p.pick, x.p.analyst].join('|'))} />
-    <div className="slp-mine"><Crown />{p.leg ? 'Part of a ' + p.leg + '-leg ticket' : <Stake p={p} s={s} />}</div>
+    <div className="slp-mine">{who && who !== BOSS ? <b className="slp-whoname">{whoName || who}</b> : <Crown />}{p.leg ? 'Part of a ' + p.leg + '-leg ticket' : <Stake p={p} s={s} who={who && who !== BOSS ? whoName || who : ''} />}</div>
   </article>;
 }
 /** Boss 12/16 8:38 PM: once it's final the crown line says what he won or lost, not "$275 to win $250". */
-const Stake = ({ p, s }: { p: any; s: string }) => { const abs = (c: number) => money(Math.abs(c)).slice(1);
-  return <>{s === 'W' ? 'You won ' + abs(p.net ?? winOf(p)) : s === 'L' ? 'You lost ' + abs(p.net ?? riskOf(p)) : s === 'Push' ? 'Push, money back' : abs(riskOf(p)) + ' to win ' + abs(winOf(p))}</> };
+const Stake = ({ p, s, who }: { p: any; s: string; who?: string }) => { const abs = (c: number) => money(Math.abs(c)).slice(1), W = who ? ' ' : 'You ';
+  return <>{s === 'W' ? W + 'won ' + abs(p.net ?? winOf(p)) : s === 'L' ? W + 'lost ' + abs(p.net ?? riskOf(p)) : s === 'Push' ? 'Push, money back' : abs(riskOf(p)) + ' to win ' + abs(winOf(p))}</> };
 const Crown = () => <svg aria-hidden="true" viewBox="0 0 24 18" width="30"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z" fill="#b57a12" /></svg>;
 
 /** Any other game on the board. */

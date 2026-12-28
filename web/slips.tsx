@@ -1,7 +1,7 @@
 // Boss 12/16 7:29 PM: "go ahead and change it up" -> The Short List + Stacking Chips as paper betting slips.
 // Cream slips = The Short List, baby blue slips = Stacking Chips. App background stays. NO glows.
 // One day strip (last 14 days) drives both lists. Badges always sit beside the team: the big number shrinks to make room.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api } from './adapter.ts';
 import { useConflicts, shortTeam } from './conflicts.ts';
 import { useRanks } from './ranks.tsx';
@@ -28,12 +28,14 @@ type CrewRow = [string, string, string, string, string, string, boolean]; // dat
 /** Boss 12/25: Get Money shows only badges that are up money over their last 20 games. The page sets this while it's open. */
 export let teamBadgeFilter: null | ((b: any, sport: string) => boolean) = null;
 export const setTeamBadgeFilter = (f: null | ((b: any, sport: string) => boolean)) => { teamBadgeFilter = f };
+// Boss 12/27 6:21 PM: an analyst's tickets only wear the badges THAT analyst cashes with — a section can override the page filter
+export const BadgeFilterCtx = createContext<null | ((b: any, sport: string) => boolean)>(null);
 export function Team({ name, sport, date, skip, fadeOnly, game }: { name: string; sport: string; date: string; skip?: string; fadeOnly?: boolean; game?: string }) {
-  useBadgeMap(); const ranks = useRanks();
+  useBadgeMap(); const ranks = useRanks(); const ctxF = useContext(BadgeFilterCtx), bf = ctxF || teamBadgeFilter;
   const rk = ranks.find(r => r.sport === sport && r.name.toLowerCase() === name.toLowerCase());
   // Boss 12/21: an Over/Under slip wears the game's totals targets (🎯 Summit Over etc.) on that side
   const ou = /^(over|under)$/i.test(name) && game ? totalBadgesFor(date, sport, game, name).map(x => x.b) : [];
-  const bs = (ou.length ? ou : badgesFor(date, sport, name)).filter(b => b.k !== skip && (!fadeOnly || FADE.includes(b.k)) && (!teamBadgeFilter || teamBadgeFilter(b, sport)));
+  const bs = (ou.length ? ou : badgesFor(date, sport, name)).filter(b => b.k !== skip && (!fadeOnly || FADE.includes(b.k)) && (!bf || bf(b, sport)));
   const leak = !fadeOnly && bs.length ? tommyLeak(date, sport, name) : '';
   const cut = name.lastIndexOf(' ') + 1;
   return <>{rk && <span className="slp-rk">#{rk.rank} </span>}{name.slice(0, cut)}<span className="slp-keep">{name.slice(cut)}
@@ -44,9 +46,9 @@ export function Team({ name, sport, date, skip, fadeOnly, game }: { name: string
 
 // Boss 12/27: crew card backs show the team's badges on their own small line (same filter as Team)
 export function TeamBadges({ name, sport, date, game }: { name: string; sport: string; date: string; game?: string }) {
-  useBadgeMap();
+  useBadgeMap(); const ctxF = useContext(BadgeFilterCtx), bf = ctxF || teamBadgeFilter;
   const ou = /^(over|under)$/i.test(name) && game ? totalBadgesFor(date, sport, game, name).map(x => x.b) : [];
-  const bs = (ou.length ? ou : badgesFor(date, sport, name)).filter(b => !teamBadgeFilter || teamBadgeFilter(b, sport));
+  const bs = (ou.length ? ou : badgesFor(date, sport, name)).filter(b => !bf || bf(b, sport));
   if (!bs.length) return null;
   return <span className="gm3-cb">{groupBadges(bs).map(it => Array.isArray(it) ? <span key={it[0].combo} className="slp-combo">{it.map(slpOne)}</span> : slpOne(it))}{bs.some(b => FADE.includes(b.k)) && <span className="slp-fade">FADE</span>}</span>;
 }

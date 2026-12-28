@@ -10,7 +10,7 @@ import { sameTeam } from '../src/lib/den-lines';
 import { BADGE_INFO, badgesFor, totalBadgesFor, useBadgeMap, useBadgeMarks } from './badges.ts';
 import { useLiveData, findGame, evalPick, evalH1, pickMargin, type Game } from './live.tsx';
 import { teamOf, ouOf } from './shortlist.tsx';
-import { Team, TeamBadges, minus, num, setTeamBadgeFilter } from './slips.tsx';
+import { Team, TeamBadges, BadgeFilterCtx, minus, num, setTeamBadgeFilter } from './slips.tsx';
 import { money, winOf, riskOf, legsOf, gmDays, gmSpan, SHORT } from './getmoney.tsx';
 import { Mine } from './getmoney2.tsx';
 import GmKey from './gmkey.tsx';
@@ -169,7 +169,7 @@ function OpenGame({ x, date, green }: { x: GameX; date: string; green: (b: any, 
 /* ---------- one crew card: still, tap = Nino's clip, then it flips to the picks ---------- */
 // Boss 12/27 4:04 PM: card backs = live first, then upcoming by tip, finals last
 const sortRows = <T extends { s: string; g?: any }>(rows: T[]): T[] => { const rk = (r: T) => r.g?.state === 'in' ? 0 : (r.s === 'W' || r.s === 'L' || r.s === 'Push' || r.g?.state === 'post') ? 2 : 1; return rows.slice().sort((x, y) => rk(x) - rk(y) || String(x.g?.date || '').localeCompare(String(y.g?.date || ''))) };
-function CrewCard({ a, rank, rows, date, today, green, first }: { a: string; rank: number; rows: (Row & { tier: string })[]; date: string; today: string; green: (b: any, sport: string) => boolean; first: boolean }) {
+function CrewCard({ a, rank, rows, date, today, green, first, st, sel, onPick }: { a: string; rank: number; rows: (Row & { tier: string })[]; date: string; today: string; green: (b: any, sport: string) => boolean; first: boolean; st: { live: number; togo: number; still: number; n: number }; sel: boolean; onPick: () => void }) {
   const [on, setOn] = useState(false), [busy, setBusy] = useState(false), v = useRef<HTMLVideoElement>(null), k = KEY[a];
   useEffect(() => { setOn(false); setBusy(false) }, [date]);
   const fin = (s: string) => s === 'W' || s === 'L' || s === 'Push';
@@ -179,16 +179,19 @@ function CrewCard({ a, rank, rows, date, today, green, first }: { a: string; ran
   const noMotion = reduced() || (navigator as any).connection?.saveData;
   const tap = () => { if (on || busy || noMotion || !v.current) { setOn(!on); return } const el = v.current; setBusy(true); let done = false;
     const flip = () => { if (done) return; done = true; setBusy(false); setOn(true) }; el.currentTime = 0; el.onended = flip; const p = el.play(); if (p && (p as any).catch) (p as any).catch(flip); setTimeout(flip, 6000) };
-  return <div className="gm3-crew">
+  return <div className={'gm3-crew' + (sel ? ' sel' : '')}>
     <div className="gm3-stacks" aria-label={w.length + ' wins'}>{stacks.length ? stacks.map((r, i) => <StackIcon key={i} t={TC[r.tier] || 'G'} />) : <span className="gm3-none">No wins yet</span>}</div>
     <div className="gm3-rk"><b>{rank}</b><span className={tone(net)}>{rows.length ? money(net) : '—'}<small>{w.length}–{l}</small></span></div>
     <button type="button" className={'gm3-mug' + (on ? ' on' : '') + (first && w.length ? ' r1' : '')} aria-label={(NAME[a] || a) + ', ' + (on ? 'tap to flip back' : 'tap to see their picks')} aria-pressed={on} onClick={tap}>
-      <div className="gm3-in"><div className="gm3-f">{noMotion ? <img src={'art/end-' + k + '.webp'} alt="" /> : <video ref={v} src={'art/clip-' + k + '.mp4'} poster={'art/end-' + k + '.webp'} muted playsInline preload="auto" aria-hidden="true" />}<span>{NAME[a] || a}</span></div>
-        <div className="gm3-b"><div className="gm3-bh"><b>{NAME[a] || a}</b><span>{w.length}–{l}{rows.length ? <em className={tone(net)}>{money(net)}</em> : null}</span></div>{rows.length ? <ul>{sortRows(rows).map(r => { const m = pickMargin(r.p.pick, r.p.market, r.g), ou = ouOf(r.p.pick), t = ou ? '' : teamOf(r.p.pick), nick = t ? t.slice(t.lastIndexOf(' ') + 1) : '', ln = t ? minus(lineOf(r.p.pick) || (r.p.market === 'ML' ? 'ML' : '')) : minus(r.p.pick);
+      <div className="gm3-in"><div className="gm3-f">{noMotion ? <img src={'art/end-' + k + '.webp'} alt="" /> : <video ref={v} src={'art/clip-' + k + '.mp4'} poster={'art/end-' + k + '.webp'} muted playsInline preload="auto" aria-hidden="true" />}<span>{a === BOSS ? 'The Boss' : NAME[a] || a}</span></div>
+        <div className="gm3-b"><div className="gm3-bh"><b>{a === BOSS ? 'The Boss' : NAME[a] || a}</b><span>{w.length}–{l}{rows.length ? <em className={tone(net)}>{money(net)}</em> : null}</span></div>{rows.length ? <ul>{sortRows(rows).map(r => { const m = pickMargin(r.p.pick, r.p.market, r.g), ou = ouOf(r.p.pick), t = ou ? '' : teamOf(r.p.pick), nick = t ? t.slice(t.lastIndexOf(' ') + 1) : '', ln = t ? minus(lineOf(r.p.pick) || (r.p.market === 'ML' ? 'ML' : '')) : minus(r.p.pick);
           return <li key={r.p.id} className={'gm3-cr t-' + (r.tier || 'coin')}><div className="gm3-cp"><b>{nick}</b> <span>{ln}</span>{t ? <TeamBadges name={t} sport={r.p.sport} date={date} /> : null}</div>
             {r.s === 'W' ? <em className="gm3-cs w"><i>✓</i>{m != null ? 'by ' + fx(m) : ''}</em> : r.s === 'L' ? <em className="gm3-cs l"><i>✕</i>{m != null ? 'by ' + fx(m) : ''}</em> : r.s === 'Push' ? <em className="gm3-cs"><i>P</i></em> : r.g?.state === 'in' ? <em className="gm3-cs live">LIVE</em> : <em className="gm3-cs">{tipCT(r.g).replace(/ ?([AP])M$/, (_, x) => x.toLowerCase())}</em>}</li> })}</ul> : <p className="gm3-cn">No picks.</p>}</div></div>
     </button>
-    <div className="gm3-money"><small>{pend.length ? money(riding).slice(1) + ' more to win on ' + pend.length : rows.length ? 'all graded' : date === today ? 'no picks tonight' : 'no picks'}</small></div>
+    {/* Boss 12/27 6:21 PM: live / to go / still to win under every card, shadowed so it reads clickable; click = that analyst's tickets at the bottom */}
+    <button type="button" className={'gm3-money gm3-st' + (sel ? ' on' : '')} aria-pressed={sel} onClick={onPick} aria-label={'Show ' + (a === BOSS ? 'your' : (NAME[a] || a) + '’s') + ' tickets'}>
+      {st.n ? (st.live || st.togo ? <><span><b>{st.live}</b> live</span><span><b>{st.togo}</b> to go</span><span className="gm3-still"><b>{money(st.still).replace(/^[+−-]/, '')}</b> still to win</span></> : <span>All {st.n} graded · see tickets</span>) : <span>{date === today ? 'No tickets tonight' : 'No tickets'}</span>}
+    </button>
   </div>;
 }
 
@@ -200,6 +203,8 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
   setTeamBadgeFilter(green); useEffect(() => () => setTeamBadgeFilter(null), []);
   const tiers = useTiers(today, data.revision);
   const bRow = useDragRow();
+  const [selA, setSelA] = useState(BOSS), tkRef = useRef<HTMLDivElement>(null), [whoRec, setWhoRec] = useState<Record<string, any> | null>(null);
+  useEffect(() => { let on = true; setWhoRec(null); fetch('/api/who-badges?a=' + encodeURIComponent(selA)).then(r => r.json()).then(v => on && setWhoRec(v || {})).catch(() => on && setWhoRec({})); return () => { on = false } }, [selA, data.revision, (allMarks || []).length]);
   const [past, setPast] = useState<{ d: string; rows: any[] }>({ d: '', rows: [] }), [locks, setLocks] = useState<Set<string>>(new Set()), [openM, setOpenM] = useState(''), [openB, setOpenB] = useState(''), [l20, setL20] = useState(false), [shownB, setShownB] = useState(''), [bOut, setBOut] = useState(false), [shownM, setShownM] = useState(''), [mOut, setMOut] = useState(false);
   // Boss 12/27 2:58 AM: an opened game slides up from the bottom, slides out to the right on close
   useEffect(() => { if (openM) { setShownM(openM); setMOut(false); return } if (!shownM) return; if (reduced()) { setShownM(''); return } setMOut(true); const t = setTimeout(() => { setShownM(''); setMOut(false) }, 280); return () => clearTimeout(t) }, [openM]);
@@ -228,9 +233,19 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
   // the crew for the day: competition picks only, ranked by wins (money breaks ties)
   const dayHasTiers = allDay.some(r => tiers.has(r.p.id));
   const crewRows = (a: string) => rows.filter(r => r.p.analyst === a && MK.includes(r.p.market) && (dayHasTiers ? tiers.has(r.p.id) : true)).map(r => ({ ...r, tier: tiers.get(r.p.id) || (Number(r.p.risk) >= 30000 ? 'lock' : Number(r.p.risk) >= 20000 ? 'high' : 'coin') })).sort((x, y) => String(x.g?.start || '').localeCompare(String(y.g?.start || '')));
-  const board = compCrew.map(a => { const rs = crewRows(a), w = rs.filter(r => r.s === 'W').length, net = rs.reduce((t, r) => t + (['W', 'L', 'Push'].includes(r.s) ? (r.p.net ?? (r.s === 'W' ? winOf(r.p) : r.s === 'L' ? -riskOf(r.p) : 0)) : 0), 0); return { a, rs, w, net } }).sort((x, y) => y.w - x.w || y.net - x.net);
+  // Boss 12/27 6:21 PM: his card is in the row too (his 4 biggest bets are his locks)
+  const bossRows = (() => { const rs = rows.filter(r => r.p.analyst === BOSS && !r.p.leg && MK.includes(r.p.market)); const top = new Set(rs.slice().sort((x, y) => (riskOf(y.p) || 0) - (riskOf(x.p) || 0)).slice(0, 4).map(r => r.p.id)); return rs.map(r => ({ ...r, tier: top.has(r.p.id) ? 'lock' : Number(r.p.risk) >= 20000 ? 'high' : 'coin' })).sort((x, y) => String(x.g?.start || '').localeCompare(String(y.g?.start || ''))) })();
+  const board = [...compCrew, BOSS].map(a => { const rs = a === BOSS ? bossRows : crewRows(a), w = rs.filter(r => r.s === 'W').length, net = rs.reduce((t, r) => t + (['W', 'L', 'Push'].includes(r.s) ? (r.p.net ?? (r.s === 'W' ? winOf(r.p) : r.s === 'L' ? -riskOf(r.p) : 0)) : 0), 0); return { a, rs, w, net } }).sort((x, y) => y.w - x.w || y.net - x.net);
   // his own slips
   const mine = rows.filter(r => r.p.analyst === BOSS).sort((a, b) => String(a.g?.start || '').localeCompare(String(b.g?.start || '')));
+  // Boss 12/27 6:21 PM: whose tickets show at the bottom (his by default), each card's live / to go / still to win, and that analyst's badge record
+  const fin2 = (x: string) => x === 'W' || x === 'L' || x === 'Push';
+  const ticketsOf = (a: string) => a === BOSS ? mine : rows.filter(r => r.p.analyst === a && MK.includes(r.p.market)).sort((x, y) => String(x.g?.start || '').localeCompare(String(y.g?.start || '')));
+  const stOf = (a: string) => { const rs = ticketsOf(a).filter(r => !r.p.leg); let lv = 0, tg = 0, still = 0; for (const r of rs) { if (fin2(r.s) || r.g?.state === 'post') continue; if (r.g?.state === 'in') lv++; else tg++; still += winOf(r.p) } return { live: lv, togo: tg, still, n: rs.length } };
+  const selRows = ticketsOf(selA);
+  // his top 5 money-making badges (8+ graded games, 55%+ winners, up money) are the only ones his tickets wear
+  const top5 = useMemo(() => Object.entries(whoRec || {}).filter(([, r]: any) => r.w + r.l >= 8 && r.w / (r.w + r.l) >= .55 && r.net > 0).sort((x: any, y: any) => y[1].net - x[1].net).slice(0, 5), [whoRec]);
+  const top5k = useMemo(() => new Set(top5.map(([k]) => k)), [top5]);
   // records up top (same math as before: tonight settles live, past days from the book, week = Monday on)
   const tally = (rs: Row[]) => { const t = { w: 0, l: 0, p: 0, net: 0 }; for (const { p, s } of rs) { if (p.leg) continue; if (s === 'W') { t.w++; t.net += p.net ?? winOf(p) } else if (s === 'L') { t.l++; t.net += p.net ?? -riskOf(p) } else if (s === 'Push') t.p++ } return t };
   const wag = (ds: string[]) => { const t = { w: 0, l: 0, p: 0, net: 0, n: 0 }; for (const m of data.myWagers || []) if (ds.includes(m.date) && !/void/i.test(m.result || '') && fits(m.sport || sport)) { t.n++; if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else if (m.result === 'Push') t.p++; t.net += m.net || 0 } return t };
@@ -272,10 +287,14 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
 
     <h2 className="gm3-h">{live ? 'The crew tonight' : 'The crew, ' + md(view, today)}</h2>
     <p className="gm3-hint">One stack for every win. <span className="gm3-lg"><StackIcon t="B" /> Lock</span> <span className="gm3-lg"><StackIcon t="W" /> High</span> <span className="gm3-lg"><StackIcon t="G" /> Flip</span> Tap a card to see their picks.</p>
-    <div className="gm3-podium">{board.map((c, i) => <CrewCard key={c.a} a={c.a} rank={i + 1} rows={c.rs} date={view} today={today} green={green} first={i === 0} />)}</div>
+    <div className="gm3-podium">{board.map((c, i) => <CrewCard key={c.a} a={c.a} rank={i + 1} rows={c.rs} date={view} today={today} green={green} first={i === 0} st={stOf(c.a)} sel={selA === c.a} onPick={() => { const nx = selA === c.a && c.a !== BOSS ? BOSS : c.a; setSelA(nx); setTimeout(() => tkRef.current?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }), 60) }} />)}</div>
 
-    <h2 className="gm3-h">{live ? 'Your slips tonight' : 'Your slips, ' + md(view, today)}</h2>
-    {mine.length ? <div className="slp-grid gmx-first">{mine.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} rows={allDay.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">{loading ? 'Pulling the picks…' : live ? 'No tickets in yet tonight.' : 'No bets this day' + (sport === 'All' ? '' : ' in ' + sport) + '.'}</p>}
+    <div ref={tkRef} />
+    <h2 className="gm3-h">{(selA === BOSS ? 'Your slips' : (NAME[selA] || selA) + '’s tickets') + (live ? ' tonight' : ', ' + md(view, today))}{selA !== BOSS && <button type="button" className="gm3-back" onClick={() => setSelA(BOSS)}>Back to yours</button>}</h2>
+    {whoRec && <div className="gm3-top5"><span>{selA === BOSS ? 'Your' : (NAME[selA] || selA) + '’s'} top money badges, the only ones on these tickets:</span>{top5.length ? top5.map(([k, r]: any) => <span key={k} className="gm3-t5">{bIcon(k, 22)}<b>{bName(k)}</b><em>{r.w}–{r.l} · {money(r.net)}</em></span>) : <em> none yet</em>}</div>}
+    <BadgeFilterCtx.Provider value={!whoRec ? (() => false) : (b: any, sp: string) => top5k.has(bk(b.k, sp))}>
+    {selRows.length ? <div key={selA} className="slp-grid gmx-first gm3-tix">{selRows.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} who={selA} whoName={NAME[selA] || selA} rows={allDay.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">{loading ? 'Pulling the picks…' : selA === BOSS ? (live ? 'No tickets in yet tonight.' : 'No bets this day' + (sport === 'All' ? '' : ' in ' + sport) + '.') : (NAME[selA] || selA) + ' has no tickets ' + (live ? 'tonight' : 'this day') + (sport === 'All' ? '' : ' in ' + sport) + '.'}</p>}
+    </BadgeFilterCtx.Provider>
     {live && <button type="button" className="gmx-ref" onClick={reload}>{stamp ? 'Updated ' + new Date(stamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + '. Refresh now' : 'Loading scores'}</button>}
   </section></FlagCtx.Provider>;
 }
