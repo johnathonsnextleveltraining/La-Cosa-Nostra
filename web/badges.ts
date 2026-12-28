@@ -139,9 +139,25 @@ function settle() {
   const from = new Date(Date.now() - 21 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const tally: Record<string, [number, number]> = {}; const seen = new Set<string>();
   for (const m of marks as any[]) { if (m.date < from || m.date >= today || (m.result !== 'W' && m.result !== 'L')) continue; const id = m.k + '|' + m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); const t = tally[m.k] || (tally[m.k] = [0, 0]); t[m.result === 'W' ? 0 : 1]++ }
+  gold = goldPairs(marks, today);
   hot = new Set(Object.entries(tally).filter(([, [w, l]]) => w + l >= 10 && w / (w + l) >= 0.6).map(([k]) => k));
 }
 let hot = new Set<string>();
+/** Boss 12/28 6:53 AM: a gold circle has to be earned TWICE: the pair won 70%+ in the long run AND 70%+ over the last 14 finished days (4+ graded games, same minimum as the key).
+ *  Both are counted live off the graded badges, today left out, so a circle can't blink on or off in the middle of the night. */
+export function goldPairs(ms: any[], today: string): Set<string> {
+  const from = new Date(Date.parse(today + 'T12:00:00Z') - 14 * 864e5).toISOString().slice(0, 10);
+  const by = new Map<string, { date: string; ks: Map<string, string> }>();
+  for (const m of ms) { if (!m.date || m.date >= today || (m.result !== 'W' && m.result !== 'L')) continue; const id = m.date + '|' + m.sport + '|' + normTeam(m.name); let e = by.get(id); if (!e) by.set(id, e = { date: m.date, ks: new Map() }); if (!e.ks.has(m.k)) e.ks.set(m.k, m.result) }
+  const out = new Set<string>();
+  for (const [a, b] of COMBOS70) {
+    let w = 0, l = 0, w14 = 0, l14 = 0;
+    for (const e of by.values()) { const r = e.ks.get(a); if (!r || !e.ks.has(b)) continue; if (r === 'W') { w++; if (e.date >= from) w14++ } else { l++; if (e.date >= from) l14++ } }
+    if (w + l > 0 && w / (w + l) >= 0.7 && w14 + l14 >= 4 && w14 / (w14 + l14) >= 0.7) out.add(a + '+' + b);
+  }
+  return out;
+}
+let gold = new Set<string>();
 export const isHot = (k: string) => hot.has(k);
 let running: Promise<void> | null = null;
 /** One load at a time: many team names on screen must never start their own (12/16: 159 pulls in 2 minutes in testing). */
@@ -184,6 +200,7 @@ export function badgesFor(date: string | undefined, sport: string | undefined, t
   // Boss 12/25 8:45 AM: badge pairs that won 70%+ together get circled in gold as one group, bigger, right next to the team name.
   const used = new Set<string>(), groups: Badge[] = [];
   for (const [a, b] of COMBOS70) {
+    if (!gold.has(a + '+' + b)) continue; // Boss 12/28: cold pairs lose the circle, the badges stay
     const x = r.find(z => z.k === a), y = r.find(z => z.k === b);
     if (!x || !y || used.has(a) || used.has(b)) continue;
     used.add(a); used.add(b); groups.push({ ...x, combo: a + '+' + b }, { ...y, combo: a + '+' + b });
@@ -192,7 +209,7 @@ export function badgesFor(date: string | undefined, sport: string | undefined, t
   const hs = left.filter(b => hot.has(b.k)).map(b => ({ ...b, hot: true })), rest = left.filter(b => !hot.has(b.k));
   return [...groups, ...hs, ...rest];
 }
-/** 70%+ badge pairs (checked 12/25 on every graded game where both badges sat on the same team). */
+/** Badge pairs that CAN earn the gold circle (picked 12/25 at 70%+). goldPairs() decides which ones have it right now. */
 export const COMBOS70: [string, string][] = [
   ['shark', 'spaniel'],  // 18-2
   ['bagb', 'shark'],     // 9-1

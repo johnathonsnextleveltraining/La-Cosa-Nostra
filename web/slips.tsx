@@ -39,7 +39,7 @@ export function Team({ name, sport, date, skip, fadeOnly, game }: { name: string
   const leak = !fadeOnly && bs.length ? tommyLeak(date, sport, name) : '';
   const cut = name.lastIndexOf(' ') + 1;
   return <>{rk && <span className="slp-rk">#{rk.rank} </span>}{name.slice(0, cut)}<span className="slp-keep">{name.slice(cut)}
-    {groupBadges(bs).map(it => Array.isArray(it) ? <span key={it[0].combo} className="slp-combo" title="Gold combo: these two together hit 70%+">{it.map(slpOne)}</span> : slpOne(it))}
+    {groupBadges(bs).map(it => Array.isArray(it) ? <span key={it[0].combo} className="slp-combo" title="Gold combo: these two together hit 70%+, long run and last 14 days">{it.map(slpOne)}</span> : slpOne(it))}
     {leak && <svg className="slp-b slp-flag" viewBox="0 0 16 16" role="img" aria-label={leak}><title>{leak}</title><rect x="2" y="1" width="1.6" height="14" rx=".8" fill="#12161c" /><path d="M3.6 1.6h9.6l-2.4 3.4 2.4 3.4H3.6z" fill="#1f8a43" /></svg>}
     {bs.some(b => FADE.includes(b.k)) && <span className="slp-fade">FADE</span>}</span></>;
 }
