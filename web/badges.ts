@@ -227,7 +227,8 @@ export function groupBadges(bs: Badge[]): (Badge | Badge[])[] {
     if (b.combo && Array.isArray(last) && last[0].combo === b.combo) last.push(b);
     else out.push(b.combo ? [b] : b);
   }
-  return out;
+  // Boss 12/28: when a page's filter hides one badge of a pair, the other one stands alone — no gold circle around a single badge
+  return out.map(x => Array.isArray(x) && x.length < 2 ? { ...x[0], combo: undefined, hot: hot.has(x[0].k) } : x);
 }
 /** Display names that carry a badge on this date (longest first, for text matching). */
 export function badgeNames(date: string | undefined, sport?: string): string[] {
