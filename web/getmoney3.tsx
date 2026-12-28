@@ -203,8 +203,8 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
   setTeamBadgeFilter(green); useEffect(() => () => setTeamBadgeFilter(null), []);
   const tiers = useTiers(today, data.revision);
   const bRow = useDragRow();
-  const [selA, setSelA] = useState(BOSS), tkRef = useRef<HTMLDivElement>(null), [whoRec, setWhoRec] = useState<Record<string, any> | null>(null);
-  useEffect(() => { let on = true; setWhoRec(null); fetch('/api/who-badges?a=' + encodeURIComponent(selA)).then(r => r.json()).then(v => on && setWhoRec(v || {})).catch(() => on && setWhoRec({})); return () => { on = false } }, [selA, data.revision, (allMarks || []).length]);
+  const [selA, setSelA] = useState(''), tkRef = useRef<HTMLDivElement>(null), [whoRec, setWhoRec] = useState<Record<string, any> | null>(null);
+  useEffect(() => { let on = true; setWhoRec(null); if (!selA) return; fetch('/api/who-badges?a=' + encodeURIComponent(selA)).then(r => r.json()).then(v => on && setWhoRec(v || {})).catch(() => on && setWhoRec({})); return () => { on = false } }, [selA, data.revision, (allMarks || []).length]);
   const [past, setPast] = useState<{ d: string; rows: any[] }>({ d: '', rows: [] }), [locks, setLocks] = useState<Set<string>>(new Set()), [openM, setOpenM] = useState(''), [openB, setOpenB] = useState(''), [l20, setL20] = useState(false), [shownB, setShownB] = useState(''), [bOut, setBOut] = useState(false), [shownM, setShownM] = useState(''), [mOut, setMOut] = useState(false);
   // Boss 12/27 2:58 AM: an opened game slides up from the bottom, slides out to the right on close
   useEffect(() => { if (openM) { setShownM(openM); setMOut(false); return } if (!shownM) return; if (reduced()) { setShownM(''); return } setMOut(true); const t = setTimeout(() => { setShownM(''); setMOut(false) }, 280); return () => clearTimeout(t) }, [openM]);
@@ -287,14 +287,16 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
 
     <h2 className="gm3-h">{live ? 'The crew tonight' : 'The crew, ' + md(view, today)}</h2>
     <p className="gm3-hint">One stack for every win. <span className="gm3-lg"><StackIcon t="B" /> Lock</span> <span className="gm3-lg"><StackIcon t="W" /> High</span> <span className="gm3-lg"><StackIcon t="G" /> Flip</span> Tap a card to see their picks.</p>
-    <div className="gm3-podium">{board.map((c, i) => <CrewCard key={c.a} a={c.a} rank={i + 1} rows={c.rs} date={view} today={today} green={green} first={i === 0} st={stOf(c.a)} sel={selA === c.a} onPick={() => { const nx = selA === c.a && c.a !== BOSS ? BOSS : c.a; setSelA(nx); setTimeout(() => tkRef.current?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }), 60) }} />)}</div>
+    <div className="gm3-podium">{board.map((c, i) => <CrewCard key={c.a} a={c.a} rank={i + 1} rows={c.rs} date={view} today={today} green={green} first={i === 0} st={stOf(c.a)} sel={selA === c.a} onPick={() => { const nx = selA === c.a ? '' : c.a; setSelA(nx); if (!nx) return; setTimeout(() => tkRef.current?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }), 60) }} />)}</div>
 
     <div ref={tkRef} />
-    <h2 className="gm3-h">{(selA === BOSS ? 'Your slips' : (NAME[selA] || selA) + '’s tickets') + (live ? ' tonight' : ', ' + md(view, today))}{selA !== BOSS && <button type="button" className="gm3-back" onClick={() => setSelA(BOSS)}>Back to yours</button>}</h2>
+    {selA && <>
+    <h2 className="gm3-h">{(selA === BOSS ? 'Your slips' : (NAME[selA] || selA) + '’s tickets') + (live ? ' tonight' : ', ' + md(view, today))}<button type="button" className="gm3-back" onClick={() => setSelA('')}>Close</button></h2>
     {whoRec && <div className="gm3-top5"><span>{selA === BOSS ? 'Your' : (NAME[selA] || selA) + '’s'} top money badges, the only ones on these tickets:</span>{top5.length ? top5.map(([k, r]: any) => <span key={k} className="gm3-t5">{bIcon(k, 22)}<b>{bName(k)}</b><em>{r.w}–{r.l} · {money(r.net)}</em></span>) : <em> none yet</em>}</div>}
     <BadgeFilterCtx.Provider value={!whoRec ? (() => false) : (b: any, sp: string) => top5k.has(bk(b.k, sp))}>
     {selRows.length ? <div key={selA} className="slp-grid gmx-first gm3-tix">{selRows.map(r => <Mine key={r.p.id} r={r} date={view} locks={locks} who={selA} whoName={NAME[selA] || selA} rows={allDay.filter(x => key(x.p) === key(r.p) && MK.includes(x.p.market))} />)}</div> : <p className="slp-none">{loading ? 'Pulling the picks…' : selA === BOSS ? (live ? 'No tickets in yet tonight.' : 'No bets this day' + (sport === 'All' ? '' : ' in ' + sport) + '.') : (NAME[selA] || selA) + ' has no tickets ' + (live ? 'tonight' : 'this day') + (sport === 'All' ? '' : ' in ' + sport) + '.'}</p>}
     </BadgeFilterCtx.Provider>
+    </>}
     {live && <button type="button" className="gmx-ref" onClick={reload}>{stamp ? 'Updated ' + new Date(stamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + '. Refresh now' : 'Loading scores'}</button>}
   </section></FlagCtx.Provider>;
 }
