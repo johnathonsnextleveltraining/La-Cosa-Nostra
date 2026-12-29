@@ -167,7 +167,7 @@ export default function Slips({ revision, sports, chipsPicture }: { revision: an
   const r0 = dayRec(shown), settled = r0.w + r0.l + r0.p;
   const Top = ({ t, r }: { t: string; r: Rec }) => <div><span>{t}</span><strong>{rec(r)}</strong><b><em className={tone(r.net)}>{money(r.net)}</em>{pct(r) != null && ' at ' + pct(r) + '%'}</b></div>;
   return <section className="slips">
-    <div className="slp-head"><img src="art/sl-desk.webp?v=1" alt="Dr. Nino at the desk writing the Gorilla prescription" />
+    <div className="slp-head"><img src="art/gorilla-rx.webp?v=20261229" alt="Nino with the clipboard and G in the tank picking the Gorilla prescription" />
       <div><h2>Gorilla ℞</h2><p className="slp-rx">G and Nino both lock the same team, or Nino locks it or has it high and G coin-flips it.</p><div className="slp-recs"><Top t="All time" r={all} /><Top t="Last 14 days" r={l14} /></div></div></div>
     {!dates.length ? <p className="slp-none">No Gorilla ℞ plays{sports.length ? ' for ' + sports.join(' + ') : ''} in the last 14 days.</p> : <>
       <div className="slp-days" ref={strip} role="group" aria-label="Pick a day">{dates.map(d => { const r = dayRec(d), n = r.w + r.l + r.p; return <button key={d} type="button" aria-pressed={d === shown} onClick={e => { setOpen(d); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' }) }}>
