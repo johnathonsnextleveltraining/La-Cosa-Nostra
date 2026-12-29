@@ -9,10 +9,18 @@ import { LiveTag, findGame, useLive } from './live.tsx';
 import { useTiers, tierByRisk } from './getmoney3.tsx';
 
 const CREW = ['Hova Da God', 'Nino Brown', "G' Money", 'Tommy Sharp', 'Uncle Paulie', 'Big Tony'], BOSS = 'Johnny Biz';
-// Boss 12/29 6:39 AM: Nino is drawing every character solo in each block's color (A blue, B white, C purple, D green). Save each as docs/art/cell-<name>-<a|b|c|d>.webp
-// (clear background) and add '<name>-<a|b|c|d>' here; until then that spot uses the mugshot.
-const CELL_ART = new Set<string>([]), CV = '20261229a';
+// Boss 12/29 6:49 AM: Nino's solo shots behind the bars. A = blue jumpsuits, B = black, C = striped, D = orange (Drive "Yard Solo Portraits - Four Inmate Uniforms").
+// Files: docs/art/cell-<name>-<a|b|c|d>.webp, background cut out so the crew stands in the cell together.
+const CV = '20261229b';
 const AN: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'tommy', 'Uncle Paulie': 'paulie', 'Big Tony': 'tony', 'Johnny Biz': 'johnny' };
+const cellPic = (n: string, l: string) => `art/cell-${AN[n]}-${l.toLowerCase()}.webp?v=${CV}`;
+// big men stand in the back row, the rest up front; 3 or fewer = one row
+const BACK = ['Nino Brown', "G' Money", 'Big Tony'];
+function Gang({ ws, l }: { ws: string[]; l: string }) {
+  const one = ws.length <= 3, back = one ? [] : ws.filter(n => BACK.includes(n)), front = one ? ws : ws.filter(n => !BACK.includes(n));
+  const row = (r: string[], h: number, b: number, z: number) => r.map((n, i) => <img key={n} src={cellPic(n, l)} alt={NM[n]} style={{ height: h + '%', bottom: b + '%', left: (r.length === 1 ? 50 : r.length === 2 ? 30 + i * 40 : 20 + i * 30) + '%', zIndex: z }} />);
+  return <span className="cb-gang">{row(back, 50, 37, 1)}{row(front, one ? [82, 82, 66, 54][ws.length] : 50, 7, 2)}</span>;
+}
 const NM: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Big Tony': 'Big Tony', 'Johnny Biz': 'Boss' };
 const T = ['lock', 'high', 'low', 'coin'], L = ['A', 'B', 'C', 'D'];
 const names = (d: string) => d >= '2026-12-29' ? ['$400 locks', '$300 high', '$200 low', '$100 coin flips'] : ['$300 locks', '$200 high', 'Empty back then', '$100 coin flips'];
@@ -66,12 +74,12 @@ export default function CellBlocks({ data, date, onDate, who, setWho, jail, spor
     <div className="cb-doors">{L.map((l, i) => { const ps = mine.filter(p => tier(p) === i), ws = [...CREW, BOSS].filter(n => ps.some(p => p.analyst === n)), s = sum(ps), on = open === l;
       return <button key={l} type="button" className={'cb-door ' + l.toLowerCase() + (on ? ' on' : '')} aria-pressed={on} onClick={() => setOpen(l)}>
         <span className="cb-sign">{l}-Block</span>
-        <span className="cb-cell"><span className={'cb-in n' + Math.min(ws.length, 3)}>{ws.map(n => <img key={n} src={CELL_ART.has(AN[n] + '-' + l.toLowerCase()) ? `art/cell-${AN[n]}-${l.toLowerCase()}.webp?v=${CV}` : jail(n)} alt={NM[n]} />)}</span><img className="cb-bars" src="art/cell-door.webp?v=20261229" alt="" /></span>
+        <span className="cb-cell"><Gang ws={ws} l={l} /><img className="cb-bars" src="art/cell-door.webp?v=20261229b" alt="" /></span>
         <span className="cb-foot"><b>{nm[i]}</b><small>{ps.length} bet{ps.length === 1 ? '' : 's'}{s.w + s.l + s.p ? <> · {rec(s)} <em className={tone(s.net)}>{usd(s.net)}</em></> : null}</small></span>
       </button> })}</div>
     {who === 'yard' && <div className="cb-extra">
       <button type="button" className={'cb-yard' + (open === 'yard' ? ' on' : '')} aria-pressed={open === 'yard'} onClick={() => setOpen('yard')}><b>The Yard</b><small>{yard.length} bet{yard.length === 1 ? '' : 's'} with 3{date < '2026-12-29' ? ' or more' : ''} of the crew on {yard.length === 1 ? 'it' : 'them'}</small></button>
-      {hole && hole.net < 0 && <button type="button" className="cb-hole" onClick={() => setWho(hole.a)}><span className="cb-cell"><span className="cb-in n1"><img src={jail(hole.a)} alt="" /></span><img className="cb-bars" src="art/cell-door.webp?v=20261229" alt="" /></span><span><b>The Hole: {NM[hole.a]}</b><small>{rec(hole)}, <em className="red">{usd(hole.net)}</em> the last 14 days</small></span></button>}
+      {hole && hole.net < 0 && <button type="button" className="cb-hole" onClick={() => setWho(hole.a)}><span className="cb-cell"><Gang ws={[hole.a]} l="D" /><img className="cb-bars" src="art/cell-door.webp?v=20261229b" alt="" /></span><span><b>The Hole: {NM[hole.a]}</b><small>{rec(hole)}, <em className="red">{usd(hole.net)}</em> the last 14 days</small></span></button>}
     </div>}
     <div className="cb-head"><h2>{open === 'yard' && who === 'yard' ? 'The Yard' : `${L[i0 < 0 ? 0 : i0]}-Block${who === 'yard' ? '' : ': ' + NM[who]}`}</h2><span>{flat.length} bet{flat.length === 1 ? '' : 's'}, ${Math.round(risk / 100).toLocaleString('en-US')} put up{S.w + S.l + S.p ? <>, {rec(S)} <em className={tone(S.net)}>{usd(S.net)}</em></> : null}</span></div>
     {loading ? <p className="muted">Pulling the cell doors…</p> : shown.length ? <div className="cb-list">{shown.map(slip)}</div> : <p className="cb-empty">{who === 'yard' ? 'Nobody in this block' : NM[who] + ' has nobody in this block'}{live ? ' yet today.' : ' that day.'}</p>}
