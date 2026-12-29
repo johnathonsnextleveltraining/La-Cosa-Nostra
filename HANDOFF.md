@@ -726,3 +726,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
   Locks: 3 per analyst. NEVER `delete` lock rows from a chat run (the approval prompt hangs when Boss is away, 12/28): retire extras with result='Void' (app and grader skip those).
   Hova's 3 locks = top 3 Short List plays; the other list plays go High.
   Page: Nino (champ of #2, 12/14-12/27, +$4,768) sits next to Tommy (champ of #1) at the top; tap either one for every pick from the competition he won. Nino's picture is his county solo (comp-nino) until he draws a champ shot. Chips on Get Money: blue lock, white high, purple low, green flip. On the chip board the low chips are purple with the sport color on the stripes.
+  12/29 6:30 AM: voided lock rows are filtered out when the book loads (web/adapter.ts loadAll), so Locked & Loaded no longer counts them as live or shows their faces.

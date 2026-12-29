@@ -106,7 +106,7 @@ async function loadAllOnce(revision: number) { const T0 = performance.now();
     if (rows.length !== Number(sig.count) || fresh.length >= 5000) rows = await fullPicks(Number(sig.count));
   } else rows = await fullPicks(Number(sig.count));
   kvSet('picks2', { since: sig.now, rows });
-  cache = { revision, picks: rows.map(toPick), locks, settings }; ((window as any).__rt ||= []).push(['loadAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
+  /* 12/29: a voided lock (dropped or past the lock limit) is not a lock anywhere: no live count, no face, no lock mark */ cache = { revision, picks: rows.map(toPick), locks: (Array.isArray(locks) ? locks : []).filter((l: any) => !/void/i.test(String(l.result || ''))), settings }; ((window as any).__rt ||= []).push(['loadAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
 }
 // Boss 11/17: every page grades games the moment ESPN calls them final (✓/✕), not at the 1:30 AM grader.
 // Unofficial overlay only: the nightly grader still writes the official result into the book.
