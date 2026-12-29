@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261229d';
+const BADGE_KV = 'badges2:20261229e';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -743,7 +743,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (m.k === 'cop' && bags.has(side(m))) marks.splice(i, 1) } }
   // Boss 12/23 6:50 AM: 🔥 FIRE badge = the fire signals on ANY game (not just list plays). Fires when 2+ live signals stack on one side:
   //   Tommy lock · Hova + Nino · Paulie lock · G on an NBA dog +5 or NBA favorite · Tommy + Paulie NFL · Nino + Paulie CBB
-  const fsig: any[] = []; const ninoJail: [string, string][] = []; const tonyJail: [string, string][] = [];
+  const fsig: any[] = []; const ninoJail: [string, string][] = []; const tonyJail: [string, string][] = []; const tLocks = new Set<string>();
   { const lockIds = new Set<string>(); for (const l of (cache?.locks || []) as any[]) { const id = l.pickId || l.pick_id || l.frozen?.id; if (id) lockIds.add(id) }
     const from = offset(today(), -60); const sides = new Map<string, { date: string; sport: string; team: string; who: Set<string>; locks: Set<string>; gOk: boolean }>();
     for (const p of all as any[]) { if (!p.date || p.analyst === 'Johnny Biz' || !['Spread', 'ML'].includes(p.market) || p.result === 'Void' || /^pass/i.test(String(p.status || ''))) continue;
@@ -757,6 +757,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       sides.set(k, v) }
     // Boss 12/23 6:07 PM: the key's flame opens each flame on its own with its own record -> every side a signal touched, one row per signal (whole history)
     for (const v of sides.values()) { const w = v.who; const sg: string[] = [];
+      if (v.locks.has('T')) tLocks.add(v.date + '|' + v.sport + '|' + nt(v.team));
       if (v.locks.has('T')) sg.push('Tommy lock'); if (w.has('Hova Da God') && w.has('Nino Brown')) sg.push('Hova + Nino'); if (v.locks.has('P')) sg.push('Paulie lock'); /* Boss 12/25 8:19 AM: G's NBA spot is the 🦈 Shark badge now, NOT a flame (no counting it twice) */
       if (v.sport === 'NFL' && w.has('T') && w.has('P')) sg.push('Tommy + Paulie NFL'); if (v.sport === 'CBB' && w.has('Nino Brown') && w.has('P')) sg.push('Nino + Paulie CBB');
       // Boss 12/24 8:31 PM: 🦈 SHARK = G when he's in his 60%+ spot (NBA dog getting 5+ or NBA favorite). Its own badge on the team G is on; still a flame for Fire.
@@ -794,7 +795,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Boss 12/29 meeting: Shark vs Tommy's Dogs on OPPOSITE sides of an NBA game -> the Shark wins, Tommy's Dogs comes off ("keep the dog away"). From 12/29; history untouched.
   { const opp = new Map<string, string>(); for (const r of atsRows) { if (r[1] !== 'NBA') continue; opp.set(r[0] + '|' + nt(r[2]), nt(r[3])); opp.set(r[0] + '|' + nt(r[3]), nt(r[2])) }
     const sh = new Set(marks.filter((m: any) => m.k === 'shark' && m.sport === 'NBA').map((m: any) => m.date + '|' + nt(m.name)));
-    for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k !== 'shep' || m.sport !== 'NBA' || m.date < '2026-12-29') continue; const o = opp.get(m.date + '|' + nt(m.name)); if (o && sh.has(m.date + '|' + o)) marks.splice(i, 1) } }
+    for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k !== 'shep' || m.sport !== 'NBA' || m.date < '2026-12-29') continue; const o = opp.get(m.date + '|' + nt(m.name)); if (o && sh.has(m.date + '|' + o) && !tLocks.has(m.date + '|NBA|' + nt(m.name))) /* Boss 12/29: unless Tommy actually LOCKED that dog */ marks.splice(i, 1) } }
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
   for (const m of marks) { const id = m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k; if (seen.has(id)) continue; seen.add(id); final.push(m); bump(m.k, m.result, m.net); const tk = m.date + '|' + m.sport + '|' + nt(m.name); const a = byTeam.get(tk) || []; a.push(m); byTeam.set(tk, a) }
   for (const ms of byTeam.values()) { const ks = [...new Set(ms.map(m => m.k))]; if (ks.length < 2) continue; ks.sort((a, b) => PRI.indexOf(a) - PRI.indexOf(b)); const lead = ms.find(m => m.k === ks.find(k => ms.some(x => x.k === k && x.result))) || ms[0]; bump(ks.join('+'), lead.result, lead.net) }
