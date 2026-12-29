@@ -70,7 +70,7 @@ const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); 
 // Boss 12/19: tile names/art for whatever lands in the top 5
 import { BADGE_INFO } from './badges.ts';
 const LIST_OF: Record<string, string> = { short: 'short', chips: 'chips', hit: 'dog' };
-const NOT_TILE = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'cop', 'zebra']);
+const NOT_TILE = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'cop', 'zebra', 'maac']);
 const TILE_NAME: Record<string, string> = { short: 'Shortlist', chips: 'Stacking Chips', hit: 'The Hit List', wlion: 'White Lion', blion: 'Black Lion', hog: 'Pumba', steak: 'Tiger', shep: "Tommy's Dogs", tpaul: "Paulie's Fire", lion: 'King of the Jungle', eleph: 'Elephant', trap: 'Trap House', bagb: 'Blue Money Bag', bag: 'Money Bag', bone: 'Dog Bone', whistle: 'Ref Crew' };
 // Boss 12/22 7:26 AM: the dog bone tiles split by sport like the key (double blue NBA, double yellow NFL, blue+yellow college)
 const tk = (m: any) => m.k === 'bone' ? 'bone@' + (m.sport === 'NBA' ? 'NBA' : m.sport === 'NFL' ? 'NFL' : 'COL') : m.k;

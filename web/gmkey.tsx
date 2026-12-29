@@ -10,10 +10,10 @@ import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, normTeam, type Ki
 
 const img = (src: string) => <img src={src} alt="" />;
 // Boss 12/15 9:17 AM: killed badges come OFF the key completely (altitude, Big South Over, Oklahoma State home Over)
-export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick']);
+export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac']);
 // Boss 12/19 6:41 AM: clean up the key. Killed badges + anything that hasn't fired in 30 days go to a closed "Retired & sleeping" drawer at the bottom (kept for reference, not deleted).
 // A sleeping badge walks back onto the key by itself the day it fires again.
-const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick']);
+const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac']);
 const icon = (k: Kind) => { const b = BADGE_INFO[k]; return b.img ? <img key={k} src={b.img} alt="" /> : <span key={k} className="gk-emoji">{b.emoji}</span> };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 function Rec({ t }: { t?: Stat }) {
@@ -68,9 +68,9 @@ const MEANS: Record<Kind, string> = {
   target: 'Attack (tired legs): small-conference game (Southland, Big Sky, Summit, Big West) where the home team just got back from a road game on 2 days rest or less and the visitor is on the 2nd game of a road trip. 45-23 (66%) the last 3 seasons. Bet the team with the target.',
   tfade: 'Attack (home fade): UTRGV at home as a small favorite, right after covering, or with a total under 145; Northern Colorado at home in non-conference, laying 7+, or right after a 10+ win. Bet the road team with the target.',
   alt: 'KILLED 12/15 (Boss, after the badge review: under water live). Old games still show it. Was: Altitude (Boss 12/10, tracking): a mountain home team (Montana St, Weber St, Idaho St, N Colorado, N Arizona, Denver, Southern Utah, Utah Valley, Air Force, Wyoming, New Mexico, Colorado, Colorado St, Utah St, BYU, Utah, Montana) favored at home against a sea-level visitor. 135-106 the last 3 seasons. Bet the home team.',
-  maac: 'MAAC (Boss 12/10, tracking): the Under in any MAAC game with a total under 150 (Boss 12/13: under 150 went 26-15, 150+ went 6-10) (206-164 in conference play, 27-13 non-conference this year), and the road team when a MAAC team is the home favorite (147-178). Bet the side with the snowflake.',
+  maac: 'KILLED 12/29 (Boss meeting: same games as the 🎯 MAAC target, so the target took it over). Old games still show it. Was: MAAC (Boss 12/10, tracking): the Under in any MAAC game with a total under 150 (Boss 12/13: under 150 went 26-15, 150+ went 6-10) (206-164 in conference play, 27-13 non-conference this year), and the road team when a MAAC team is the home favorite (147-178). Bet the side with the snowflake.',
   tsum: 'Target: Summit home Over (Boss 12/13): a Summit League team at HOME against a non-conference opponent, bet the Over. 69-44 the last 3 seasons, 25-7 this year. Summit teams on the road are a coin flip, so they get nothing. Ends when Summit conference play starts Jan 7.',
-  tmaac: 'Target: MAAC Under (Boss 12/13): a MAAC team vs a team from another conference with the total under 150, bet the Under. 54-35 this year (coin flip long-run, so it is riding this year). MAAC vs MAAC games do NOT get a target.',
+  tmaac: 'Target: MAAC. From 12/29 (Boss meeting) it took over the ❄️ snowflake: any MAAC game with the total under 150, bet the Under (conference games too), and when a MAAC team is the home favorite, bet the road team. Before 12/29 it was the non-conference Under only.',
   tmhf: 'Target: MAAC home favorite fade (Boss 12/13): a MAAC team at home laying pick-em to 3.5 against a team from another conference. Bet the road team with the target. 15-7 the last 3 seasons, 8-0 this year. MAAC vs MAAC games do not count.',
   tbrr: 'Target: Big Ten ranked vs ranked (Boss 12/13): when two ranked Big Ten teams play on a home court, bet the ROAD team against the spread. 23-7 the last 3 seasons, it cashed every season.',
   tbhd: 'Target INVERTED (Boss 12/14): when a ranked Big Ten team is a 7+ point road favorite at an unranked conference opponent, bet the RANKED ROAD FAVORITE. The original home-dog version (24-10 over 3 seasons) started 0-3 this season, so we ride the flip until it loses money, then flip back.',

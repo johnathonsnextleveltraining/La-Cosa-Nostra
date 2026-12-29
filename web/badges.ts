@@ -39,12 +39,12 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   tfade: { emoji: '🎯', name: 'Attack: home fade', title: '🎯 Attack: UTRGV / Northern Colorado home fade spot. Bet this road team' },
   // Boss 12/10 research badges (tracking; not Shortlist/locks until Boss votes at the Monday meeting)
   alt: { emoji: '⛰️', name: 'Altitude', title: '⛰️ Altitude: mountain home favorite vs a sea-level visitor (135-106 over 3 seasons). Bet this home team' },
-  maac: { emoji: '❄️', name: 'MAAC Under', title: '❄️ MAAC: bet the Under (206-164 conf, 27-13 non-conf this year) / fade the MAAC home favorite (147-178): bet this side' },
+  maac: { emoji: '❄️', name: 'MAAC snowflake', title: '❄️ KILLED 12/29 (merged into the 🎯 MAAC target). Was: MAAC: bet the Under (206-164 conf, 27-13 non-conf this year) / fade the MAAC home favorite (147-178): bet this side' },
   bso: { emoji: '🔥', name: 'Big South Over', title: '🔥 Big South non-conference game: bet the Over (67-38, every season)' },
   bigdog: { emoji: '🐶', name: 'Big dog', title: '🐶 Southland/Big Sky/Summit/Big West road dog +10.5 to +20, non-conference, total 140+ (154-101). Bet this road dog' },
   // Boss 12/13 meeting: the three 🎯 TARGETS from the 14-flag report, each tracked on its own record
   tsum: { emoji: '🎯', name: 'Target: Summit home Over', title: '🎯 Target: Summit team at HOME vs a non-conference opponent: bet the Over (69-44 over 3 seasons, 25-7 this year). Dies when Summit play starts 1/7' },
-  tmaac: { emoji: '🎯', name: 'Target: MAAC Under', title: '🎯 Target: MAAC vs a team from another conference, total under 150: bet the Under (54-35 this year)' },
+  tmaac: { emoji: '🎯', name: 'Target: MAAC', title: '🎯 Target: MAAC (took over the snowflake 12/29): any MAAC game with the total under 150, bet the Under; a MAAC home favorite, bet the road team' },
   tmhf: { emoji: '🎯', name: 'Target: MAAC home fav fade', title: '🎯 Target: MAAC home favorite pick-em to -3.5 vs a team from another conference: bet this road team (15-7 over 3 seasons, 8-0 this year)' },
   // Boss 12/13 8:18 PM: Power-3 targets (ACC / Big Ten / SEC conference games, ATS vs the closing line)
   tbrr: { emoji: '🎯', name: 'Target: Big Ten ranked vs ranked road', title: '🎯 Target: Big Ten ranked vs ranked: bet this ROAD team (23-7 over 3 seasons, every season)' },

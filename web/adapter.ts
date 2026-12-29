@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261225b';
+const BADGE_KV = 'badges2:20261229a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -654,15 +654,18 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         const ouRes = (side: 'Over' | 'Under') => pts == null || tot == null ? '' : pts === tot ? 'Push' : (pts > tot) === (side === 'Over') ? 'W' : 'L';
         // Boss 12/15 9:02 AM: KILLED ⛰️ altitude, 🔥 Big South Over, 🎯 Oklahoma State home Over (history kept, nothing from 12/15 on)
         if (g.d < '2026-12-15' && ALT.has(nt(g.home)) && !ALT.has(nt(g.away)) && g.sp < 0) add(g.d, 'CBB', g.home, 'alt');
-        if ((g.hc === '13' || g.ac === '13') && tot != null && tot < 150) { /* Boss 12/13: MAAC Under only on totals under 150 (26-15; 150+ was 6-10) */ const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'maac', result: r, net: resNet(r) }) }
-        if (g.hc === '13' && g.sp < 0) add(g.d, 'CBB', g.away, 'maac');
+        // Boss 12/29 meeting: ❄️ snowflake KILLED from 12/29, folded into the 🎯 MAAC target (same games, one badge). History kept.
+        if (g.d < '2026-12-29' && (g.hc === '13' || g.ac === '13') && tot != null && tot < 150) { /* Boss 12/13: MAAC Under only on totals under 150 (26-15; 150+ was 6-10) */ const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'maac', result: r, net: resNet(r) }) }
+        if (g.d < '2026-12-29' && g.hc === '13' && g.sp < 0) add(g.d, 'CBB', g.away, 'maac');
         if (g.d < '2026-12-15' && (g.hc === '6' || g.ac === '6') && g.hc !== g.ac && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, game: g.away + ' at ' + g.home, k: 'bso', result: r, net: resNet(r) }) }
         // Boss 12/13 meeting 🎯 TARGETS (flag report research:flag_report_20261214):
         //  tsum  = Summit (49) team at HOME vs a non-conference visitor, not neutral -> Over (home 69-44 / 25-7; road was a coin flip)
         //  tmaac = MAAC vs another conference -> Under only when the total is under 150 (MAAC vs MAAC cut 12/13 7:42 PM: 52-53% in 2 of 3 seasons)
         //  tmhf  = MAAC home favorite pick-em to -3.5 vs another conference -> 🎯 on the ROAD team (15-7 / 8-0)
         if (!g.neutral && g.hc === '49' && g.ac !== '49' && tot != null) { const r = ouRes('Over'); marks.push({ date: g.d, sport: 'CBB', name: 'Over ' + tot, game: g.away + ' at ' + g.home, k: 'tsum', result: r, net: resNet(r) }) }
-        if (tot != null && (g.hc === '13') !== (g.ac === '13') && tot < 150) /* Boss 12/13 7:42 PM: "MAAC vs MAAC ... fuck that" -> conference games cut, non-conf under 150 only */ { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'tmaac', result: r, net: resNet(r) }) }
+        // from 12/29 the 🎯 MAAC target carries the whole old snowflake: Under in ANY MAAC game under 150 + the road team vs a MAAC home favorite
+        if (g.d >= '2026-12-29' && g.hc === '13' && g.sp < 0) add(g.d, 'CBB', g.away, 'tmaac');
+        if (tot != null && (g.d >= '2026-12-29' ? (g.hc === '13' || g.ac === '13') : (g.hc === '13') !== (g.ac === '13')) && tot < 150) /* Boss 12/13 7:42 PM: "MAAC vs MAAC ... fuck that" -> conference games cut, non-conf under 150 only */ { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'tmaac', result: r, net: resNet(r) }) }
         if (!g.neutral && g.hc === '13' && g.ac !== '13' && g.sp <= 0 && g.sp >= -3.5) add(g.d, 'CBB', g.away, 'tmhf');
         // Boss 12/14 9:14 AM dig (ride the wave): Big East (4) vs a non-conference opponent -> Under (Under every season 37-33, 46-34, 37-34; this season 45-22)
         if (tot != null && (g.hc === '4') !== (g.ac === '4')) { const r = ouRes('Under'); marks.push({ date: g.d, sport: 'CBB', name: 'Under ' + tot, game: g.away + ' at ' + g.home, k: 'tbeu', result: r, net: resNet(r) }) }
