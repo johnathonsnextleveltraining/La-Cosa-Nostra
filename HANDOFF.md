@@ -739,3 +739,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - Tiers by dollars: from 12/29 (Competition #3) lock $400 / high $300 / coin $100; before that lock $300 / high $200 / coin $100.
 - Run `select lcn.build_gn_list('<date>')` every day once G's and Nino's cards are in (morning run, and again after the 10 AM pull). Backfilled 11/15-12/28: 28-17, last 2 weeks 15-8.
 - App page/section waits on Boss's name for it.
+- **THE SHORT LIST IS DONE (Boss 12/29 8:55 AM: "that shit is done").** No more `shortlist:<date>` from 12/29 on, at the morning run or the 10 AM pull. Its history stays. Hova's locks no longer come off it. Stacking Chips was not touched. The G + Nino list above replaces it.

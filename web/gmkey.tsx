@@ -10,10 +10,10 @@ import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, normTeam, type Ki
 
 const img = (src: string) => <img src={src} alt="" />;
 // Boss 12/15 9:17 AM: killed badges come OFF the key completely (altitude, Big South Over, Oklahoma State home Over)
-export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac']);
+export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short']);
 // Boss 12/19 6:41 AM: clean up the key. Killed badges + anything that hasn't fired in 30 days go to a closed "Retired & sleeping" drawer at the bottom (kept for reference, not deleted).
 // A sleeping badge walks back onto the key by itself the day it fires again.
-const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac']);
+const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short']);
 const icon = (k: Kind) => { const b = BADGE_INFO[k]; return b.img ? <img key={k} src={b.img} alt="" /> : <span key={k} className="gk-emoji">{b.emoji}</span> };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 function Rec({ t }: { t?: Stat }) {
