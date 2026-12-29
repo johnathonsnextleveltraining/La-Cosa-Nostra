@@ -732,3 +732,10 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - 12/29 6:39 AM (Boss): Nino is drawing solo shots of every character in all four block colors to go behind the bars. Slots are wired: CELL_ART in web/cellblock.tsx, files docs/art/cell-<hova|nino|g|tommy|paulie|tony|johnny>-<a|b|c|d>.webp (a BLUE, b BLACK, c STRIPED, d ORANGE jumpsuits, Boss 6:49 AM), clear background, square.
 - 12/29 6:47 AM (Boss): Competition #3 ends SUNDAY 1/10/2027 (settings end updated). 3-man order confirmed: Nino, G, Hova, Paulie, Tommy, Tony.
 - 12/29 6:50 AM: Nino's 28 solo shots are IN (Drive folder "Yard Solo Portraits - Four Inmate Uniforms", id 1Wr9McVNer0kkjZsw0jFcRZsnDkPMzGX3). A blue, B black, C striped, D orange. Backgrounds cut out (one outline per man, same pose in all colors) -> docs/art/cell-<name>-<a|b|c|d>.webp. Door re-rendered with 6 bars so faces show. Block signs and slip edges wear the jumpsuit colors; chip colors elsewhere unchanged.
+
+## NEW G + NINO LIST (Boss 12/29 meeting, name TBD) — `gnlist:<date>`, `lcn.build_gn_list(d)`
+- NOT the Short List, and Hova has nothing to do with it ("the short list don't got fuck to do with you").
+- Plays: G and Nino on the SAME team where (a) both LOCK it, or (b) Nino LOCK or HIGH with G COIN-FLIPPING it. Spreads only, nothing 20+, -135 cap, max 5.
+- Tiers by dollars: from 12/29 (Competition #3) lock $400 / high $300 / coin $100; before that lock $300 / high $200 / coin $100.
+- Run `select lcn.build_gn_list('<date>')` every day once G's and Nino's cards are in (morning run, and again after the 10 AM pull). Backfilled 11/15-12/28: 28-17, last 2 weeks 15-8.
+- App page/section waits on Boss's name for it.
