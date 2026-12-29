@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261229g';
+const BADGE_KV = 'badges2:20261229h';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -798,9 +798,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   { const opp = new Map<string, string>(); for (const r of atsRows) { if (r[1] !== 'NBA') continue; opp.set(r[0] + '|' + nt(r[2]), nt(r[3])); opp.set(r[0] + '|' + nt(r[3]), nt(r[2])) }
     const sh = new Set(marks.filter((m: any) => m.k === 'shark' && m.sport === 'NBA').map((m: any) => m.date + '|' + nt(m.name)));
     for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k !== 'shep' || m.sport !== 'NBA' || m.date < '2026-12-29') continue; const o = opp.get(m.date + '|' + nt(m.name)); if (o && sh.has(m.date + '|' + o) && !tLocks.has(m.date + '|NBA|' + nt(m.name))) /* Boss 12/29: unless Tommy actually LOCKED that dog */ marks.splice(i, 1) } }
-  // Boss 12/29 meeting: Pumba doesn't count when MORE THAN TWO other badges sit on the same team (stacked Pumba went 7-12 over 2 weeks, alone 15-11). From 12/29; history untouched.
+  // Boss 12/29 meeting: Pumba only counts alone or with ONE other badge; 2+ other badges on the team and it comes off (with 2 others it went 1-5 over 2 weeks; alone 15-11, +1 other 31-25 long run). From 12/29; history untouched.
   { const kinds = new Map<string, Set<string>>(); for (const m of marks as any[]) { const k = m.date + '|' + m.sport + '|' + nt(m.name); (kinds.get(k) || kinds.set(k, new Set()).get(k)!).add(m.k) }
-    for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k !== 'hog' || m.date < '2026-12-29') continue; const ks = kinds.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (ks && ks.size - 1 > 2) marks.splice(i, 1) } }
+    for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k !== 'hog' || m.date < '2026-12-29') continue; const ks = kinds.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (ks && ks.size - 1 >= 2) marks.splice(i, 1) } }
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
   for (const m of marks) { const id = m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k; if (seen.has(id)) continue; seen.add(id); final.push(m); bump(m.k, m.result, m.net); const tk = m.date + '|' + m.sport + '|' + nt(m.name); const a = byTeam.get(tk) || []; a.push(m); byTeam.set(tk, a) }
   for (const ms of byTeam.values()) { const ks = [...new Set(ms.map(m => m.k))]; if (ks.length < 2) continue; ks.sort((a, b) => PRI.indexOf(a) - PRI.indexOf(b)); const lead = ms.find(m => m.k === ks.find(k => ms.some(x => x.k === k && x.result))) || ms[0]; bump(ks.join('+'), lead.result, lead.net) }
