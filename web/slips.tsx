@@ -153,7 +153,7 @@ export default function Slips({ revision, sports, chipsPicture }: { revision: an
   const keep = (x: any) => !sports.length || sports.includes(x.sport);
   const plays = (rows: any[] | null, d: string) => (((rows || []).find(s => s.date === d)?.plays || []) as any[]).filter(keep);
   const from = ago(14), today = ago(0);
-  const dates = [...new Set([...(sl || []), ...ch].map(s => String(s.date)))].filter(d => d >= from && (plays(sl, d).length || plays(ch, d).length)).sort().reverse();
+  const dates = [...new Set([today, ...(sl || []).map(s => String(s.date)), ...ch.map(s => String(s.date))])].filter(d => d >= from && (d === today || plays(sl, d).length || plays(ch, d).length)).sort().reverse(); // 12/29: tonight always shows, even with no plays, so the page never opens on yesterday
   const key = dates.join();
   useEffect(() => { if (!key) return; let on = true; api('sl_extras', { dates: key.split(',') }).then(v => on && v && !v.error && setEx(v)).catch(() => { }); return () => { on = false } }, [key, revision]);
   if (err && !sl) return <p className="ndl-note">{err}</p>;
