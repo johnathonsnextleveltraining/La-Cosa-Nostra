@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261229a';
+const BADGE_KV = 'badges2:20261229b';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -788,6 +788,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   { const seenJ = new Set<string>(); for (const [d, t] of ninoJail) { const k = d + '|' + nt(t); if (seenJ.has(k)) continue; seenJ.add(k); add(d, 'NBA', t, 'ninojail') } for (const [d, t] of tonyJail) { const k = 'T|' + d + '|' + nt(t); if (seenJ.has(k)) continue; seenJ.add(k); add(d, 'CBB', t, 'tonyjail') } }
   // Boss 12/24 6:59 AM: the Tiger is a FADE now (11-19 since 12/14 riding it). Same spots, the tiger sits ON that team with a FADE tag -> bet the other side. Grades flip.
   for (const m of marks) if (m.k === 'rabbit' || m.k === 'ninojail' || m.k === 'tonyjail') { const r = m.result === 'W' ? 'L' : m.result === 'L' ? 'W' : m.result; m.result = r; m.net = resNet(r || '') }
+  // Boss 12/29 meeting: when Tommy's Dogs and the Tony jail fade land on the SAME team, the fade wins ("obviously the one that's winning": jail 25-12 vs Tommy's Dogs college 14-24 over 2 weeks). From 12/29 that Tommy's Dogs mark is dropped; history untouched.
+  { const tj = new Set(marks.filter((m: any) => m.k === 'tonyjail').map((m: any) => m.date + '|' + m.sport + '|' + nt(m.name)));
+    for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k === 'shep' && m.date >= '2026-12-29' && tj.has(m.date + '|' + m.sport + '|' + nt(m.name))) marks.splice(i, 1) } }
   const seen = new Set<string>(); const byTeam = new Map<string, any[]>(); const final: any[] = [];
   for (const m of marks) { const id = m.date + '|' + m.sport + '|' + nt(m.name) + '|' + m.k; if (seen.has(id)) continue; seen.add(id); final.push(m); bump(m.k, m.result, m.net); const tk = m.date + '|' + m.sport + '|' + nt(m.name); const a = byTeam.get(tk) || []; a.push(m); byTeam.set(tk, a) }
   for (const ms of byTeam.values()) { const ks = [...new Set(ms.map(m => m.k))]; if (ks.length < 2) continue; ks.sort((a, b) => PRI.indexOf(a) - PRI.indexOf(b)); const lead = ms.find(m => m.k === ks.find(k => ms.some(x => x.k === k && x.result))) || ms[0]; bump(ks.join('+'), lead.result, lead.net) }
