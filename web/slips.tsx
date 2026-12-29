@@ -132,11 +132,11 @@ function Day({ date, sl, ch, ex, crew, revision, chipsRec, art }: { date: string
     {sl.length ? <div className="slp-grid">{sl.map((x, i) => <Slip key={i} x={x} date={date} g={findGame(games, x.sport, x.matchup) as Game | null} ex={ex} crew={crew} skip="short">{warn(x, 'The Short List')}</Slip>)}</div> : <p className="slp-none">No Gorilla ℞ plays this day.</p>}
     <div id="stacking-chips" style={{ scrollMarginTop: 120 }} />
     <ChipsHead r={chipsRec} art={art} />
-    {ch.length ? <div className="slp-grid chips">{ch.map((x, i) => <Slip key={i} x={x} date={date} g={findGame(games, x.sport, x.matchup) as Game | null} ex={ex} crew={crew} skip="chips">{warn(x, 'Stacking Chips')}{shared > 2 && other.same(date, x.sport, x.eid, teamOf(x.pick), 'The Short List') && <p className="slp-warn">⛔ {shared} games shared with The Short List today: the max is 2</p>}</Slip>)}</div> : <p className="slp-none">{date < CHIPS_FROM ? 'No chips this day. The list started December 14.' : 'No Stacking Chips plays this day.'}</p>}
+    {ch.length ? <div className="slp-grid chips">{ch.map((x, i) => <Slip key={i} x={x} date={date} g={findGame(games, x.sport, x.matchup) as Game | null} ex={ex} crew={crew} skip="chips">{warn(x, 'Stacking Chips')}{date < '2026-12-29' && shared > 2 && other.same(date, x.sport, x.eid, teamOf(x.pick), 'The Short List') && <p className="slp-warn">⛔ {shared} games shared with The Short List today: the max is 2</p>}</Slip>)}</div> : <p className="slp-none">{date < CHIPS_FROM ? 'No chips this day. The list started December 14.' : 'No Stacking Chips plays this day.'}</p>}
   </>;
 }
 function ChipsHead({ r, art }: { r: Rec; art: string }) {
-  return <div className="slp-head slp-chips-head"><img src={art} alt="Hova and Tommy Sharp stacking chips at the card table while the Boss watches from the door" />
+  return <div className="slp-head slp-chips-head"><img src="art/chips-crew.webp?v=20261229" alt="Nino holding Paulie and Tommy apart at the bar" />
     <div><h2>Stacking Chips</h2><div className="slp-recs"><div><span>Since December 14</span><strong>{rec(r)}</strong><b><em className={tone(r.net)}>{money(r.net)}</em>{pct(r) != null && ' at ' + pct(r) + '%'}</b></div></div></div></div>;
 }
 
@@ -147,7 +147,7 @@ export default function Slips({ revision, sports, chipsPicture }: { revision: an
   useEffect(() => { let on = true;
     // Boss 12/29 meeting: the Short List is DONE; this slot is now the Gorilla ℞ (G + Nino: both locked, or Nino lock/high with G coin-flipping it)
     api('gnlists').then(async v => { if (!on) return; if (!Array.isArray(v)) { setErr(v?.error || 'Could not load this list'); return } setErr(''); setSl(p => p || v); const o = await liveGrade(v); if (on) setSl(o) }).catch(e => on && setErr(String(e?.message || e)));
-    api('chips').then(async v => { if (!on || !Array.isArray(v)) return; const r = v.filter((s: any) => String(s.date) >= CHIPS_FROM).map((s: any) => ({ ...s, plays: (s.plays || []).slice(0, 4) })); setCh(p => p.length ? p : r); const o = await liveGrade(r); if (on) setCh(o) }).catch(() => { });
+    api('chips').then(async v => { if (!on || !Array.isArray(v)) return; const r = v.filter((s: any) => String(s.date) >= CHIPS_FROM).map((s: any) => ({ ...s, plays: (s.plays || []).slice(0, String(s.date) >= '2026-12-22' ? 5 : 4) })); setCh(p => p.length ? p : r); const o = await liveGrade(r); if (on) setCh(o) }).catch(() => { });
     return () => { on = false } }, [revision, tick]);
   useEffect(() => { let on = true; fetch('/api/sl-crew').then(r => r.json()).then(v => on && Array.isArray(v) && setCrew(v)).catch(() => { }); return () => { on = false } }, [revision]);
   const keep = (x: any) => !sports.length || sports.includes(x.sport);

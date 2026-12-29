@@ -1630,3 +1630,6 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .slp-rx{margin:2px 0 8px;font-size:13px;color:var(--s)}
 /* 12/29: Gorilla Rx records (28-17-1) stay on one line */
 .slp-head .slp-recs strong{white-space:nowrap;font-size:clamp(26px,3.1vw,46px)}
+/* 12/29: Stacking Chips picture is wide (Paulie, Nino, Tommy), never crop it */
+.slp-chips-head>img{height:auto!important;max-height:none;aspect-ratio:16/9}
+@media(min-width:900px){.slp-chips-head{grid-template-columns:1.5fr 1fr}}
