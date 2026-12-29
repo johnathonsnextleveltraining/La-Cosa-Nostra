@@ -1603,3 +1603,25 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 @media(max-width:600px){.comp2 .comp-targets{gap:5px}.comp2 .comp-t small{font-size:8px;letter-spacing:.03em}.comp2 .comp-t b{font-size:18px}.comp2 .comp2-side .comp-cells{grid-template-columns:1fr 1fr}}
 .gm3-b li.t-low{border-left-color:#7a3fc4}
 .pifd-grp h4.t-low{color:#c39bf2}.pifd-r.t-low{border-left-color:#7a3fc4}
+/* Boss 12/29: Locked & Loaded cell blocks */
+.lk2-lineup.none figure{opacity:1}
+.cb-doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 12px}
+.cb-door{display:flex;flex-direction:column;padding:0;border:2px solid #2c3138;border-radius:8px;overflow:hidden;background:#101317;color:var(--text);text-align:left;cursor:pointer}
+.cb-door.on{border-color:var(--gold)}.cb-door:focus-visible,.cb-yard:focus-visible,.cb-hole:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cb-sign{padding:8px 12px;font-family:'Saira Stencil One','Barlow',sans-serif;font-size:22px;background:var(--cb);color:var(--ct)}
+.cb-door.a,.cb-slip.a{--cb:#1f4f9c;--ct:#fff}.cb-door.b,.cb-slip.b{--cb:#ece6d8;--ct:#15181d}.cb-door.c,.cb-slip.c{--cb:#6a35a8;--ct:#fff}.cb-door.d,.cb-slip.d{--cb:#1f7a45;--ct:#fff}.cb-slip.y{--cb:#c9a14a}.cb-slip.b{--cb:#8d8778}
+.cb-cell{position:relative;display:block;aspect-ratio:900/660;overflow:hidden;background:#1b1713 url(art/cell-room.webp?v=20261229) center/cover}
+.cb-in{position:absolute;inset:10% 7%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;place-items:center;place-content:center}.cb-in.n1{grid-template-columns:58%}.cb-in.n2{grid-template-columns:44% 44%}
+.cb-in img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.cb-bars{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .7s cubic-bezier(.5,0,.2,1)}.cb-door.on .cb-bars{transform:translateX(92%)}
+.cb-foot{padding:8px 12px 10px}.cb-foot b,.cb-foot small{display:block}.cb-foot b{font-size:16px}.cb-foot small{color:#b9b3a4;font-size:13px}.cb em{font-style:normal;font-weight:800}
+.cb-extra{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cb-extra>:only-child{grid-column:1/-1}.cb-extra button{display:flex;gap:12px;align-items:center;border:2px solid #2c3138;border-radius:8px;background:#12161c;color:var(--text);text-align:left;cursor:pointer;padding:8px 12px;min-height:72px}
+.cb-yard{flex-direction:column;align-items:flex-start!important;justify-content:center;gap:2px!important}.cb-yard.on{border-color:var(--gold)!important}.cb-extra b{display:block;font-family:'Saira Stencil One','Barlow',sans-serif;font-weight:400;font-size:19px}.cb-extra small{font-size:13px;color:#b9b3a4}.cb-hole .cb-cell{width:92px;flex:none;border-radius:4px}
+.cb-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin:20px 0 10px}.cb-head h2{margin:0;font-size:28px}.cb-head span{color:#b9b3a4;font-size:14px}
+.cb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb-empty{color:#b9b3a4;padding:18px;border:1px dashed #3a4048;border-radius:8px}
+.cb-slip{display:flex;gap:10px;justify-content:space-between;background:#f3ead6;color:#1c1a16;border-radius:6px;border-left:9px solid var(--cb);padding:10px 12px}.cb-main{min-width:0;flex:1}
+.cb-top{display:flex;gap:10px;font-size:13px;color:#5d574a}.cb-top b{color:#7a5a12}.cb-slip h3{margin:2px 0;font-size:19px;line-height:1.2;color:#1c1a16}.cb-odds{font-size:.75em;color:#5d574a}.cb-game{font-size:13px;color:#4c473c}.cb-also{font-size:13px;font-weight:700;color:#8a1f1f;margin-top:3px}
+.cb-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}.cb-side small{font-weight:700;color:#4c473c}.cb-faces{display:flex;gap:2px}.cb-faces img{width:42px;height:42px;object-fit:contain}
+.cb-res{display:flex;align-items:center;gap:6px}.cb-res b{font-size:22px}.cb-slip .green{color:#17693a!important}.cb-slip .red{color:#a32020!important}.cb-slip .live-tag{background:#1c1f24;color:#f3ead6}.cb-slip .live-tag .green{color:#4ade80!important}
+@media(max-width:800px){.cb-doors{grid-template-columns:1fr 1fr;gap:8px}.cb-list,.cb-extra{grid-template-columns:minmax(0,1fr)}.cb-sign{font-size:19px;padding:6px 10px}.cb-faces img{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.cb-bars{transition:none}}

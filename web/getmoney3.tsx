@@ -54,8 +54,8 @@ const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' ? ' ML' : m.ln == 
 /* ---------- competition tiers (lock / high / coin) for the chip stacks ---------- */
 const TIERS = ['lock', 'high', 'low', 'coin'];
 // Boss 12/29: Competition #3 stakes ($400/$300/$200/$100). Only used until the real tier loads.
-const tierByRisk = (d: string, r: number) => d >= '2026-12-29' ? (r >= 40000 ? 'lock' : r >= 30000 ? 'high' : r >= 20000 ? 'low' : 'coin') : r >= 30000 ? 'lock' : r >= 20000 ? 'high' : 'coin';
-function useTiers(today: string, rev: any): Map<string, string> {
+export const tierByRisk = (d: string, r: number) => d >= '2026-12-29' ? (r >= 40000 ? 'lock' : r >= 30000 ? 'high' : r >= 20000 ? 'low' : 'coin') : r >= 30000 ? 'lock' : r >= 20000 ? 'high' : 'coin';
+export function useTiers(today: string, rev: any): Map<string, string> {
   const [m, setM] = useState<Map<string, string>>(new Map());
   useEffect(() => { let on = true; const from = offset(today, -7);
     Promise.all(compCrew.flatMap(who => TIERS.map(tier => api('comp_tier_ids', { who, tier, from, to: today }).then((ids: any) => (Array.isArray(ids) ? ids : []).map((id: string) => [id, tier] as [string, string])).catch(() => [] as [string, string][]))))
