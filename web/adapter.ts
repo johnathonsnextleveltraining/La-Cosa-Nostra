@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261229b';
+const BADGE_KV = 'badges2:20261229c';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -393,7 +393,7 @@ async function route(input: any, init: any, url: string): Promise<Response> {
     // Boss 12/27 6:21 PM: each analyst's own record on every badge (his picks on the badge's bet side) -> his tickets only wear the badges he cashes with
     if (u.pathname === '/api/who-badges') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const who = u.searchParams.get('a') || '';
       const v: any = badgeMemo?.v || (await kvGet(BADGE_KV))?.v; const ms: any[] = (v?.marks || []).filter((m: any) => m.result === 'W' || m.result === 'L' || m.result === 'Push');
-      const n2 = (x: string) => String(x || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, ''), FD = ['zebra', 'trap', 'cop', 'rabbit', 'ninojail', 'tonyjail'];
+      const n2 = (x: string) => String(x || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, ''), FD = ['zebra', 'cop', 'rabbit', 'ninojail', 'tonyjail'];
       const by = new Map<string, any[]>(); for (const p of (cache!.picks as any[])) { if (p.analyst !== who || /void/i.test(p.result || '') || /^pass/i.test(p.status || '') || !['W', 'L', 'Push'].includes(p.result)) continue; const k = p.date + '|' + p.sport; (by.get(k) || by.set(k, []).get(k)!).push(p) }
       const out: Record<string, { w: number; l: number; p: number; net: number }> = {}, seen = new Set<string>();
       for (const m of ms) { const ps = by.get(m.date + '|' + m.sport); if (!ps) continue; const nm = String(m.name || ''), ou = /^(over|under)\b/i.test(nm), fade = FD.includes(m.k), mn = n2(nm.replace(/\s+[\d.]+$/, ''));
@@ -624,8 +624,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       const won = (g: GG) => { const home = nt(g.home) === nt(team); return (home ? (g.hs as number) - (g.as as number) : (g.as as number) - (g.hs as number)) > 0 };
       const n = a.length; return won(a[n - 1]) && won(a[n - 2]) && won(a[n - 3]) && (n === 3 || !won(a[n - 4])) };
     for (const g of games) { if (g.d < STREAK_FROM || g.neutral || g.sp == null || g.sp >= 0) continue;
-      // Boss 12/14 8:55 AM: trap sits ON the home favorite (zebra-style), bet the OTHER team. Graded as our bet: the road dog ATS.
-      if (wonExactly3(games, g.home, g.d)) { const ka = g.d + '|CBB|' + nt(g.away), kh = g.d + '|CBB|' + nt(g.home); /* G audit 12/14: final-score grades (ats) first on EITHER side, crew-pick proxy only as a last resort */ const fl = (x: any) => x === 'W' ? 'L' : x === 'L' ? 'W' : x || ''; const r = ats.get(ka) || fl(ats.get(kh)) || proxy.get(ka) || fl(proxy.get(kh)) || ''; marks.push({ date: g.d, sport: 'CBB', name: g.home, k: 'trap', result: r, net: resNet(r) }) } }
+      // Boss 12/14: trap sits ON the home favorite. Boss 12/29 meeting: FLIPPED, now a ride: bet that home favorite (graded as the favorite ATS).
+      if (wonExactly3(games, g.home, g.d)) { const ka = g.d + '|CBB|' + nt(g.away), kh = g.d + '|CBB|' + nt(g.home); /* G audit 12/14: final-score grades (ats) first on EITHER side, crew-pick proxy only as a last resort */ const fl = (x: any) => x === 'W' ? 'L' : x === 'L' ? 'W' : x || ''; /* Boss 12/29 meeting: Trap FLIPPED (the fade went 8-15, the home favorite went 15-8): now RIDE the home favorite it sits on, whole history regraded */ const r = ats.get(kh) || fl(ats.get(ka)) || proxy.get(kh) || fl(proxy.get(ka)) || ''; marks.push({ date: g.d, sport: 'CBB', name: g.home, k: 'trap', result: r, net: resNet(r) }) } }
     // Boss 12/14 9:23 AM 🎯 tbet: Big East tournament (March, neutral, Big East vs Big East) -> the FAVORITE (16-8)
     for (const g of games) { if (!g.neutral || g.sp == null || g.sp === 0 || g.hc !== '4' || g.ac !== '4' || g.d.slice(5, 7) !== '03') continue; add(g.d, 'CBB', g.sp < 0 ? g.home : g.away, 'tbet') }
     try { const nba: GG[] = []; const seenN = new Set<string>();
@@ -773,7 +773,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       const fs = sg.filter((x) => !shown.has(x)); const nf = fs.length;
       if (nf >= 2 && v.date >= from) { add(v.date, v.sport, v.team, 'fire'); marks[marks.length - 1].n = nf; marks[marks.length - 1].sigs = fs } } } /* backtest 11/9-12/22: 1 flame 345-344 (coin flip), 2 flames 108-79 (57.8%), 3+ 10-7 */
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
-  { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'gorilla', 'shark', 'cklock', 'ckshark', 'cknfl', 'hit', 'cop', 'zebra', 'trap', 'rabbit', 'ninojail', 'tonyjail']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
+  { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'gorilla', 'shark', 'cklock', 'ckshark', 'cknfl', 'hit', 'cop', 'zebra', 'rabbit', 'ninojail', 'tonyjail']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if ((m.k as any) === 'bagx' && others.has(sideK(m))) m.k = 'bagb';
     for (let i = marks.length - 1; i >= 0; i--) if ((marks[i].k as any) === 'bagx') marks.splice(i, 1) }
   // Boss 12/21 6:16 AM: BLACK LION = white lion + Nino on the same team (spread). 34-14 (71%) over the 6 weeks to 12/20. Replaces the white lion on that game.
@@ -804,7 +804,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     void TGT; const F14 = offset(td, -14); const u14: Record<string, number> = {};
     for (const m of final) if (m.result && m.date >= F14 && m.date < td) u14[m.k] = (u14[m.k] || 0) + (Number(m.net) || 0) / BADGE_RISK;
     (window as any).__tonyRank = Object.entries(u14).sort((a, b) => b[1] - a[1]);
-    const FADE = new Set(['zebra', 'trap', 'cop', 'rabbit', 'ninojail', 'tonyjail']); const DISPLAY = new Set(['alt', 'bso', 'toks']);
+    const FADE = new Set(['zebra', 'cop', 'rabbit', 'ninojail', 'tonyjail']); const DISPLAY = new Set(['alt', 'bso', 'toks']);
     // Boss 12/15 10:15 PM: Tony's order is SET: Pumba (warthog) -> White Lion -> Short List -> Stacking Chips -> Blue Flame -> German Shepherd,
     // and if that still doesn't fill the card, the Hit List (10:16 PM). Those always feed him in that order; anything else only while it's green the last 14 days, after them, by its money.
     const ORDER = ['hog', 'blion', 'wlion', 'short', 'chips', 'tpaul', 'shep', 'hit'];
@@ -843,7 +843,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         .then(r => r.ok && (() => { try { sessionStorage.setItem('tony-sent', sk) } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) } })()).catch(() => { }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/16 4:24 PM: every badge game carries its spread so the Get Money pop-ups show it at the end of the team (fade badges show the faded team's own line next to its FADE tag)
   for (const m of final) { if (m.ln == null && !/^(Over|Under) /.test(m.name)) { const ln = lineFor(m.date, m.sport, m.name); if (ln != null) m.ln = ln } }
-  for (const m of final) { if (m.k === 'shep' && m.mg != null) continue; const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null && !/^(Over|Under) /.test(m.name)) m.mg = ['zebra', 'trap', 'cop', 'rabbit', 'ninojail', 'tonyjail'].includes(m.k) ? -v : v }
+  for (const m of final) { if (m.k === 'shep' && m.mg != null) continue; const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null && !/^(Over|Under) /.test(m.name)) m.mg = ['zebra', 'cop', 'rabbit', 'ninojail', 'tonyjail'].includes(m.k) ? -v : v }
   ((window as any).__rt ||= []).push(['badgesAll', Math.round(T0 / 1000), Math.round(performance.now() - T0)]);
   for (const m of fsig) { if (m.ln == null) { const ln = lineFor(m.date, m.sport, m.name); if (ln != null) m.ln = ln } const v = atsM.get(m.date + '|' + m.sport + '|' + nt(m.name)); if (v != null) m.mg = v }
   return { marks: final, stats, fsig };

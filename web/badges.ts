@@ -23,7 +23,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   tonyjail: { img: 'art/icon-tony-jail.webp', name: 'Tony jail (FADE)', title: 'Tony jail: FADE this team. Big Tony is on a college dog getting under 5 (27-10 against him). Bet the OTHER team' },
   ninojail: { img: 'art/icon-nino-jail.webp', name: 'Nino jail (FADE)', title: 'Nino jail: FADE this team. Nino is laying 10 or more in the NBA (the dog is 11-1 against him all season). Bet the OTHER team' },
   rabbit: { img: 'art/icon-rabbit.webp', name: 'Rabbit (FADE)', title: 'Rabbit: FADE this team (Boss 12/24). The old Tiger spots from 12/14 on: CBB neutral-court dog that covered its last 2, CBB team above .500 that covered its last 3 now a road favorite, or NBA road favorite that covered its last 2. Bet the OTHER team' },
-  trap: { img: 'art/icon-trap.webp', name: 'Trap', title: 'Trap = a CBB home favorite that won exactly 3 straight. Spring the trap: bet the OTHER team' },
+  trap: { img: 'art/icon-trap.webp', name: 'Trap', title: 'Trap = a CBB home favorite that won exactly 3 straight. Flipped 12/29: bet THIS team (the favorite)' },
   hog: { emoji: '🐗', name: 'Warthog: bounce-back dog', title: 'Warthog: a CBB team under .500 that missed its last 2 covers, now getting points. Bet this team' },
   eleph: { emoji: '🐘', name: 'Elephant: fade the big fav', title: 'Elephant: a CBB favorite of 10+ that just covered 2 straight. Bet this dog' },
   icepick: { img: 'art/icon-icepick.webp', name: 'Ice pick', title: 'Ice pick: Freezer team on the road, bet this home team first half' },
@@ -126,7 +126,7 @@ function settle() {
   marks = (base.marks || []).map((m: any) => {
     if (m.result) return m;
     const tot = /^(Over|Under) /.test(m.name), g = finalFor(m.date, m.sport, m.game || m.matchup, tot ? undefined : m.name); if (!g) return m;
-    const ml = m.k === 'shep' && m.bet === 'ML', fade = m.k === 'zebra' || m.k === 'trap' || m.k === 'cop' || m.k === 'rabbit' || m.k === 'ninojail' || m.k === 'tonyjail';
+    const ml = m.k === 'shep' && m.bet === 'ML', fade = m.k === 'zebra' || m.k === 'cop' || m.k === 'rabbit' || m.k === 'ninojail' || m.k === 'tonyjail';
     let mg = tot ? pickMargin(m.name, 'Total', g) : ml ? pickMargin(m.name + ' ML', 'ML', g) : m.ln == null ? null : pickMargin(m.name + ' ' + (m.ln > 0 ? '+' : '') + m.ln, 'Spread', g);
     if (mg == null) return m; if (fade) mg = -mg;
     const result = mg > 0 ? 'W' : mg < 0 ? 'L' : 'Push', net = result === 'W' ? (ml && m.odds ? Math.round(m.odds > 0 ? 200 * m.odds : 2000000 / -m.odds) : 18182) : result === 'L' ? -20000 : 0;
