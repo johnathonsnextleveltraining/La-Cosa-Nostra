@@ -40,11 +40,14 @@ const minePaper = (date: string, sport: string, name: string) => { if (!badgesRe
 const When = ({ sport, g, children }: { sport: string; g: Game | null; children?: any }) => <div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[sport] || '🏀'}</span><span className={'slp-tag ' + sport}>{sport}</span>{g?.start && <b>{timeText(g.start)}</b>}{children}</div>;
 
 /** Boss 12/16 7:59 PM: no more "See the crew's picks" button. Who's on his side, VS, who's on the other side. Totals get their own line. */
-function Versus({ others, ends, flip, totalFirst, under, line, isLock, board }: { board?: boolean; line: string; others: Row[]; ends: string[]; flip: boolean; totalFirst: boolean; under: boolean; isLock: (x: Row) => boolean }) {
-  const side = (f: (x: Row) => boolean) => CREW.filter(([a]) => others.some(x => x.p.analyst === a && f(x))).map(([a, label, f2]) => <span key={f2}><img src={'art/face-' + f2 + '.webp?v=2'} alt={label} title={label} />{others.some(x => x.p.analyst === a && f(x) && isLock(x)) && <Lock />}</span>);
+function Versus({ others, ends, flip, totalFirst, under, line, isLock, board, owner }: { board?: boolean; owner?: Row; line: string; others: Row[]; ends: string[]; flip: boolean; totalFirst: boolean; under: boolean; isLock: (x: Row) => boolean }) {
+  // Boss 12/29 1:39 PM ("Why is my lion on all the games"): on a crew member's tickets the ringed face is THAT analyst; his lion only shows on a side he really bet
+  const lionOn = (f: (x: Row) => boolean) => owner && others.some(x => x.p.analyst === BOSS && f(x)) ? [<span key="johnny"><img src="art/face-johnny.webp?v=1" alt="You" title="You" /></span>] : [];
+  const side = (f: (x: Row) => boolean) => [...lionOn(f), ...CREW.filter(([a]) => others.some(x => x.p.analyst === a && f(x))).map(([a, label, f2]) => <span key={f2}><img src={'art/face-' + f2 + '.webp?v=2'} alt={label} title={label} />{others.some(x => x.p.analyst === a && f(x) && isLock(x)) && <Lock />}</span>)];
   const team = (t: string) => side(x => MK.includes(x.p.market) && !ouOf(x.p.pick) && sameTeam(teamOf(x.p.pick), t)), tot = (o: string) => side(x => x.p.market === 'Total' && ouOf(x.p.pick) === o);
   // Boss 12/16 8:00 PM: his lion and his line are on his side, and his side is ALWAYS on the left
-  const lion = <span key="boss" className="gmx-lion"><img src="art/face-johnny.webp?v=1" alt="You" title="You" /></span>;
+  const own = owner && CREW.find(([a]) => a === owner.p.analyst);
+  const lion = own ? <span key="own" className="gmx-lion"><img src={'art/face-' + own[2] + '.webp?v=2'} alt={own[1]} title={own[1]} />{isLock(owner!) && <Lock />}</span> : <span key="boss" className="gmx-lion"><img src="art/face-johnny.webp?v=1" alt="You" title="You" /></span>;
   // Boss 12/16 8:08 PM: the rest of the board reads the same way. Each side also shows the crew's number and how it's doing (✓/✕ with the margin once it's final).
   const info = (f: (x: Row) => boolean): [string, any] => { if (!board) return ['', null]; const xs = others.filter(f), c: Record<string, Row[]> = {}; for (const x of xs) (c[lineOf(x.p)] ||= []).push(x); const top = Object.values(c).sort((a, b) => Number(a[0].p.market === 'ML') - Number(b[0].p.market === 'ML') || b.length - a.length)[0]?.[0]; if (!top) return ['', null];
     const s = top.s, m = pickMargin(top.p.pick, top.p.market, top.g), good = s === 'W' || s === 'up', bad = s === 'L' || s === 'down'; return [' ' + minus(lineOf(top.p)), s ? <span className={'gmx-chip ' + (good ? 'up' : bad ? 'down' : '')}>{s === 'W' ? '✓' : s === 'L' ? '✕' : s === 'up' ? '▲' : s === 'down' ? '▼' : '='}{m == null ? '' : ' ' + num(m)}</span> : null] };
@@ -72,7 +75,7 @@ export function Mine({ r, rows, date, locks, who, whoName }: { r: Row; rows: Row
       <div className="slp-game">{opp ? <>{road ? 'at ' : 'vs '}<Team name={opp} sport={p.sport} date={date} fadeOnly /></> : p.matchup}{half ? ', ' + (half === '1H' ? 'first' : 'second') + ' half' : ''}</div></div>
       <div className="slp-line"><span className="slp-num">{minus(line)}</span><span>{minus(oddsText(p.odds))}</span></div></div>
     <Box p={p} g={g} s={s} team={team} cash={money(p.net ?? (s === 'W' ? winOf(p) : s === 'L' ? -riskOf(p) : 0))} />
-    <Versus others={others} ends={ends} flip={!ou && !road} totalFirst={!!ou} under={ou === 'under'} line={minus(line)} isLock={x => locks.has([date, x.p.matchup, x.p.market, x.p.pick, x.p.analyst].join('|'))} />
+    <Versus others={others} owner={who && who !== BOSS ? r : undefined} ends={ends} flip={!ou && !road} totalFirst={!!ou} under={ou === 'under'} line={minus(line)} isLock={x => locks.has([date, x.p.matchup, x.p.market, x.p.pick, x.p.analyst].join('|'))} />
     <div className="slp-mine">{who && who !== BOSS ? <b className="slp-whoname">{whoName || who}</b> : <Crown />}{p.leg ? 'Part of a ' + p.leg + '-leg ticket' : <Stake p={p} s={s} who={who && who !== BOSS ? whoName || who : ''} />}</div>
   </article>;
 }
