@@ -9,6 +9,10 @@ import { LiveTag, findGame, useLive } from './live.tsx';
 import { useTiers, tierByRisk } from './getmoney3.tsx';
 
 const CREW = ['Hova Da God', 'Nino Brown', "G' Money", 'Tommy Sharp', 'Uncle Paulie', 'Big Tony'], BOSS = 'Johnny Biz';
+// Boss 12/29 6:39 AM: Nino is drawing every character solo in each block's color (A blue, B white, C purple, D green). Save each as docs/art/cell-<name>-<a|b|c|d>.webp
+// (clear background) and add '<name>-<a|b|c|d>' here; until then that spot uses the mugshot.
+const CELL_ART = new Set<string>([]), CV = '20261229a';
+const AN: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'tommy', 'Uncle Paulie': 'paulie', 'Big Tony': 'tony', 'Johnny Biz': 'johnny' };
 const NM: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Uncle Paulie', 'Big Tony': 'Big Tony', 'Johnny Biz': 'Boss' };
 const T = ['lock', 'high', 'low', 'coin'], L = ['A', 'B', 'C', 'D'];
 const names = (d: string) => d >= '2026-12-29' ? ['$400 locks', '$300 high', '$200 low', '$100 coin flips'] : ['$300 locks', '$200 high', 'Empty back then', '$100 coin flips'];
@@ -62,7 +66,7 @@ export default function CellBlocks({ data, date, onDate, who, setWho, jail, spor
     <div className="cb-doors">{L.map((l, i) => { const ps = mine.filter(p => tier(p) === i), ws = [...CREW, BOSS].filter(n => ps.some(p => p.analyst === n)), s = sum(ps), on = open === l;
       return <button key={l} type="button" className={'cb-door ' + l.toLowerCase() + (on ? ' on' : '')} aria-pressed={on} onClick={() => setOpen(l)}>
         <span className="cb-sign">{l}-Block</span>
-        <span className="cb-cell"><span className={'cb-in n' + Math.min(ws.length, 3)}>{ws.map(n => <img key={n} src={jail(n)} alt={NM[n]} />)}</span><img className="cb-bars" src="art/cell-door.webp?v=20261229" alt="" /></span>
+        <span className="cb-cell"><span className={'cb-in n' + Math.min(ws.length, 3)}>{ws.map(n => <img key={n} src={CELL_ART.has(AN[n] + '-' + l.toLowerCase()) ? `art/cell-${AN[n]}-${l.toLowerCase()}.webp?v=${CV}` : jail(n)} alt={NM[n]} />)}</span><img className="cb-bars" src="art/cell-door.webp?v=20261229" alt="" /></span>
         <span className="cb-foot"><b>{nm[i]}</b><small>{ps.length} bet{ps.length === 1 ? '' : 's'}{s.w + s.l + s.p ? <> · {rec(s)} <em className={tone(s.net)}>{usd(s.net)}</em></> : null}</small></span>
       </button> })}</div>
     {who === 'yard' && <div className="cb-extra">
