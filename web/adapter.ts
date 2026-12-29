@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261229e';
+const BADGE_KV = 'badges2:20261229f';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -776,7 +776,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   // Boss 12/15 9:12 AM: money bag on the SAME side as another (non-fade) badge = baby-blue bag 'bagb' (20-7, +$2,182, 74% through 12/14). Its own record.
   { const NOT = new Set(['bag', 'bagx', 'bagb', 'short', 'chips', 'gorilla', 'shark', 'cklock', 'ckshark', 'cknfl', 'hit', 'cop', 'zebra', 'rabbit', 'ninojail', 'tonyjail']); const sideK = (m: any) => m.date + '|' + m.sport + '|' + nt(m.name);
     const others = new Set(marks.filter(m => !NOT.has(m.k)).map(sideK)); for (const m of marks) if ((m.k as any) === 'bagx' && others.has(sideK(m))) m.k = 'bagb';
-    for (let i = marks.length - 1; i >= 0; i--) if ((marks[i].k as any) === 'bagx') marks.splice(i, 1) }
+    for (let i = marks.length - 1; i >= 0; i--) if ((marks[i].k as any) === 'bagx') marks.splice(i, 1)
+    // Boss 12/29 meeting: the baby-blue bag only on dogs getting 5+ from 12/29 (it won there: CBB 23-14, NBA 8-0; small NBA dogs under 5 went 1-4 over the holidays). History untouched.
+    for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k !== 'bagb' || m.date < '2026-12-29') continue; const ln = lineFor(m.date, m.sport, m.name); if (ln == null || ln < 5) marks.splice(i, 1) } }
   // Boss 12/21 6:16 AM: BLACK LION = white lion + Nino on the same team (spread). 34-14 (71%) over the 6 weeks to 12/20. Replaces the white lion on that game.
   { const nn = (x: any) => String(x || '').toLowerCase().replace(/[^a-z]/g, ''); const nino = new Set<string>();
     for (const p of all) { if (p.analyst !== 'Nino Brown' || p.market !== 'Spread' || p.result === 'Void' || /^pass/i.test(p.status || '')) continue;
