@@ -7,8 +7,8 @@ import { TeamBadges, minus, num } from './slips.tsx';
 import { money, winOf, riskOf } from './getmoney.tsx';
 import { api } from './adapter.ts';
 
-const BOSS = 'Johnny Biz', TIERS = ['lock', 'high', 'coin'];
-const TL: Record<string, string> = { lock: 'Lock', high: 'High', coin: 'Flip' };
+const BOSS = 'Johnny Biz', TIERS = ['lock', 'high', 'low', 'coin'];
+const TL: Record<string, string> = { lock: 'Lock', high: 'High', low: 'Low', coin: 'Flip' };
 const NAME: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Paulie', 'Big Tony': 'Big Tony', [BOSS]: 'Boss' };
 const isV = (p: any) => /void/i.test(String(p.result || '')) || /^(pass|void)/i.test(String(p.status || ''));
 const fin = (s: string) => s === 'W' || s === 'L' || s === 'Push';

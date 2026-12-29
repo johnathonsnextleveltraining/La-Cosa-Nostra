@@ -1678,10 +1678,29 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 .gm3-podium{grid-template-columns:repeat(7,minmax(0,1fr))}@media(max-width:900px){.gm3-podium{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.gm3-podium{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gm3-top5{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:-4px 0 12px;color:#b1b9c3;font-size:13px;font-weight:700}.gm3-t5{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border:1px solid #d2b77840;border-radius:999px;background:#14181e}.gm3-t5 b{color:#f6e8cc}.gm3-t5 em{font-style:normal;color:#5ad57a}.gm3-t5 img,.gm3-t5 svg{width:22px;height:22px}
 @media(min-width:901px){.gm3-podium{gap:10px}.gm3-podium .gm3-rk{min-width:0}.gm3-podium .gm3-rk span{white-space:nowrap}}
+
+/* Boss 12/29 6:04 AM: Competition #3. Two champs side by side, four tiers, Low Confidence = purple chips. No glow. */
+.comp3-champs{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1 1 100%}
+.comp3-champ{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid #514a3d;border-radius:12px;background:#12151a;padding:12px 14px;box-shadow:0 3px 0 rgba(0,0,0,.45);min-width:0}
+.comp3-champ.now{border-color:#d4ac55}
+.comp3-champ:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.comp3-champ:focus-visible{outline:2px solid #d4ac55;outline-offset:2px}
+.comp3-champ img{width:150px;height:150px;flex:0 0 auto;border-radius:12px;object-fit:cover;object-position:center top;border:2px solid #514a3d}.comp3-champ.now img{border-color:#d4ac55}
+.comp3-champ span{min-width:0}.comp3-champ small{display:block;font-size:11px;letter-spacing:.1em;color:#a48d5d;font-weight:800}.comp3-champ.now small{color:#d4ac55}
+.comp3-champ b{display:block;font-size:25px;line-height:1.1;font-weight:900;color:#f1ece0;margin:2px 0 4px}
+.comp3-champ em{display:block;font-style:normal;font-size:12px;line-height:1.35;color:#9aa0a8}.comp3-champ i{display:block;font-style:normal;margin-top:6px;font-size:11px;font-weight:700;color:#d4ac55}
+@media(max-width:760px){.comp3-champs{gap:8px}.comp3-champ{flex-direction:column;align-items:stretch;gap:8px;padding:8px}.comp3-champ img{width:100%;height:auto;aspect-ratio:1/1}.comp3-champ b{font-size:18px}.comp3-champ small{font-size:9.5px;letter-spacing:.04em}.comp3-champ em{font-size:11px}}
+.comp2 .comp-targets{grid-template-columns:repeat(4,1fr)}
+.comp2 .comp-t{border-top-width:4px}.comp2 .comp-t.lock{border-color:#2a3035;border-top-color:#2f6fd1}.comp2 .comp-t.high{border-top-color:#f4efe3}.comp2 .comp-t.low{border-top-color:#7a3fc4}.comp2 .comp-t.coin{border-top-color:#2f9a4e}
+.comp2 .comp2-side .comp-cells{grid-template-columns:repeat(4,1fr)}
+.comp2 .comp-cell.k-low small{color:#c39bf2}
+@media(max-width:600px){.comp2 .comp-targets{gap:5px}.comp2 .comp-t small{font-size:8px;letter-spacing:.03em}.comp2 .comp-t b{font-size:18px}.comp2 .comp2-side .comp-cells{grid-template-columns:1fr 1fr}}
+.gm3-b li.t-low{border-left-color:#7a3fc4}
+.pifd-grp h4.t-low{color:#c39bf2}.pifd-r.t-low{border-left-color:#7a3fc4}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=4a7a4745"></script>
+<script src="app.js?v=e39e4d5a"></script>
 </body>
 </html>

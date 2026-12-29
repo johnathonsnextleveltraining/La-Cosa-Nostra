@@ -1,4 +1,5 @@
-// Boss 12/14 11:41 AM: Competition #2 (12/14-12/28). 20 picks a day: 5 Locks $300, 8 High Confidence $200, 7 Coin Flips $100.
+// Boss 12/29 6:04 AM: Competition #3 = 3 Locks $400, 4 High $300, 6 Low $200 (purple chips), 7 Coin Flips $100. Tiers, dates and champs come from settings rules:competition3_20261229.
+// Boss 12/14 11:41 AM: Competition #2 (12/14-12/27). 20 picks a day: 5 Locks $300, 8 High Confidence $200, 7 Coin Flips $100.
 // Records start clean on Day 1 (12/14). Scored STRICTLY on money. County Blues art from Nino: banner = cafeteria craps,
 // solo shots next to every name, Tommy Sharp (Competition #1 winner) is the reigning champ next to the title.
 import { Mg, MgN } from './margin.tsx';
@@ -9,18 +10,23 @@ import { compCrew as crew } from '../src/lib/engine.ts';
 import { R as RT } from './ranks.tsx';
 import { BADGE_INFO } from './badges.ts';
 
-const TIERS = [['lock', 'LOCKS', '$300', 5], ['high', 'HIGH CONFIDENCE', '$200', 8], ['coin', 'COIN FLIPS', '$100', 7]] as const;
+const TIERS = [['lock', 'LOCKS', '$400', 3], ['high', 'HIGH CONFIDENCE', '$300', 4], ['low', 'LOW CONFIDENCE', '$200', 6], ['coin', 'COIN FLIPS', '$100', 7]] as const;
+// Reigning champ first, then the ones before him. Tap a champ = every pick from the competition he won.
+const CHAMPS = [
+  { n: 2, who: 'Nino Brown', from: '2026-12-14', to: '2026-12-27', img: 'comp-nino', tag: '👑 REIGNING CHAMP', line: 'Won Competition #2. Up $4,768 while everybody else was losing their shirt.', alt: 'Nino Brown in the county blues' },
+  { n: 1, who: 'Tommy Sharp', from: '2026-12-02', to: '2026-12-13', img: 'comp-champ', tag: '🏆 CHAMP OF #1', line: "Won Competition #1. Walked out the county with everybody's money.", alt: 'Tommy Sharp walking out of County Jail with the money' },
+];
 const SHORT: Record<string, string> = { 'Hova Da God': 'Hova Da God', 'Nino Brown': 'Nino Brown', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy Sharp', 'Uncle Paulie': 'Uncle Paulie', 'Big Tony': 'Big Tony' };
 const PIC: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Big Tony': 'tony' };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString();
 const md = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const V = '20261214f';
+const V = '20261229a';
 
 export default function Competition({ revision }: { revision?: number }) {
   const [res, setRes] = useState<any>(null), [err, setErr] = useState('');
   const [open, setOpen] = useState<{ a: string; t: string } | null>(null), [list, setList] = useState<any[] | null>(null);
   const [di, setDi] = useState(0), [tx, setTx] = useState<number | null>(null);
-  const [hist, setHist] = useState(false);
+  const [hist, setHist] = useState(0); const past = CHAMPS.find(c => c.n === hist);
   useEffect(() => { if (!open || !res) return; let live = true; setList(null); fetch('/api/comp-picks?' + new URLSearchParams({ who: open.a, tier: open.t, start: res.rules?.start || '', end: res.rules?.end || '' }), { cache: 'no-store' }).then(r => r.json()).then(v => { if (!live) return; const a = Array.isArray(v) ? v : []; setList(a); setDi(Math.max(0, new Set(a.map((p: any) => p.date)).size - 1)) }).catch(() => live && setList([])); return () => { live = false } }, [open, res]);
   useEffect(() => { let live = true; api('competition').then(r => { if (live) setRes(r) }).catch(e => setErr(String(e.message || e))); return () => { live = false } }, [revision]);
   const blkRows = useBlocks(res?.rules?.start, res?.rules?.end, revision);
@@ -30,7 +36,7 @@ export default function Competition({ revision }: { revision?: number }) {
   const start = R.start, end = R.end, today = res.today;
   const total = start && end ? Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1 : 15;
   const dayN = today < start ? 0 : Math.min(total, Math.round((Date.parse(today) - Date.parse(start)) / 864e5) + 1);
-  const champ = R.champion || 'Tommy Sharp';
+  const champ = R.champion || 'Nino Brown';
   const cell = (a: string, t: string) => (res.rows || []).find((r: any) => r.analyst === a && r.tier === t) || { w: 0, l: 0, p: 0, pending: 0, net: 0, risk: 0 };
   const daily = (a: string) => (res.daily || []).filter((x: any) => x.analyst === a).sort((x: any, y: any) => x.d < y.d ? -1 : 1);
   const rows = crew.map(a => {
@@ -43,13 +49,13 @@ export default function Competition({ revision }: { revision?: number }) {
   const blk = blkRows || [];
   return <div className="comp comp2">
     <div className="comp2-top">
-      <div className="comp2-champ comp2-champ-wide hm-click" role="button" title="See how Competition #1 went down" onClick={() => setHist(true)}>
-        <img src={'art/comp-champ.webp?v=' + V} alt={champ + ' walking out of County Jail with the money'} />
-        <div><small>👑 REIGNING CHAMP</small><b>{SHORT[champ] || champ}</b><em>Won Competition #1. Walked out the county with everybody's money.</em><span className="comp2-champ-tap">Tap to see every pick from Competition #1 ›</span></div>
-      </div>
+      <div className="comp3-champs">{CHAMPS.map((c, i) => <button type="button" key={c.n} className={'comp3-champ' + (i === 0 ? ' now' : '')} aria-label={'See how Competition #' + c.n + ' went down'} onClick={() => setHist(c.n)}>
+        <img src={'art/' + c.img + '.webp?v=' + V} alt={c.alt} />
+        <span><small>{c.tag}</small><b>{SHORT[c.who] || c.who}</b><em>{c.line}</em><i>Every pick from #{c.n} ›</i></span>
+      </button>)}</div>
       <div className="comp2-day">
         <b>{dayN === 0 ? 'STARTS ' + (start ? md(start).toUpperCase() : 'TOMORROW') : 'DAY ' + dayN + ' OF ' + total}</b>
-        <small>Competition #2 · {start && end ? md(start) + ' – ' + md(end) : ''}</small>
+        <small>Competition #3 · {start && end ? md(start) + ' – ' + md(end) : ''}</small>
         <div className="comp-bar"><span style={{ width: (100 * dayN / total) + '%' }} /></div>
       </div>
     </div>
@@ -68,8 +74,8 @@ export default function Competition({ revision }: { revision?: number }) {
           <strong className={'comp2-money ' + (r.net > 0 ? 'green' : r.net < 0 ? 'red' : '')}>{usd(r.net)}</strong>
         </div>
         {r.days.length > 0 && <div className="comp2-days">{r.days.map((d: any) => <i key={d.d} title={md(d.d) + ' ' + usd(Number(d.net))} className={Number(d.net) >= 0 ? 'up' : 'down'} style={{ height: Math.max(3, 24 * Math.abs(Number(d.net)) / max) + 'px' }} />)}</div>}
-        <div className="comp-cells">{TIERS.map(([t]) => { const c = r.c[t]; return <div key={t} className={'comp-cell hm-click ' + (Number(c.net) > 0 ? 'pass' : Number(c.net) < 0 ? 'fail' : '')} role="button" onClick={() => setOpen({ a: r.a, t })}>
-          <small>{t === 'lock' ? '🔒 LOCKS' : t === 'high' ? 'HIGH' : 'FLIPS'}</small>
+        <div className="comp-cells">{TIERS.map(([t]) => { const c = r.c[t]; return <div key={t} className={'comp-cell hm-click k-' + t + ' ' + (Number(c.net) > 0 ? 'pass' : Number(c.net) < 0 ? 'fail' : '')} role="button" onClick={() => setOpen({ a: r.a, t })}>
+          <small>{t === 'lock' ? '🔒 LOCKS' : t === 'high' ? 'HIGH' : t === 'low' ? 'LOW' : 'FLIPS'}</small>
           <strong className={Number(c.net) > 0 ? 'green' : Number(c.net) < 0 ? 'red' : ''}>{c.w + c.l + c.p ? usd(Number(c.net)) : '$0'}</strong>
           <em>{c.w}–{c.l}{c.p ? '–' + c.p : ''}{c.pending ? ' · ' + c.pending + ' live' : ''}</em>
         </div> })}</div>
@@ -77,12 +83,12 @@ export default function Competition({ revision }: { revision?: number }) {
         <BlkRows cells={blk.filter((x: any) => x.analyst === r.a)} />
       </div> })}</div>
     {blkRows && blkRows.length > 0 && <BlkLegend />}
-    {hist && <div className="gm-sheet-wrap" onClick={() => setHist(false)}><div className="gm-sheet blk-sheet" onClick={e => e.stopPropagation()}>
-      <div className="gm-sheet-head"><img src={'art/comp-champ.webp?v=' + V} alt="" /><div><b>Competition #1</b><small>Dec 2 – Dec 13 · {SHORT[champ] || champ} took it · every graded pick</small></div><button onClick={() => setHist(false)} aria-label="Close">✕</button></div>
-      <BlkBoard from="2026-12-02" to="2026-12-13" pics={PIC} picV={V} />
+    {past && <div className="gm-sheet-wrap" onClick={() => setHist(0)}><div className="gm-sheet blk-sheet" onClick={e => e.stopPropagation()}>
+      <div className="gm-sheet-head"><img src={'art/' + past.img + '.webp?v=' + V} alt="" /><div><b>Competition #{past.n}</b><small>{md(past.from)} – {md(past.to)} · {SHORT[past.who] || past.who} took it · every graded pick</small></div><button onClick={() => setHist(0)} aria-label="Close">✕</button></div>
+      <BlkBoard from={past.from} to={past.to} pics={PIC} picV={V} />
     </div></div>}
     {open && <div className="gm-sheet-wrap" onClick={() => setOpen(null)}><div className="gm-sheet" onClick={e => e.stopPropagation()}>
-      <div className="gm-sheet-head"><img src={'art/comp-' + PIC[open.a] + '.webp?v=' + V} alt="" /><div><b>{SHORT[open.a] || open.a}</b><small>{(TIERS.find(x => x[0] === open.t) || [])[1]} · {(TIERS.find(x => x[0] === open.t) || [])[2]} a pick · Competition #2</small></div><button onClick={() => setOpen(null)} aria-label="Close">✕</button></div>
+      <div className="gm-sheet-head"><img src={'art/comp-' + PIC[open.a] + '.webp?v=' + V} alt="" /><div><b>{SHORT[open.a] || open.a}</b><small>{(TIERS.find(x => x[0] === open.t) || [])[1]} · {(TIERS.find(x => x[0] === open.t) || [])[2]} a pick · Competition #3</small></div><button onClick={() => setOpen(null)} aria-label="Close">✕</button></div>
       {list == null ? <p className="muted">Pulling the picks…</p> : !list.length ? <p className="muted">No picks in this tier yet.</p> :
         (() => { const days = [...new Set(list.map(p => p.date))].sort(); const k = Math.min(di, days.length - 1), d = days[k]; const ps = list.filter(p => p.date === d); const w = ps.filter(p => p.result === 'W').length, l = ps.filter(p => p.result === 'L').length, n = ps.reduce((s, p) => s + (Number(p.net) || 0), 0);
           const go = (x: number) => setDi(Math.max(0, Math.min(days.length - 1, x)));

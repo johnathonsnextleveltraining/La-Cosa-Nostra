@@ -384,7 +384,7 @@ async function route(input: any, init: any, url: string): Promise<Response> {
     // Boss 11/26: Get Money analyst sheet — their picks, who agrees, and how that crew hits in that Hot Box lane (60 days)
     if (u.pathname === '/api/sheet') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(sheetFor(u.searchParams.get('date') || '', u.searchParams.get('who') || '', await graded())) }
     // Boss 11/26: one day's picks for the Get Money analyst sheet (last night view)
-    // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (tier = $ risk: 300 lock / 200 high / 100 coin)
+    // Boss 12/4: The Competition — tap a box to see that analyst's picks in that tier (by raw.tier: lock / high / low / coin)
     if (u.pathname === '/api/comp-picks') { /* Boss 12/14 5:33 PM: too slow -> no whole-book reload, the server sends just this analyst's tier rows */ const who = u.searchParams.get('who') || '', tier = u.searchParams.get('tier') || '', a = u.searchParams.get('start') || '', b = u.searchParams.get('end') || '9999'; const rows: any[] = (await api('comp_tier_rows', { who, tier, from: a, to: b === '9999' ? null : b })) || []; return json(rows.map(toPick).map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/day') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const d = u.searchParams.get('date') || ''; const { picks: day } = await provisional((cache!.picks as any[]).filter(p => p.date === d), []).catch(() => ({ picks: (cache!.picks as any[]).filter(p => p.date === d) })); return json(day.map(({ raw, ...p }: any) => p)) }
     if (u.pathname === '/api/badges-test') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const q = Object.fromEntries(u.searchParams); return json(await badgesAll({ minN: q.minN ? +q.minN : undefined, bagRate: q.rate ? +q.rate : undefined, bagRoi: q.roi ? +q.roi : undefined, noML: q.noml !== '0', win: q.win ? +q.win : undefined, mode: q.mode, copN: q.copN ? +q.copN : undefined, copRate: q.copRate ? +q.copRate : undefined, cut: q.cut ? q.cut !== '0' : undefined } as any)) }
@@ -407,7 +407,7 @@ async function route(input: any, init: any, url: string): Promise<Response> {
     if (u.pathname === '/api/sl-marks') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(slMarks()) }
     // Boss 12/16 7:29 PM: slip pages show WHO is on each play (faces). Last few weeks of crew + Boss picks, with the lock flag.
     if (u.pathname === '/api/sl-crew') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); const from = u.searchParams.get('from') || offset(today(), -15);
-      const lk = new Set((cache!.locks as any[]).filter(l => String(l.date || '') >= from).map(l => l.pickId || l.pick_id || l.frozen?.id).filter(Boolean));
+      const lk = new Set((cache!.locks as any[]).filter(l => String(l.date || '') >= from && !/void/i.test(String(l.result || ''))).map(l => l.pickId || l.pick_id || l.frozen?.id).filter(Boolean));
       return json((await graded()).filter(p => p.date >= from && ['Spread', 'ML', 'Total'].includes(p.market) && !/^void/i.test(p.result) && !/^(void|pass)/i.test(p.status)).map(p => [p.date, p.sport, p.matchup, p.market, p.pick, p.analyst, lk.has(p.id)])) }
     if (u.pathname === '/api/ndl-cell') return json(await ndlCell(Object.fromEntries(u.searchParams)));
     if (u.pathname === '/api/flags') { const rev = (await api('revision')).revision as number; if (!cache || cache.revision !== rev) await loadAll(rev); return json(flagBook(await graded(), u.searchParams.get('date') || today())) }
@@ -425,7 +425,7 @@ function slMarks() {
   const { picks, locks, settings } = cache!;
   const byId = new Map<string, any>(picks.map((p: any) => [p.id, p]));
   const from = offset(today(), -45);
-  const lk = (locks as any[]).filter(l => String(l.date || '') >= from).map(l => { const p = byId.get(l.pickId || l.pick_id || l.frozen?.id) || l.frozen || {}; return { date: l.date, analyst: l.analyst, matchup: p.matchup || '', market: p.market || '', pick: p.pick || '' } }).filter(x => x.matchup);
+  const lk = (locks as any[]).filter(l => String(l.date || '') >= from && !/void/i.test(String(l.result || ''))).map(l => { const p = byId.get(l.pickId || l.pick_id || l.frozen?.id) || l.frozen || {}; return { date: l.date, analyst: l.analyst, matchup: p.matchup || '', market: p.market || '', pick: p.pick || '' } }).filter(x => x.matchup);
   const snaps: Record<string, any> = { ...(settings.snaps || {}) }; if (settings.den?.date && settings.den?.den) snaps[settings.den.date] = settings.den.den;
   const den: Record<string, any[]> = {};
   for (const [d, sn] of Object.entries<any>(snaps)) { if (d < from) continue; const seen: Record<string, number> = {}; den[d] = ((sn?.['Den Nov8 Ranked']) || []).slice(1).filter((r: any) => (seen[r[0] + r[1]] = (seen[r[0] + r[1]] || 0) + 1) <= 3).map((r: any) => [r[0], String(r[1]), String(r[3]).replace(/^\d+\.\s*/, ''), (String(r[5] || '').match(/Playing:\s*(?:vs\.?|@)\s*([^\n]+)/i)?.[1] || '').replace(/\([^)]*\)/g, '').trim()]) }

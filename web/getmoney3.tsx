@@ -52,7 +52,9 @@ const bIcon = (K: string, size = 34) => { const k = K.split('@')[0], src = BONE_
 const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' ? ' ML' : m.ln == null || /^(Over|Under) /.test(m.name) ? '' : ' ' + (m.ln > 0 ? '+' : '') + (m.ln === 0 ? 'PK' : m.ln);
 
 /* ---------- competition tiers (lock / high / coin) for the chip stacks ---------- */
-const TIERS = ['lock', 'high', 'coin'];
+const TIERS = ['lock', 'high', 'low', 'coin'];
+// Boss 12/29: Competition #3 stakes ($400/$300/$200/$100). Only used until the real tier loads.
+const tierByRisk = (d: string, r: number) => d >= '2026-12-29' ? (r >= 40000 ? 'lock' : r >= 30000 ? 'high' : r >= 20000 ? 'low' : 'coin') : r >= 30000 ? 'lock' : r >= 20000 ? 'high' : 'coin';
 function useTiers(today: string, rev: any): Map<string, string> {
   const [m, setM] = useState<Map<string, string>>(new Map());
   useEffect(() => { let on = true; const from = offset(today, -7);
@@ -66,9 +68,9 @@ function useTiers(today: string, rev: any): Map<string, string> {
 const Chip = ({ id, top, side, stripe }: { id: string; top: string; side: string; stripe: string }) => <symbol id={id} viewBox="0 0 30 12"><path d="M1 4.5v3c0 2.2 6.3 4 14 4s14-1.8 14-4v-3z" fill={side} /><path d="M6 9.6v2M15 10.3v1.7M24 9.6v2" stroke={stripe} strokeWidth="3" /><ellipse cx="15" cy="4.5" rx="14" ry="4" fill={top} /><ellipse cx="15" cy="4.5" rx="9.5" ry="2.5" fill="none" stroke={stripe} strokeWidth="1.2" strokeDasharray="3 2.4" /></symbol>;
 const Stack = ({ id, chip }: { id: string; chip: string }) => <symbol id={id} viewBox="0 0 30 44">{[32, 25, 18, 11, 4, -3].map(y => <use key={y} href={'#' + chip} y={y} width="30" height="12" />)}</symbol>;
 const ChipDefs = () => <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
-  <Chip id="gm3-cB" top="#2f6fd1" side="#173f80" stripe="#f3e6c8" /><Chip id="gm3-cW" top="#f4efe3" side="#b9b09c" stripe="#2f6fd1" /><Chip id="gm3-cG" top="#2f9a4e" side="#1a5a2d" stripe="#f3e6c8" />
-  <Stack id="gm3-sB" chip="gm3-cB" /><Stack id="gm3-sW" chip="gm3-cW" /><Stack id="gm3-sG" chip="gm3-cG" /></defs></svg>;
-const TC: Record<string, string> = { lock: 'B', high: 'W', coin: 'G' };
+  <Chip id="gm3-cB" top="#2f6fd1" side="#173f80" stripe="#f3e6c8" /><Chip id="gm3-cW" top="#f4efe3" side="#b9b09c" stripe="#2f6fd1" /><Chip id="gm3-cP" top="#7a3fc4" side="#4a2380" stripe="#f3e6c8" /><Chip id="gm3-cG" top="#2f9a4e" side="#1a5a2d" stripe="#f3e6c8" />
+  <Stack id="gm3-sB" chip="gm3-cB" /><Stack id="gm3-sW" chip="gm3-cW" /><Stack id="gm3-sP" chip="gm3-cP" /><Stack id="gm3-sG" chip="gm3-cG" /></defs></svg>;
+const TC: Record<string, string> = { lock: 'B', high: 'W', low: 'P', coin: 'G' };
 const StackIcon = ({ t, cls }: { t: string; cls?: string }) => <svg className={cls} viewBox="0 0 30 44" aria-hidden="true"><use href={'#gm3-s' + t} /></svg>;
 
 /* ---------- the sliding days ---------- */
@@ -232,7 +234,7 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
   const bKeys = Object.keys(inPlay).sort((a, b) => (recs[b]?.net || 0) - (recs[a]?.net || 0));
   // the crew for the day: competition picks only, ranked by wins (money breaks ties)
   const dayHasTiers = allDay.some(r => tiers.has(r.p.id));
-  const crewRows = (a: string) => rows.filter(r => r.p.analyst === a && MK.includes(r.p.market) && (dayHasTiers ? tiers.has(r.p.id) : true)).map(r => ({ ...r, tier: tiers.get(r.p.id) || (Number(r.p.risk) >= 30000 ? 'lock' : Number(r.p.risk) >= 20000 ? 'high' : 'coin') })).sort((x, y) => String(x.g?.start || '').localeCompare(String(y.g?.start || '')));
+  const crewRows = (a: string) => rows.filter(r => r.p.analyst === a && MK.includes(r.p.market) && (dayHasTiers ? tiers.has(r.p.id) : true)).map(r => ({ ...r, tier: tiers.get(r.p.id) || tierByRisk(String(r.p.date || view), Number(r.p.risk)) })).sort((x, y) => String(x.g?.start || '').localeCompare(String(y.g?.start || '')));
   // Boss 12/27 6:21 PM: his card is in the row too (his 4 biggest bets are his locks)
   const bossRows = (() => { const rs = rows.filter(r => r.p.analyst === BOSS && !r.p.leg && MK.includes(r.p.market)); const top = new Set(rs.slice().sort((x, y) => (riskOf(y.p) || 0) - (riskOf(x.p) || 0)).slice(0, 4).map(r => r.p.id)); return rs.map(r => ({ ...r, tier: top.has(r.p.id) ? 'lock' : Number(r.p.risk) >= 20000 ? 'high' : 'coin' })).sort((x, y) => String(x.g?.start || '').localeCompare(String(y.g?.start || ''))) })();
   const board = [...compCrew, BOSS].map(a => { const rs = a === BOSS ? bossRows : crewRows(a), w = rs.filter(r => r.s === 'W').length, net = rs.reduce((t, r) => t + (['W', 'L', 'Push'].includes(r.s) ? (r.p.net ?? (r.s === 'W' ? winOf(r.p) : r.s === 'L' ? -riskOf(r.p) : 0)) : 0), 0); return { a, rs, w, net } }).sort((x, y) => y.w - x.w || y.net - x.net);
@@ -286,7 +288,7 @@ export default function GetMoney3({ data, sport, setSport, view: pv, setView: ps
     {opened && <div className="gm3-bwrap gm3-gwrap"><div key={opened.matchup} className={mOut ? 'gm3-gout' : 'gm3-gin'}><OpenGame x={opened} date={view} green={green} /></div></div>}
 
     <h2 className="gm3-h">{live ? 'The crew tonight' : 'The crew, ' + md(view, today)}</h2>
-    <p className="gm3-hint">One stack for every win. <span className="gm3-lg"><StackIcon t="B" /> Lock</span> <span className="gm3-lg"><StackIcon t="W" /> High</span> <span className="gm3-lg"><StackIcon t="G" /> Flip</span> Tap a card to see their picks.</p>
+    <p className="gm3-hint">One stack for every win. <span className="gm3-lg"><StackIcon t="B" /> Lock</span> <span className="gm3-lg"><StackIcon t="W" /> High</span> <span className="gm3-lg"><StackIcon t="P" /> Low</span> <span className="gm3-lg"><StackIcon t="G" /> Flip</span> Tap a card to see their picks.</p>
     <div className="gm3-podium">{board.map((c, i) => <CrewCard key={c.a} a={c.a} rank={i + 1} rows={c.rs} date={view} today={today} green={green} first={i === 0} st={stOf(c.a)} sel={selA === c.a} onPick={() => { const nx = selA === c.a ? '' : c.a; setSelA(nx); if (!nx) return; setTimeout(() => tkRef.current?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }), 60) }} />)}</div>
 
     <div ref={tkRef} />
