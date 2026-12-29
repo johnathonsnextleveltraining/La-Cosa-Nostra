@@ -18,7 +18,7 @@ export const minus = (s: any) => String(s ?? '').replace(/-/g, '−');
 export const num = (n: number) => String(Math.round(Math.abs(n) * 10) / 10);
 const rec = (r: Rec) => r.w + '–' + r.l + (r.p ? '–' + r.p : '');
 const pct = (r: Rec) => r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) : null;
-const CHIPS_FROM = '2026-12-14';
+const CHIPS_FROM = '2026-12-29'; // Boss 12/29 9:39 AM: '3 for the money' has its own record; Stacking Chips (12/14-12/28, 26-27) is retired and off the page
 export const CREW: [string, string, string][] = [['Hova Da God', 'Hova', 'hova'], ['Nino Brown', 'Nino Brown', 'nino'], ["G' Money", "G' Money", 'g'], ['Big Tony', 'Big Tony', 'tony'], ['Tommy Sharp', 'Tommy Sharp', 'sharps'], ['Uncle Paulie', 'Uncle Paulie', 'paulie']];
 const FADE = ['zebra', 'cop', 'rabbit', 'ninojail', 'tonyjail'];
 export const marketOf = (pick: string) => ouOf(pick) ? 'Total' : /\sML$/i.test(pick) ? 'ML' : 'Spread';
@@ -132,12 +132,12 @@ function Day({ date, sl, ch, ex, crew, revision, chipsRec, art }: { date: string
     {sl.length ? <div className="slp-grid">{sl.map((x, i) => <Slip key={i} x={x} date={date} g={findGame(games, x.sport, x.matchup) as Game | null} ex={ex} crew={crew} skip="short">{warn(x, 'The Short List')}</Slip>)}</div> : <p className="slp-none">No Gorilla ℞ plays this day.</p>}
     <div id="stacking-chips" style={{ scrollMarginTop: 120 }} />
     <ChipsHead r={chipsRec} art={art} />
-    {ch.length ? <div className="slp-grid chips">{ch.map((x, i) => <Slip key={i} x={x} date={date} g={findGame(games, x.sport, x.matchup) as Game | null} ex={ex} crew={crew} skip="chips">{warn(x, 'Stacking Chips')}{date < '2026-12-29' && shared > 2 && other.same(date, x.sport, x.eid, teamOf(x.pick), 'The Short List') && <p className="slp-warn">⛔ {shared} games shared with The Short List today: the max is 2</p>}</Slip>)}</div> : <p className="slp-none">{date < CHIPS_FROM ? 'No chips this day. The list started December 14.' : 'No Stacking Chips plays this day.'}</p>}
+    {ch.length ? <div className="slp-grid chips">{ch.map((x, i) => <Slip key={i} x={x} date={date} g={findGame(games, x.sport, x.matchup) as Game | null} ex={ex} crew={crew} skip="three">{warn(x, '3 for the money')}{date < '2026-12-29' && shared > 2 && other.same(date, x.sport, x.eid, teamOf(x.pick), 'The Short List') && <p className="slp-warn">⛔ {shared} games shared with The Short List today: the max is 2</p>}</Slip>)}</div> : <p className="slp-none">{date < CHIPS_FROM ? '3 for the money started December 29.' : 'No 3 for the money plays this day.'}</p>}
   </>;
 }
 function ChipsHead({ r, art }: { r: Rec; art: string }) {
   return <div className="slp-head slp-chips-head"><img src="art/chips-crew.webp?v=20261229" alt="Nino holding Paulie and Tommy apart at the bar" />
-    <div><h2>Stacking Chips</h2><div className="slp-recs"><div><span>Since December 14</span><strong>{rec(r)}</strong><b><em className={tone(r.net)}>{money(r.net)}</em>{pct(r) != null && ' at ' + pct(r) + '%'}</b></div></div></div></div>;
+    <div><h2>3 for the money 💵</h2><div className="slp-recs"><div><span>Since December 29</span><strong>{rec(r)}</strong><b><em className={tone(r.net)}>{money(r.net)}</em>{pct(r) != null && ' at ' + pct(r) + '%'}</b></div></div></div></div>;
 }
 
 const RING: Record<string, string> = { CBB: '#8fa2d2', CFB: '#dea87b', NFL: '#ffffff', NBA: '#8fb84a' };

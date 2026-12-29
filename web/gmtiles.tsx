@@ -69,9 +69,9 @@ export const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' ? (m.odds ?
 const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10) };
 // Boss 12/19: tile names/art for whatever lands in the top 5
 import { BADGE_INFO } from './badges.ts';
-const LIST_OF: Record<string, string> = { short: 'short', chips: 'chips', hit: 'dog' };
-const NOT_TILE = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'cop', 'zebra', 'maac', 'short']);
-const TILE_NAME: Record<string, string> = { short: 'Shortlist', chips: 'Stacking Chips', hit: 'The Hit List', wlion: 'White Lion', blion: 'Black Lion', hog: 'Pumba', steak: 'Tiger', shep: "Tommy's Dogs", tpaul: "Paulie's Fire", lion: 'King of the Jungle', eleph: 'Elephant', trap: 'Trap House', bagb: 'Blue Money Bag', bag: 'Money Bag', bone: 'Dog Bone', whistle: 'Ref Crew' };
+const LIST_OF: Record<string, string> = { short: 'short', chips: 'chips', three: 'three', hit: 'dog' };
+const NOT_TILE = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'cop', 'zebra', 'maac', 'short', 'chips']);
+const TILE_NAME: Record<string, string> = { short: 'Shortlist', chips: 'Stacking Chips', three: '3 for the money', hit: 'The Hit List', wlion: 'White Lion', blion: 'Black Lion', hog: 'Pumba', steak: 'Tiger', shep: "Tommy's Dogs", tpaul: "Paulie's Fire", lion: 'King of the Jungle', eleph: 'Elephant', trap: 'Trap House', bagb: 'Blue Money Bag', bag: 'Money Bag', bone: 'Dog Bone', whistle: 'Ref Crew' };
 // Boss 12/22 7:26 AM: the dog bone tiles split by sport like the key (double blue NBA, double yellow NFL, blue+yellow college)
 const tk = (m: any) => m.k === 'bone' ? 'bone@' + (m.sport === 'NBA' ? 'NBA' : m.sport === 'NFL' ? 'NFL' : 'COL') : m.k;
 Object.assign(TILE_NAME, { 'bone@NBA': 'NBA Dog Bone', 'bone@NFL': 'NFL Dog Bone', 'bone@COL': 'College Dog Bone' });
@@ -80,10 +80,10 @@ const tileName = (k: string) => TILE_NAME[k] || (BADGE_INFO as any)[k]?.name?.re
 const tileIcon = (k: string) => { const src = TILE_IMG[k] || (BADGE_INFO as any)[k]?.img; return src ? <img src={src} alt="" style={{ width: 38, height: 38, objectFit: 'contain' }} /> : <span style={{ fontSize: 30, lineHeight: 1 }}>{(BADGE_INFO as any)[k]?.emoji || '•'}</span> };
 export default function GmTiles({ data, sport, days, den, icons, onOpen }: { data: any; sport: string; days: string[]; den: { w: number; l: number; p: number } | null; icons: { locks: any; den: any; dog: any; short: any }; onOpen?: (page: string, anchor?: string) => void }) {
   const inRange = (d: string) => days.includes(d);
-  const [lists, setLists] = useState<{ dog: any[]; short: any[]; chips: any[] }>({ dog: [], short: [], chips: [] });
+  const [lists, setLists] = useState<{ dog: any[]; short: any[]; chips: any[]; three: any[] }>({ dog: [], short: [], chips: [], three: [] });
   // Boss 12/16 7:55 PM: every box re-checks every 2 minutes and settles off ESPN's finals
   const beat = useFinals();
-  useEffect(() => { let live = true; const day = (v: any) => (Array.isArray(v) ? v : []).filter((x: any) => inRange(x.date)); Promise.all([api('hitlists'), api('shortlists'), api('chips')]).then(([d, s, c]) => Promise.all([liveGrade(day(d)), liveGrade(day(s)), liveGrade(day(c).filter((x: any) => String(x.date) >= '2026-12-14').map((x: any) => ({ ...x, plays: (x.plays || []).slice(0, 4) })))])).then(([d, s, c]) => { if (live) setLists({ dog: d, short: s, chips: c }) }).catch(() => {}); return () => { live = false } }, [data?.revision, days.join(','), beat]);
+  useEffect(() => { let live = true; const day = (v: any) => (Array.isArray(v) ? v : []).filter((x: any) => inRange(x.date)); Promise.all([api('hitlists'), api('shortlists'), api('chips')]).then(([d, s, c]) => Promise.all([liveGrade(day(d)), liveGrade(day(s)), liveGrade(day(c).filter((x: any) => String(x.date) >= '2026-12-14').map((x: any) => ({ ...x, plays: (x.plays || []).slice(0, String(x.date) >= '2026-12-22' ? 5 : 4) })))])).then(([d, s, c]) => { if (live) setLists({ dog: d, short: s, chips: c.filter((x: any) => String(x.date) < '2026-12-29'), three: c.filter((x: any) => String(x.date) >= '2026-12-29') }) }).catch(() => {}); return () => { live = false } }, [data?.revision, days.join(','), beat]);
   const keep = (x: any) => sport === 'All' || x.sport === sport;
   const [pop, setPop] = useState<null | { title: string; rows: GRow[] }>(null);
   const listRows = (rows: any[]): GRow[] => rows.filter(x => inRange(x.date)).flatMap(x => (x.plays || []).map((p: any) => ({ date: x.date, sport: p.sport, pick: p.pick, matchup: p.matchup, result: /void/i.test(p.result || '') ? '' : (p.result || ''), note: (p.signals || []).join(' · ') }))).filter(keep);

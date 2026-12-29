@@ -10,10 +10,10 @@ import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, normTeam, type Ki
 
 const img = (src: string) => <img src={src} alt="" />;
 // Boss 12/15 9:17 AM: killed badges come OFF the key completely (altitude, Big South Over, Oklahoma State home Over)
-export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short']);
+export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short', 'chips']);
 // Boss 12/19 6:41 AM: clean up the key. Killed badges + anything that hasn't fired in 30 days go to a closed "Retired & sleeping" drawer at the bottom (kept for reference, not deleted).
 // A sleeping badge walks back onto the key by itself the day it fires again.
-const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short']);
+const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short', 'chips']);
 const icon = (k: Kind) => { const b = BADGE_INFO[k]; return b.img ? <img key={k} src={b.img} alt="" /> : <span key={k} className="gk-emoji">{b.emoji}</span> };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 function Rec({ t }: { t?: Stat }) {
@@ -62,7 +62,8 @@ const MEANS: Record<Kind, string> = {
   eleph: 'Elephant (Boss 12/13, fresh from 12/14): a college favorite of 10+ that just covered 2 straight. The book jacks their number and they slip back (backtest: those favorites went 164-195 over 3 seasons; the badge record counts from 12/14). Bet the dog with the elephant. A lean, not a lock.',
   icepick: 'RETIRED 12/13 (the Kitchen went NBA full-game only). Old games still show it. Was: Kitchen Freezer team on the road. Bet the team with the ice pick in the first half: the home side in college; in the NBA it flipped to the road team (Boss 12/10, the NBA home side went 0-5).',
   short: "Hova's Shortlist play. The ones to stick with.",
-  chips: 'Stacking Chips play (the 12/13-12/14 Tommy-door rules, max 4 a day).',
+  three: '3 for the money (Boss 12/29). College hoops: Paulie at 70-79% of the tickets, or Paulie on a dog under 5. NBA: Tommy with a 10-19 money gap, or Tommy on a road dog getting 5+. Each needs Hova, Nino, G or Big Tony on the same team. Record starts 12/29.',
+  chips: 'Stacking Chips, retired 12/29 (Boss). 3 for the money took its place with its own record. Old games still show it.',
   bagb: 'Baby-blue money bag (Boss 12/15). Boss 12/29: only on dogs getting 5 or more from now on (it sits out small dogs and favorites). the money bag landed on the SAME side as another badge. 20-7, +$2,182, 74% before 12/15 (the bag alone was 83-63, 57%). Bet this side. On Big Tony\u2019s card it moves the play up a tier (coin to high, high to lock).',
   bag: 'Gold money bag (rebuilt 12/21): an NBA DOG on the spread where Paulie and G are on the same side (20-10, 67%), or Nino and Tommy are on the same side (20-10, 67%), over the 6 weeks to 12/20. Bet this side. If another badge lands on it too, it turns into the baby-blue bag. The old best-crew money bag was retired (4-8 the week of 12/14).',
   target: 'Attack (tired legs): small-conference game (Southland, Big Sky, Summit, Big West) where the home team just got back from a road game on 2 days rest or less and the visitor is on the 2nd game of a road trip. 45-23 (66%) the last 3 seasons. Bet the team with the target.',
@@ -84,7 +85,7 @@ const MEANS: Record<Kind, string> = {
   till: 'Target: Illinois road Over (Boss 12/13): whenever Illinois plays on the road (not a neutral court), bet the Over. 22-9 the last 3 seasons, every season.',
   bso: 'KILLED 12/15 (Boss, after the badge review: under water live). Old games still show it. Was: Big South Over (Boss 12/10, tracking): any Big South non-conference game goes on the Over. 67-38, it cashed every season, 19-12 this year.',
   fire: 'Fire (Boss 12/23): 2 or more fire signals stacked on the same side, on ANY game, list or not. The signals: Tommy lock, Hova + Nino both on it, Paulie lock, G on an NBA dog +5 or an NBA favorite, Tommy + Paulie same side in the NFL, Nino + Paulie same side in college basketball. Bet this team.',
-  gorilla: 'Gorilla (Boss 12/22): a Stacking Chips play where Nino is on the same side as Tommy\'s lock. Bet that team.',
+  gorilla: 'Gorilla (Boss 12/22): a 3 for the money play (Stacking Chips before 12/29) where Nino is on the same side as Tommy\'s lock. Bet that team.',
   cklock: 'Lock squad (Boss 12/24): Tommy locked this side AND Hova and Nino are both on it. 29-18 (62%) all time.',
   ckshark: 'Shark rider (Boss 12/24): Tommy locked this side AND G is on it in his NBA spot (dog getting 5+ or a favorite). 8-3 (73%) all time.',
   cknfl: 'Goal line crew (Boss 12/24, NFL): Hova and Nino on this side AND Tommy and Paulie on it too. 9-5 (64%) all time.',

@@ -32,11 +32,11 @@ export function Box({ p, g, s, cash, team }: { p: any; g: Game | null; s: string
 }
 
 type Row = { p: any; g: Game | null; s: string };
-const paperOf = (date: string, sport: string, teams: string[]) => { if (!badgesReady()) return ' wait'; const ks = teams.flatMap(t => badgesFor(date, sport, t).map(b => b.k as string)); return ks.includes('short') ? '' : ks.includes('chips') ? ' blue' : ks.includes('hit') ? ' hunt' : ' dark' };
+const paperOf = (date: string, sport: string, teams: string[]) => { if (!badgesReady()) return ' wait'; const ks = teams.flatMap(t => badgesFor(date, sport, t).map(b => b.k as string)); return ks.includes('short') ? '' : ks.includes('chips') || ks.includes('three') ? ' blue' : ks.includes('hit') ? ' hunt' : ' dark' };
 // Boss 12/16 8:01 PM: his own bet on neither the Short List, Stacking Chips nor the Hit List = BLACK slip, white letters ("I went dark").
 // His SIDE has to be the one on the list; betting against a list play is dark too.
 // Until the lists load nobody knows which color it is, so the slip waits in charcoal instead of flashing black (Boss 12/16 8:06 PM: "you made everything black").
-const minePaper = (date: string, sport: string, name: string) => { if (!badgesReady()) return ' wait'; const ks = badgesFor(date, sport, name).map(b => b.k as string); return ks.includes('short') ? '' : ks.includes('chips') ? ' blue' : ks.includes('hit') ? ' hunt' : ' dark' };
+const minePaper = (date: string, sport: string, name: string) => { if (!badgesReady()) return ' wait'; const ks = badgesFor(date, sport, name).map(b => b.k as string); return ks.includes('short') ? '' : ks.includes('chips') || ks.includes('three') ? ' blue' : ks.includes('hit') ? ' hunt' : ' dark' };
 const When = ({ sport, g, children }: { sport: string; g: Game | null; children?: any }) => <div className="slp-when"><span className="slp-ball" aria-hidden="true">{SPORT_EMOJI[sport] || '🏀'}</span><span className={'slp-tag ' + sport}>{sport}</span>{g?.start && <b>{timeText(g.start)}</b>}{children}</div>;
 
 /** Boss 12/16 7:59 PM: no more "See the crew's picks" button. Who's on his side, VS, who's on the other side. Totals get their own line. */

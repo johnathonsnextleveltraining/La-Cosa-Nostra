@@ -18,7 +18,7 @@ function load(): Promise<Sides> {
     const out: Sides = {};
     const push = (key: string, s: Side) => { if (s.team) (out[key] ||= []).push(s) };
     const [sl, ch, pp] = await Promise.all([api('shortlists').catch(() => []), api('chips').catch(() => []), api('predprey').catch(() => null)]);
-    for (const [rows, list] of [[sl, 'The Short List'], [ch, 'Stacking Chips']] as [any, string][])
+    for (const [rows, list] of [[sl, 'The Short List'], [ch, '3 for the money']] as [any, string][])
       for (const d of Array.isArray(rows) ? rows : []) for (const x of d.plays || []) if (x.eid) push(k(d.date, x.sport, x.eid), { list, team: teamOf(x.pick) });
     for (const d of pp?.days || []) for (const g of d.games || []) if (g.eid && g.play) push(k(d.date, g.sport, g.eid), { list: 'King of the Jungle', team: g.play, pass: g.grade === 'PASS' });
     return out;
