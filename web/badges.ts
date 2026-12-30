@@ -121,19 +121,24 @@ function apply(r: any) {
 // Boss 12/10 "that shit is starting to get annoying": show the last saved badges right away, then swap in the fresh math when it finishes.
 let first = true;
 // Boss 12/16 7:55 PM: badges settle every 2 minutes. Anything the book hasn't graded yet is graded off ESPN's finals here (no heavy math re-run).
-let base: { marks: Mark[]; stats: Record<string, Stat> } = { marks: [], stats: {} };
+let base: { marks: Mark[]; stats: Record<string, Stat>; old?: any[] } = { marks: [], stats: {} };
+/** Boss 12/30: games under the rule each badge had before its last edit (e = edit day). Only for "Record if we would have left it alone". */
+let olds: any[] = [];
+export function useBadgeOld(): any[] { useBadgeMap(); return olds }
 function settle() {
   const st: Record<string, Stat> = { ...(base.stats || {}) };
-  marks = (base.marks || []).map((m: any) => {
+  const grade = (m: any, count: boolean) => {
     if (m.result) return m;
     const tot = /^(Over|Under) /.test(m.name), g = finalFor(m.date, m.sport, m.game || m.matchup, tot ? undefined : m.name); if (!g) return m;
-    const ml = m.k === 'shep' && m.bet === 'ML', fade = m.k === 'zebra' || m.k === 'cop' || m.k === 'rabbit' || m.k === 'ninojail' || m.k === 'tonyjail';
+    const ml = m.k === 'shep' && m.bet === 'ML', fade = m.flip || m.e == null && (m.k === 'zebra' || m.k === 'cop' || m.k === 'rabbit' || m.k === 'ninojail' || m.k === 'tonyjail');
     let mg = tot ? pickMargin(m.name, 'Total', g) : ml ? pickMargin(m.name + ' ML', 'ML', g) : m.ln == null ? null : pickMargin(m.name + ' ' + (m.ln > 0 ? '+' : '') + m.ln, 'Spread', g);
     if (mg == null) return m; if (fade) mg = -mg;
     const result = mg > 0 ? 'W' : mg < 0 ? 'L' : 'Push', net = result === 'W' ? (ml && m.odds ? Math.round(m.odds > 0 ? 200 * m.odds : 2000000 / -m.odds) : 18182) : result === 'L' ? -20000 : 0;
-    const t = { ...(st[m.k] || { w: 0, l: 0, p: 0, net: 0, n: 1 }) }; if (result === 'W') t.w++; else if (result === 'L') t.l++; else t.p++; t.net += net; st[m.k] = t;
+    if (count) { const t = { ...(st[m.k] || { w: 0, l: 0, p: 0, net: 0, n: 1 }) }; if (result === 'W') t.w++; else if (result === 'L') t.l++; else t.p++; t.net += net; st[m.k] = t }
     return { ...m, result, net, mg };
-  });
+  };
+  marks = (base.marks || []).map((m: any) => grade(m, true));
+  olds = (base.old || []).map((m: any) => grade(m, false));
   stats = st;
   // Boss 12/25 8:34 AM: GOLD = a badge that won 60%+ over the last 3 weeks (10+ graded games). Gold icons are bigger and sit closest to the team name.
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });

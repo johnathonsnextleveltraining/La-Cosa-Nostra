@@ -1,7 +1,7 @@
 // Boss 12/30 6:42 AM: "when I open up the badge I want to know what the rule is and when we updated it and why we updated it."
 // One entry per badge: the rule AS IT IS TODAY, the last day the rule changed, and why. Record<Kind,...> on purpose: a new badge will not type-check without its paperwork.
 // RULE: any time a badge rule changes, change its entry here in the same commit (rule + on + why). `first: true` = the rule has not changed since the badge was made.
-import { useBadgeMarks, type Kind } from './badges.ts';
+import { useBadgeMarks, useBadgeOld, type Kind } from './badges.ts';
 
 // EDIT HISTORY (Boss 12/30 7:17 AM: "after we edit the badge, I want the badge's record from when we edited it"): the record since `on` is counted live off the graded games.
 // When a rule changes: move the old { on, what } into `past` (newest first), then set the new rule + on + why. Date-gate the new rule in adapter.ts so games before the edit keep the old rule;
@@ -72,7 +72,7 @@ export const BADGE_LOG: Record<Kind, Log> = {
 };
 // the dog bone is three badges on screen, each with its own fence
 const BONE_LOG: Record<string, Log> = {
-  NBA: { rule: 'NBA. The home team is one of the three worst home teams in the league. Bet the road team, unless it is laying points.', on: '2026-12-13', why: 'Checked at the badge tightening and left alone: road teams getting points only. It got the blue bones on 12/21.' },
+  NBA: { rule: 'NBA. The home team is one of the three worst home teams in the league. Bet the road team, unless it is laying points.', on: '2026-12-10', why: 'You said cut the leaks. NBA road favorites were 12-12 with the bone, so they came off. It got the blue bones on 12/21.' },
   NFL: { rule: 'NFL. The home team is one of the three worst home teams in the league. Bet the road team.', on: '2026-12-08', first: true, why: 'You wanted a bone on every worst-home-team game in the Lions Den. It got the yellow bones on 12/21.' },
   COL: { rule: 'College. The home team is one of the three worst home teams. Bet the road team when it is getting points (under 13 in basketball).', on: '2026-12-13', why: 'Road dogs were 31-14 with the bone. Road favorites were 7-7, so they came off.' },
 };
@@ -94,16 +94,21 @@ export function recSince(marks: any[], K: string, from: string, to?: string): Rc
   }
   return t;
 }
+/** Boss 12/30 8:06 AM: "Record if we would have left it alone" = the rule from before that edit, same days. SAME = the edit never changed which games it goes on. NO_OLD = the old way can't be replayed. */
+const SAME = new Set(['shark']);
+const NO_OLD: Record<string, string> = { gorilla: 'Can’t count it. It rode on the old Stacking Chips list, and nobody builds that list anymore.' };
 const RecTxt = ({ r }: { r: Rc }) => r.w + r.l + r.p ? <><b>{r.w}-{r.l}{r.p ? '-' + r.p : ''}</b>{r.w + r.l ? ' · ' + Math.round(100 * r.w / (r.w + r.l)) + '%' : ''} · <em className={r.net > 0 ? 'green' : r.net < 0 ? 'red' : ''}>{usd(r.net)}</em></> : <span>no graded games yet</span>;
 /** The badge's paperwork: rule, when it last changed, its record since then, why, and the edits before that. */
 export function BadgeWhy({ k }: { k: string }) {
-  const marks = useBadgeMarks() as any[], l = logOf(k); if (!l) return null;
+  const marks = useBadgeMarks() as any[], old0 = useBadgeOld(), l = logOf(k); if (!l) return null;
+  const olds = old0.length ? old0 : null;
   const off = l.rule.startsWith('Retired') || k === 'steak';
   return <dl className="bdg-why">
     <div><dt>The rule</dt><dd>{l.rule}</dd></div>
     <div><dt>{l.first ? 'Started' : 'Last updated'}</dt><dd><b>{nice(l.on)}</b> <span>{ago(l.on)}{l.first ? ', rule hasn’t changed since' : ''}</span></dd></div>
     {!off && marks.length > 0 && <div className="bdg-since"><dt>{l.first ? 'Record since we made it' : 'Record since the edit'}</dt><dd><RecTxt r={recSince(marks, k, l.on)} /></dd></div>}
+    {!off && !l.first && marks.length > 0 && (NO_OLD[k] || SAME.has(k) || olds !== null) && <div className="bdg-since bdg-alone"><dt>Record if we would have left it alone</dt><dd>{NO_OLD[k] ? <span>{NO_OLD[k]}</span> : SAME.has(k) ? <><RecTxt r={recSince(marks, k, l.on)} /> <span>same games, the edit only changed how other badges treat it</span></> : <RecTxt r={recSince(olds!.filter(m => m.e === l.on), k, l.on)} />}</dd></div>}
     <div><dt>{l.first ? 'Why we made it' : 'Why we updated it'}</dt><dd>{l.why}</dd></div>
-    {!off && marks.length > 0 && l.past && <div><dt>Edits before that</dt><dd>{l.past.map((e, i) => <p key={e.on} className="bdg-past"><b>{md(e.on)}</b> {e.what} <span className="bdg-pr">Record until the next edit: <RecTxt r={recSince(marks, k, e.on, i ? l.past![i - 1].on : l.on)} /></span></p>)}</dd></div>}
+    {!off && marks.length > 0 && l.past && <div><dt>Edits before that</dt><dd>{l.past.map((e, i) => <p key={e.on} className="bdg-past"><b>{md(e.on)}</b> {e.what} <span className="bdg-pr">Record until the next edit: <RecTxt r={recSince(marks, k, e.on, i ? l.past![i - 1].on : l.on)} /></span>{olds && olds.some(m => m.k === k && m.e === e.on) && <span className="bdg-pr">If we would have left it alone: <RecTxt r={recSince(olds.filter(m => m.e === e.on), k, e.on, i ? l.past![i - 1].on : l.on)} /></span>}</p>)}</dd></div>}
   </dl>;
 }
