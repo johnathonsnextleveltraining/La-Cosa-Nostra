@@ -1,9 +1,12 @@
 // Boss 12/30 6:42 AM: "when I open up the badge I want to know what the rule is and when we updated it and why we updated it."
 // One entry per badge: the rule AS IT IS TODAY, the last day the rule changed, and why. Record<Kind,...> on purpose: a new badge will not type-check without its paperwork.
 // RULE: any time a badge rule changes, change its entry here in the same commit (rule + on + why). `first: true` = the rule has not changed since the badge was made.
-import type { Kind } from './badges.ts';
+import { useBadgeMarks, type Kind } from './badges.ts';
 
-type Log = { rule: string; on: string; why: string; first?: boolean };
+// EDIT HISTORY (Boss 12/30 7:17 AM: "after we edit the badge, I want the badge's record from when we edited it"): the record since `on` is counted live off the graded games.
+// When a rule changes: move the old { on, what } into `past` (newest first), then set the new rule + on + why. Date-gate the new rule in adapter.ts so games before the edit keep the old rule;
+// only list a past edit here if its games really were graded under the rule of that day.
+type Log = { rule: string; on: string; why: string; first?: boolean; past?: { on: string; what: string }[] };
 const T3 = 'Boss put targets on the college spots that held up in the three-year research.';
 export const BADGE_LOG: Record<Kind, Log> = {
   lion: { rule: 'A Predator (a team covering 76% or more this season) is on the road and getting points. Bet the team with the lion.', on: '2026-12-15', why: 'Road Predators getting points were 36-26 this season. The ones laying points were 26-39, so those got cut.' },
@@ -16,15 +19,15 @@ export const BADGE_LOG: Record<Kind, Log> = {
   tonyjail: { rule: 'FADE. Big Tony is on a college basketball dog getting under 5. Bet the OTHER team.', on: '2026-12-24', first: true, why: 'Betting against Tony there was 27-10. Since 12/29, if Tommy’s Dogs lands on the same team, this one wins and Tommy’s Dogs comes off.' },
   ninojail: { rule: 'FADE. Nino is laying 10 or more in the NBA. Bet the OTHER team.', on: '2026-12-24', first: true, why: 'The dog was 11-1 against Nino in that spot all season.' },
   trap: { rule: 'College basketball. A home favorite that has won exactly 3 straight. Bet that favorite.', on: '2026-12-29', why: 'It used to be a fade. Fading it went 8-15, so we flipped it to ride the favorite.' },
-  hog: { rule: 'College basketball. A team under .500 that missed its last 2 covers, missed the last one by 5 or more, and is getting points now. Only when it is alone or with one other badge. Bet that team.', on: '2026-12-29', why: 'Your call at the Monday meeting: Pumba comes off any team wearing two or more other badges.' },
+  hog: { rule: 'College basketball. A team under .500 that missed its last 2 covers, missed the last one by 5 or more, and is getting points now. Only when it is alone or with one other badge. Bet that team.', on: '2026-12-29', why: 'Your call at the Monday meeting: Pumba comes off any team wearing two or more other badges.', past: [{ on: '2026-12-17', what: 'Had to miss its last cover by 5 or more.' }, { on: '2026-12-14', what: 'Started: any team that missed its last 2 covers.' }] },
   eleph: { rule: 'College basketball. A favorite of 10 or more just covered 2 straight. Bet the dog.', on: '2026-12-13', first: true, why: 'Those favorites were 164-195 over three seasons. We dug back in on 12/29 (sites, rest, coaching), nothing held up over three seasons, and you left it alone.' },
   shark: { rule: 'NBA. G is on a dog getting 5 or more, or on a favorite. Bet G’s team.', on: '2026-12-25', why: 'That spot was 166-106 over his history. It came out of the Fire count so we quit counting it twice. Since 12/29 it also beats Tommy’s Dogs when they are on opposite teams, unless Tommy locked his.' },
   spaniel: { rule: 'NBA. A road dog getting 10 or more when neither team played the night before. Bet the dog.', on: '2026-12-22', first: true, why: 'It was 26-12 this season when we made it, and 6-1 in the two weeks before.' },
-  shep: { rule: 'Tommy’s money in his best spots. College and NBA: his moneyline dog at +100 to +149, or +400 and up (college bets the spread, NBA bets the moneyline). NFL: Tommy on a road favorite or a home dog, bet his spread.', on: '2026-12-29', why: 'It now steps aside when the Tony jail fade is on the same team, or when the Shark is on the other team in the NBA (unless Tommy locked it). You went with the one that is winning.' },
+  shep: { rule: 'Tommy’s money in his best spots. College and NBA: his moneyline dog at +100 to +149, or +400 and up (college bets the spread, NBA bets the moneyline). NFL: Tommy on a road favorite or a home dog, bet his spread.', on: '2026-12-29', why: 'It now steps aside when the Tony jail fade is on the same team, or when the Shark is on the other team in the NBA (unless Tommy locked it). You went with the one that is winning.', past: [{ on: '2026-12-15', what: 'Started: always stayed on, even against the Tony jail or the Shark.' }] },
   tpaul: { rule: 'Paulie’s side when 70 to 74% of the tickets are on it. College: any bet. NBA: spreads and totals only. No NFL.', on: '2026-12-14', first: true, why: 'That range was 78-45 when we made it. Exactly 75% was 16-19, so it stayed out. The icon turned into the blue flame on 12/15.' },
   cop: { rule: 'FADE. College basketball. Paulie is on a home favorite laying under 10 and Tommy is not on it with him. Bet the road dog.', on: '2026-12-21', why: 'The old police car got thrown out and rebuilt. This fade was 14-6 with Tommy off the favorite, and a coin flip at 19-17 with Tommy on it.' },
   bag: { rule: 'NBA. A dog on the spread where Paulie and G are together, or Nino and Tommy are together. Bet the dog.', on: '2026-12-21', why: 'The old bag had gone 4-8 that week. Each of these pairs was 20-10 over six weeks. Left alone 12/29, on the list for Monday 1/4.' },
-  bagb: { rule: 'A proven crew is on the same side as another badge, and the team is getting 5 or more. Bet that team.', on: '2026-12-29', why: 'Your call at the Monday meeting: short dogs and favorites sit out now, dogs of 5 or more only.' },
+  bagb: { rule: 'A proven crew is on the same side as another badge, and the team is getting 5 or more. Bet that team.', on: '2026-12-29', why: 'Your call at the Monday meeting: short dogs and favorites sit out now, dogs of 5 or more only.', past: [{ on: '2026-12-15', what: 'Started: any line, not just dogs of 5 or more.' }] },
   whistle: { rule: 'NBA totals. An Under ref works the game with no Over ref: bet the Under. An Over ref works it with no Under ref: bet the Over.', on: '2026-12-23', why: 'Switched to this season’s ref records only. You said forget the last three years.' },
   fire: { rule: 'Two or more of these on the same side: Tommy lock, Paulie lock, Hova and Nino together, Tommy and Paulie together in the NFL, Nino and Paulie together in college basketball. Bet that team.', on: '2026-12-25', why: 'Took out anything that already has its own icon, so nothing gets counted twice. One flame alone was a coin flip (345-344). Two was 108-79.' },
   gorilla: { rule: 'A 3 for the money play where Nino is on the same side as Tommy. Bet that team.', on: '2026-12-29', why: 'Tommy and Nino together was our best pair when it started (32-24). Moved over to 3 for the money when Stacking Chips got retired.' },
@@ -35,7 +38,7 @@ export const BADGE_LOG: Record<Kind, Log> = {
   hit: { rule: 'A college target game where Paulie’s money is on the same side: either Tommy is on it with him, or his money runs 0 to 9 points over his tickets. 5 plays max.', on: '2026-12-13', first: true, why: 'It replaced the Dog Pound. You wanted five top targets with real money behind them.' },
   target: { rule: 'Southland, Big Sky, Summit and Big West conference games. The home team just got back from a road game on 2 days rest or less, and the visitor is on game two of a road trip. Bet the home team.', on: '2026-12-09', first: true, why: 'It was 45-23 over the last three seasons.' },
   tfade: { rule: 'UTRGV at home as a small favorite, right after a cover, or with a total under 145. Northern Colorado at home out of conference, laying 7 or more, or right after winning by 10 or more. Bet the road team.', on: '2026-12-09', first: true, why: 'The small-conference research kept showing those two teams not covering at home in those spots.' },
-  tmaac: { rule: 'Any MAAC game with a total under 150: bet the Under. When a MAAC team is the home favorite: bet the road team.', on: '2026-12-29', why: 'The snowflake was marking the same games, so we folded it into this one. It was non-conference Unders only before that.' },
+  tmaac: { rule: 'Any MAAC game with a total under 150: bet the Under. When a MAAC team is the home favorite: bet the road team.', on: '2026-12-29', why: 'The snowflake was marking the same games, so we folded it into this one. It was non-conference Unders only before that.', past: [{ on: '2026-12-13', what: 'Started: only MAAC teams against other conferences.' }] },
   tmhf: { rule: 'A MAAC home team laying 3.5 or less against a team from another conference. Bet the road team.', on: '2026-12-13', first: true, why: 'It was 15-7 over three seasons and 8-0 this season. You said it was the only MAAC favorite range you wanted.' },
   tsum: { rule: 'A Summit League team at home against a non-conference team. Bet the Over. Shuts off when Summit play starts January 7.', on: '2026-12-13', first: true, why: 'It was 69-44 over three seasons and 25-7 this season. Summit teams on the road were a coin flip, so they get nothing.' },
   tbrr: { rule: 'Two ranked Big Ten teams, not on a neutral court. Bet the road team.', on: '2026-12-13', first: true, why: T3 + ' This one was 23-7.' },
@@ -77,12 +80,30 @@ export const logOf = (K: string): Log | null => { const [k, sp] = K.split('@'); 
 const nice = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
 const ago = (d: string) => { const n = Math.round((Date.parse(today()) - Date.parse(d)) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago' };
-/** The badge's paperwork: rule, when it last changed, why. */
+const md = (d: string) => +d.slice(5, 7) + '/' + +d.slice(8, 10);
+const usd = (c: number) => (c < 0 ? '−$' : c > 0 ? '+$' : '$') + Math.abs(Math.round(c / 100)).toLocaleString('en-US');
+type Rc = { w: number; l: number; p: number; net: number };
+/** A badge's graded record from one edit up to (not counting) the next one. The day of the edit counts. */
+export function recSince(marks: any[], K: string, from: string, to?: string): Rc {
+  const [k, sp] = K.split('@'), t: Rc = { w: 0, l: 0, p: 0, net: 0 }, seen = new Set<string>();
+  for (const m of marks) {
+    if (m.k !== k || m.date < from || (to && m.date >= to) || !['W', 'L', 'Push'].includes(m.result)) continue;
+    if (k === 'bone' && sp && (m.sport === 'NBA' || m.sport === 'NFL' ? m.sport : 'COL') !== sp) continue;
+    const id = m.date + '|' + m.sport + '|' + m.name + '|' + (m.game || ''); if (seen.has(id)) continue; seen.add(id);
+    if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else t.p++; t.net += Number(m.net) || 0;
+  }
+  return t;
+}
+const RecTxt = ({ r }: { r: Rc }) => r.w + r.l + r.p ? <><b>{r.w}-{r.l}{r.p ? '-' + r.p : ''}</b>{r.w + r.l ? ' · ' + Math.round(100 * r.w / (r.w + r.l)) + '%' : ''} · <em className={r.net > 0 ? 'green' : r.net < 0 ? 'red' : ''}>{usd(r.net)}</em></> : <span>no graded games yet</span>;
+/** The badge's paperwork: rule, when it last changed, its record since then, why, and the edits before that. */
 export function BadgeWhy({ k }: { k: string }) {
-  const l = logOf(k); if (!l) return null;
+  const marks = useBadgeMarks() as any[], l = logOf(k); if (!l) return null;
+  const off = l.rule.startsWith('Retired') || k === 'steak';
   return <dl className="bdg-why">
     <div><dt>The rule</dt><dd>{l.rule}</dd></div>
     <div><dt>{l.first ? 'Started' : 'Last updated'}</dt><dd><b>{nice(l.on)}</b> <span>{ago(l.on)}{l.first ? ', rule hasn’t changed since' : ''}</span></dd></div>
+    {!off && marks.length > 0 && <div className="bdg-since"><dt>{l.first ? 'Record since we made it' : 'Record since the edit'}</dt><dd><RecTxt r={recSince(marks, k, l.on)} /></dd></div>}
     <div><dt>{l.first ? 'Why we made it' : 'Why we updated it'}</dt><dd>{l.why}</dd></div>
+    {!off && marks.length > 0 && l.past && <div><dt>Edits before that</dt><dd>{l.past.map((e, i) => <p key={e.on} className="bdg-past"><b>{md(e.on)}</b> {e.what} <span className="bdg-pr">Record until the next edit: <RecTxt r={recSince(marks, k, e.on, i ? l.past![i - 1].on : l.on)} /></span></p>)}</dd></div>}
   </dl>;
 }
