@@ -1727,10 +1727,15 @@ h1.h1-one{white-space:nowrap;font-size:clamp(26px,8.2vw,64px)!important;line-hei
 /* 12/29: Stacking Chips picture is wide (Paulie, Nino, Tommy), never crop it */
 .slp-chips-head>img{height:auto!important;max-height:none;aspect-ratio:16/9}
 @media(min-width:900px){.slp-chips-head{grid-template-columns:1.5fr 1fr}}
+
+/* Boss 12/30: badge paperwork (rule / when / why) on the Get Money panel and the key */
+.bdg-why{margin:12px 0 4px;display:grid;gap:10px;max-width:78ch}.bdg-why>div{display:grid;grid-template-columns:150px 1fr;gap:4px 14px}.bdg-why dt{color:var(--g3gold,#d6ab4a);font-weight:700;font-size:15px}.bdg-why dd{margin:0;color:#f6e8cc;font-size:16px;line-height:1.4}.bdg-why dd span{color:#a9adb5}
+@media(max-width:700px){.bdg-why>div{grid-template-columns:1fr}}
+.gk-row .bdg-why>div{grid-template-columns:1fr}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=5283f569"></script>
+<script src="app.js?v=1052dac3"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261229m';
+const BADGE_KV = 'badges2:20261230a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -481,7 +481,13 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   const add = (date: string, sport: string, name: string, k: string, result?: string | null) => { if (!date || !name || /^no\s/i.test(name)) return; const key = date + '|' + sport + '|' + nt(name); const r = result || ats.get(key) || proxy.get(key) || ''; marks.push({ date, sport, name, k, result: r, net: resNet(r) }) };
   // King of the Jungle
   (window as any).__ck?.push(['bA3', Math.round(performance.now() - T0)]);
-  try { const pp: any = await api('predprey'); const fin: Record<string, any> = {}; for (const f of pp?.recent || []) fin[f.sport + ':' + f.eid] = f;
+  // Boss 12/30: the feed below only holds 8 days, so the gold lion and zebra records kept shrinking (zebra said 1-0, it was 26-16). pp_marks = every game since 11/30.
+  let ppAll = false;
+  try { const rows: any = await api('pp_marks'); if (Array.isArray(rows)) { for (const [d, sp, aw, hm, k, hs, as_, hsc] of rows) {
+    let r = ''; if (hs != null && as_ != null && hsc != null) { const v = -((Number(hsc) - Number(as_)) + Number(hs)); r = v > 0 ? 'W' : v < 0 ? 'L' : 'Push' }
+    if (k === 'lion') add(d, sp, aw, 'lion', r); else { const hz = ats.get(d + '|' + sp + '|' + nt(hm)); const z = r || (hz === 'W' ? 'L' : hz === 'L' ? 'W' : hz || ''); marks.push({ date: d, sport: sp, name: hm, k: 'zebra', result: z, net: z === 'W' ? BADGE_WIN : z === 'L' ? -BADGE_RISK : 0 }) } }
+    ppAll = true } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+  if (!ppAll) try { const pp: any = await api('predprey'); const fin: Record<string, any> = {}; for (const f of pp?.recent || []) fin[f.sport + ':' + f.eid] = f;
     const awayCover = (g: any) => { const f = fin[g.sport + ':' + g.eid]; if (!f || f.hscore == null || f.home_spread == null) return null; const m = -((Number(f.hscore) - Number(f.ascore)) + Number(f.home_spread)); return m > 0 ? 'W' : m < 0 ? 'L' : 'Push' };
     for (const d of pp?.days || []) for (const g of d.games || []) { if (g.neutral) continue;
       // Boss 12/14 5:08 PM: from 12/15 the lion / zebra only go up when King of the Jungle actually bets it (road-dog Predator; home Prey favored or +6.5 or less)

@@ -1,0 +1,88 @@
+// Boss 12/30 6:42 AM: "when I open up the badge I want to know what the rule is and when we updated it and why we updated it."
+// One entry per badge: the rule AS IT IS TODAY, the last day the rule changed, and why. Record<Kind,...> on purpose: a new badge will not type-check without its paperwork.
+// RULE: any time a badge rule changes, change its entry here in the same commit (rule + on + why). `first: true` = the rule has not changed since the badge was made.
+import type { Kind } from './badges.ts';
+
+type Log = { rule: string; on: string; why: string; first?: boolean };
+const T3 = 'Boss put targets on the college spots that held up in the three-year research.';
+export const BADGE_LOG: Record<Kind, Log> = {
+  lion: { rule: 'A Predator (a team covering 76% or more this season) is on the road and getting points. Bet the team with the lion.', on: '2026-12-15', why: 'Road Predators getting points were 36-26 this season. The ones laying points were 26-39, so those got cut.' },
+  zebra: { rule: 'The zebra is the Prey: a home team covering 25% or less this season. It only counts when that team is the favorite or getting 6.5 or less. Bet the OTHER team.', on: '2026-12-15', why: 'Fading the Prey was 33-28 when it was the favorite and 20-12 as a dog of 6.5 or less. When it was getting 7 or more it was 6-13, so those got cut.' },
+  wlion: { rule: 'College basketball. The road team is playing one of the three best home teams in the Lions Den, or is one of the three worst away teams itself. Bet the road team, unless it is a favorite of 3.5 or less.', on: '2026-12-13', why: 'Short road favorites were 6-7 with this badge, so they came off. Looked at again 12/29 after a 5-14 two weeks and you kept it as is.' },
+  blion: { rule: 'College basketball. A white lion where Nino is on the same team against the spread. Bet that team.', on: '2026-12-21', first: true, why: 'With Nino on the white lion’s team it was 34-14. With Nino against it, just 17-15.' },
+  bone: { rule: 'The home team is one of the three worst home teams in its sport. Bet the road team.', on: '2026-12-13', why: 'Tightened to road teams getting points.' },
+  steak: { rule: 'Rides teams on a covering streak, for games before 12/14 only. The same spots are the Rabbit now, and that one is a fade.', on: '2026-12-24', why: 'Riding these spots was 78-44 before 12/14, then 11-19 after.' },
+  rabbit: { rule: 'FADE. Three spots: a college team that covered its last 2 as a dog on a neutral court, a college team above .500 that covered its last 3 and is now a road favorite, or an NBA road favorite that covered its last 2. Bet the OTHER team.', on: '2026-12-24', first: true, why: 'These were the Tiger spots. Riding them went 11-19 after 12/14, so we flipped them.' },
+  tonyjail: { rule: 'FADE. Big Tony is on a college basketball dog getting under 5. Bet the OTHER team.', on: '2026-12-24', first: true, why: 'Betting against Tony there was 27-10. Since 12/29, if Tommy’s Dogs lands on the same team, this one wins and Tommy’s Dogs comes off.' },
+  ninojail: { rule: 'FADE. Nino is laying 10 or more in the NBA. Bet the OTHER team.', on: '2026-12-24', first: true, why: 'The dog was 11-1 against Nino in that spot all season.' },
+  trap: { rule: 'College basketball. A home favorite that has won exactly 3 straight. Bet that favorite.', on: '2026-12-29', why: 'It used to be a fade. Fading it went 8-15, so we flipped it to ride the favorite.' },
+  hog: { rule: 'College basketball. A team under .500 that missed its last 2 covers, missed the last one by 5 or more, and is getting points now. Only when it is alone or with one other badge. Bet that team.', on: '2026-12-29', why: 'Your call at the Monday meeting: Pumba comes off any team wearing two or more other badges.' },
+  eleph: { rule: 'College basketball. A favorite of 10 or more just covered 2 straight. Bet the dog.', on: '2026-12-13', first: true, why: 'Those favorites were 164-195 over three seasons. We dug back in on 12/29 (sites, rest, coaching), nothing held up over three seasons, and you left it alone.' },
+  shark: { rule: 'NBA. G is on a dog getting 5 or more, or on a favorite. Bet G’s team.', on: '2026-12-25', why: 'That spot was 166-106 over his history. It came out of the Fire count so we quit counting it twice. Since 12/29 it also beats Tommy’s Dogs when they are on opposite teams, unless Tommy locked his.' },
+  spaniel: { rule: 'NBA. A road dog getting 10 or more when neither team played the night before. Bet the dog.', on: '2026-12-22', first: true, why: 'It was 26-12 this season when we made it, and 6-1 in the two weeks before.' },
+  shep: { rule: 'Tommy’s money in his best spots. College and NBA: his moneyline dog at +100 to +149, or +400 and up (college bets the spread, NBA bets the moneyline). NFL: Tommy on a road favorite or a home dog, bet his spread.', on: '2026-12-29', why: 'It now steps aside when the Tony jail fade is on the same team, or when the Shark is on the other team in the NBA (unless Tommy locked it). You went with the one that is winning.' },
+  tpaul: { rule: 'Paulie’s side when 70 to 74% of the tickets are on it. College: any bet. NBA: spreads and totals only. No NFL.', on: '2026-12-14', first: true, why: 'That range was 78-45 when we made it. Exactly 75% was 16-19, so it stayed out. The icon turned into the blue flame on 12/15.' },
+  cop: { rule: 'FADE. College basketball. Paulie is on a home favorite laying under 10 and Tommy is not on it with him. Bet the road dog.', on: '2026-12-21', why: 'The old police car got thrown out and rebuilt. This fade was 14-6 with Tommy off the favorite, and a coin flip at 19-17 with Tommy on it.' },
+  bag: { rule: 'NBA. A dog on the spread where Paulie and G are together, or Nino and Tommy are together. Bet the dog.', on: '2026-12-21', why: 'The old bag had gone 4-8 that week. Each of these pairs was 20-10 over six weeks. Left alone 12/29, on the list for Monday 1/4.' },
+  bagb: { rule: 'A proven crew is on the same side as another badge, and the team is getting 5 or more. Bet that team.', on: '2026-12-29', why: 'Your call at the Monday meeting: short dogs and favorites sit out now, dogs of 5 or more only.' },
+  whistle: { rule: 'NBA totals. An Under ref works the game with no Over ref: bet the Under. An Over ref works it with no Under ref: bet the Over.', on: '2026-12-23', why: 'Switched to this season’s ref records only. You said forget the last three years.' },
+  fire: { rule: 'Two or more of these on the same side: Tommy lock, Paulie lock, Hova and Nino together, Tommy and Paulie together in the NFL, Nino and Paulie together in college basketball. Bet that team.', on: '2026-12-25', why: 'Took out anything that already has its own icon, so nothing gets counted twice. One flame alone was a coin flip (345-344). Two was 108-79.' },
+  gorilla: { rule: 'A 3 for the money play where Nino is on the same side as Tommy. Bet that team.', on: '2026-12-29', why: 'Tommy and Nino together was our best pair when it started (32-24). Moved over to 3 for the money when Stacking Chips got retired.' },
+  cklock: { rule: 'Tommy locked it, and Hova and Nino are both on the same team. Bet that team.', on: '2026-12-24', first: true, why: 'That stack was 29-18 when we gave it its own icon.' },
+  ckshark: { rule: 'NBA. Tommy locked it, and G is on the same team as a dog getting 5 or more or as a favorite. Bet that team.', on: '2026-12-24', first: true, why: 'That stack was 8-3 when we gave it its own icon.' },
+  cknfl: { rule: 'NFL. Hova, Nino, Tommy and Paulie are all on the same team. Bet that team.', on: '2026-12-24', first: true, why: 'All four together was 9-5 when we gave it its own icon.' },
+  three: { rule: 'College basketball: Paulie with 70 to 79% of the tickets, or Paulie on a dog under 5. NBA: Tommy with a 10 to 19 point money gap, or Tommy on a road dog getting 5 or more. One more crew member has to be on the same team. Spreads only, nothing 20 or more, 5 plays max.', on: '2026-12-29', first: true, why: 'Tommy’s locks went 35-46 over the last month, so Stacking Chips got torn down and rebuilt as this, with its own record.' },
+  hit: { rule: 'A college target game where Paulie’s money is on the same side: either Tommy is on it with him, or his money runs 0 to 9 points over his tickets. 5 plays max.', on: '2026-12-13', first: true, why: 'It replaced the Dog Pound. You wanted five top targets with real money behind them.' },
+  target: { rule: 'Southland, Big Sky, Summit and Big West conference games. The home team just got back from a road game on 2 days rest or less, and the visitor is on game two of a road trip. Bet the home team.', on: '2026-12-09', first: true, why: 'It was 45-23 over the last three seasons.' },
+  tfade: { rule: 'UTRGV at home as a small favorite, right after a cover, or with a total under 145. Northern Colorado at home out of conference, laying 7 or more, or right after winning by 10 or more. Bet the road team.', on: '2026-12-09', first: true, why: 'The small-conference research kept showing those two teams not covering at home in those spots.' },
+  tmaac: { rule: 'Any MAAC game with a total under 150: bet the Under. When a MAAC team is the home favorite: bet the road team.', on: '2026-12-29', why: 'The snowflake was marking the same games, so we folded it into this one. It was non-conference Unders only before that.' },
+  tmhf: { rule: 'A MAAC home team laying 3.5 or less against a team from another conference. Bet the road team.', on: '2026-12-13', first: true, why: 'It was 15-7 over three seasons and 8-0 this season. You said it was the only MAAC favorite range you wanted.' },
+  tsum: { rule: 'A Summit League team at home against a non-conference team. Bet the Over. Shuts off when Summit play starts January 7.', on: '2026-12-13', first: true, why: 'It was 69-44 over three seasons and 25-7 this season. Summit teams on the road were a coin flip, so they get nothing.' },
+  tbrr: { rule: 'Two ranked Big Ten teams, not on a neutral court. Bet the road team.', on: '2026-12-13', first: true, why: T3 + ' This one was 23-7.' },
+  tbhd: { rule: 'A ranked Big Ten team laying 7 or more on the road at an unranked conference team. Bet the ranked favorite.', on: '2026-12-14', why: 'It started out on the home dog and went 0-3 this season, so we flipped it to ride the favorite until that quits working.' },
+  tbhd10: { rule: 'A Big Ten home team getting 10 or more in a conference game. Bet the home dog.', on: '2026-12-13', first: true, why: T3 + ' This one was 16-3.' },
+  till: { rule: 'Illinois on the road, not a neutral court. Bet the Over.', on: '2026-12-13', first: true, why: T3 + ' This one was 22-9.' },
+  tsecf: { rule: 'A ranked SEC home team laying 7 to 13.5 against an unranked conference team. Bet the home team.', on: '2026-12-13', first: true, why: T3 + ' This one was 42-20.' },
+  tsec79: { rule: 'A ranked SEC team laying 7 to 9.5 against an unranked SEC team, home or away. Bet the favorite.', on: '2026-12-13', first: true, why: T3 + ' This one was 26-13.' },
+  tsecm: { rule: 'Any SEC conference game in March, tournament included. Bet the Over.', on: '2026-12-13', first: true, why: T3 + ' This one was 76-35.' },
+  talab: { rule: 'Alabama on the road, not a neutral court. Bet the Over.', on: '2026-12-13', first: true, why: T3 + ' This one was 23-7.' },
+  ttex: { rule: 'Texas on the road, not a neutral court. Bet the Over.', on: '2026-12-13', first: true, why: T3 + ' This one was 20-9.' },
+  tacc: { rule: 'A top-10 ACC team against an unranked ACC team. Bet the top-10 team.', on: '2026-12-13', first: true, why: T3 + ' This one was 43-29.' },
+  tisu: { rule: 'Iowa State on the road. Bet the Under.', on: '2026-12-14', first: true, why: T3 + ' This one was 22-9.' },
+  thou: { rule: 'Houston at home. Bet the Under.', on: '2026-12-14', first: true, why: T3 + ' This one was 33-17.' },
+  twvu: { rule: 'West Virginia on the road. Bet the Under.', on: '2026-12-14', first: true, why: T3 + ' This one was 19-10.' },
+  txav: { rule: 'Xavier on the road. Bet the Over.', on: '2026-12-14', first: true, why: T3 + ' This one was 22-12.' },
+  tcol: { rule: 'Colorado on the road. Bet the home team.', on: '2026-12-14', first: true, why: T3 + ' This one was 20-11.' },
+  tb12f: { rule: 'A Big 12 conference game with the home team laying 4 to 6.5. Bet the home team.', on: '2026-12-14', first: true, why: T3 + ' This one was 32-20.' },
+  tb12d: { rule: 'A Big 12 conference game where a ranked team is getting points from an unranked team. Bet the unranked favorite.', on: '2026-12-14', first: true, why: T3 + ' This one was 17-9.' },
+  tbet: { rule: 'Big East tournament games in March. Bet the favorite.', on: '2026-12-14', first: true, why: T3 + ' This one was 16-8.' },
+  tsjr: { rule: 'St. John’s on the road. Bet St. John’s.', on: '2026-12-14', first: true, why: T3 + ' This one was 22-11.' },
+  tbeu: { rule: 'A Big East team against a team from another conference. Bet the Under. Ends when non-conference play does.', on: '2026-12-14', first: true, why: 'It was 45-22 this season when we made it, and it went Under in each of the three seasons before.' },
+  short: { rule: 'Retired. It was Hova’s stacked plays.', on: '2026-12-29', why: 'You shut it down at the Monday meeting. Gorilla ℞ took its spot.' },
+  chips: { rule: 'Retired. It was built off Tommy’s money.', on: '2026-12-29', why: 'Tommy’s locks went 35-46 over the last month. 3 for the money took its place.' },
+  maac: { rule: 'Retired. It was MAAC Unders and fading MAAC home favorites.', on: '2026-12-29', why: 'It was marking the same games as the MAAC target, so the two got merged.' },
+  icepick: { rule: 'Retired. It was the Freezer team on the road, first half.', on: '2026-12-13', why: 'The Kitchen moved to NBA full games only.' },
+  alt: { rule: 'Retired. It was mountain home favorites against sea-level teams.', on: '2026-12-15', why: 'It was losing money live when we did the badge review.' },
+  bso: { rule: 'Retired. It was Overs in Big South non-conference games.', on: '2026-12-15', why: 'It was losing money live when we did the badge review.' },
+  toks: { rule: 'Retired. It was Oklahoma State at home, bet the Over.', on: '2026-12-15', why: 'It was losing money live when we did the badge review.' },
+  bigdog: { rule: 'Retired. It was small-conference road dogs getting 10.5 to 20 out of conference.', on: '2026-12-13', why: 'It was 17-18, and 2-7 the week we cut it.' },
+};
+// the dog bone is three badges on screen, each with its own fence
+const BONE_LOG: Record<string, Log> = {
+  NBA: { rule: 'NBA. The home team is one of the three worst home teams in the league. Bet the road team, unless it is laying points.', on: '2026-12-13', why: 'Checked at the badge tightening and left alone: road teams getting points only. It got the blue bones on 12/21.' },
+  NFL: { rule: 'NFL. The home team is one of the three worst home teams in the league. Bet the road team.', on: '2026-12-08', first: true, why: 'You wanted a bone on every worst-home-team game in the Lions Den. It got the yellow bones on 12/21.' },
+  COL: { rule: 'College. The home team is one of the three worst home teams. Bet the road team when it is getting points (under 13 in basketball).', on: '2026-12-13', why: 'Road dogs were 31-14 with the bone. Road favorites were 7-7, so they came off.' },
+};
+export const logOf = (K: string): Log | null => { const [k, sp] = K.split('@'); return k === 'bone' && sp ? BONE_LOG[sp] || BADGE_LOG.bone : (BADGE_LOG as any)[k] || null };
+const nice = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+const ago = (d: string) => { const n = Math.round((Date.parse(today()) - Date.parse(d)) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago' };
+/** The badge's paperwork: rule, when it last changed, why. */
+export function BadgeWhy({ k }: { k: string }) {
+  const l = logOf(k); if (!l) return null;
+  return <dl className="bdg-why">
+    <div><dt>The rule</dt><dd>{l.rule}</dd></div>
+    <div><dt>{l.first ? 'Started' : 'Last updated'}</dt><dd><b>{nice(l.on)}</b> <span>{ago(l.on)}{l.first ? ', rule hasn’t changed since' : ''}</span></dd></div>
+    <div><dt>{l.first ? 'Why we made it' : 'Why we updated it'}</dt><dd>{l.why}</dd></div>
+  </dl>;
+}
