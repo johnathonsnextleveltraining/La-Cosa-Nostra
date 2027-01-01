@@ -26,5 +26,11 @@ export const FlagWho = ({ on }: { on: On[] }) => on.length ? <div className="fl-
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 export function FlagKey() {
   const b = useContext(FlagCtx); if (!b) return null; const r = (x: Rec) => <><strong>{x.w}–{x.l}</strong> {usd(x.net)}</>;
-  return <div className="fl-key">{b.rec.map(x => <div key={String(x.good)}><FlagIcon good={x.good} /><div><b>{x.good ? 'Green flag' : 'Red flag'}</b><span>{x.good ? 'These analysts win 61% or better together' : 'These analysts lose 61% or more together'}</span><span className="fl-rec"><span>Last 14 days {r(x.last14)}</span><span>All time {r(x.all)}</span></span></div></div>)}</div>;
+  const x = b.rec.find(x => !x.good); if (!x) return null;
+  return <div className="fl-key"><div><FlagIcon good={false} /><div><b>Red flag</b><span>These analysts lose 61% or more together. The record is from betting their side anyway.</span><span className="fl-rec"><span>Last 14 days {r(x.last14)}</span><span>All time {r(x.all)}</span></span></div></div></div>;
+}
+/** The dead green flag, in the Retired drawer, still counting. */
+export function DeadGreenFlag() {
+  const b = useContext(FlagCtx), x = b?.rec.find(x => x.good); if (!x) return null; const r = (x: Rec) => <><strong>{x.w}–{x.l}</strong> {usd(x.net)}</>;
+  return <div className="gk-row"><span className="gk-icon"><FlagIcon good /></span><div><b>Green flag · KILLED 1/1</b><p>Analysts who win 61% or better together were on the same side. You killed it at 40–49 over its last 14 days.</p><p>Since we killed it: {x.since.w + x.since.l ? r(x.since) : 'no graded games yet'}</p><p>Last 14 days: {r(x.last14)} · All time: {r(x.all)}</p></div></div>;
 }
