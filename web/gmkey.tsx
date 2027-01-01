@@ -11,10 +11,10 @@ import { useBadgeStats, useBadgeMarks, BADGE_INFO, KIND_ORDER, normTeam, type Ki
 
 const img = (src: string) => <img src={src} alt="" />;
 // Boss 12/15 9:17 AM: killed badges come OFF the key completely (altitude, Big South Over, Oklahoma State home Over)
-export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short', 'chips']);
+export const DEAD = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short', 'chips', 'bag', 'bagb', 'eleph', 'trap']);
 // Boss 12/19 6:41 AM: clean up the key. Killed badges + anything that hasn't fired in 30 days go to a closed "Retired & sleeping" drawer at the bottom (kept for reference, not deleted).
 // A sleeping badge walks back onto the key by itself the day it fires again.
-const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short', 'chips']);
+const ARCHIVE_ALWAYS = new Set<string>(['alt', 'bso', 'toks', 'icepick', 'maac', 'short', 'chips', 'bag', 'bagb', 'eleph', 'trap']);
 const icon = (k: Kind) => { const b = BADGE_INFO[k]; return b.img ? <img key={k} src={b.img} alt="" /> : <span key={k} className="gk-emoji">{b.emoji}</span> };
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
 function Rec({ t }: { t?: Stat }) {
@@ -80,9 +80,9 @@ function TargetsByConf({ stats, marks, only }: { stats: Record<string, Stat>; ma
 // Boss 12/22 7:08/7:12 AM: the dog bone is THREE rows in the key, each ranked on its own money (last 14 days):
 // double blue = NBA, double yellow = NFL, one blue + one yellow = college (CBB/CFB)
 const BONES: Record<string, { img: string; name: string; sp: string[]; why: string }> = {
-  'bone@NBA': { img: 'art/icon-bone-nba.webp', name: 'Double blue bone · NBA', sp: ['NBA'], why: 'Worst home team in the NBA gets fed to the road team. Bet the road team, any line.' },
-  'bone@NFL': { img: 'art/icon-bone-nfl.webp', name: 'Double yellow bone · NFL', sp: ['NFL'], why: 'Worst home team in the NFL gets fed to the road team. Bet the road team.' },
-  'bone@COL': { img: 'art/icon-bone.webp', name: 'Blue + yellow bone · College', sp: ['CBB', 'CFB'], why: 'Worst home team in college basketball / football gets fed to the road team, only when the road team is getting points.' },
+  'bone@NBA': { img: 'art/icon-bone-nba.webp', name: 'Double blue bone · NBA', sp: ['NBA'], why: 'One of the three worst home matchups of the day gets fed to the road team. Only when the road team is getting points and has at least as much rest as the home team.' },
+  'bone@NFL': { img: 'art/icon-bone-nfl.webp', name: 'Double yellow bone · NFL', sp: ['NFL'], why: 'One of the three worst home matchups of the day gets fed to the road team. Bet the road team.' },
+  'bone@COL': { img: 'art/icon-bone.webp', name: 'Blue + yellow bone · College', sp: ['CBB', 'CFB'], why: 'One of the three worst home matchups of the day gets fed to the road team, only when the road team is getting points.' },
 };
 const boneTally = (marks: Mark[], sp: string[], since?: string) => { const t = { w: 0, l: 0, p: 0, net: 0, n: 0 }; const seen = new Set<string>(); for (const m of marks as any[]) { if (m.k !== 'bone' || !sp.includes(m.sport) || (since && m.date < since)) continue; const id = m.date + '|' + m.name; if (seen.has(id)) continue; seen.add(id); if (m.result === 'W') t.w++; else if (m.result === 'L') t.l++; else if (m.result === 'Push') t.p++; else continue; t.n++; t.net += Number(m.net) || 0 } return t };
 function BoneRow({ bk, marks }: { bk: string; marks: Mark[] }) { const r = BONES[bk]; const from = ymd(new Date(Date.now() - 13 * 864e5)); const b = boneTally(marks, r.sp, from);

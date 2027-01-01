@@ -14,25 +14,25 @@ export type Badge = { k: Kind; img?: string; emoji?: string; title: string; hot?
 // Boss 12/9: zebra = Prey game (fade the Prey), Shortlist clipboard, money bag = a crew that cashes together (57%+), police car = a crew that busts together (25% or worse)
 export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: string; title: string }> = {
   lion: { img: 'art/den-lion-gold.webp', name: 'Gold lion', title: 'Apex Predator (King of the Jungle): bet this team' },
-  blion: { img: 'art/den-lion-black.webp', name: 'Black lion', title: 'Black lion: white lion + Nino on the same team (34-14, 71% over 6 weeks). Bet this team' },
-  wlion: { img: 'art/den-lion.webp', name: 'White lion', title: 'White lion: old Lions Den CBB road lane (road team vs a Best Home team / Worst Away team): bet this road team' },
+  blion: { img: 'art/den-lion-black.webp', name: 'Black lion', title: "Black lion: Nino is on a road team in one of the old white lion spots (34-14, 71% over 6 weeks). Bet this team" },
+  wlion: { img: 'art/den-lion.webp', name: 'White lion', title: "White lion (new rule 1/1): CBB road team in one of the three best home matchups of the day, and that road team is favored or getting less than 5. Bet this road team" },
   zebra: { emoji: '🦓', name: 'Zebra', title: 'Zebra = the Prey. Kill the zebra: bet the OTHER team' },
-  bone: { img: 'art/icon-bone.webp', name: 'Dog bone', title: 'Worst team at home: bet this road team' },
+  bone: { img: 'art/icon-bone.webp', name: 'Dog bone', title: "One of the three worst home matchups of the day: bet this road team. NBA (1/1): not when it has less rest than the home team" },
   // Boss 12/14 7:41 AM: "steak is dead" -> all three streak-predator spots wear the TIGER (internal key stays 'steak' so the record carries)
   steak: { img: 'art/icon-tiger.webp', name: 'Tiger: ATS Killer', title: 'Tiger (games before 12/14): CBB neutral-court dog that covered its last 2, CBB team above .500 that covered its last 3 now a road favorite, or NBA road favorite that covered its last 2. Bet this team. From 12/14 these spots are the Rabbit (a fade)' },
   tonyjail: { img: 'art/icon-tony-jail.webp', name: 'Tony jail (FADE)', title: 'Tony jail: FADE this team. Big Tony is on a college dog getting under 5 (27-10 against him). Bet the OTHER team' },
   ninojail: { img: 'art/icon-nino-jail.webp', name: 'Nino jail (FADE)', title: 'Nino jail: FADE this team. Nino is laying 10 or more in the NBA (the dog is 11-1 against him all season). Bet the OTHER team' },
   rabbit: { img: 'art/icon-rabbit.webp', name: 'Rabbit (FADE)', title: 'Rabbit: FADE this team (Boss 12/24). The old Tiger spots from 12/14 on: CBB neutral-court dog that covered its last 2, CBB team above .500 that covered its last 3 now a road favorite, or NBA road favorite that covered its last 2. Bet the OTHER team' },
-  trap: { img: 'art/icon-trap.webp', name: 'Trap', title: 'Trap = a CBB home favorite that won exactly 3 straight. Flipped 12/29: bet THIS team (the favorite)' },
+  trap: { img: 'art/icon-trap.webp', name: 'Trap', title: "KILLED 1/1. Was: a CBB home favorite that won exactly 3 straight" },
   hog: { emoji: '🐗', name: 'Warthog: bounce-back dog', title: 'Warthog: a CBB team under .500 that missed its last 2 covers, now getting points. Bet this team' },
-  eleph: { emoji: '🐘', name: 'Elephant: fade the big fav', title: 'Elephant: a CBB favorite of 10+ that just covered 2 straight. Bet this dog' },
+  eleph: { emoji: '🐘', name: 'Elephant: fade the big fav', title: "KILLED 1/1. Was: a CBB favorite of 10+ that just covered 2 straight, bet the dog" },
   icepick: { img: 'art/icon-icepick.webp', name: 'Ice pick', title: 'Ice pick: Freezer team on the road, bet this home team first half' },
   short: { emoji: '📋', name: 'Shortlist', title: "Hova's Shortlist play" },
   hit: { emoji: '🎯', name: 'Hit List', title: 'Hit List play (🎯 target + Paulie on the same side)' },
   three: { emoji: '💵', name: '3 for the money', title: '3 for the money play' },
   chips: { img: 'art/icon-chips.webp?v=1', name: 'Stacking Chips', title: 'Stacking Chips play (retired 12/29)' },
-  bagb: { img: 'art/open-money-bag-blue.webp', name: 'Money bag + badge', title: 'Baby-blue money bag: a proven crew is on the same side as another badge (20-7, 74% before 12/15). Bet this side. Moves Big Tony\'s play up a tier' },
-  bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: 'Gold money bag (new 12/21): NBA dog where Paulie + G, or Nino + Tommy, are on the same side (each 20-10 over 6 weeks). Bet this side.' },
+  bagb: { img: 'art/open-money-bag-blue.webp', name: 'Money bag + badge', title: "KILLED 1/1. Was: a proven crew on the same side as another badge" },
+  bag: { img: 'art/open-money-bag.webp', name: 'Money bag', title: "KILLED 1/1. Was: NBA dog where Paulie + G, or Nino + Tommy, were on the same side" },
   target: { emoji: '🎯', name: 'Attack: tired legs', title: '🎯 Attack: home team back from a road game on short rest vs a visitor on the 2nd game of a road trip. Bet this home team' },
   whistle: { img: 'art/icon-ref.webp', name: 'Ref crew', title: 'Ref crew (NBA, this season only): an Under ref works this game with no Over ref = bet the Under; an Over ref with no Under ref = bet the Over. Under refs: Kevin Scott, Dedric Taylor, Petraitis, Nate Green, Che Flores, Karl Lane, Moyer-Gleich. Over refs: Tyler Ricks, Evan Scott, Dagher, J.T. Orr, Sean Wright, Kogut, Ransom' },
   shep: { img: 'art/icon-shepherd.webp', name: "Tommy's Dogs", title: "Tommy's Dogs: Tommy's money in his sweet spots. College/NBA: his moneyline dog at +100 to +149 or +400 and up (college = bet the spread, NBA = the moneyline). NFL (12/20): Tommy on a ROAD FAVORITE or a HOME DOG, bet his spread. Bet this team" },
@@ -218,12 +218,10 @@ export function badgesFor(date: string | undefined, sport: string | undefined, t
 /** Badge pairs that CAN earn the gold circle (picked 12/25 at 70%+). goldPairs() decides which ones have it right now. */
 export const COMBOS70: [string, string][] = [
   ['shark', 'spaniel'],  // 18-2
-  ['bagb', 'shark'],     // 9-1
   ['cklock', 'short'],   // 18-4
   ['gorilla', 'chips'],  // 3-0
   ['bone', 'fire'],      // 5-0
   ['fire', 'short'],     // 11-4
-  ['bag', 'shark'],      // 21-8
 ];
 /** Splits a badge list into gold combo groups (arrays) and single badges, in order. */
 export function groupBadges(bs: Badge[]): (Badge | Badge[])[] {

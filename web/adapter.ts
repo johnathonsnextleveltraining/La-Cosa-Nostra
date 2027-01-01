@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261231a';
+const BADGE_KV = 'badges2:20270101a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -512,6 +512,11 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       // Boss 12/13 10:00 PM: the Kitchen 1H steak is RETIRED ("that 1H steak is raw and ain't getting no traction"). The steak now = ATS Killers (see below).
       // Boss 12/10: the NBA ice pick (home side) went 0-5: "if shit is 0-5 that's a sign to go the other way" -> in the NBA the ice pick sits on the ROAD team
       if (false && g.away_tag === 'freezer' && g.side === 'home' && g.play === g.home) { /* Boss 12/13 10:34 PM: ice pick RETIRED with the 1H Kitchen */ const r0 = h1(g) || ''; const flip = g.sport === 'NBA'; const r = flip ? (r0 === 'W' ? 'L' : r0 === 'L' ? 'W' : r0) : r0; marks.push({ date: d.date, sport: g.sport, name: flip ? g.away : g.home, k: 'icepick', result: r, net: resNet(r) }) } } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+  // Boss 1/1/2027 meeting: killed from 1/1 = gold bag, blue bag, Elephant, Trap House. Rebuilt from 1/1 = white lion, NBA bone. History untouched.
+  const MTG = '2027-01-01';
+  // days since a team's last final before date d (NBA), for the bone's rest cut
+  const nbaPlayed = new Map<string, string[]>(); for (const r of atsRows) { if (r[1] !== 'NBA') continue; for (const t of [nt(r[2]), nt(r[3])]) { const a = nbaPlayed.get(t) || []; a.push(String(r[0])); nbaPlayed.set(t, a) } }
+  const restDays = (t: string, d: string) => { let last = ''; for (const x of nbaPlayed.get(nt(t)) || []) if (x < d && x > last) last = x; return last ? Math.round((Date.parse(d + 'T12:00:00Z') - Date.parse(last + 'T12:00:00Z')) / 864e5) : null };
   // Lions Den worst team at home -> bone on the road team
   // Boss 12/9: WHITE LION reassigned = old Den CBB road lanes that paid (11/8-12/9): road team vs a Best Home team 44-18 (71%),
   // Worst Away team on the road 41-19 (68%). White lion on the ROAD team. (Best Away was 32-30 = coin flip, left out; other sports flat.)
@@ -519,10 +524,18 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   try { const m = slMarks(); for (const [d, rows] of Object.entries<any>(m.den || {})) for (const r of rows || []) {
     // Boss 12/10 "cut the leaks": no bone on a CBB dog getting 13+ (7-14) or on an NBA favorite (12-12)
     if (r[1] === 'Worst Home' && r[3]) { const l0 = lineFor(d, r[0], r[3]); if (r[0] === 'NBA') addOld('2026-12-10', d, 'NBA', r[3], 'bone'); /* old: NBA road favorites too */ else if (r[0] !== 'NFL' && !(r[0] === 'CBB' && l0 != null && l0 >= 13)) addOld('2026-12-13', d, r[0], r[3], 'bone') /* old: college road favorites too */ }
-    if (r[1] === 'Worst Home' && r[3]) { const ln = lineFor(d, r[0], r[3]); if (ln != null && ((r[0] === 'CBB' && ln >= 13) || (r[0] === 'NBA' && ln < 0) || ((r[0] === 'CBB' || r[0] === 'CFB') && ln <= 0))) continue; add(d, r[0], r[3], 'bone') } // Boss 12/13: CBB/CFB bone only on a road team getting points (road dog 31-14, road fav 7-7, 2-6 since 12/6)
+    if (r[1] === 'Worst Home' && r[3]) { const ln = lineFor(d, r[0], r[3]); if (ln != null && ((r[0] === 'CBB' && ln >= 13) || (r[0] === 'NBA' && ln < 0) || ((r[0] === 'CBB' || r[0] === 'CFB') && ln <= 0))) continue;
+      // Boss 1/1 meeting: no NBA bone when the road dog has LESS rest than the home team (7-12, 2-7 last 2 weeks; same or more rest 29-15)
+      if (r[0] === 'NBA' && d >= MTG) { addOld(MTG, d, 'NBA', r[3], 'bone'); const ar = restDays(r[3], d), hr = restDays(r[2], d); if (ar != null && hr != null && ar < hr) continue }
+      add(d, r[0], r[3], 'bone') } // Boss 12/13: CBB/CFB bone only on a road team getting points (road dog 31-14, road fav 7-7, 2-6 since 12/6)
     // Boss 12/13: no white lion when the road team is a small favorite (0 to 3.5): 6-7
     const smallFav = (tm: string) => { const ln = lineFor(d, r[0], tm); return ln != null && ln < 0 && ln >= -3.5 };
     if (r[0] === 'CBB' && r[1] === 'Best Home' && r[3]) addOld('2026-12-13', d, 'CBB', r[3], 'wlion'); if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2]) addOld('2026-12-13', d, 'CBB', r[2], 'wlion'); /* old: small road favorites too */
+    // Boss 1/1 meeting: NEW WHITE LION = only the Best Home matchups, and only when the road team is favored or getting less than 5 (30-10 this season). Worst Away and the big dogs are out.
+    // The old spots keep running hidden as 'wlionx': they still make the black lion (unchanged) and the "left alone" record.
+    if (d >= MTG) { if (r[0] === 'CBB' && r[3]) { const ln = lineFor(d, 'CBB', r[3]);
+      if ((r[1] === 'Best Home' && !smallFav(r[3])) || (r[1] === 'Worst Away' && r[2] && !smallFav(r[2]))) { const tm = r[1] === 'Best Home' ? r[3] : r[2]; add(d, 'CBB', tm, 'wlionx'); addOld(MTG, d, 'CBB', tm, 'wlion') }
+      if (r[1] === 'Best Home' && ln != null && ln < 5) add(d, 'CBB', r[3], 'wlion') } continue }
     if (r[0] === 'CBB' && r[1] === 'Best Home' && r[3] && !smallFav(r[3])) add(d, r[0], r[3], 'wlion');
     if (r[0] === 'CBB' && r[1] === 'Worst Away' && r[2] && !smallFav(r[2])) add(d, r[0], r[2], 'wlion'); } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Shortlist
@@ -574,9 +587,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
         // Boss 12/21 5:51 AM: NEW gold money bag = NBA spread DOG with Paulie + G, or Nino + Tommy, on the same side (each 20-10 over the 6 weeks to 12/20).
         const GOLD = g.sport === 'NBA' && g.market === 'Spread' && g.lane === 'Dog spread' && ((g.names.has('Uncle Paulie') && g.names.has("G' Money")) || (g.names.has('Nino Brown') && g.names.has('Tommy Sharp')));
         const goldCrew = g.names.has('Uncle Paulie') && g.names.has("G' Money") ? "Uncle Paulie+G' Money" : 'Nino Brown+Tommy Sharp';
-        if (GOLD) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: goldCrew, rate: 0.67, crewN: 30, market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
+        if (GOLD && d < MTG /* Boss 1/1 meeting: gold bag killed */) marks.push({ date: d, sport: g.sport, name, k: 'bag', result: g.result, net: g.result ? g.net : 0, crew: goldCrew, rate: 0.67, crewN: 30, market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
         // Boss 12/21: the BLUE bag stays exactly the same -> old best-crew bag still computed as hidden 'bagx'; it only shows when another badge is on the side (becomes 'bagb').
-        if (L.best && has(L.best[0]) && !leak(g)) marks.push({ date: d, sport: g.sport, name, k: 'bagx' as any, result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], crewN: L.best[2], market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
+        if (d < MTG /* Boss 1/1 meeting: blue bag killed */ && L.best && has(L.best[0]) && !leak(g)) marks.push({ date: d, sport: g.sport, name, k: 'bagx' as any, result: g.result, net: g.result ? g.net : 0, crew: L.best[0], rate: L.best[1], crewN: L.best[2], market: g.market, lane: g.lane, pick: g.pick, matchup: g.matchup, odds: g.odds, names: [...g.names] });
         if (d >= '2026-12-21' && L.worst && has(L.worst[0]) && !(NO_ML && g.market === 'ML')) { const q = inv(g.result); addOld('2026-12-21', d, g.sport, name, 'cop', { result: q, flip: true, game: g.market === 'Total' ? g.matchup : undefined }) }
         if (false /* Boss 12/21: old crew-based police car retired (fade lost); see paulie_fade below */ && L.worst && has(L.worst[0]) && !(NO_ML && g.market === 'ML')) marks.push({ date: d, sport: g.sport, name, k: 'cop', result: g.result, net: g.result ? g.net : 0, crew: L.worst[0], rate: L.worst[1], market: g.market, lane: g.lane }); }
     }
@@ -625,7 +638,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
       // Boss 12/14 7:34 AM (ride the wave): CBB team ABOVE .500 that covered its last 3, now a ROAD FAVORITE -> steak (3-yr 125-97 every season, this yr 18-10)
       if (!g.neutral && g.sp > 0 && coveredLast3(games, g.away, g.d) && suAbove(games, g.away, g.d)) add(g.d, 'CBB', g.away, TK(g.d));
       if (g.d < STREAK_FROM) continue;
-      if (Math.abs(g.sp) >= 10 && coveredLast2(games, fav, g.d)) add(g.d, 'CBB', dog, 'eleph') }
+      if (g.d < MTG /* Boss 1/1 meeting: Elephant killed */ && Math.abs(g.sp) >= 10 && coveredLast2(games, fav, g.d)) add(g.d, 'CBB', dog, 'eleph') }
     // Boss 12/14 7:30 AM 🐗 WARTHOG ("ride the wave"): a CBB team UNDER .500 (going into the game, 4+ games) that failed to cover its last 2 lined games,
     // now getting points -> warthog on that team (bet it). This season dogs 109-79 (58%); road dog 70-55; 3-yr road dog 539-465 (54%, every season).
     const missedLast2 = (list: GG[], team: string, d: string, old = false) => { const a = list.filter(g => g.d < d && g.sp != null && g.hs != null && g.as != null && (nt(g.home) === nt(team) || nt(g.away) === nt(team))); if (a.length < 2) return false;
@@ -641,7 +654,7 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     const wonExactly3 = (list: GG[], team: string, d: string) => { const a = list.filter(g => g.d < d && g.hs != null && g.as != null && (nt(g.home) === nt(team) || nt(g.away) === nt(team))); if (a.length < 3) return false;
       const won = (g: GG) => { const home = nt(g.home) === nt(team); return (home ? (g.hs as number) - (g.as as number) : (g.as as number) - (g.hs as number)) > 0 };
       const n = a.length; return won(a[n - 1]) && won(a[n - 2]) && won(a[n - 3]) && (n === 3 || !won(a[n - 4])) };
-    for (const g of games) { if (g.d < STREAK_FROM || g.neutral || g.sp == null || g.sp >= 0) continue;
+    for (const g of games) { if (g.d < STREAK_FROM || g.d >= MTG /* Boss 1/1 meeting: Trap House killed (62-74 all season either size, the fade only 54%) */ || g.neutral || g.sp == null || g.sp >= 0) continue;
       // Boss 12/14: trap sits ON the home favorite. Boss 12/29 meeting: FLIPPED, now a ride: bet that home favorite (graded as the favorite ATS).
       if (wonExactly3(games, g.home, g.d)) { const ka = g.d + '|CBB|' + nt(g.away), kh = g.d + '|CBB|' + nt(g.home); /* G audit 12/14: final-score grades (ats) first on EITHER side, crew-pick proxy only as a last resort */ const fl = (x: any) => x === 'W' ? 'L' : x === 'L' ? 'W' : x || ''; /* Boss 12/29 meeting: Trap FLIPPED (the fade went 8-15, the home favorite went 15-8): now RIDE the home favorite it sits on, whole history regraded */ const r = ats.get(kh) || fl(ats.get(ka)) || proxy.get(kh) || fl(proxy.get(ka)) || ''; marks.push({ date: g.d, sport: 'CBB', name: g.home, k: 'trap', result: r, net: resNet(r) }); addOld('2026-12-29', g.d, 'CBB', g.home, 'trap', { result: inv(r), flip: true }) /* old: the fade */ } }
     // Boss 12/14 9:23 AM 🎯 tbet: Big East tournament (March, neutral, Big East vs Big East) -> the FAVORITE (16-8)
@@ -805,7 +818,9 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (const p of all) { if (p.analyst !== 'Nino Brown' || p.market !== 'Spread' || p.result === 'Void' || /^pass/i.test(p.status || '')) continue;
       nino.add(p.date + '|' + nn(String(p.pick).replace(/\s*([+-]\d+(\.\d+)?|PK)\s*$/i, ''))) }
     for (let i = olds.length - 1; i >= 0; i--) if (olds[i].k === 'wlion' && nino.has(olds[i].date + '|' + nn(olds[i].name))) olds.splice(i, 1); // those are Black lions, their own badge
-    for (const m of marks) if (m.k === 'wlion' && nino.has(m.date + '|' + nn(m.name))) (m as any).k = 'blion' }
+    for (const m of marks) if ((m.k === 'wlion' && m.date < MTG || (m.k as any) === 'wlionx') && nino.has(m.date + '|' + nn(m.name))) (m as any).k = 'blion';
+    const bl = new Set(marks.filter(m => m.k === 'blion' && m.date >= MTG).map(m => m.date + '|' + nn(m.name))); // the black lion still replaces the white one on the same team
+    for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k === 'wlionx' || (m.k === 'wlion' && m.date >= MTG && bl.has(m.date + '|' + nn(m.name)))) marks.splice(i, 1) } }
   // stats: each badge + every combination that has actually happened on the same team/total on the same day
   const PRI = ['short', 'three', 'chips', 'gorilla', 'cklock', 'ckshark', 'cknfl', 'fire', 'shark', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'cop', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'rabbit', 'ninojail', 'tonyjail', 'shep', 'whistle', 'icepick', 'alt', 'maac', 'bso', 'bigdog', 'spaniel'];
   const stats: Record<string, { w: number; l: number; p: number; net: number; n: number }> = {};

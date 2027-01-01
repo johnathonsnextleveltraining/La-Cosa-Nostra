@@ -103,7 +103,7 @@ export default function Competition({ revision }: { revision?: number }) {
 
 // Boss 12/14 12:00 PM: the badges that still have to prove themselves, in a line next to THE COMPETITION title.
 // Tap the line = the Badge Competition (fresh from 12/14, money only). Tap a badge = its games, with the won/lost-by margin.
-const BADGE_KINDS = ['steak', 'hog', 'trap', 'cop', 'zebra', 'wlion', 'eleph'] as const; // Boss 12/14 12:40: 7th = the elephant
+const BADGE_KINDS = ['steak', 'hog', 'cop', 'zebra', 'wlion'] as const; // Boss 1/1: Trap and Elephant killed // Boss 12/14 12:40: 7th = the elephant
 const BADGE_FROM = '2026-12-14';
 const FADE_K = ['zebra', 'cop', 'rabbit', 'ninojail', 'tonyjail'];
 function BIcon({ k, size = 28 }: { k: string; size?: number }) {

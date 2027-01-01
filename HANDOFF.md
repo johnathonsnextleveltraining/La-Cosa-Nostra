@@ -760,3 +760,10 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 - **12/30 3:14 PM (Boss, voice): STRENGTH OF SCHEDULE is in Hova's numbers from the 12/31 card on.** lcn.sos_ratings(sport, date) = opponent-adjusted margin ratings (this season, games before that date only). lcn.build_research now saves `proj_sos_margin` next to the old `proj_home_margin` (which was only scoring averages + home court). READ `rules:hova_sos_20261230` BEFORE BUILDING HOVA'S CARD: quote the SOS number, locks need both numbers on the side, NBA keeps the old number as the main one. Save raw.proj_old + raw.proj_sos on every Hova pick and grade both at the Monday meeting.
 
 - 12/31 6:05 PM: FIX (Boss okayed the push 6:03 PM) — the 12/29 "Shark beats Tommy's Dogs" rule only worked after the final (atsRows = finals only), so both badges showed before tip (Wolves dog vs Nuggets Shark on 12/31). NBA opponents now also come from the crew's matchups. BADGE_KV badges2:20261231a. No rule changed.
+
+- **1/1/2027 7:00-7:27 AM BADGE MEETING (Boss, by voice)** — settings `meeting:2027-01-01`. All from 1/1, history untouched (const MTG in badgesAll).
+  KILLED: gold money bag (`bag`), blue money bag (`bagb`), Elephant (`eleph`), Trap House (`trap`). In the key's Retired drawer, off tiles, off PROVE IT, can't feed Tony.
+  NEW WHITE LION (`wlion`): CBB, Den Best Home top 3, road team favored / PK / getting under 5. Worst Away lane and big dogs out. Old spots run hidden as `wlionx`: they still make the black lion (`blion`, unchanged) and the "left alone" record.
+  NBA BONE: off when the road dog has less rest (days since last final) than the home team. College and NFL bones unchanged.
+  LEFT ALONE: Tommy's Dogs ("don't touch", it feeds the Tony fade), Pumba, Tony fade rule (12/31).
+  WORDING: the Den's Best/Worst lists are the top 3 MATCHUPS of the day (home ATS% minus the visitor's road ATS%), NOT the best/worst teams in the league. Say it that way. BADGE_KV badges2:20270101a.
