@@ -769,3 +769,8 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
   WORDING: the Den's Best/Worst lists are the top 3 MATCHUPS of the day (home ATS% minus the visitor's road ATS%), NOT the best/worst teams in the league. Say it that way. BADGE_KV badges2:20270101a.
 
 - **1/1/2027 7:36 AM (Boss): 3 FOR THE MONEY gets college football** = Tommy AND Paulie on the same CFB FAVORITE (spread, under 20, -135 cap). No extra crew member needed, goes on top of the list (lane 0), counts even if the 3-man rule cut one of them. 15-5 since 11/15 (14-5 under the 20 cap), 8-1 last 14. In lcn.build_chips_v2 (migration three_for_the_money_cfb_tommy_paulie_20270101). CFB dogs and every other sport where they agree stay off. BADGE_KV badges2:20270101b.
+
+- **1/1/2027 7:50 AM (Boss): "make sure all of the badges are still keeping track of what they originally were supposed to do" + how the dead ones did after they died.**
+  DEAD BADGES KEEP COUNTING as `olds` with e = the day they died (bag/bagb/eleph/trap 1/1, maac 12/29, alt/bso/toks 12/15, Tiger riding its old spots 12/14, bigdog 12/13). Never on a game, never feed Tony, never in stats. Retired drawer shows "Since we killed it" (+ last 14 days). Can't replay: short, chips, icepick.
+  Edited badges: BadgeWhy also shows "The very first rule, still counting" (oldest e we can replay) when there was more than one edit.
+  SLIDING WINDOWS FIXED: ats_final was "last 60 days", Den marks "last 45 days", crew bags 45, sides/Shark/Fire 60, so every badge lost its oldest games each morning. Now pinned to the season (10/20, Den 11/8, bags 11/17, sides 11/2). **When you kill a badge: keep the code running and send it to addOld(killDate, ...), never just gate it off.** BADGE_KV badges2:20270101c.

@@ -98,16 +98,25 @@ export function recSince(marks: any[], K: string, from: string, to?: string): Rc
 const SAME = new Set(['shark']);
 const NO_OLD: Record<string, string> = { gorilla: 'Can’t count it. It rode on the old Stacking Chips list, and nobody builds that list anymore.' };
 const RecTxt = ({ r }: { r: Rc }) => r.w + r.l + r.p ? <><b>{r.w}-{r.l}{r.p ? '-' + r.p : ''}</b>{r.w + r.l ? ' · ' + Math.round(100 * r.w / (r.w + r.l)) + '%' : ''} · <em className={r.net > 0 ? 'green' : r.net < 0 ? 'red' : ''}>{usd(r.net)}</em></> : <span>no graded games yet</span>;
+/** Boss 1/1: dead badges keep counting. These few were lists or first-half plays nobody builds anymore, so there is nothing to count. */
+const DEAD_NO: Record<string, string> = { short: 'Can’t count it. Hova picked it by hand every day, and nobody builds it anymore.', chips: 'Can’t count it. Nobody builds that list anymore.', icepick: 'Can’t count it. It ran on the first-half Kitchen, and nobody builds that anymore.' };
+const diedOn = (k: string, l: Log) => k === 'steak' ? '2026-12-14' : l.on;
+const Two = ({ ms, k, from }: { ms: any[]; k: string; from: string }) => { const f14 = new Date(Date.now() - 13 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); return <><RecTxt r={recSince(ms, k, from)} />{from < f14 && <span className="bdg-pr">Last 14 days: <RecTxt r={recSince(ms, k, f14)} /></span>}</> };
 /** The badge's paperwork: rule, when it last changed, its record since then, why, and the edits before that. */
 export function BadgeWhy({ k }: { k: string }) {
   const marks = useBadgeMarks() as any[], old0 = useBadgeOld(), l = logOf(k); if (!l) return null;
   const olds = old0.length ? old0 : null;
   const off = l.rule.startsWith('Retired') || k === 'steak';
+  // Boss 1/1 7:50 AM: "make sure all of the badges are still keeping track of what they originally were supposed to do" -> the oldest rule we can replay keeps running next to the rest
+  const [bk, bsp] = k.split('@'); const es = (olds || []).filter(m => m.k === bk && (bk !== 'bone' || !bsp || (m.sport === 'NBA' || m.sport === 'NFL' ? m.sport : 'COL') === bsp)).map(m => String(m.e)).sort();
+  const first0 = es.length && es[0] < (off ? diedOn(k, l) : l.on) ? es[0] : '';
   return <dl className="bdg-why">
     <div><dt>The rule</dt><dd>{l.rule}</dd></div>
     <div><dt>{l.first ? 'Started' : 'Last updated'}</dt><dd><b>{nice(l.on)}</b> <span>{ago(l.on)}{l.first ? ', rule hasn’t changed since' : ''}</span></dd></div>
     {!off && marks.length > 0 && <div className="bdg-since"><dt>{l.first ? 'Record since we made it' : 'Record since the edit'}</dt><dd><RecTxt r={recSince(marks, k, l.on)} /></dd></div>}
     {!off && !l.first && marks.length > 0 && (NO_OLD[k] || SAME.has(k) || olds !== null) && <div className="bdg-since bdg-alone"><dt>Record if we would have left it alone</dt><dd>{NO_OLD[k] ? <span>{NO_OLD[k]}</span> : SAME.has(k) ? <><RecTxt r={recSince(marks, k, l.on)} /> <span>same games, the edit only changed how other badges treat it</span></> : <RecTxt r={recSince(olds!.filter(m => m.e === l.on), k, l.on)} />}</dd></div>}
+    {off && <div className="bdg-since bdg-alone"><dt>Since we killed it</dt><dd>{DEAD_NO[k] ? <span>{DEAD_NO[k]}</span> : <Two ms={(olds || []).filter(m => m.e === diedOn(k, l))} k={k} from={diedOn(k, l)} />}</dd></div>}
+    {first0 && <div className="bdg-since bdg-alone"><dt>The very first rule, still counting</dt><dd><Two ms={(olds || []).filter(m => m.e === first0)} k={k} from={first0} /></dd></div>}
     <div><dt>{l.first ? 'Why we made it' : 'Why we updated it'}</dt><dd>{l.why}</dd></div>
     {!off && marks.length > 0 && l.past && <div><dt>Edits before that</dt><dd>{l.past.map((e, i) => <p key={e.on} className="bdg-past"><b>{md(e.on)}</b> {e.what} <span className="bdg-pr">Record until the next edit: <RecTxt r={recSince(marks, k, e.on, i ? l.past![i - 1].on : l.on)} /></span>{olds && olds.some(m => m.k === k && m.e === e.on) && <span className="bdg-pr">If we would have left it alone: <RecTxt r={recSince(olds.filter(m => m.e === e.on), k, e.on, i ? l.past![i - 1].on : l.on)} /></span>}</p>)}</dd></div>}
   </dl>;
