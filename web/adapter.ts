@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20270101c';
+const BADGE_KV = 'badges2:20270101d';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -545,6 +545,17 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
   /* Boss 12/29 9:39 AM: the rebuilt list is its own thing, '3 for the money' (kind three) with its own record from 12/29; Stacking Chips (kind chips) ended 12/28 */ try { const sl: any = await api('chips'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: String(day.date) >= '2026-12-29' ? 'three' : 'chips', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }); if (String(day.date) >= MTG && x.sport !== 'CFB') addOld(MTG, day.date, x.sport, name, 'three', { result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }); /* old: no college football (Boss 1/1 added Tommy + Paulie on the same CFB favorite) */ if (x.gorilla) marks.push({ date: day.date, sport: x.sport, name, k: 'gorilla', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) /* Boss 12/23 5:48 PM: the gorilla shows on the game everywhere, not just on the Chips page */ } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Boss 12/15 10:16 PM: Hit List plays feed Big Tony after the shepherd
   try { const sl: any = await api('hitlists'); for (const day of (Array.isArray(sl) ? sl : [])) for (const x of day?.plays || []) { const pk = String(x.pick || ''); const name = /^(over|under)\b/i.test(pk) ? pk.replace(/\s+[-+]\d{3,}.*$/, '').trim() : pk.replace(/\s*([+-]\d+(\.\d+)?|ML|PK)\s*$/i, '').trim(); const r = x.result === 'W' ? 'W' : x.result === 'L' ? 'L' : /^push$/i.test(x.result || '') ? 'Push' : ''; marks.push({ date: day.date, sport: x.sport, name, k: 'hit', result: r, net: r ? Number(x.net_cents) || resNet(r) : 0 }) } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
+  // Boss 1/1 7:54 AM: the dead 🧊 ice pick counts again in the background (e = 12/14, the day after it died). Same lists as lcn.build_kitchen: each team's last 10 first halves
+  // against half the spread (6+ games, CBB small conferences only), worst 10 = Freezer, out after 3 straight covers. Freezer team on the road: CBB = home first half, NBA = the road team (flipped 12/10).
+  try { const P5 = new Set(['2', '4', '7', '8', '23']);
+    for (const sp of ['CBB', 'NBA']) { const G = atsRows.filter(r => r[1] === sp && r[6] != null && r[6] !== '' && r[13] != null && r[14] != null).map(r => ({ d: String(r[0]), a: String(r[2]), h: String(r[3]), ka: nt(r[2]), kh: nt(r[3]), n: !!r[7], hc: String(r[8] ?? ''), ac: String(r[9] ?? ''), m: Number(r[13]) - Number(r[14]) + Number(r[6]) / 2 })).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
+      const H = new Map<string, number[]>(), cf = new Map<string, string>(); const put = (k: string, m: number, c: string) => { const a = H.get(k) || []; a.push(m); if (a.length > 10) a.shift(); H.set(k, a); cf.set(k, c) };
+      for (let i = 0; i < G.length;) { let j = i; while (j < G.length && G[j].d === G[i].d) j++;
+        if (G[i].d >= '2026-12-14') { const T: [string, number, number][] = [];
+          for (const [k, v] of H) { if (v.length < 6 || (sp === 'CBB' && P5.has(cf.get(k) || '')) || v.slice(-3).every(x => x > 0)) continue; const w = v.filter(x => x > 0).length, l = v.filter(x => x < 0).length; T.push([k, w / Math.max(w + l, 1), v.reduce((x, y) => x + y, 0) / v.length]) }
+          const fr = new Set(T.sort((x, y) => x[1] - y[1] || x[2] - y[2]).slice(0, 10).map(x => x[0]));
+          for (const g of G.slice(i, j)) { if (g.n || !fr.has(g.ka) || fr.has(g.kh)) continue; const m = sp === 'NBA' ? -g.m : g.m; addOld('2026-12-14', g.d, sp, sp === 'NBA' ? g.a : g.h, 'icepick', { result: m > 0 ? 'W' : m < 0 ? 'L' : 'Push' }) } }
+        for (; i < j; i++) { const g = G[i]; put(g.kh, g.m, g.hc); put(g.ka, -g.m, g.ac) } } } } catch (e: any) { ((window as any).__berr ||= []).push(String(e?.stack || e).slice(0, 300)) }
   // Money bag / police car: crews that agree, judged on their last 30 days together in that sport + bet type (like Hot in the Kitchen)
   (window as any).__ck?.push(['bA7', Math.round(performance.now() - T0)]);
   try {
