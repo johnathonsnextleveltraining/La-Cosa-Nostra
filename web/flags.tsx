@@ -24,15 +24,8 @@ export const FlagIcons = ({ on }: { on: On[] }) => <>{on.map((x, i) => <FlagIcon
 /** Under the ball and the time: which analysts, their record together and win %. */
 export const FlagWho = ({ on }: { on: On[] }) => on.length ? <div className="fl-who">{on.map(({ f, on: w, his }, i) => <p key={i}>{on.length > 1 && <FlagIcon good={f.good} />}<span><b>{f.names.map(n => NAME[n]).join(' + ')}</b> <strong>{f.w}–{f.l}, {Math.round(100 * f.w / (f.w + f.l))}%</strong>{!his && <small>on {w}</small>}</span></p>)}</div> : null;
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
-export function FlagKey({ onOpen }: { onOpen: (rows: any[]) => void }) {
+/** Both dead flags, in the Key's Retired drawer, still counting. Record = betting the flagged side. */
+export function DeadFlags() {
   const b = useContext(FlagCtx); if (!b) return null; const r = (x: Rec) => <><strong>{x.w}–{x.l}</strong> {usd(x.net)}</>;
-  const x = b.rec.find(x => !x.good); if (!x) return null;
-  const go = () => onOpen((b.red || []).map(g => ({ date: g.date, sport: g.sport, market: g.market, pick: g.pick, matchup: g.matchup, result: g.result, note: g.names.map(n => NAME[n]).join(' + ') + ', ' + g.w + '–' + g.l + ' together' })));
-  const tonight = Object.values(b.flags).filter(f => !f.good).length;
-  return <div className="fl-key"><div className="gk-tap" role="button" tabIndex={0} aria-label="Show the red flag games" onClick={go} onKeyDown={e => { if (e.key === 'Enter') go() }}><FlagIcon good={false} /><div><b>Red flag</b><span>These analysts lose 61% or more together. The record is from betting their side anyway.</span><span className="fl-rec"><span>Last 14 days {r(x.last14)}</span><span>All time {r(x.all)}</span></span><span className="gk-today">{tonight ? tonight + ' game' + (tonight > 1 ? 's' : '') + ' today ›' : 'See the games ›'}</span></div></div></div>;
-}
-/** The dead green flag, in the Retired drawer, still counting. */
-export function DeadGreenFlag() {
-  const b = useContext(FlagCtx), x = b?.rec.find(x => x.good); if (!x) return null; const r = (x: Rec) => <><strong>{x.w}–{x.l}</strong> {usd(x.net)}</>;
-  return <div className="gk-row"><span className="gk-icon"><FlagIcon good /></span><div><b>Green flag · KILLED 1/1</b><p>Analysts who win 61% or better together were on the same side. You killed it at 40–49 over its last 14 days.</p><p>Since we killed it: {x.since.w + x.since.l ? r(x.since) : 'no graded games yet'}</p><p>Last 14 days: {r(x.last14)} · All time: {r(x.all)}</p></div></div>;
+  return <>{b.rec.map(x => <div key={String(x.good)} className="gk-row"><span className="gk-icon"><FlagIcon good={x.good} /></span><div><b>{x.good ? 'Green' : 'Red'} flag · KILLED 1/1</b><p>{x.good ? 'Analysts who win 61% or better together were on the same side. It was 40–49 over its last 14 days.' : 'Analysts who lose 61% or more together were on the same side. Betting with them was 42–31, which made no sense to anybody, so you killed it.'}</p><p>Since we killed it: {x.since.w + x.since.l ? r(x.since) : 'no graded games yet'}</p><p>Last 14 days: {r(x.last14)} · All time: {r(x.all)}</p></div></div>)}</>;
 }

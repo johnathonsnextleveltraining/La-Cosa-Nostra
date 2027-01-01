@@ -1,7 +1,7 @@
 import { GamesPop, lnTxt } from './gmtiles.tsx';
 // Boss 12/9: KEY button next to the Get Money bookie picture — every symbol, what it means, and (for the badges) how it cashes:
 // winning % + money at $200 a play, for each badge and for every combination of badges that has landed on the same team the same day.
-import { DeadGreenFlag, FlagKey } from './flags.tsx';
+import { DeadFlags } from './flags.tsx';
 import { BadgeWhy } from './badgelog.tsx';
 import { Mg, MgN } from './margin.tsx';
 import { useState } from 'react';
@@ -140,7 +140,7 @@ export default function GmKey() {
   const [open, setOpen] = useState(false); const [openCombo, setOpenCombo] = useState<string | null>(null);
   const stats = useBadgeStats();
   const marks = useBadgeMarks(); const [pick, setPick] = useState<Kind | null>(null);
-  const [arch, setArch] = useState(false); const [redRows, setRedRows] = useState<any[] | null>(null);
+  const [arch, setArch] = useState(false);
   const from30 = ymd(new Date(Date.now() - 29 * 864e5));
   const fired = new Set(marks.filter(m => m.date >= from30).map(m => m.k as string));
   const asleep = (k: Kind) => marks.length > 0 && !fired.has(k);
@@ -170,7 +170,7 @@ export default function GmKey() {
   const comboRow = ([k, t]: [string, Stat]) => comboItem(k, <Rec t={t} />);
   // Boss 12/23 10:53 AM: tapping a badge or a combo opens the same game pop-up as the Get Money boxes (full slips), not the little table
   const toRows = (ms: any[]) => { const seen = new Set<string>(); return ms.filter((m: any) => { const id = m.date + '|' + m.name; if (seen.has(id)) return false; seen.add(id); return true }).map((m: any) => ({ date: m.date, sport: m.sport, pick: m.name + lnTxt(m), matchup: m.game || m.matchup, result: m.result || '', by: m.mg ?? null })) };
-  const pop = redRows ? <GamesPop title="Red flag" rows={redRows} days={['', '']} when="today and the last 14 days" onClose={() => setRedRows(null)} /> : pick === 'fire' ? <FirePop marks={marks} toRows={toRows} onClose={() => setPick(null)} /> : pick ? <GamesPop title={BADGE_INFO[pick]?.name || String(pick)} rows={toRows(last14(marks, pick))} days={['', '']} when="last 14 days" onClose={() => setPick(null)} />
+  const pop = pick === 'fire' ? <FirePop marks={marks} toRows={toRows} onClose={() => setPick(null)} /> : pick ? <GamesPop title={BADGE_INFO[pick]?.name || String(pick)} rows={toRows(last14(marks, pick))} days={['', '']} when="last 14 days" onClose={() => setPick(null)} />
     : openCombo ? <GamesPop title={openCombo.split('+').map(x => BADGE_INFO[x as Kind]?.name || x).join(' + ')} rows={toRows(todayCombo(openCombo).map(g => g.m))} days={[todayD]} when="today" onClose={() => setOpenCombo(null)} /> : null;
   return <>
     {/* Boss 12/20 5:29 AM: big silver key next to "Lists and badges" (swap in Nino's art when he sends it) */}<button className="gk-btn gk-key-big" onClick={() => setOpen(true)} aria-label="Open the key: what the symbols mean" title="Key"><img src="art/key-silver.webp" alt="" aria-hidden="true" /></button>
@@ -182,14 +182,13 @@ export default function GmKey() {
         <h2>The Key</h2>
         <p className="gk-note">Badges sit next to the team you're supposed to bet, everywhere that game shows up. The FADE badges (zebra, police car, rabbit, jailed gorilla, jailed bear) are the exception: they sit on the team you bet AGAINST. Records = how betting that badge has done, $200 a play. Tap a badge to see its games the last 14 days.</p>
         <h3 className="gk-h3">Badges</h3>
-        <FlagKey onOpen={setRedRows} />
         <div className="gk-list">{(() => { const ranked = (['__t' as any] as Kind[]).concat(KIND_ORDER.filter(k => !TARGET_KINDS.includes(k) && !DEAD.has(k) && !asleep(k)).flatMap(k => k === 'bone' ? (Object.keys(BONES) as any[]).filter(bk => boneTally(marks, BONES[bk].sp).n > 0) : [k])).sort((a, b) => net14(b) - net14(a)); const row = k => BONES[k as any] ? <BoneRow key={k} bk={k as any} marks={marks} /> : (k as any) === '__t' ? <TargetRow key="__t" stats={stats} marks={marks} /> : (() => { const wk = last14(marks, k); const on = pick === k; return <div key={k} className={'gk-row gk-tap' + (on ? ' on' : '')} onClick={() => setPick(on ? null : k)} role="button" aria-expanded={on}><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name} <i className="gk-caret">{on ? '▲' : '▼'}</i></b><Rec t={stats[k]} />{marks.length ? <Week rows={wk} /> : <span className="gk-rec gk-week none">Last 14 days: loading…</span>}<BadgeWhy k={k} /></div></div> })(); return <>{ranked.filter(k => net14(k) > 0).map(row)}{combos14.length ? <div className="gk-combos-in"><div className="gk-combo-head">💰 Better together · last 14 days</div>{combos14.map(([ck, t]) => comboItem(ck, <span className="gk-rec gk-week">Last 14 days: <b>{t.w}-{t.l}{t.p ? '-' + t.p : ''}</b> · {Math.round(100 * t.w / Math.max(1, t.w + t.l))}% · <em className="green">{usd(t.net)}</em></span>))}</div> : null}{ranked.filter(k => net14(k) <= 0).map(row)}</> })()}</div>
         <h3 className="gk-h3">Everything else</h3>
         <div className="gk-list">{OTHER.map(r => <div key={r.name} className="gk-row"><span className="gk-icon">{r.icon}</span><div><b>{r.name}</b><p>{r.means}</p></div></div>)}</div>
-        <h3 className="gk-h3 gk-tap" role="button" aria-expanded={arch} onClick={() => setArch(!arch)}>🗄 Retired & sleeping ({archived.length + 2}) <i className="gk-caret">{arch ? '▲' : '▼'}</i></h3>
+        <h3 className="gk-h3 gk-tap" role="button" aria-expanded={arch} onClick={() => setArch(!arch)}>🗄 Retired & sleeping ({archived.length + 3}) <i className="gk-caret">{arch ? '▲' : '▼'}</i></h3>
         {arch && <><p className="gk-note">Kept for reference. Killed badges stay here; a sleeping one (no games in 30 days) comes back on the key by itself the day it fires again.</p>
           <div className="gk-list gk-archive">{archived.map(k => <div key={k} className="gk-row"><span className="gk-icon">{icon(k)}</span><div><b>{BADGE_INFO[k].name}{ARCHIVE_ALWAYS.has(k) ? ' · KILLED' : ' · sleeping'}</b><Rec t={stats[k]} /><BadgeWhy k={k} /></div></div>)}
-          <DeadGreenFlag /><div className="gk-row"><span className="gk-icon"><span className="gk-emoji">🔒</span></span><div><b>Crew Locks tile · removed 12/13</b><p>Every analyst's locks together: record and money.</p></div></div></div></>}
+          <DeadFlags /><div className="gk-row"><span className="gk-icon"><span className="gk-emoji">🔒</span></span><div><b>Crew Locks tile · removed 12/13</b><p>Every analyst's locks together: record and money.</p></div></div></div></>}
       </div>
     </div>}
   {pop && <div className="gk-pop-top">{pop}</div>}</>;
