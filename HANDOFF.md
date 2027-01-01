@@ -767,3 +767,5 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
   NBA BONE: off when the road dog has less rest (days since last final) than the home team. College and NFL bones unchanged.
   LEFT ALONE: Tommy's Dogs ("don't touch", it feeds the Tony fade), Pumba, Tony fade rule (12/31).
   WORDING: the Den's Best/Worst lists are the top 3 MATCHUPS of the day (home ATS% minus the visitor's road ATS%), NOT the best/worst teams in the league. Say it that way. BADGE_KV badges2:20270101a.
+
+- **1/1/2027 7:36 AM (Boss): 3 FOR THE MONEY gets college football** = Tommy AND Paulie on the same CFB FAVORITE (spread, under 20, -135 cap). No extra crew member needed, goes on top of the list (lane 0), counts even if the 3-man rule cut one of them. 15-5 since 11/15 (14-5 under the 20 cap), 8-1 last 14. In lcn.build_chips_v2 (migration three_for_the_money_cfb_tommy_paulie_20270101). CFB dogs and every other sport where they agree stay off. BADGE_KV badges2:20270101b.
