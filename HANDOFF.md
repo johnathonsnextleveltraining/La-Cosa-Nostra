@@ -781,3 +781,4 @@ Not changed on purpose: KOTJ boxes show Predator+Prey together (Boss rule 11/30)
 
 - **1/1/2027 8:09 AM (Boss): "kill the green flag, keep the red flag."** Green flag (analysts 61%+ together) off every game from 1/1 (GREEN_DEAD in web/ndlbook.ts), still counted, shown in the Key's Retired drawer. Was 428-361 -$3,192 all time, 40-49 -$4,063 L14. Red flag unchanged (42-31 +$1,264 = betting the flagged side anyway, NOT fading it). Tommy's small green pennant (tommy_leaks, ranks.tsx) is a different thing and stays.
   CBB home favs 5-9.5, crew by game: 41-75, of which non-conference small school v small school 22-45 (league 108-145), conference 5-9 (league 37-25).
+- **1/1/2027 8:12 AM (Boss):** tapping the red flag in the Key opens its games (today + last 14 days, who was on it and their record together). flagBook returns `red`.

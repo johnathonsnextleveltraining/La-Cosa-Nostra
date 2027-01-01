@@ -24,10 +24,12 @@ export const FlagIcons = ({ on }: { on: On[] }) => <>{on.map((x, i) => <FlagIcon
 /** Under the ball and the time: which analysts, their record together and win %. */
 export const FlagWho = ({ on }: { on: On[] }) => on.length ? <div className="fl-who">{on.map(({ f, on: w, his }, i) => <p key={i}>{on.length > 1 && <FlagIcon good={f.good} />}<span><b>{f.names.map(n => NAME[n]).join(' + ')}</b> <strong>{f.w}–{f.l}, {Math.round(100 * f.w / (f.w + f.l))}%</strong>{!his && <small>on {w}</small>}</span></p>)}</div> : null;
 const usd = (c: number) => (c > 0 ? '+' : c < 0 ? '−' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');
-export function FlagKey() {
+export function FlagKey({ onOpen }: { onOpen: (rows: any[]) => void }) {
   const b = useContext(FlagCtx); if (!b) return null; const r = (x: Rec) => <><strong>{x.w}–{x.l}</strong> {usd(x.net)}</>;
   const x = b.rec.find(x => !x.good); if (!x) return null;
-  return <div className="fl-key"><div><FlagIcon good={false} /><div><b>Red flag</b><span>These analysts lose 61% or more together. The record is from betting their side anyway.</span><span className="fl-rec"><span>Last 14 days {r(x.last14)}</span><span>All time {r(x.all)}</span></span></div></div></div>;
+  const go = () => onOpen((b.red || []).map(g => ({ date: g.date, sport: g.sport, market: g.market, pick: g.pick, matchup: g.matchup, result: g.result, note: g.names.map(n => NAME[n]).join(' + ') + ', ' + g.w + '–' + g.l + ' together' })));
+  const tonight = Object.values(b.flags).filter(f => !f.good).length;
+  return <div className="fl-key"><div className="gk-tap" role="button" tabIndex={0} aria-label="Show the red flag games" onClick={go} onKeyDown={e => { if (e.key === 'Enter') go() }}><FlagIcon good={false} /><div><b>Red flag</b><span>These analysts lose 61% or more together. The record is from betting their side anyway.</span><span className="fl-rec"><span>Last 14 days {r(x.last14)}</span><span>All time {r(x.all)}</span></span><span className="gk-today">{tonight ? tonight + ' game' + (tonight > 1 ? 's' : '') + ' today ›' : 'See the games ›'}</span></div></div></div>;
 }
 /** The dead green flag, in the Retired drawer, still counting. */
 export function DeadGreenFlag() {
