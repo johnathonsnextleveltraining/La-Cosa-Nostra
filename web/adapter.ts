@@ -17,7 +17,7 @@ export const REN: Record<string, string> = { 'Sharp Syndicate': 'Tommy Sharp', '
 const ren = (v: any): any => typeof v === 'string' ? (REN[v] ?? v) : Array.isArray(v) ? v.map(ren) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [REN[k] ?? k, ren(x)])) : v;
 // Boss 12/8: the book can time out when the database is cold or busy (nightly grading). Retry twice before showing "Board unavailable".
 // Badge cache key carries the badge-rule version: bump it whenever badge rules change so phones recompute right away (Boss 12/13)
-const BADGE_KV = 'badges2:20261230b';
+const BADGE_KV = 'badges2:20261231a';
 export async function api(op: string, args: any = {}, pass = getPass()): Promise<any> {
   for (let tryN = 0; ; tryN++) {
     try { return await api1(op, args, pass) } catch (e: any) {
@@ -819,6 +819,8 @@ async function badgesAll(opt: { minN?: number; bagRate?: number; bagRoi?: number
     for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k === 'shep' && m.date >= '2026-12-29' && tj.has(m.date + '|' + m.sport + '|' + nt(m.name))) marks.splice(i, 1) } }
   // Boss 12/29 meeting: Shark vs Tommy's Dogs on OPPOSITE sides of an NBA game -> the Shark wins, Tommy's Dogs comes off ("keep the dog away"). From 12/29; history untouched.
   { const opp = new Map<string, string>(); for (const r of atsRows) { if (r[1] !== 'NBA') continue; opp.set(r[0] + '|' + nt(r[2]), nt(r[3])); opp.set(r[0] + '|' + nt(r[3]), nt(r[2])) }
+    // Hova 12/31: atsRows only has FINAL games, so before tip both badges showed. The crew's matchups fill in games that have not been played.
+    for (const p of all as any[]) { if (p.sport !== 'NBA' || !p.date || p.date < '2026-12-29') continue; const t = String(p.matchup || '').split(' at '); if (t.length !== 2) continue; const a = nt(t[0].trim()), h = nt(t[1].trim()); if (!opp.has(p.date + '|' + a)) opp.set(p.date + '|' + a, h); if (!opp.has(p.date + '|' + h)) opp.set(p.date + '|' + h, a) }
     const sh = new Set(marks.filter((m: any) => m.k === 'shark' && m.sport === 'NBA').map((m: any) => m.date + '|' + nt(m.name)));
     for (let i = marks.length - 1; i >= 0; i--) { const m: any = marks[i]; if (m.k !== 'shep' || m.sport !== 'NBA' || m.date < '2026-12-29') continue; const o = opp.get(m.date + '|' + nt(m.name)); if (o && sh.has(m.date + '|' + o) && !tLocks.has(m.date + '|NBA|' + nt(m.name))) /* Boss 12/29: unless Tommy actually LOCKED that dog */ marks.splice(i, 1) } }
   // Boss 12/29 meeting: Pumba only counts alone or with ONE other badge; 2+ other badges on the team and it comes off (with 2 others it went 1-5 over 2 weeks; alone 15-11, +1 other 31-25 long run). From 12/29; history untouched.
