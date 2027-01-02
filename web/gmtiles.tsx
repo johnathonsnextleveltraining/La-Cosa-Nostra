@@ -65,7 +65,7 @@ function Tile({ icon, name, r, go }: { icon: any; name: string; r: Rec | null; g
 }
 
 // Boss 12/16 4:24 PM: spread at the end of the team to bet (NBA shepherd = moneyline bet, shows ML + price)
-export const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' ? (m.odds ? ' ML ' + (m.odds > 0 ? '+' : '') + m.odds : ' ML') : m.ln == null || /^(Over|Under) /.test(m.name) ? '' : ' ' + (m.ln > 0 ? '+' : m.ln === 0 ? '' : '') + (m.ln === 0 ? 'PK' : m.ln);
+export const lnTxt = (m: any) => m.k === 'shep' && m.sport === 'NBA' || m.k === 'pgood' && m.bet === 'ML' ? (m.odds ? ' ML ' + (m.odds > 0 ? '+' : '') + m.odds : ' ML') : m.ln == null || /^(Over|Under) /.test(m.name) ? '' : ' ' + (m.ln > 0 ? '+' : m.ln === 0 ? '' : '') + (m.ln === 0 ? 'PK' : m.ln);
 const shift = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10) };
 // Boss 12/19: tile names/art for whatever lands in the top 5
 import { BADGE_INFO } from './badges.ts';

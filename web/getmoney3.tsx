@@ -24,7 +24,7 @@ const tone = (n: number) => n > 0 ? 'green' : n < 0 ? 'red' : '';
 const isV = (p: any) => /void/i.test(String(p.result || '')) || /^(pass|void)/i.test(String(p.status || ''));
 const KEY: Record<string, string> = { 'Hova Da God': 'hova', 'Nino Brown': 'nino', "G' Money": 'g', 'Tommy Sharp': 'sharps', 'Uncle Paulie': 'paulie', 'Big Tony': 'tony', [BOSS]: 'johnny' };
 const NAME: Record<string, string> = { 'Hova Da God': 'Hova', 'Nino Brown': 'Nino', "G' Money": 'G’ Money', 'Tommy Sharp': 'Tommy', 'Uncle Paulie': 'Paulie', 'Big Tony': 'Big Tony', [BOSS]: 'You' };
-const FADE = ['zebra', 'cop', 'rabbit', 'ninojail', 'tonyjail'];
+const FADE = ['zebra', 'cop', 'rabbit', 'ninojail', 'tonyjail', 'pbad'];
 const fx = (n: number) => num(Math.abs(n));
 const nick = (t: string) => { const w = String(t || '').split(' '); return w.length > 2 && /^(Trail|Golden|Red|Blue|Green|Rainbow|Fighting|Mean|Crimson|Tar|Blue)$/.test(w[w.length - 2]) ? w.slice(-2).join(' ') : w[w.length - 1] };
 const lineOf = (pick: string) => (String(pick).replace(/\s*\(.*\)$/, '').match(/\s([+-]?\d+(?:\.\d+)?)\s*$/) || [])[1] || '';
