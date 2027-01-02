@@ -80,7 +80,7 @@ export const BADGE_INFO: Record<Kind, { img?: string; emoji?: string; name: stri
   // Boss 1/2/2027: Nino's three Tommy/Paulie badges (lcn.sweet_marks)
   pgood: { img: 'art/icon-paulie-good.webp', name: 'Good Paulie', title: 'Good Paulie: Paulie on an NBA dog with 51-59% of the tickets, or on an NFL home favorite moneyline with 80%+ of the tickets. Bet this team' },
   pbad: { img: 'art/icon-paulie-bad.webp', name: 'Bad Paulie (FADE)', title: 'Bad Paulie: FADE this team. Paulie is on an NBA favorite with 60-69% of the tickets. Bet the OTHER team' },
-  tgood: { img: 'art/icon-tommy-good.webp', name: 'Good Tommy', title: 'Good Tommy: Tommy on a college football home favorite laying under 4. Bet this team' },
+  tgood: { img: 'art/icon-tommy-good.webp?v=2', name: 'Good Tommy', title: 'Good Tommy: Tommy on a college football home favorite laying under 4. Bet this team' },
   cop: { emoji: '🚓', name: 'Police car', title: 'Police car: FADE this team. Paulie (the public) is on this college HOME FAVORITE laying under 10 and Tommy is not, bet the road dog (fade 14-6)' },
 };
 export const KIND_ORDER: Kind[] = ['short', 'three', 'chips', 'gorilla', 'cklock', 'ckshark', 'cknfl', 'shark', 'hit', 'pgood', 'tgood', 'blion', 'bagb', 'bag', 'tsum', 'tmaac', 'tmhf', 'tbrr', 'tbhd', 'tsecf', 'tacc', 'tsecm', 'talab', 'ttex', 'tsec79', 'tbhd10', 'till', 'tbeu', 'tisu', 'thou', 'twvu', 'txav', 'tcol', 'tb12f', 'tb12d', 'tbet', 'toks', 'tsjr', 'target', 'tpaul', 'tfade', 'lion', 'wlion', 'zebra', 'eleph', 'hog', 'trap', 'bone', 'steak', 'rabbit', 'pbad', 'ninojail', 'tonyjail', 'shep', 'whistle', 'alt', 'maac', 'bso', 'cop', 'spaniel', 'fire'];
